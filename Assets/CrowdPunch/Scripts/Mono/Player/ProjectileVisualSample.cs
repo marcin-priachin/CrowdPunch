@@ -12,9 +12,11 @@ namespace CrowdPunch.Mono.Player
         public ProjectileVisualKind Kind;
         public Vector3 Position, Velocity;
         public float Radius;
+        public float LaunchAge;
         public float ChargeProgress;
         public float LaneLength;
         public bool Redirected;
+        public Color? CoreTint;
         public BlobAssetReference<AlienSpikeColorGradient> SpikeColorGradient;
     }
 }

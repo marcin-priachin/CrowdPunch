@@ -13,6 +13,7 @@ namespace CrowdPunch.Systems.Presentation
         private readonly List<Vector4> circles = new List<Vector4>(4096);
         private readonly List<Color> colors = new List<Color>(4096);
         private readonly List<int> indices = new List<int>(6144);
+        internal Mesh Mesh => mesh;
         internal int QuadCount => vertices.Count / 4;
         public CombatSpriteMesh(string name)
         {
@@ -32,11 +33,16 @@ namespace CrowdPunch.Systems.Presentation
             for (int i=0;i<4;i++) { colors.Add(color); circles.Add(clip); }
             indices.Add(n); indices.Add(n+1); indices.Add(n+2); indices.Add(n); indices.Add(n+2); indices.Add(n+3);
         }
-        public void Draw(Material material)
+        internal bool Upload()
         {
-            if (vertices.Count == 0 || material == null) return;
+            if (vertices.Count == 0) return false;
             mesh.Clear(); mesh.SetVertices(vertices); mesh.SetUVs(0,uv); mesh.SetUVs(1,circles);
             mesh.SetColors(colors); mesh.SetTriangles(indices,0);
+            return true;
+        }
+        public void Draw(Material material)
+        {
+            if (material == null || !Upload()) return;
             Graphics.DrawMesh(mesh,Matrix4x4.identity,material,0,null,0,null,ShadowCastingMode.Off,false);
         }
         public void Dispose()

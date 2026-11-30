@@ -36,10 +36,8 @@ namespace CrowdPunch.Editor
             streak.SetFloat("_Erosion",0);
             streak.SetFloat("_Ribbon",1);
             library.LaunchTrail=streak;
-            library.ArcaneTrail=Sprite("ArcaneStreak",Trails+"T_VFX_Trail_01.tga",true);
-            library.ArcaneTrail.SetFloat("_Glow",1.85f);
-            library.BossTrail=Sprite("ArchmageStreak",Trails+"T_VFX_Trail_03.tga",true);
-            library.BossTrail.SetFloat("_Glow",1.85f);
+            library.ArcaneTrail=ProjectileTrail("ArcaneStreak");
+            library.BossTrail=ProjectileTrail("ArchmageStreak");
             library.SporeCloud=Sprite("SporeCloud",Kenney+"smoke_07.png");
             library.SporeCloud.SetFloat("_Erosion",0);
             library.Pollen=Sprite("Pollen",Kenney+"light_01.png");
@@ -99,6 +97,21 @@ namespace CrowdPunch.Editor
 
         internal static T Load<T>(string path) where T: UnityEngine.Object
             => AssetDatabase.LoadAssetAtPath<T>(path) ?? throw new InvalidOperationException("Missing VFX source: "+path);
+        private static Material ProjectileTrail(string name)
+        {
+            string path = Materials + name + ".mat";
+            var shader = Load<Shader>("Assets/CrowdPunch/Resources/Shaders/ProjectileGlow.shader");
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.shader = shader;
+            material.SetFloat("_Halo", 0f);
+            return material;
+        }
+
         private static Material Sprite(string name,string texture,bool red=false)
         {
             string path=Materials+name+".mat";

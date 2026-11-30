@@ -3636,8 +3636,10 @@ launched or removed. Player-owned beams pierce eligible enemies and use the shar
 projectile hit history to deduplicate damage per enemy lifetime. Both resolve in
 post-physics, expire after the configured hold, and clean up on restart or arena
 unload. `ProjectileVisualBridgeSystem` copies the resolved endpoints and ownership to the
-Mushroom presentation mesh. It draws the warning as one translucent violet strip
-and the two beams using the shared violet and amber palette.
+Mushroom presentation mesh. It draws the warning as one translucent violet strip.
+Active beams use the shared ownership palette with a bright core and a feathered glow.
+Two depth-tested crossed quads per beam bound the glow to the resolved endpoint and radius.
+Reduced Effects dims the glow and keeps the beam readable (MUSHROOM-001..003, VISION-005/006).
 
 Lethal beam damage records a defeat animation request in `EnemyDamageState`.
 `DefeatedEnemyLifecycleSystem` holds the victim for its baked defeat clip,
@@ -4889,17 +4891,25 @@ droplets through the existing 12-slot impact pool and eight-bursts-per-frame lim
 Minimum-altitude fallback and lifetime cleanup are silent. Player collision-layer and
 invulnerability handling remain in their existing damage path.
 
-Ranged wizard comets are cyan; the larger wizard boss orbs are violet/gold, with an orange return
-accent that continues to communicate danger to the player.
+Ranged wizard comets are cyan. The larger wizard boss orbs are violet/gold and gain warm
+embers on return to signal continuing player danger. Comet and boss orb trails and head
+halos use the ECS render tint from the visible core, including the boss orb's warm return.
+Redirect bursts and contacts use the shared player ownership tint (CHICKEN-007, VISION-005/006).
 
 `ProjectileVisualBridgeSystem` runs in GamePresentationGroup and copies opaque identity/version
-keys, sequence, kind, position, velocity, radius and return state through PlayerEcsBridge events.
-`ProjectileVfxPresentation`, installed by GameBootstrap, owns fixed GameObject particle/trail pools;
+keys, sequence, kind, position, velocity, radius, launch age, return state and available core
+tint through PlayerEcsBridge events. For boss orbs it runs after `ChickenPresentationSystem`
+so the tint reaches the trail and glow on the same frame as the orb. The bridge reads the
+optional core colour through EntityManager to synchronize with scheduled material colour writers.
+`ProjectileVfxPresentation`, installed by GameBootstrap, owns GameObject particle and trail pools;
 it never stores or queries entities. ECS retains all trajectory, collision, damage and ownership rules.
 Ranged and boss contact systems publish finite impact events. Boss re-punch and detached Snake
 accents follow presentation sequence changes, keeping managed callbacks outside Burst punch code.
 Defaults reserve 32 ranged, 16 boss and 16 Snake flight slots; each impact kind has 12 slots and
 accepts at most eight new bursts/frame. Exhaustion drops decoration, preserving ECS projectile cores.
+Slots freed by disappearing shots are available to new shots in the same presentation frame.
+Alien Spike and Sporella reserve 96 and 32 slots respectively and reuse additional slots
+when a volley exceeds those counts. Each shot gets the same core, ribbon and halo treatment.
 Alien Spike, Mushroom Shooter and Sporella publish contact position, normal and ownership
 through the same bridge (SPIKE-003/004, MUSHROOM-002/003, SPORELLA-003).
 Their separate pools use directional splinters, a short ring flash and a spore splash,
@@ -4907,6 +4917,19 @@ respectively, tinted from the shared ownership palette. Mushroom's held beam pub
 one burst per player or enemy hit and one whenever contact with a new cover body begins.
 Both Sporella ownership kinds share its splash budget. Burst prefab references live in
 `CombatVfxLibrary.asset`.
+Ranged comets, boss orbs, Alien Spike shots and Sporella seeds use painted ribbons with a
+bright inner stripe and a feathered, fading edge. Each ribbon starts at the projectile's
+collision diameter throughout launch, flight and redirection, then tapers toward the tail.
+Pooled LineRenderers draw a bounded, time-limited history of the same position samples used
+by the core. Each ribbon starts at the latest sample and clears its history on redirect or release.
+Their depth-tested head halos share
+one quad batch. The projectile shader provides a visible glow at normal exposure, with HDR
+highlights for scenes that use bloom (VISION-005/006). Alien Spikes retain their gradient tip.
+Sporella seeds fit within the shot diameter and use a short ribbon and a close-fitting halo.
+Feel's `MMTween` eases the launch and return stretch on Spike visual meshes (SPIKE-004,
+VISION-005/006). Launch age comes from existing simulation state, so a shot that enters
+the pool late starts at the correct point in the accent. Reduced Effects keeps the steady
+streaks and contact particles and omits head halos, the transient stretch and the decorative return burst.
 Despawn, reuse, disable, restart and suspension clear flight trails and particles.
 
 Punch/player hits use short directional flashes and splinters, with smaller crowd-hit accents.

@@ -32,6 +32,7 @@ namespace CrowdPunch.Systems.Combat
                 bool destroy=false; float3 position=pose.ValueRO.Position;
                 float3? impactPosition = null;
                 bool hasBridge = PlayerBridgeRegistry.TryGetBridge(out var bridge);
+                var burstOwner = p.Redirected != 0 ? EnemyLaunchOwner.Player : EnemyLaunchOwner.None;
                 for(int segment=0;segment<=t.BounceLimit && remaining>.000001f;segment++)
                 {
                     float fraction=WallFraction(position,p.Velocity*remaining,t,out float3 normal);
@@ -69,28 +70,28 @@ namespace CrowdPunch.Systems.Combat
                     {
                         if (hasBridge)
                         {
-                            bridge.ReceiveProjectileBurst(ProjectileVisualKind.Boss, position, -p.Velocity);
+                            bridge.ReceiveProjectileBurst(ProjectileVisualKind.Boss, position, -p.Velocity, owner: burstOwner);
                             bridge.ReceiveEnemyHit(t.ProjectileDamage,t.PlayerProtection,math.normalizesafe(p.Velocity)*t.PlayerPush);
                         }
                         destroy=true; break; // Consumed even when player invulnerability rejects the hit.
                     }
                     if(bossHit)
                     {
-                        if (hasBridge) bridge.ReceiveProjectileBurst(ProjectileVisualKind.Boss, position, -p.Velocity, 1.2f);
+                        if (hasBridge) bridge.ReceiveProjectileBurst(ProjectileVisualKind.Boss, position, -p.Velocity, 1.2f, burstOwner);
                         ChickenDamageResolution.Queue(em,p.Boss,entity,p.Launch,t.ReturnedBossDamage); destroy=true; break;
                     }
                     if(fraction>=1) break;
                     remaining*=1-fraction;
                     impactPosition ??= position;
                     Reflect(ref p,normal); position+=normal*.001f;
-                    if (hasBridge) bridge.ReceiveProjectileBurst(ProjectileVisualKind.Boss, position, normal, .65f);
+                    if (hasBridge) bridge.ReceiveProjectileBurst(ProjectileVisualKind.Boss, position, normal, .65f, burstOwner);
                     if(p.Bounces>=t.BounceLimit) { destroy=true; break; }
                 }
                 pose.ValueRW.Position=position;
                 if (hasBridge && impactPosition.HasValue)
                     bridge.ReceiveGameplaySfx(GameplaySfxCue.GoblinWizardProjectileImpact, impactPosition.Value);
                 if (!destroy && p.Age >= t.Lifetime && hasBridge)
-                    bridge.ReceiveProjectileBurst(ProjectileVisualKind.Boss, position, -p.Velocity, .45f);
+                    bridge.ReceiveProjectileBurst(ProjectileVisualKind.Boss, position, -p.Velocity, .45f, burstOwner);
                 if(destroy || p.Age>=t.Lifetime) commands.DestroyEntity(entity);
             }
             commands.Playback(em); commands.Dispose();
