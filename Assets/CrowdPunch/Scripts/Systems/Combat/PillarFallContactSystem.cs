@@ -32,6 +32,8 @@ namespace CrowdPunch.Systems.Combat
                         var health=em.GetComponentData<Health>(p.Boss);
                         if(PillarDamageResolution.HitBoss(ref p,ref b,ref health,bt))
                         {
+                            // Keep the burst on the boss's body even if presentation sees the fall a frame later.
+                            p.BossImpactPosition = bossPosition + math.up() * (bt.BodyHeight * .12f);
                             p.LastEvent=now; em.SetComponentData(p.Boss,b); em.SetComponentData(p.Boss,health);
                             em.SetComponentData(p.Boss,new PhysicsVelocity());
                         }

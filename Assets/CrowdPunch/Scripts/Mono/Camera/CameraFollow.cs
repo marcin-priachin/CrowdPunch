@@ -133,6 +133,7 @@ namespace CrowdPunch.Mono.Camera
                 wasFramingClear = true;
                 punchFocusLag = Vector3.zero;
                 sceneryCutaway?.SetFocus(subject);
+                if (feedback != null && feedback.HasPillarLandingShake) feedback.ApplyOffset();
                 return;
             }
             Vector3 lookTarget = FollowTarget;

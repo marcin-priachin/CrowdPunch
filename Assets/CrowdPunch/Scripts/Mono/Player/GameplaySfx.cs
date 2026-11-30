@@ -333,9 +333,11 @@ namespace CrowdPunch.Mono.Player
             return audioCamera != null ? .45f * Vector3.Dot(audioCamera.right, offset.normalized) : 0f;
         }
 
-        private void OnPillar(Vector3 position, Vector3 direction, float width, bool bossHit)
+        private void OnPillar(Vector3 position, Vector3 direction, float width, float length, bool bossHit)
         {
-            if (CanPlay) PlayWorld(bossHit ? profile.PillarBossHit : profile.PillarLanding, position, .7f, 2f);
+            if (!CanPlay) return;
+            Vector3 source = bossHit ? position : position + direction * (length * .5f);
+            PlayWorld(bossHit ? profile.PillarBossHit : profile.PillarLanding, source, .7f, 2f);
         }
 
         private void OnExplosion(Vector3 position, float radius, float duration, float sizeMultiplier)

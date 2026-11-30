@@ -5,7 +5,6 @@ using CrowdPunch.Systems.Presentation;
 using NUnit.Framework;
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 using UnityEngine;
 
 namespace CrowdPunch.Tests
@@ -22,31 +21,37 @@ namespace CrowdPunch.Tests
             var go = new GameObject("Effect bridge");
             var bridge = go.AddComponent<PlayerEcsBridge>();
             var positions = new List<Vector3>();
-            int bossHits = 0, dust = 0;
-            bridge.PillarImpactReceived += (p, d, w, boss) => { positions.Add(p); if (boss) bossHits++; else dust++; };
+            int bossHits = 0, landings = 0;
+            float landingLength = 0;
+            bridge.PillarImpactReceived += (p, d, w, length, boss) =>
+            {
+                positions.Add(p);
+                if (boss) bossHits++;
+                else { landings++; landingLength = length; }
+            };
+            PlayerBridgeRegistry.TryGetBridge(out var previous);
             PlayerBridgeRegistry.Register(bridge);
             try
             {
-                var boss = em.CreateEntity(typeof(LocalTransform));
-                em.SetComponentData(boss, LocalTransform.FromPosition(new float3(8, 4, 0)));
                 var pillar = em.CreateEntity(typeof(FallingPillar), typeof(PillarTuning), typeof(PillarFeedbackState));
                 em.SetComponentData(pillar, new PillarTuning { Height = 18, Width = 3, InitialPosition = new float3(0,-1,0) });
-                var falling = new FallingPillar { Boss = boss, FallSequence = 1, Phase = phase,
-                    HitBoss = 1, Angle = math.PI * .5f, Direction = new float3(1,0,0) };
+                var falling = new FallingPillar { FallSequence = 1, Phase = phase, HitBoss = 1,
+                    BossImpactPosition = new float3(8, 4, 0), Angle = math.PI * .5f, Direction = math.right() };
                 em.SetComponentData(pillar, falling);
                 var system = world.GetOrCreateSystem<PillarImpactEffectSystem>();
                 system.Update(world.Unmanaged); system.Update(world.Unmanaged);
-                Assert.AreEqual(1, bossHits); Assert.AreEqual(5, dust);
-                Assert.AreEqual(8, positions[0].x, .001f);
-                Assert.AreEqual(18, positions[5].x, .001f);
+                Assert.AreEqual(1, bossHits); Assert.AreEqual(1, landings, "Emit one landing for camera shake and dust.");
+                Assert.AreEqual(new Vector3(8, 4, 0), positions[0], "Use the recorded boss body position, even after the boss moves.");
+                Assert.AreEqual(new Vector3(0, -.76f, 0), positions[1], "The dust span begins just above the hinge.");
+                Assert.AreEqual(18f, landingLength);
                 em.SetComponentData(pillar, new FallingPillar());
                 system.Update(world.Unmanaged);
-                Assert.AreEqual(6, positions.Count, "Retry must not replay the old effect.");
+                Assert.AreEqual(2, positions.Count, "Retry must not replay the old effect.");
                 em.SetComponentData(pillar, falling);
                 system.Update(world.Unmanaged);
-                Assert.AreEqual(2, bossHits); Assert.AreEqual(10, dust, "A new run can reuse fall sequence one.");
+                Assert.AreEqual(2, bossHits); Assert.AreEqual(2, landings, "A new run can reuse fall sequence one.");
             }
-            finally { PlayerBridgeRegistry.Unregister(bridge); Object.DestroyImmediate(go); }
+            finally { PlayerBridgeRegistry.Unregister(bridge); PlayerBridgeRegistry.Register(previous); Object.DestroyImmediate(go); }
         }
     }
 }

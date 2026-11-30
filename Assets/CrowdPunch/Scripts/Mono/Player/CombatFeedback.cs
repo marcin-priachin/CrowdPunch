@@ -126,10 +126,18 @@ namespace CrowdPunch.Mono.Player
             cameraFeedback?.Impulse(bridge.PunchDirection, settings.PunchKick, 1f);
             FeedbackTimeController.Freeze(settings.PunchHitStop);
         }
-        private void OnPillarImpact(Vector3 position, Vector3 direction, float width, bool bossHit)
+        private void OnPillarImpact(Vector3 position, Vector3 direction, float width, float length, bool bossHit)
         {
-            if (!isActiveAndEnabled || FeedbackTimeController.IsSuspended || !bridge.gameObject.activeInHierarchy) return;
-            pillarImpacts?.Show(position, direction, width, bossHit);
+            bool resolvingClear = FeedbackTimeController.IsLevelClear && !FeedbackTimeController.IsTransitioning;
+            if (!isActiveAndEnabled || (FeedbackTimeController.IsSuspended && !resolvingClear)
+                || !bridge.gameObject.activeInHierarchy) return;
+            pillarImpacts?.Show(position, direction, width, length, bossHit);
+            if (bossHit || cameraFeedback == null) return;
+
+            Vector3 fromHinge = Vector3.ProjectOnPlane((Vector3)bridge.Position - position, Vector3.up);
+            Vector3 away = fromHinge - direction * Mathf.Clamp(Vector3.Dot(fromHinge, direction), 0f, length);
+            float attenuation = 1f - Mathf.InverseLerp(width, Mathf.Max(width + 1f, settings.CameraImpactRange), away.magnitude);
+            cameraFeedback.PillarLanding(Vector3.up + away.normalized * .24f, attenuation);
         }
         private void OnExplosion(Vector3 position, float radius, float duration, float sizeMultiplier)
         {
@@ -237,7 +245,7 @@ namespace CrowdPunch.Mono.Player
             if (restarted || FeedbackTimeController.IsSuspended)
             {
                 restart = GameRestartRegistry.Sequence;
-                ResetFeedback(preserveLaunchTrails: !restarted && FeedbackTimeController.AllowsLaunchTrails);
+                ResetFeedback(preserveClearEffects: !restarted && FeedbackTimeController.AllowsLaunchTrails);
                 return;
             }
             if (cameraFeedback != null) cameraFeedback.Dashing = controller != null && controller.isActiveAndEnabled && controller.IsDashing;
@@ -274,9 +282,9 @@ namespace CrowdPunch.Mono.Player
                 }
             }
         }
-        public void ResetFeedback() => ResetFeedback(preserveLaunchTrails: false);
+        public void ResetFeedback() => ResetFeedback(preserveClearEffects: false);
 
-        private void ResetFeedback(bool preserveLaunchTrails)
+        private void ResetFeedback(bool preserveClearEffects)
         {
             if (bridge != null) observedPunch = bridge.PunchSequence;
             if (explosions == null && bridge != null) explosions = bridge.GetComponent<ExplosionFeedback>();
@@ -286,10 +294,17 @@ namespace CrowdPunch.Mono.Player
             dashDirection = Vector3.zero;
             nextCameraTime = nextExceptionalTime = nextExplosionCameraTime = nextDamageTime = 0;
             particles?.Clear(); comicImpacts?.Clear(); dasherTelegraphs?.Clear(); flash?.Clear();
-            if (!preserveLaunchTrails) trails?.Clear();
             launchDepartures?.Clear();
-            pillarImpacts?.Clear();
-            if (cameraFeedback != null) cameraFeedback.ResetFeedback();
+            if (!preserveClearEffects)
+            {
+                trails?.Clear();
+                pillarImpacts?.Clear();
+            }
+            if (cameraFeedback != null)
+            {
+                cameraFeedback.Dashing = false;
+                if (!preserveClearEffects || !cameraFeedback.HasPillarLandingShake) cameraFeedback.ResetFeedback();
+            }
             FeedbackTimeController.CancelEffects();
         }
         private void OnEnable()

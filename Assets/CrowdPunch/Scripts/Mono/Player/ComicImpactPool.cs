@@ -17,6 +17,8 @@ namespace CrowdPunch.Mono.Player
             public float Age, Intensity, ChainAccent;
             public float BlastRadius;
             public readonly float Lifetime => IsBlast ? BlastFlashDuration
+                : Kind == CombatImpactKind.PillarDust ? .57f
+                : Kind == CombatImpactKind.PillarBossHit ? .44f
                 : Kind == CombatImpactKind.EnemyDefeat ? .37f
                 : Kind == CombatImpactKind.Obstacle ? .30f
                 : Kind == CombatImpactKind.EnemyCollision ? .31f + .075f * ChainAccent : Duration;
@@ -90,7 +92,8 @@ namespace CrowdPunch.Mono.Player
             if (settings.ComicImpactScale <= 0f ||
                 kind is not (CombatImpactKind.Punch or CombatImpactKind.EnemyCollision
                     or CombatImpactKind.PlayerDamage or CombatImpactKind.Environment or CombatImpactKind.Obstacle
-                    or CombatImpactKind.EnemyDefeat or CombatImpactKind.Landing or CombatImpactKind.DashReady)) return;
+                    or CombatImpactKind.EnemyDefeat or CombatImpactKind.Landing or CombatImpactKind.DashReady
+                    or CombatImpactKind.PillarBossHit or CombatImpactKind.PillarDust)) return;
             if ((kind is CombatImpactKind.Environment or CombatImpactKind.Landing)
                 && PlayerPreferences.Enabled(PlayerPreference.ReducedEffects)) return;
             Queue(new Impact
@@ -126,7 +129,7 @@ namespace CrowdPunch.Mono.Player
         }
 
         private static bool IsPriority(Impact impact) =>
-            impact.IsBlast || impact.Kind is CombatImpactKind.Punch or CombatImpactKind.PlayerDamage;
+            impact.IsBlast || impact.Kind is CombatImpactKind.Punch or CombatImpactKind.PlayerDamage or CombatImpactKind.PillarBossHit;
 
         public void Tick(float unscaledDeltaTime, UnityEngine.Camera camera)
         {
@@ -141,7 +144,8 @@ namespace CrowdPunch.Mono.Player
                 if (!impact.Active) continue;
                 bool firstFrame = !impact.HasDrawn;
                 // A confirmed punch starts its flash on a rendered frame, even after a hitch.
-                if (!firstFrame || !canDraw || !IsDirectPunch(impact)) impact.Age += delta;
+                if (!firstFrame || !canDraw || (!IsDirectPunch(impact) && impact.Kind != CombatImpactKind.PillarBossHit))
+                    impact.Age += delta;
                 if (impact.Age >= impact.Lifetime) { impact.Active = false; continue; }
                 ActiveCount++;
                 if (!canDraw) continue;
@@ -153,6 +157,10 @@ namespace CrowdPunch.Mono.Player
                     DrawObstacle(impact, camera, reducedEffects);
                 else if (impact.Kind == CombatImpactKind.EnemyDefeat)
                     DrawDefeat(impact, camera, reducedEffects);
+                else if (impact.Kind == CombatImpactKind.PillarBossHit)
+                    DrawPillarBossHit(impact, camera, reducedEffects);
+                else if (impact.Kind == CombatImpactKind.PillarDust)
+                    DrawPillarDust(impact, camera);
                 else if (impact.Kind == CombatImpactKind.DashReady)
                     DrawDashReady(impact, camera, reducedEffects);
                 else if (impact.Kind == CombatImpactKind.Landing)
@@ -246,6 +254,63 @@ namespace CrowdPunch.Mono.Player
                 edge *= .48f;
                 end = Vector2.Lerp(start, end, .82f);
                 Triangle(start - edge, start + edge, end, WithAlpha(accent, fade));
+            }
+        }
+
+        private void DrawPillarDust(Impact impact, UnityEngine.Camera camera)
+        {
+            float t = impact.Age / impact.Lifetime;
+            float spread = MMTween.EaseOutCubic(t);
+            float fade = 1f - Smooth(Mathf.InverseLerp(.21f, 1f, t));
+            float scale = settings.ComicImpactScale * Mathf.Lerp(.55f, 1.05f, impact.Intensity);
+            Vector3 position = impact.Position + impact.Direction * (spread * scale * .95f)
+                + Vector3.up * (scale * Mathf.Lerp(.22f, .52f, spread));
+            SetBillboard(position, Vector3.zero, camera.transform, .05f);
+            up *= .64f;
+
+            var shade = new Color(.53f, .40f, .30f, .72f * fade);
+            var dust = new Color(.95f, .81f, .59f, .92f * fade);
+            float radius = scale * Mathf.Lerp(.31f, .65f, spread);
+            for (int lobe = -1; lobe <= 1; lobe++)
+            {
+                var offset = new Vector2(lobe * radius * .62f, Mathf.Abs(lobe) * -radius * .38f);
+                float size = lobe == 0 ? radius : radius * .74f;
+                Burst(offset, size, shade, SmokeOutline, lobe * .45f);
+                Burst(offset + Vector2.up * size * .12f, size * .85f, dust, SmokeOutline, lobe * .45f);
+            }
+        }
+
+        private void DrawPillarBossHit(Impact impact, UnityEngine.Camera camera, bool reducedEffects)
+        {
+            float t = impact.Age / impact.Lifetime;
+            float spread = MMTween.EaseOutCubic(t);
+            float fade = 1f - Smooth(Mathf.InverseLerp(.30f, 1f, t));
+            float radius = settings.ComicImpactScale;
+            // Pull toward the camera on the same ray so the burst clears the boss's armour.
+            Ray view = camera.ViewportPointToRay(camera.WorldToViewportPoint(impact.Position));
+            float depth = Vector3.Dot(impact.Position - view.origin, view.direction);
+            Vector3 surface = impact.Position - view.direction * Mathf.Clamp(depth - .1f, 0f, 3.5f);
+            SetBillboard(surface, impact.Direction, camera.transform, 0f, .23f);
+
+            float snap = radius * Mathf.Lerp(.82f, 1.23f, Smooth(Mathf.Clamp01(t / .19f)))
+                * (1f - Smooth(Mathf.InverseLerp(.18f, .67f, t)));
+            if (snap > .001f)
+            {
+                Burst(Vector2.zero, snap, WithAlpha(Ink, fade), BurstOutline, 0f);
+                Burst(Vector2.zero, snap * .87f, WithAlpha(ObstacleAmber, fade), BurstOutline, 0f);
+                Burst(Vector2.zero, snap * .61f,
+                    WithAlpha(settings.UseReducedFlashes ? ObstacleGold : new Color(1f, .96f, .75f), fade), PunchFlashOutline, .12f);
+            }
+            if (reducedEffects) return;
+            Ring(radius * Mathf.Lerp(.52f, 1.85f, spread), radius * .10f * (1f - t),
+                WithAlpha(ObstacleGold, fade * .88f), broken: true);
+            for (int i = 0; i < 5; i++)
+            {
+                float angle = (i + .4f) * Mathf.PI * .4f;
+                Vector2 point = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius * Mathf.Lerp(.68f, 2.05f, spread);
+                float size = radius * (i % 2 == 0 ? .25f : .16f) * fade;
+                Burst(point, size, WithAlpha(Ink, fade), StarOutline, angle + t);
+                Burst(point, size * .72f, WithAlpha(ObstacleGold, fade), StarOutline, angle + t);
             }
         }
 

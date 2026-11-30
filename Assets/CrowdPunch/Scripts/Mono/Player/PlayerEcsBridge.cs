@@ -91,9 +91,9 @@ namespace CrowdPunch.Mono.Player
 
         public void ReceiveScoredDefeat(Vector3 worldPosition) => ScoredDefeatReceived?.Invoke(worldPosition);
         public void ReceivePunchChainScore(uint punchSequence, int defeats) => PunchChainScored?.Invoke(punchSequence, defeats);
-        public event Action<Vector3, Vector3, float, bool> PillarImpactReceived;
-        public void ReceivePillarImpact(Vector3 position, Vector3 direction, float width, bool bossHit)
-            => PillarImpactReceived?.Invoke(position, direction, width, bossHit);
+        public event Action<Vector3, Vector3, float, float, bool> PillarImpactReceived;
+        public void ReceivePillarImpact(Vector3 position, Vector3 direction, float width, float length, bool bossHit)
+            => PillarImpactReceived?.Invoke(position, direction, width, length, bossHit);
         public event Action TrailsBegan, TrailsEnded;
         public event Action<ulong, uint, Vector3, float, int, Vector3, float, EnemyLaunchOwner> TrailReceived;
         public event Action<Vector3, Vector3, Vector3> LaunchReceived;

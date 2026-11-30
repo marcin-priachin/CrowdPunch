@@ -28,6 +28,7 @@ namespace CrowdPunch.Configuration
         [Min(0f)] public float CollisionKick = 0.14f;
         [Min(0f)] public float ExceptionalKick = 0.22f;
         [Min(0f)] public float ExplosionKick = 0.34f;
+        [Min(0f)] public float PillarLandingKick = .62f;
         [Min(0f)] public float Shake = 0.075f;
         [Min(.01f)] public float CameraRecovery = 0.1f;
         [Min(0f)] public float MaximumCameraOffset = 0.42f;

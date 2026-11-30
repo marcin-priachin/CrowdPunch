@@ -13,6 +13,7 @@ namespace CrowdPunch.Components
         public PillarPhase Phase;
         public float Elapsed, PreviousAngle, Angle;
         public float3 Direction;
+        public float3 BossImpactPosition;
         public byte HitBoss, HitPlayer;
         public double RegenerateAt, LastEvent;
         public uint FallSequence;

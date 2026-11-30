@@ -581,17 +581,18 @@ This document describes what exists now. It is not a desired future architecture
 `FallingPillarBaker` supplies `PillarFeedbackState`, separate from damage/contact
 history. `PillarImpactEffectSystem` observes the authoritative fall sequence,
 ground angle and successful boss-contact flag in `GamePresentationGroup`. It
-publishes five ground dust positions and one projected boss contact per fall
-through `PlayerEcsBridge.PillarImpactReceived`. No enemy entities cross to Mono.
-`CombatFeedback` owns a bounded `PillarImpactParticles` pool, reusing the existing
-Gatekeeper cream dust prefab and a larger cream/amber `ComicImpactPool` accent.
-All pieces are world-anchored. Retry, disable, pause/transition and destruction
-use the existing feedback cleanup. Damage, fall motion, boss animation, collision
-and scene content remain unchanged.
+publishes one landing span and one boss hit per fall through
+`PlayerEcsBridge.PillarImpactReceived`. The collision system captures the boss body
+anchor at the moment damage is accepted. `CombatFeedback` uses that anchor for an
+outlined cream-and-amber burst and uses the landing span to place outward dust
+plumes along both sides of the column. The camera impulse attenuates from the
+nearest point of the span and respects the Camera Motion preference. Pillar
+feedback can finish during the level-clear shot. Restart, pause, transition and
+disable clear the pooled effects.
 
 ## Goblin Giant Dino Presentation (2026-10-25, PILLAR-001/006, VISION-005/006)
 
-Campaign 40/80 pillars use fitted KayKit `pillar.fbx` geometry authored by
+Campaign 10 and 50 pillars use fitted KayKit `pillar.fbx` geometry authored by
 `DinoPillarVisualBuilder` (2026-11-05, PILLAR-002/003/005/006, VISION-005/006).
 The existing base pivot and settings-driven 3 x 18 x 3 m envelope are preserved;
 only plain shaft spans stretch, retaining the bevelled caps and middle collar.

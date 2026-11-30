@@ -32,6 +32,7 @@ MonoBehaviour:
   CollisionKick: 0.14
   ExceptionalKick: 2.2
   ExplosionKick: 0.34
+  PillarLandingKick: 0.62
   Shake: 0.75
   CameraRecovery: 0.1
   MaximumCameraOffset: 0.42

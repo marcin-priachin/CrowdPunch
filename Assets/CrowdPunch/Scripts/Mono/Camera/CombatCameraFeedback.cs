@@ -13,7 +13,9 @@ namespace CrowdPunch.Mono.Camera
         private Vector3 dashRecoilDirection;
         private Vector3 kick, kickVelocity, appliedOffset;
         private float trauma, fovOffset, baselineFov;
+        private double pillarShakeUntil;
         public bool Dashing { get; set; }
+        internal bool HasPillarLandingShake => Time.unscaledTimeAsDouble < pillarShakeUntil;
         public void Configure(CombatFeedbackSettings value)
         {
             settings = value;
@@ -33,6 +35,14 @@ namespace CrowdPunch.Mono.Camera
             dashRecoilDirection = direction.normalized;
             dashRecoil.MoveToInstant(settings.DashCameraTug);
             dashRecoil.MoveTo(0f);
+        }
+
+        internal void PillarLanding(Vector3 direction, float attenuation)
+        {
+            if (settings == null || settings.PillarLandingKick <= 0f || attenuation <= 0f
+                || !PlayerPreferences.Enabled(PlayerPreference.CameraMotion)) return;
+            Impulse(direction, settings.PillarLandingKick * attenuation, 1.65f * attenuation);
+            pillarShakeUntil = Time.unscaledTimeAsDouble + settings.CameraRecovery * 3f;
         }
         // Called by CameraFollow around its normal update so feedback cannot enter its smoothing history.
         public void RemoveOffset()
@@ -85,6 +95,7 @@ namespace CrowdPunch.Mono.Camera
         public void ResetFeedback()
         {
             Dashing = false;
+            pillarShakeUntil = 0;
             ClearMotion();
         }
 
