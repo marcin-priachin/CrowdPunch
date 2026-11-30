@@ -10,6 +10,7 @@ namespace CrowdPunch.Mono.Player
         private sealed class EffectSlot
         {
             public readonly ParticleSystem Root;
+            public bool PreserveDuringClear;
             private readonly (ParticleSystem System, float Speed)[] systems;
             private float playbackSpeed = 1f;
 
@@ -93,7 +94,7 @@ namespace CrowdPunch.Mono.Player
             }
         }
         public void Show(CombatImpactKind kind, Vector3 position, Vector3 direction, float intensity,
-            float scale = 1f, float playbackSpeed = 1f)
+            float scale = 1f, float playbackSpeed = 1f, bool preserveDuringClear = false)
         {
             bool obstacle = kind == CombatImpactKind.Obstacle;
             int row = obstacle ? (int)CombatImpactKind.Environment : (int)kind;
@@ -109,6 +110,7 @@ namespace CrowdPunch.Mono.Player
                 var instance = particles[row, slot];
                 var effect = instance.Root;
                 if (effect.IsAlive(true)) continue;
+                instance.PreserveDuringClear = preserveDuringClear;
                 effect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
                 instance.SetPlaybackSpeed(playbackSpeed);
                 effect.transform.SetPositionAndRotation(position, Quaternion.LookRotation(
@@ -128,10 +130,12 @@ namespace CrowdPunch.Mono.Player
                 return;
             }
         }
-        public void Clear()
+        public void Clear(bool preserveClearEffects = false)
         {
             foreach (var instance in particles)
             {
+                if (preserveClearEffects && instance.PreserveDuringClear) continue;
+                instance.PreserveDuringClear = false;
                 var effect = instance.Root;
                 if (effect != null) effect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             }

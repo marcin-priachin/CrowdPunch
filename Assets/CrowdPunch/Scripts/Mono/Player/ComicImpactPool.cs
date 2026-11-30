@@ -11,7 +11,7 @@ namespace CrowdPunch.Mono.Player
     {
         private struct Impact
         {
-            public bool Active, IsBlast, BrightFlash, HasDrawn;
+            public bool Active, IsBlast, BrightFlash, HasDrawn, PreserveDuringClear;
             public CombatImpactKind Kind;
             public Vector3 Position, Direction, FlashOffset;
             public float Age, Intensity, ChainAccent;
@@ -87,7 +87,8 @@ namespace CrowdPunch.Mono.Player
         }
 
         public void Show(CombatImpactKind kind, Vector3 position, Vector3 direction, float intensity,
-            bool brightFlash = false, Vector3 flashOffset = default, int playerChainDepth = 0)
+            bool brightFlash = false, Vector3 flashOffset = default, int playerChainDepth = 0,
+            bool preserveDuringClear = false)
         {
             if (settings.ComicImpactScale <= 0f ||
                 kind is not (CombatImpactKind.Punch or CombatImpactKind.EnemyCollision
@@ -99,6 +100,7 @@ namespace CrowdPunch.Mono.Player
             Queue(new Impact
             {
                 Active = true, Kind = kind, Position = position, Direction = direction,
+                PreserveDuringClear = preserveDuringClear,
                 Intensity = Mathf.Clamp01(intensity), BrightFlash = brightFlash, FlashOffset = flashOffset,
                 ChainAccent = kind == CombatImpactKind.EnemyCollision ? Mathf.InverseLerp(1f, 4f, playerChainDepth) : 0f
             });
@@ -129,7 +131,8 @@ namespace CrowdPunch.Mono.Player
         }
 
         private static bool IsPriority(Impact impact) =>
-            impact.IsBlast || impact.Kind is CombatImpactKind.Punch or CombatImpactKind.PlayerDamage or CombatImpactKind.PillarBossHit;
+            impact.IsBlast || impact.PreserveDuringClear
+            || impact.Kind is CombatImpactKind.Punch or CombatImpactKind.PlayerDamage or CombatImpactKind.PillarBossHit;
 
         public void Tick(float unscaledDeltaTime, UnityEngine.Camera camera)
         {
@@ -143,8 +146,9 @@ namespace CrowdPunch.Mono.Player
                 ref var impact = ref impacts[i];
                 if (!impact.Active) continue;
                 bool firstFrame = !impact.HasDrawn;
-                // A confirmed punch starts its flash on a rendered frame, even after a hitch.
-                if (!firstFrame || !canDraw || (!IsDirectPunch(impact) && impact.Kind != CombatImpactKind.PillarBossHit))
+                // Start important contact accents on a rendered frame, even after a hitch.
+                if (!firstFrame || !canDraw || (!IsDirectPunch(impact) && !impact.PreserveDuringClear
+                    && impact.Kind != CombatImpactKind.PillarBossHit))
                     impact.Age += delta;
                 if (impact.Age >= impact.Lifetime) { impact.Active = false; continue; }
                 ActiveCount++;
@@ -560,10 +564,14 @@ namespace CrowdPunch.Mono.Player
         private static float Smooth(float t) => t * t * (3f - 2f * t);
         private static Color WithAlpha(Color color, float alpha) { color.a = alpha; return color; }
 
-        public void Clear()
+        public void Clear(bool preserveClearEffects = false)
         {
-            for (int i = 0; i < impacts.Length; i++) impacts[i] = default;
             ActiveCount = 0;
+            for (int i = 0; i < impacts.Length; i++)
+            {
+                if (preserveClearEffects && impacts[i].Active && impacts[i].PreserveDuringClear) ActiveCount++;
+                else impacts[i] = default;
+            }
             if (renderer != null) renderer.enabled = false;
             if (mesh != null) mesh.Clear(false);
         }

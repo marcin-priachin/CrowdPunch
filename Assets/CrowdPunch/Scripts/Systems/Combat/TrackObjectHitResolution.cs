@@ -34,6 +34,7 @@ namespace CrowdPunch.Systems.Combat
             em.SetComponentData(target, state);
             var wall = em.GetComponentData<Barricade>(target);
             wall.HitSequence++; wall.LastHitTime = now; wall.LastHitPosition = contact;
+            wall.LastHitWasBody = (byte)(!explosion && em.HasComponent<EnemyImpactFeedback>(source) ? 1 : 0);
             em.SetComponentData(target, wall);
             return true;
         }

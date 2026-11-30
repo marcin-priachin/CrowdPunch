@@ -39,7 +39,8 @@ namespace CrowdPunch.Systems.Combat
         }
 
         // BARRICADE-002: impact and blast share source + launch identity; histories are bounded by source lifetimes.
-        public static bool TryHit(EntityManager em, Entity target, Entity source, uint sequence, double now, float3 position)
+        public static bool TryHit(EntityManager em, Entity target, Entity source, uint sequence, double now, float3 position,
+            bool bodyImpact = false)
         {
             if (!FinaleHitResolution.Allows(em, target, source) || em.HasComponent<FinaleBoss>(target)) return false;
             var wall = em.GetComponentData<Barricade>(target);
@@ -51,6 +52,7 @@ namespace CrowdPunch.Systems.Combat
             wall.HitSequence++;
             wall.LastHitTime = now;
             wall.LastHitPosition = position;
+            wall.LastHitWasBody = (byte)(bodyImpact ? 1 : 0);
             em.SetComponentData(target, wall);
             if (wall.HitsRemaining == 0)
                 em.SetComponentData(target, new PhysicsCollider { Value = wall.BrokenCollider });

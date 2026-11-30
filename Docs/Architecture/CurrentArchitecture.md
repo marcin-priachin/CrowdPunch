@@ -3407,6 +3407,11 @@ No audio, HUD, decals, bloom or third-party dependencies were added.
   records eligible launched-body contacts and launched-body/world contacts using the existing
   collision stream. `DasherEnemyImpactSystem` records its existing deduplicated swept hits.
   These producers write data only; they never reference UnityEngine presentation objects.
+- For PILLAR-002, TRACK-002/004, BARRICADE-004 and COVER-001/003, the verified object sweeps
+  record a contact point on the source's presentation component before a collider can be
+  disabled or the body can rebound. A separate pending slot preserves a same-frame punch.
+  The bridge shares the frame budget with crowd impacts. Interactive hits reuse the crowd
+  particles and comic mesh, and can finish drawing during level clear.
 - `ImpactVelocityCaptureSystem` runs last in GamePrePhysicsGroup and records pre-solver
   velocity. Ordinary collision strength uses relative speed along the contact normal and
   solver-estimated impulse. When momentum is received and transferred within the same physics

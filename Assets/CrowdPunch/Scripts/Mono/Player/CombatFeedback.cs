@@ -157,7 +157,10 @@ namespace CrowdPunch.Mono.Player
 
         private void OnImpact(CombatFeedbackMessage message)
         {
-            if (!isActiveAndEnabled || FeedbackTimeController.IsSuspended || !bridge.gameObject.activeInHierarchy) return;
+            bool objectImpact = message.Kind == CombatImpactKind.InteractiveObject;
+            bool resolvingClear = objectImpact && FeedbackTimeController.IsLevelClear && !FeedbackTimeController.IsTransitioning;
+            if (!isActiveAndEnabled || (FeedbackTimeController.IsSuspended && !resolvingClear)
+                || !bridge.gameObject.activeInHierarchy) return;
             if (message.Kind is CombatImpactKind.EnemyDefeat or CombatImpactKind.Landing)
             {
                 Vector3 origin = message.Kind == CombatImpactKind.EnemyDefeat ? message.Position + Vector3.up * .55f : message.Position;
@@ -170,9 +173,11 @@ namespace CrowdPunch.Mono.Player
             Vector3 flashOffset = directPunch && !settings.UseReducedFlashes && feedbackCamera != null && playerHead != null && playerHips != null
                 ? ComicImpactPool.PunchFlashOffset(feedbackCamera, accentPosition, playerHead.position, playerHips.position)
                 : Vector3.zero;
-            particles.Show(message.Kind, message.Position, message.Direction, message.Intensity);
-            comicImpacts.Show(message.Kind, accentPosition, message.Direction, message.Intensity,
-                brightFlash: true, flashOffset: flashOffset, playerChainDepth: message.PlayerOwned ? message.ChainDepth : 0);
+            CombatImpactKind visualKind = objectImpact ? CombatImpactKind.EnemyCollision : message.Kind;
+            particles.Show(visualKind, message.Position, message.Direction, message.Intensity, preserveDuringClear: objectImpact);
+            comicImpacts.Show(visualKind, accentPosition, message.Direction, message.Intensity,
+                brightFlash: true, flashOffset: flashOffset, playerChainDepth: message.PlayerOwned ? message.ChainDepth : 0,
+                preserveDuringClear: objectImpact);
             if (message.Kind != CombatImpactKind.EnemyCollision || cameraFeedback == null) return;
             float distance = Vector3.Distance(message.Position, bridge.transform.position);
             float attenuation = Mathf.Clamp01(1f - distance / Mathf.Max(1f, settings.CameraImpactRange));
@@ -293,7 +298,10 @@ namespace CrowdPunch.Mono.Player
             dashEndPending = false;
             dashDirection = Vector3.zero;
             nextCameraTime = nextExceptionalTime = nextExplosionCameraTime = nextDamageTime = 0;
-            particles?.Clear(); comicImpacts?.Clear(); dasherTelegraphs?.Clear(); flash?.Clear();
+            particles?.Clear(preserveClearEffects);
+            comicImpacts?.Clear(preserveClearEffects);
+            dasherTelegraphs?.Clear();
+            flash?.Clear();
             launchDepartures?.Clear();
             if (!preserveClearEffects)
             {

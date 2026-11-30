@@ -136,6 +136,8 @@ namespace CrowdPunch.Systems.Combat
                         Source = source, LaunchSequence = launch.ValueRO.LaunchSequence,
                         ContactCenter = contactCenter, Normal = math.normalizesafe(new float3(closest.SurfaceNormal.x, 0, closest.SurfaceNormal.z)),
                         IncomingVelocity = incoming, PlayerPosition = player.IsAvailable ? player.Position : contactCenter - incoming });
+                    ImpactFeedbackRecording.RecordObjectContact(em, source, launch.ValueRO, closest.Position,
+                        closest.SurfaceNormal, incoming, now, confirmedHit: false);
                     continue;
                 }
                 if (!em.HasComponent<Barricade>(closest.Entity)) continue;
@@ -149,8 +151,14 @@ namespace CrowdPunch.Systems.Combat
                     FinaleHitResolution.Damage(em, closest.Entity, source, damage, false, now);
                 }
                 else if (em.HasComponent<TrackObject>(closest.Entity))
-                    TrackObjectHitResolution.TryHit(em, closest.Entity, source, launch.ValueRO.LaunchSequence,
+                {
+                    float3 relativeIncoming = incoming - TrackDisplacement(em, closest.Entity, SystemAPI.Time.DeltaTime)
+                        / math.max(.0001f, SystemAPI.Time.DeltaTime);
+                    bool stepped = TrackObjectHitResolution.TryHit(em, closest.Entity, source, launch.ValueRO.LaunchSequence,
                         incoming, false, now, closest.Position);
+                    ImpactFeedbackRecording.RecordObjectContact(em, source, launch.ValueRO, closest.Position,
+                        closest.SurfaceNormal, relativeIncoming, now, confirmedHit: stepped);
+                }
                 else if (em.HasComponent<ShellTarget>(closest.Entity))
                 {
                     float inverseMass = em.HasComponent<PhysicsMass>(source) ? em.GetComponentData<PhysicsMass>(source).InverseMass : 0;
@@ -159,8 +167,14 @@ namespace CrowdPunch.Systems.Combat
                         ? EnemyCollisionDamage.Calculate(launch.ValueRO.LaunchDamage, impulse, SystemAPI.GetSingleton<EnemyLaunchSettings>()) : 0;
                     ShellHitResolution.Impact(em, closest.Entity, source, launch.ValueRO.LaunchSequence, damage, now, closest.Position);
                 }
-                else if (BarricadeHitResolution.Allows(wall.Sources, launch.ValueRO.Owner))
-                    BarricadeHitResolution.TryHit(em, closest.Entity, source, launch.ValueRO.LaunchSequence, now, closest.Position);
+                else
+                {
+                    bool counted = BarricadeHitResolution.Allows(wall.Sources, launch.ValueRO.Owner)
+                        && BarricadeHitResolution.TryHit(em, closest.Entity, source, launch.ValueRO.LaunchSequence, now,
+                            closest.Position, bodyImpact: em.HasComponent<EnemyImpactFeedback>(source));
+                    ImpactFeedbackRecording.RecordObjectContact(em, source, launch.ValueRO, closest.Position,
+                        closest.SurfaceNormal, incoming, now, confirmedHit: counted);
+                }
 
                 // An explosive body requests its ordinary explosion even if this launch already hit the wall.
                 if (em.HasComponent<ExplosiveDetonationRequest>(source)

@@ -20,6 +20,7 @@ namespace CrowdPunch.Systems.Presentation
         private NativeParallelHashMap<Entity, AABB> modelBounds;
         private NativeParallelHashMap<Entity, AABB> poseBounds;
         private NativeList<DeferredImpact> backgroundImpacts;
+        private NativeList<CombatFeedbackMessage> objectImpacts;
 
         private struct DeferredImpact
         {
@@ -32,6 +33,7 @@ namespace CrowdPunch.Systems.Presentation
             modelBounds = new NativeParallelHashMap<Entity, AABB>(256, Allocator.Persistent);
             poseBounds = new NativeParallelHashMap<Entity, AABB>(256, Allocator.Persistent);
             backgroundImpacts = new NativeList<DeferredImpact>(8, Allocator.Persistent);
+            objectImpacts = new NativeList<CombatFeedbackMessage>(8, Allocator.Persistent);
             visuals = state.GetEntityQuery(ComponentType.ReadOnly<EnemyVisualOwner>(),
                 ComponentType.ReadOnly<RenderBounds>(), ComponentType.ReadOnly<LocalToWorld>());
         }
@@ -40,6 +42,7 @@ namespace CrowdPunch.Systems.Presentation
             modelBounds.Dispose();
             poseBounds.Dispose();
             backgroundImpacts.Dispose();
+            objectImpacts.Dispose();
         }
         public void OnUpdate(ref SystemState state)
         {
@@ -53,6 +56,7 @@ namespace CrowdPunch.Systems.Presentation
             modelBounds.Clear();
             poseBounds.Clear();
             backgroundImpacts.Clear();
+            objectImpacts.Clear();
             if (!reset)
             {
                 int count = visuals.CalculateEntityCount();
@@ -101,6 +105,9 @@ namespace CrowdPunch.Systems.Presentation
                      SystemAPI.Query<RefRW<EnemyImpactFeedback>, RefRO<EnemyLaunchState>, RefRO<LocalTransform>, RefRO<PhysicsVelocity>>()
                          .WithEntityAccess())
             {
+                if (!reset && feedback.ValueRO.ObjectImpact.Pending != 0)
+                    CollectObjectImpact(ref feedback.ValueRW, settings, SystemAPI.Time.ElapsedTime);
+
                 bool pooled = SystemAPI.HasComponent<RespawnRequest>(entity)
                     && SystemAPI.IsComponentEnabled<RespawnRequest>(entity);
                 byte defeated = (byte)(launch.ValueRO.Phase == EnemyLaunchPhase.Defeated ? 1 : 0);
@@ -221,13 +228,38 @@ namespace CrowdPunch.Systems.Presentation
                         size, f.LaunchAge, launch.ValueRO.Owner);
                 }
             }
-            // Keep one shared budget and spend it on confirmed punches before incidental contacts.
+            // Confirmed punches emit first, then interactive contacts and other incidental effects.
+            if (!reset)
+            {
+                int remaining = math.min(objectImpacts.Length, settings.MaximumImpactsPerFrame - emitted);
+                for (int i = 0; i < remaining; i++) bridge.ReceiveImpact(objectImpacts[i]);
+                emitted += remaining;
+            }
             if (!reset && !trailsOnly)
             {
                 int remaining = math.min(backgroundImpacts.Length, settings.MaximumImpactsPerFrame - emitted);
                 for (int i = 0; i < remaining; i++) Publish(bridge, backgroundImpacts[i]);
             }
             bridge?.EndTrails();
+        }
+
+        private void CollectObjectImpact(ref EnemyImpactFeedback feedback, Configuration.CombatFeedbackSettings settings, double time)
+        {
+            var contact = feedback.ObjectImpact;
+            feedback.ObjectImpact = default;
+            if (contact.Confirmed == 0 && (contact.Speed < settings.MinimumCollisionSpeed
+                || contact.Impulse < settings.MinimumCollisionImpulse)) return;
+
+            feedback.NextContactTime = time + settings.ContactFeedbackInterval;
+            if (objectImpacts.Length >= settings.MaximumImpactsPerFrame) return;
+            float intensity = math.saturate(settings.SingleImpactIntensity * settings.Intensity(contact.Speed)
+                * settings.ChainMultiplier(contact.PlayerOwned != 0 ? contact.ChainDepth : 0));
+            objectImpacts.Add(new CombatFeedbackMessage
+            {
+                Kind = CombatImpactKind.InteractiveObject, Position = contact.Position, Direction = contact.Direction,
+                Intensity = contact.Confirmed != 0 ? math.max(.42f, intensity) : intensity,
+                ChainDepth = contact.ChainDepth, PlayerOwned = contact.PlayerOwned != 0
+            });
         }
 
         private static void Publish(PlayerEcsBridge bridge, DeferredImpact impact)

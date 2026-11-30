@@ -25,7 +25,9 @@ namespace CrowdPunch.Systems.Combat
                 {
                     var path = em.GetComponentData<AuthoritativeLaunchPath>(source);
                     if (em.HasComponent<FallingPillar>(path.Contact) && math.abs(path.ContactNormal.y) < .7f)
-                        TryTopple(em, path.Contact, launch.ValueRO, path.IncomingVelocity, SystemAPI.Time.ElapsedTime, source);
+                        if (TryTopple(em, path.Contact, launch.ValueRO, path.IncomingVelocity, SystemAPI.Time.ElapsedTime, source))
+                            ImpactFeedbackRecording.RecordObjectContact(em, source, launch.ValueRO, path.ContactPoint,
+                                path.ContactNormal, path.IncomingVelocity, SystemAPI.Time.ElapsedTime, confirmedHit: true);
                     continue;
                 }
                 if(!Eligible(launch.ValueRO) || math.lengthsq(velocity.ValueRO.Linear.xz)<.0001f) continue;
@@ -39,7 +41,9 @@ namespace CrowdPunch.Systems.Combat
                 foreach(var h in hits)
                     if(h.Fraction<=blocker && em.HasComponent<FallingPillar>(h.Entity)
                         && math.abs(h.SurfaceNormal.y)<.7f && math.dot(velocity.ValueRO.Linear,h.SurfaceNormal)<-.001f)
-                        TryTopple(em,h.Entity,launch.ValueRO,velocity.ValueRO.Linear,SystemAPI.Time.ElapsedTime,source);
+                        if (TryTopple(em,h.Entity,launch.ValueRO,velocity.ValueRO.Linear,SystemAPI.Time.ElapsedTime,source))
+                            ImpactFeedbackRecording.RecordObjectContact(em, source, launch.ValueRO, h.Position,
+                                h.SurfaceNormal, velocity.ValueRO.Linear, SystemAPI.Time.ElapsedTime, confirmedHit: true);
             }
             hits.Dispose();
         }

@@ -735,6 +735,129 @@ namespace CrowdPunch.Tests
             }
         }
 
+        [TestCase("Pillar")]
+        [TestCase("Cart")]
+        [TestCase("Gate")]
+        [TestCase("Covered target")]
+        [TestCase("Rotating shield")]
+        public void Vision005_LaunchedBodyContactPublishesOneInteractiveImpactAlongsideThePunch(string targetType)
+        {
+            using var world = new World("Interactive impact routing");
+            var em = world.EntityManager;
+            using var physics = new Unity.Physics.PhysicsWorld(0, 0, 0);
+            using var collider = Unity.Physics.BoxCollider.Create(new Unity.Physics.BoxGeometry
+            {
+                Size = new float3(2f), Orientation = quaternion.identity
+            });
+            em.SetComponentData(em.CreateEntity(typeof(Unity.Physics.PhysicsWorldSingleton)),
+                new Unity.Physics.PhysicsWorldSingleton { PhysicsWorld = physics });
+            var shape = new Unity.Physics.PhysicsCollider { Value = collider };
+            var target = em.CreateEntity(typeof(LocalTransform), typeof(Unity.Physics.PhysicsCollider));
+            em.SetComponentData(target, shape);
+            em.SetComponentData(target, LocalTransform.Identity);
+            var source = em.CreateEntity(typeof(Enemy), typeof(EnemyLaunchState), typeof(EnemyImpactFeedback),
+                typeof(AuthoritativeLaunchPath), typeof(Unity.Physics.PhysicsCollider), typeof(Unity.Physics.PhysicsVelocity),
+                typeof(LocalTransform));
+            em.SetComponentData(source, shape);
+            em.SetComponentData(source, LocalTransform.Identity);
+            var launch = new EnemyLaunchState
+            {
+                Phase = EnemyLaunchPhase.Launched, Owner = EnemyLaunchOwner.Player, LaunchSequence = 1, FeedbackChainDepth = 2
+            };
+            em.SetComponentData(source, launch);
+            float3 point = new float3(3f, 4f, 5f);
+            em.SetComponentData(source, new AuthoritativeLaunchPath
+            {
+                LaunchSequence = 1, Contact = target, ContactPoint = point, ContactNormal = -math.forward(),
+                IncomingVelocity = targetType == "Cart" ? new float3(18f, 0f, .1f) : math.forward() * 20f
+            });
+
+            var go = new GameObject("Interactive impact bridge");
+            var bridge = go.AddComponent<PlayerEcsBridge>();
+            var settings = ScriptableObject.CreateInstance<CombatFeedbackSettings>();
+            bridge.FeedbackSettings = settings;
+            PlayerBridgeRegistry.TryGetBridge(out var previous);
+            PlayerBridgeRegistry.Register(bridge);
+            var delivered = new System.Collections.Generic.List<CombatFeedbackMessage>();
+            bridge.ImpactReceived += delivered.Add;
+            try
+            {
+                var presentation = world.GetOrCreateSystem<CombatFeedbackBridgeSystem>();
+                presentation.Update(world.Unmanaged); // A preceding Play Mode session may have advanced the restart sequence.
+                var feedback = default(EnemyImpactFeedback);
+                ImpactFeedbackRecording.Record(ref feedback, CombatImpactKind.Punch, float3.zero, math.forward(), 20f, 20f, launch, 0);
+                em.SetComponentData(source, feedback);
+
+                if (targetType == "Pillar")
+                {
+                    var boss = em.CreateEntity(typeof(DinoBoss), typeof(LocalTransform));
+                    em.SetComponentData(boss, LocalTransform.Identity);
+                    em.AddComponentData(target, new FallingPillar { Boss = boss });
+                    em.AddComponentData(target, new PillarTuning());
+                    em.AddBuffer<PillarFallHit>(target);
+                    world.GetOrCreateSystem<PillarToppleSystem>().Update(world.Unmanaged);
+                    Assert.That(em.GetComponentData<FallingPillar>(target).Phase, Is.EqualTo(PillarPhase.Falling));
+                }
+                else
+                {
+                    var wall = target;
+                    if (targetType == "Rotating shield")
+                    {
+                        wall = em.CreateEntity(typeof(LocalTransform), typeof(Unity.Physics.PhysicsCollider));
+                        em.SetComponentData(wall, LocalTransform.Identity);
+                        em.SetComponentData(wall, shape);
+                        em.AddComponentData(target, new RotatingCover { Target = wall });
+                        em.AddBuffer<CoverReflection>(target);
+                    }
+                    em.AddComponentData(wall, new Barricade
+                    {
+                        HitsRemaining = 1, RequiredHits = 1, Sources = BarricadeLaunchSources.All,
+                        IntactCollider = collider, BrokenCollider = collider,
+                        Cover = targetType == "Covered target" ? em.CreateEntity(typeof(RotatingCover)) : Entity.Null
+                    });
+                    em.AddComponent<BarricadeFeedbackState>(wall);
+                    em.AddBuffer<BarricadeHitHistory>(wall);
+                    em.AddBuffer<BarricadeRebound>(wall);
+                    if (targetType == "Cart")
+                    {
+                        em.AddComponentData(target, new TrackObject
+                        {
+                            Direction = math.right(), Length = 8f, RequiredNetHits = 4, SlideDuration = .4f
+                        });
+                        em.AddComponent<TrackObjectState>(target);
+                        em.AddBuffer<TrackPushHistory>(target);
+                    }
+                    world.GetOrCreateSystem<BarricadeImpactSystem>().Update(world.Unmanaged);
+                    if (targetType == "Cart")
+                        Assert.That(em.GetComponentData<TrackObjectState>(target).TargetStep, Is.EqualTo(1));
+                    else if (targetType == "Rotating shield")
+                        Assert.That(em.GetBuffer<CoverReflection>(target).Length, Is.EqualTo(1));
+                    else
+                        Assert.That(em.GetComponentData<Barricade>(target).HitsRemaining, Is.Zero);
+                    world.GetOrCreateSystem<BarricadePresentationSystem>().Update(world.Unmanaged);
+                    Assert.That(delivered, Is.Empty, "A body hit does not emit a second dust accent.");
+                }
+
+                feedback = em.GetComponentData<EnemyImpactFeedback>(source);
+                ImpactFeedbackRecording.RecordWorldContact(ref feedback, point, -math.forward(), 28f, 28f, launch, 0);
+                em.SetComponentData(source, feedback);
+                presentation.Update(world.Unmanaged);
+                presentation.Update(world.Unmanaged);
+                Assert.That(delivered.Count, Is.EqualTo(2));
+                Assert.That(delivered[0].Kind, Is.EqualTo(CombatImpactKind.Punch));
+                Assert.That(delivered[1].Kind, Is.EqualTo(CombatImpactKind.InteractiveObject));
+                Assert.That(delivered[1].Position, Is.EqualTo((Vector3)point));
+                Assert.That(delivered[1].ChainDepth, Is.EqualTo(3));
+                Assert.That(delivered[1].Intensity, Is.GreaterThanOrEqualTo(.42f));
+            }
+            finally
+            {
+                PlayerBridgeRegistry.Register(previous);
+                Object.DestroyImmediate(go);
+                Object.DestroyImmediate(settings);
+            }
+        }
+
         [Test]
         public void Player004CameraSpringIsBoundedRestoresExactlyAndNeverRotatesAim()
         {

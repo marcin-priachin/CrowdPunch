@@ -6,10 +6,10 @@ namespace CrowdPunch.Components
     public enum CombatImpactKind : byte
     {
         Punch, EnemyCollision, Environment, PlayerDamage, DashStart, DashMove, DashEnd, Obstacle,
-        EnemyDefeat, Landing, DashReady, PillarBossHit, PillarDust
+        EnemyDefeat, Landing, DashReady, PillarBossHit, PillarDust, InteractiveObject
     }
 
-    // One bounded, strongest-pending mailbox per body, independent of gameplay requests.
+    // Bounded presentation contacts, independent of gameplay requests.
     public struct EnemyImpactFeedback : IComponentData
     {
         public float3 Position, Direction, IncomingVelocity;
@@ -18,6 +18,7 @@ namespace CrowdPunch.Components
         public int ChainDepth;
         public CombatImpactKind Kind;
         public byte Pending, PlayerOwned;
+        public InteractiveObjectImpact ObjectImpact;
         public float VisualRemaining, VisualDuration, FlashRemaining, FlashDuration, Intensity, Squash, Flash;
         public float3 VisualDirection;
         // Presentation observes launch identity independently of the throttled contact mailbox.
@@ -25,5 +26,14 @@ namespace CrowdPunch.Components
         public byte WasLaunched, WasDefeated;
         public float LaunchAge, LaunchSnapDuration, LaunchCompression, LaunchStretch;
         public float3 LaunchDirection, LaunchPivot;
+    }
+
+    // A close-range punch and the resulting object hit can happen in the same frame.
+    public struct InteractiveObjectImpact
+    {
+        public float3 Position, Direction;
+        public float Speed, Impulse;
+        public int ChainDepth;
+        public byte Pending, PlayerOwned, Confirmed;
     }
 }
