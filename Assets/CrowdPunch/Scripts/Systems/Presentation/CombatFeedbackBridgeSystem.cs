@@ -95,6 +95,7 @@ namespace CrowdPunch.Systems.Presentation
             int emitted = 0;
             int departures = 0;
             int trails = 0;
+            bool hasFloor = SystemAPI.TryGetSingleton<ArenaGroundPlane>(out var floor);
             bridge?.BeginTrails();
             foreach (var (feedback, launch, transform, velocity, entity) in
                      SystemAPI.Query<RefRW<EnemyImpactFeedback>, RefRO<EnemyLaunchState>, RefRO<LocalTransform>, RefRO<PhysicsVelocity>>()
@@ -102,10 +103,29 @@ namespace CrowdPunch.Systems.Presentation
             {
                 bool pooled = SystemAPI.HasComponent<RespawnRequest>(entity)
                     && SystemAPI.IsComponentEnabled<RespawnRequest>(entity);
+                byte defeated = (byte)(launch.ValueRO.Phase == EnemyLaunchPhase.Defeated ? 1 : 0);
+                // The defeat animation and RespawnRequest can start on the same simulation tick.
+                bool knockout = defeated != 0 && feedback.ValueRO.WasDefeated == 0
+                    && (!pooled || SystemAPI.GetComponent<RespawnRequest>(entity).IsPooled == 0);
+                bool landing = !pooled && feedback.ValueRO.WasLaunched != 0 && launch.ValueRO.Phase == EnemyLaunchPhase.Recovering;
+                if (!reset && !trailsOnly && (knockout || landing) && backgroundImpacts.Length < settings.MaximumImpactsPerFrame)
+                {
+                    float3 position = transform.ValueRO.Position;
+                    if (landing && hasFloor) position.y = floor.SurfaceHeight + .12f;
+                    backgroundImpacts.Add(new DeferredImpact
+                    {
+                        Message = new CombatFeedbackMessage
+                        {
+                            Kind = knockout ? CombatImpactKind.EnemyDefeat : CombatImpactKind.Landing,
+                            Position = position
+                        }
+                    });
+                }
                 if (reset || pooled)
                 {
-                    feedback.ValueRW = pooled ? default : new EnemyImpactFeedback
+                    feedback.ValueRW = pooled ? new EnemyImpactFeedback { WasDefeated = defeated } : new EnemyImpactFeedback
                     {
+                        WasDefeated = defeated,
                         ObservedLaunchSequence = launch.ValueRO.LaunchSequence,
                         WasLaunched = (byte)(launch.ValueRO.Phase == EnemyLaunchPhase.Launched ? 1 : 0),
                         LaunchAge = float.MaxValue
@@ -113,6 +133,7 @@ namespace CrowdPunch.Systems.Presentation
                     continue;
                 }
                 ref var f = ref feedback.ValueRW;
+                f.WasDefeated = defeated;
                 f.VisualRemaining = trailsOnly ? 0f : math.max(0f, f.VisualRemaining - dt);
                 f.FlashRemaining = trailsOnly ? 0f : math.max(0f, f.FlashRemaining - dt);
                 if (trailsOnly)

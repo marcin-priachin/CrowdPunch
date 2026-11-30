@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using CrowdPunch.Components;
+using CrowdPunch.Configuration;
+using MoreMountains.Feedbacks;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.UI;
@@ -24,6 +26,8 @@ namespace CrowdPunch.Mono.UI
 
         private readonly RectTransform root;
         private readonly Text total;
+        private readonly RectTransform underline;
+        private readonly MMSpringFloat scorePop = new() { Damping = .52f, Frequency = 5.5f };
         private readonly List<Vector3> pending = new(MaxFlights);
         private readonly List<Flight> flights = new(MaxFlights);
         private readonly Stack<Text> available = new(MaxFlights);
@@ -45,8 +49,8 @@ namespace CrowdPunch.Mono.UI
             PlaceAtTopRight(rect, -57, 310, 70);
             total.alignment = TextAnchor.MiddleRight;
             total.color = RingsideUi.Paper;
-            var line = RingsideUi.Image(root, "Score Underline", RingsideUi.Gold).rectTransform;
-            PlaceAtTopRight(line, -134, 95, 4);
+            underline = RingsideUi.Image(root, "Score Underline", RingsideUi.Gold).rectTransform;
+            PlaceAtTopRight(underline, -134, 95, 4);
             Reset();
         }
 
@@ -67,6 +71,9 @@ namespace CrowdPunch.Mono.UI
             countFrom = shownPoints = 0;
             countElapsed = CountTime;
             total.text = "0";
+            scorePop.MoveToInstant(0f);
+            total.color = RingsideUi.Paper;
+            underline.localScale = Vector3.one;
             total.rectTransform.localScale = Vector3.one;
             root.gameObject.SetActive(false);
         }
@@ -94,6 +101,12 @@ namespace CrowdPunch.Mono.UI
                 points += landed;
                 countFrom = shownPoints;
                 countElapsed = 0;
+                if (!PlayerPreferences.Enabled(PlayerPreference.ReducedEffects))
+                {
+                    float strength = Mathf.Min(.30f, .16f + .035f * landed / LevelClearScore.PointsPerDefeat);
+                    scorePop.MoveToInstant(strength);
+                    scorePop.MoveTo(0f);
+                }
             }
 
             countElapsed = Mathf.Min(CountTime, countElapsed + deltaTime);
@@ -105,7 +118,16 @@ namespace CrowdPunch.Mono.UI
                 displayedPoints = display;
                 total.text = $"{display:N0}";
             }
-            total.rectTransform.localScale = Vector3.one * (1f + .14f * settle * settle);
+            if (scorePop.CurrentValue != 0f || scorePop.Velocity != 0f)
+            {
+                scorePop.UpdateSpringValue(deltaTime);
+                if (Mathf.Abs(scorePop.CurrentValue) < .0001f && Mathf.Abs(scorePop.Velocity) < .001f)
+                    scorePop.MoveToInstant(0f);
+            }
+            float pop = scorePop.CurrentValue;
+            total.rectTransform.localScale = new Vector3(1f + pop * .55f, 1f + pop, 1f);
+            underline.localScale = new Vector3(1f + 2.5f * pop, 1f, 1f);
+            total.color = Color.Lerp(RingsideUi.Paper, RingsideUi.Gold, Mathf.Clamp01(pop * 3f));
         }
 
         private void BeginFlight(UnityEngine.Camera camera, Vector3 position)

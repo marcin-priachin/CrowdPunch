@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CrowdPunch.Configuration;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,6 +23,7 @@ namespace CrowdPunch.Mono.UI
             public RectTransform Fill;
             public Text StateLabel;
             public bool WasPublished;
+            public float HitTime, Health;
         }
 
         [SerializeField] private bool showHealthBars = true;
@@ -92,7 +94,8 @@ namespace CrowdPunch.Mono.UI
 
             if (!TryProject(worldPosition, out Vector2 localPosition)) return;
 
-            if (!activeViews.TryGetValue(displayId, out BarView view))
+            bool fresh = !activeViews.TryGetValue(displayId, out BarView view);
+            if (fresh)
             {
                 view = GetOrCreateView();
                 activeViews.Add(displayId, view);
@@ -100,7 +103,15 @@ namespace CrowdPunch.Mono.UI
 
             view.WasPublished = true;
             view.Root.anchoredPosition = localPosition;
-            view.Fill.anchorMax = new Vector2(Mathf.Clamp01(normalizedHealth), 1f);
+            float health = Mathf.Clamp01(normalizedHealth);
+            if (fresh) view.HitTime = float.NegativeInfinity;
+            if (displayHealth && health < (fresh ? 1f : view.Health))
+                view.HitTime = Time.unscaledTime;
+            view.Health = health;
+            view.Fill.anchorMax = new Vector2(health, 1f);
+            float recoil = PlayerPreferences.Enabled(PlayerPreference.ReducedEffects) ? 0f
+                : 1f - Mathf.Clamp01((Time.unscaledTime - view.HitTime) / .19f);
+            view.HealthBar.transform.localScale = new Vector3(1f, 1f + .65f * recoil * recoil, 1f);
             view.StateLabel.text = stateLabel;
             view.HealthBar.SetActive(displayHealth);
             view.StateLabel.gameObject.SetActive(displayState);

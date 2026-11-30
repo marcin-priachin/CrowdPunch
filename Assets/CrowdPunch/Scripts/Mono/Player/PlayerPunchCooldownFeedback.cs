@@ -268,7 +268,11 @@ namespace CrowdPunch.Mono.Player
             readyFlash.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = readyFlash.main;
             main.startColor = settings.ReadyFlashColor;
-            readyFlash.Emit(settings.ReadyFlashParticleCount);
+            int count = settings.ReadyFlashParticleCount;
+            if (PlayerPreferences.Enabled(PlayerPreference.ReducedEffects)
+                || PlayerPreferences.Enabled(PlayerPreference.ReducedFlashes))
+                count = Mathf.Min(count, 3);
+            readyFlash.Emit(count);
         }
 
         private void RestoreHandScale()

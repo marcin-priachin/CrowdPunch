@@ -54,7 +54,7 @@ namespace CrowdPunch.Tests
             animator.SetFloat("PunchTime", .37f);
             Tick();
             animator.Update(0f);
-            animator.Update(.05f);
+            FinishBlend("dashBlendInDuration");
             Assert.That(animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Dash"), Is.True);
             Assert.That(animator.GetFloat("DashX"), Is.EqualTo(direction.x).Within(.0001f));
             Assert.That(animator.GetFloat("DashZ"), Is.EqualTo(direction.z).Within(.0001f));
@@ -66,7 +66,7 @@ namespace CrowdPunch.Tests
             Set("dashActive", false);
             Tick();
             animator.Update(0f);
-            animator.Update(.08f);
+            FinishBlend("dashBlendOutDuration");
             Assert.That(animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Locomotion"), Is.True);
         }
 
@@ -105,8 +105,10 @@ namespace CrowdPunch.Tests
                 {
                     animator.Update(duration / 20f);
                     var state = animator.GetCurrentAnimatorStateInfo(0);
-                    if (step <= 10 && animator.IsInTransition(0))
+                    // A short dash can spend its whole duration blending from locomotion.
+                    if (animator.IsInTransition(0))
                         state = animator.GetNextAnimatorStateInfo(0);
+                    Assert.That(state.IsName("Base Layer.Dash"), Is.True);
                     Assert.That(state.normalizedTime, Is.EqualTo(step / 20f).Within(.025f),
                         "Playback must advance naturally once from start to end over the dash duration");
                     Assert.That(state.loop, Is.False);
@@ -117,6 +119,12 @@ namespace CrowdPunch.Tests
 
         private void Tick() => typeof(PlayerMovementAnimation)
             .GetMethod("Update", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(movement, null);
+
+        private void FinishBlend(string durationField)
+        {
+            using var serialized = new SerializedObject(movement);
+            animator.Update(serialized.FindProperty(durationField).floatValue + .01f);
+        }
 
         private void Set(string field, object value) => typeof(PlayerController)
             .GetField(field, BindingFlags.NonPublic | BindingFlags.Instance).SetValue(controller, value);

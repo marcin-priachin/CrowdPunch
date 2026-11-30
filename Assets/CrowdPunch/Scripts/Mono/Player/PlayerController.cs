@@ -23,6 +23,7 @@ namespace CrowdPunch.Mono.Player
         private float dashTimeRemaining;
         private bool dashActive;
         private float nextDashTime;
+        private bool dashRechargePending;
         private Vector3 knockbackVelocity;
         private Vector3 initialPosition;
         private Quaternion initialRotation;
@@ -31,6 +32,7 @@ namespace CrowdPunch.Mono.Player
 
         public event Action DashStarted;
         public event Action DashEnded;
+        internal event Action DashRecharged;
 
         public bool IsDashing => dashActive;
         public Vector3 DashDirection => dashDirection;
@@ -101,6 +103,7 @@ namespace CrowdPunch.Mono.Player
             moveAction?.Disable();
             dashAction?.Disable();
             EndDash();
+            dashRechargePending = false;
             if (ecsBridge != null) ecsBridge.CanApplyPunchApproach = false;
             LocomotionVelocity = Vector3.zero;
         }
@@ -136,12 +139,18 @@ namespace CrowdPunch.Mono.Player
                 cameraRight * moveInput.x + cameraForward * moveInput.y,
                 1f);
 
+            if (dashRechargePending && !IsDashing && Time.time >= nextDashTime)
+            {
+                dashRechargePending = false;
+                DashRecharged?.Invoke();
+            }
             if (dashAction != null && dashAction.WasPressedThisFrame() && Time.time >= nextDashTime)
             {
                 dashDirection = movement.sqrMagnitude > 0.001f ? movement.normalized : cameraForward;
                 dashTimeRemaining = settings.DashDuration;
                 dashActive = true;
                 nextDashTime = Time.time + dashTimeRemaining + settings.DashCooldown;
+                dashRechargePending = settings.DashCooldown > 0f;
                 DashStarted?.Invoke();
             }
 
@@ -239,6 +248,7 @@ namespace CrowdPunch.Mono.Player
             LocomotionVelocity = Vector3.zero;
             dashDirection = Vector3.zero;
             nextDashTime = 0f;
+            dashRechargePending = false;
             knockbackVelocity = Vector3.zero;
             transform.SetPositionAndRotation(initialPosition, initialRotation);
             ecsBridge.PublishPlayerSnapshot(transform.position, transform.forward, settings.PlayerRadius);

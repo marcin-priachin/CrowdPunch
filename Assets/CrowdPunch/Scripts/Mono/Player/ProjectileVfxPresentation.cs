@@ -242,7 +242,7 @@ namespace CrowdPunch.Mono.Player
             // Simulated launch age keeps an in-flight shot from pulsing again after pause or pool reuse.
             float accentDuration = sample.Redirected ? ReturnAccentSeconds : LaunchAccentSeconds;
             float accentProgress = Mathf.Clamp01(sample.LaunchAge / accentDuration);
-            float accent = spike && !reducedEffects && accentProgress < 1f
+            float accent = !reducedEffects && accentProgress < 1f
                 ? (1f - MMTween.EaseOutQuadratic(accentProgress)) * (sample.Redirected ? .44f : .24f)
                 : 0f;
             Quaternion rotation = Quaternion.LookRotation(
@@ -261,9 +261,10 @@ namespace CrowdPunch.Mono.Player
             if (sample.Kind == ProjectileVisualKind.RangedCharge)
             {
                 float progress = Mathf.SmoothStep(0, 1, sample.ChargeProgress);
-                // Ease the growing orb and tighten its pulse as release approaches.
-                diameter *= Mathf.Lerp(.25f, 1.15f, progress)
-                    * (1 + .07f * progress * Mathf.Sin(sample.ChargeProgress * Mathf.PI * 12));
+                // Gather, draw in for the last beat, then snap to full size at release.
+                float gather = Mathf.Lerp(.25f, 1.15f, progress);
+                float anticipation = Mathf.Sin(Mathf.InverseLerp(.65f, 1f, progress) * Mathf.PI);
+                diameter *= gather * (reducedEffects ? 1f : 1f - .28f * anticipation);
             }
             if (spike)
             {
@@ -282,7 +283,10 @@ namespace CrowdPunch.Mono.Player
             if (slot.Flight != null)
             {
                 slot.Flight.transform.SetPositionAndRotation(sample.Position, rotation);
-                slot.Flight.transform.localScale = Vector3.one * diameter;
+                bool comet = sample.Kind is ProjectileVisualKind.Ranged or ProjectileVisualKind.Boss;
+                slot.Flight.transform.localScale = comet
+                    ? new Vector3(1f - accent * .25f, 1f - accent * .25f, 1f + accent) * diameter
+                    : Vector3.one * diameter;
                 if (newLaunch)
                 {
                     slot.Flight.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -303,7 +307,7 @@ namespace CrowdPunch.Mono.Player
                 {
                     color.a = sample.Kind == ProjectileVisualKind.Boss ? .52f : .43f;
                     float haloRadius = slot.Core != null ? sample.Radius * 1.18f : diameter * (spike ? 1.26f : 1.12f);
-                    projectileHalos?.Add(sample.Position, haloRadius, color);
+                    projectileHalos?.Add(sample.Position, haloRadius * (1f + .4f * accent), color);
                 }
             }
             if (fresh && sample.Kind == ProjectileVisualKind.Snake)

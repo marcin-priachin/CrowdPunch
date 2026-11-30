@@ -13,6 +13,8 @@ namespace CrowdPunch.Mono.UI
         [SerializeField] private Image fillImage;
 
         private bool isSubscribed;
+        private RectTransform lostHealth;
+        private float previousFill = -1f, chipStart, chipAge;
 
         public void Bind(PlayerHealth health)
         {
@@ -22,7 +24,12 @@ namespace CrowdPunch.Mono.UI
         public void Bind(PlayerHealth health, Image fill)
         {
             Unsubscribe();
-
+            if (fillImage != fill && lostHealth != null)
+            {
+                Destroy(lostHealth.gameObject);
+                lostHealth = null;
+            }
+            ResetChip();
             playerHealth = health;
             fillImage = fill;
 
@@ -58,11 +65,18 @@ namespace CrowdPunch.Mono.UI
         private void LateUpdate()
         {
             Refresh();
+            if (lostHealth == null || !lostHealth.gameObject.activeSelf) return;
+            chipAge += Time.unscaledDeltaTime;
+            float t = Mathf.InverseLerp(.09f, .34f, chipAge);
+            lostHealth.anchorMin = new Vector2(previousFill, 0f);
+            lostHealth.anchorMax = new Vector2(Mathf.Lerp(chipStart, previousFill, Mathf.SmoothStep(0f, 1f, t)), 1f);
+            if (t >= 1f) lostHealth.gameObject.SetActive(false);
         }
 
         private void OnDisable()
         {
             Unsubscribe();
+            ResetChip();
         }
 
         private void Subscribe()
@@ -111,7 +125,30 @@ namespace CrowdPunch.Mono.UI
                 return;
             }
 
-            fillImage.fillAmount = max <= 0f ? 0f : Mathf.Clamp01(current / max);
+            float fraction = max <= 0f ? 0f : Mathf.Clamp01(current / max);
+            if (fraction < previousFill)
+            {
+                // The green edge moves immediately. Only the strip that was just lost lingers.
+                chipStart = previousFill;
+                if (lostHealth == null)
+                    lostHealth = RingsideUi.Image(fillImage.transform, "Recent damage", RingsideUi.Red).rectTransform;
+                else if (lostHealth.gameObject.activeSelf)
+                    chipStart = Mathf.Max(chipStart, lostHealth.anchorMax.x);
+                lostHealth.anchorMin = new Vector2(fraction, 0f);
+                lostHealth.anchorMax = new Vector2(chipStart, 1f);
+                lostHealth.offsetMin = lostHealth.offsetMax = Vector2.zero;
+                lostHealth.gameObject.SetActive(true);
+                chipAge = 0f;
+            }
+            else if (fraction > previousFill) ResetChip();
+            previousFill = fillImage.fillAmount = fraction;
+        }
+
+        private void ResetChip()
+        {
+            if (lostHealth != null) lostHealth.gameObject.SetActive(false);
+            previousFill = -1f;
+            chipAge = 0f;
         }
     }
 }

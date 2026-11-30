@@ -230,7 +230,7 @@ namespace CrowdPunch.Mono.UI
                     }, danger: true);
                     break;
                 case Page.LevelClear:
-                    ringside.Heading("LEVEL CLEAR!", LevelTag());
+                    ringside.Heading("LEVEL CLEAR!", LevelTag(), result: true);
                     ShowClearScore(92);
                     Button("Next Level", () =>
                     {
@@ -246,7 +246,7 @@ namespace CrowdPunch.Mono.UI
                     bool campaignComplete = sequence.Screen == CampaignScreen.CampaignComplete;
                     int chapter = sequence.Campaign.ChapterFor(sequence.CurrentLevelIndex);
                     ringside.Heading(campaignComplete ? "CAMPAIGN COMPLETE" : $"CHAPTER {chapter + 1:00} COMPLETE",
-                        $"LEVEL {sequence.CurrentLevelIndex + 1:00}");
+                        $"LEVEL {sequence.CurrentLevelIndex + 1:00}", result: true);
                     ShowClearScore(65);
                     bool nextAvailable = sequence.CanSelect(sequence.CurrentLevelIndex + 1);
                     if (!campaignComplete)
@@ -260,7 +260,7 @@ namespace CrowdPunch.Mono.UI
                     Button("Main Menu", ReturnToMain);
                     break;
                 case Page.Failure:
-                    ringside.Heading("LEVEL FAILED", LevelTag());
+                    ringside.Heading("LEVEL FAILED", LevelTag(), result: true);
                     Description("Completed levels and chapter unlocks are saved.", 52);
                     Button("Retry Level", sequence.RestartCurrentLevel, primary: true);
                     Button("Level Select", () => OpenBrowser(Page.Failure));

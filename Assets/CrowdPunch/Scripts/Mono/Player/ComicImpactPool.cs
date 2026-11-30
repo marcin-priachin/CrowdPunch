@@ -17,6 +17,7 @@ namespace CrowdPunch.Mono.Player
             public float Age, Intensity, ChainAccent;
             public float BlastRadius;
             public readonly float Lifetime => IsBlast ? BlastFlashDuration
+                : Kind == CombatImpactKind.EnemyDefeat ? .37f
                 : Kind == CombatImpactKind.Obstacle ? .30f
                 : Kind == CombatImpactKind.EnemyCollision ? .31f + .075f * ChainAccent : Duration;
         }
@@ -88,8 +89,10 @@ namespace CrowdPunch.Mono.Player
         {
             if (settings.ComicImpactScale <= 0f ||
                 kind is not (CombatImpactKind.Punch or CombatImpactKind.EnemyCollision
-                    or CombatImpactKind.PlayerDamage or CombatImpactKind.Environment or CombatImpactKind.Obstacle)) return;
-            if (kind == CombatImpactKind.Environment && PlayerPreferences.Enabled(PlayerPreference.ReducedEffects)) return;
+                    or CombatImpactKind.PlayerDamage or CombatImpactKind.Environment or CombatImpactKind.Obstacle
+                    or CombatImpactKind.EnemyDefeat or CombatImpactKind.Landing or CombatImpactKind.DashReady)) return;
+            if ((kind is CombatImpactKind.Environment or CombatImpactKind.Landing)
+                && PlayerPreferences.Enabled(PlayerPreference.ReducedEffects)) return;
             Queue(new Impact
             {
                 Active = true, Kind = kind, Position = position, Direction = direction,
@@ -148,6 +151,14 @@ namespace CrowdPunch.Mono.Player
                 }
                 else if (impact.Kind == CombatImpactKind.Obstacle)
                     DrawObstacle(impact, camera, reducedEffects);
+                else if (impact.Kind == CombatImpactKind.EnemyDefeat)
+                    DrawDefeat(impact, camera, reducedEffects);
+                else if (impact.Kind == CombatImpactKind.DashReady)
+                    DrawDashReady(impact, camera, reducedEffects);
+                else if (impact.Kind == CombatImpactKind.Landing)
+                {
+                    if (!reducedEffects) DrawLanding(impact, camera);
+                }
                 else if (!reducedEffects || impact.Kind != CombatImpactKind.Environment)
                     Draw(impact, camera, reducedEffects);
                 if (impact.BrightFlash && !settings.UseReducedFlashes)
@@ -196,7 +207,7 @@ namespace CrowdPunch.Mono.Player
                 Ring(ringRadius, ringWidth, WithAlpha(accent, fade));
             }
             else if (!reducedEffects && collisionRing)
-                Ring(ringRadius, ringWidth * (1.85f + .8f * impact.ChainAccent), WithAlpha(accent, fade * .95f));
+                Ring(ringRadius, ringWidth * (2.2f + impact.ChainAccent), WithAlpha(accent, fade * .95f), broken: true);
 
             if (!reducedEffects && impact.Kind == CombatImpactKind.Punch)
                 PunchStrokes(radius, travel, fade, accent);
@@ -225,16 +236,66 @@ namespace CrowdPunch.Mono.Player
         {
             for (int lane = -1; lane <= 1; lane++)
             {
-                float length = radius * (lane == 0 ? .85f : .57f) * Mathf.Lerp(1f, .35f, travel);
-                float x = radius * Mathf.Lerp(.45f, 1.35f, travel);
+                float length = radius * (lane == 0 ? 1.15f : .68f) * Mathf.Lerp(1f, .25f, travel);
+                float x = radius * Mathf.Lerp(.45f, 1.68f, travel);
                 float y = lane * radius * Mathf.Lerp(.22f, .46f, travel);
                 var start = new Vector2(x, y);
                 var end = new Vector2(x + length, y + lane * length * .22f);
-                var edge = new Vector2(0f, radius * .065f * fade);
+                var edge = new Vector2(0f, radius * .10f * fade);
                 Triangle(start - edge, start + edge, end, WithAlpha(Ink, fade));
                 edge *= .48f;
                 end = Vector2.Lerp(start, end, .82f);
                 Triangle(start - edge, start + edge, end, WithAlpha(accent, fade));
+            }
+        }
+
+        private void DrawDashReady(Impact impact, UnityEngine.Camera camera, bool reducedEffects)
+        {
+            float t = impact.Age / impact.Lifetime;
+            float fade = 1f - t;
+            SetBillboard(impact.Position, Vector3.zero, camera.transform, .12f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var point = new Vector2(side * (.46f + .33f * MMTween.EaseOutCubic(t)), .22f * t) * settings.ComicImpactScale;
+                float radius = (reducedEffects ? .16f : .25f) * fade * settings.ComicImpactScale;
+                Burst(point, radius, WithAlpha(Ink, fade), StarOutline, .2f * side);
+                Burst(point, radius * .7f, WithAlpha(CollisionAccent, fade), StarOutline, .2f * side);
+            }
+        }
+
+        private void DrawLanding(Impact impact, UnityEngine.Camera camera)
+        {
+            float t = impact.Age / impact.Lifetime;
+            float spread = MMTween.EaseOutCubic(t);
+            float fade = 1f - t;
+            SetBillboard(impact.Position, Vector3.zero, camera.transform, .08f);
+            up *= .48f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var point = new Vector2(side * (.33f + .65f * spread), .18f + .24f * spread) * settings.ComicImpactScale;
+                float radius = .28f * settings.ComicImpactScale * fade;
+                Burst(point, radius, WithAlpha(Ink, fade * .8f), SmokeOutline, .2f * side);
+                Burst(point, radius * .78f, WithAlpha(ObstacleGold, fade * .8f), SmokeOutline, .2f * side);
+            }
+        }
+
+        private void DrawDefeat(Impact impact, UnityEngine.Camera camera, bool reducedEffects)
+        {
+            float t = impact.Age / impact.Lifetime;
+            float spread = MMTween.EaseOutCubic(t);
+            float fade = 1f - Smooth(Mathf.InverseLerp(.45f, 1f, t));
+            float scale = settings.ComicImpactScale;
+            SetBillboard(impact.Position, Vector3.zero, camera.transform, .12f);
+            // An open crown of rising stars leaves the falling body visible in the middle.
+            for (int lane = -1; lane <= 1; lane++)
+            {
+                if (reducedEffects && lane == 0) continue;
+                var offset = new Vector2(lane * (.32f + spread * .93f),
+                    .28f + spread * (lane == 0 ? 1.28f : .81f) - .38f * t * t) * scale;
+                float size = (lane == 0 ? .29f : .21f) * scale * fade;
+                float angle = lane * (.24f + .7f * t);
+                Burst(offset, size, WithAlpha(Ink, fade), StarOutline, angle);
+                Burst(offset, size * .72f, WithAlpha(ObstacleGold, fade), StarOutline, angle);
             }
         }
 
@@ -405,11 +466,12 @@ namespace CrowdPunch.Mono.Player
             return points;
         }
 
-        private void Ring(float radius, float width, Color color)
+        private void Ring(float radius, float width, Color color, bool broken = false)
         {
             const int segments = 24;
             for (int i = 0; i < segments; i++)
             {
+                if (broken && i % 8 >= 6) continue;
                 Vector2 v = RingOutline[i], w = RingOutline[(i + 1) % segments];
                 Triangle(v * (radius - width), v * radius, w * radius, color);
                 Triangle(v * (radius - width), w * radius, w * (radius - width), color);

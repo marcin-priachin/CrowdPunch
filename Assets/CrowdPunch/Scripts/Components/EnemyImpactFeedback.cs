@@ -3,7 +3,7 @@ using Unity.Mathematics;
 
 namespace CrowdPunch.Components
 {
-    public enum CombatImpactKind : byte { Punch, EnemyCollision, Environment, PlayerDamage, DashStart, DashMove, DashEnd, Obstacle }
+    public enum CombatImpactKind : byte { Punch, EnemyCollision, Environment, PlayerDamage, DashStart, DashMove, DashEnd, Obstacle, EnemyDefeat, Landing, DashReady }
 
     // One bounded, strongest-pending mailbox per body, independent of gameplay requests.
     public struct EnemyImpactFeedback : IComponentData
@@ -18,7 +18,7 @@ namespace CrowdPunch.Components
         public float3 VisualDirection;
         // Presentation observes launch identity independently of the throttled contact mailbox.
         public uint ObservedLaunchSequence;
-        public byte WasLaunched;
+        public byte WasLaunched, WasDefeated;
         public float LaunchAge, LaunchSnapDuration, LaunchCompression, LaunchStretch;
         public float3 LaunchDirection, LaunchPivot;
     }

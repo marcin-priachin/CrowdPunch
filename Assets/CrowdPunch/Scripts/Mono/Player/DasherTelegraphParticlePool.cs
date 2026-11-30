@@ -18,6 +18,7 @@ namespace CrowdPunch.Mono.Player
             public ParticleSystem[] Layers;
             public float[] Rates;
             public ParticleSystem Accent;
+            public float AccentSpeed;
             public ParticleSystem.MinMaxGradient AccentColor;
             public bool Seen;
         }
@@ -40,6 +41,7 @@ namespace CrowdPunch.Mono.Player
                 // The authored child is the speed-streak layer. The fallback has only one layer.
                 var accent = entries[index].Layers.Length > 1 ? entries[index].Layers[1] : effect;
                 entries[index].Accent = accent;
+                entries[index].AccentSpeed = accent.main.startSpeedMultiplier;
                 entries[index].AccentColor = accent.main.startColor;
                 for (int layer = 0; layer < entries[index].Layers.Length; layer++)
                     entries[index].Rates[layer] = entries[index].Layers[layer].emission.rateOverTimeMultiplier;
@@ -65,6 +67,10 @@ namespace CrowdPunch.Mono.Player
                 Quaternion.LookRotation(forward, Vector3.up));
             entry.Effect.transform.localScale = Vector3.one;
             var accent = entry.Accent.main;
+            float charge = Mathf.Clamp01(progress);
+            float release = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.60f, 1f, charge));
+            if (PlayerPreferences.Enabled(PlayerPreference.ReducedEffects)) release = 0f;
+            accent.startSpeedMultiplier = entry.AccentSpeed * (1f + .55f * release);
             accent.startColor = playerOwned
                 ? new ParticleSystem.MinMaxGradient(CombatOwnershipTint.Blend(entry.AccentColor.color,
                     CombatOwnershipTint.Accent(EnemyLaunchOwner.Player, vfxLibrary), 1f))
@@ -72,7 +78,7 @@ namespace CrowdPunch.Mono.Player
             for (int layer = 0; layer < entry.Layers.Length; layer++)
             {
                 var emission = entry.Layers[layer].emission;
-                emission.rateOverTimeMultiplier = entry.Rates[layer] * Mathf.Lerp(.45f, 1f, Mathf.Clamp01(progress));
+                emission.rateOverTimeMultiplier = entry.Rates[layer] * (Mathf.Lerp(.45f, 1f, charge) + .2f * release);
             }
             if (!entry.Effect.isPlaying) entry.Effect.Play(true);
         }

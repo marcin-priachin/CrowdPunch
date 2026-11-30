@@ -88,7 +88,12 @@ namespace CrowdPunch.Mono.Player
             bridge.DasherTelegraphReceived += dasherTelegraphs.Show;
             bridge.DasherTelegraphsEnded += dasherTelegraphs.End;
             if (health != null) health.DamageAccepted += OnDamage;
-            if (controller != null) { controller.DashStarted += OnDashStart; controller.DashEnded += OnDashEnd; }
+            if (controller != null)
+            {
+                controller.DashStarted += OnDashStart;
+                controller.DashEnded += OnDashEnd;
+                controller.DashRecharged += OnDashRecharged;
+            }
             if (punch != null) punch.PunchStateReset += ResetFeedback;
             observedPunch = bridge.PunchSequence;
             bound = true;
@@ -145,6 +150,12 @@ namespace CrowdPunch.Mono.Player
         private void OnImpact(CombatFeedbackMessage message)
         {
             if (!isActiveAndEnabled || FeedbackTimeController.IsSuspended || !bridge.gameObject.activeInHierarchy) return;
+            if (message.Kind is CombatImpactKind.EnemyDefeat or CombatImpactKind.Landing)
+            {
+                Vector3 origin = message.Kind == CombatImpactKind.EnemyDefeat ? message.Position + Vector3.up * .55f : message.Position;
+                comicImpacts.Show(message.Kind, origin, Vector3.zero, 1f);
+                return;
+            }
             // Volume punches report the enemy's ground-plane origin, not a surface manifold.
             bool directPunch = message.Kind == CombatImpactKind.Punch;
             Vector3 accentPosition = message.Position + (directPunch ? Vector3.up * .65f : Vector3.zero);
@@ -205,6 +216,11 @@ namespace CrowdPunch.Mono.Player
                 cameraFeedback.DashTug(-dashDirection);
             }
             particles.Show(CombatImpactKind.DashStart, bridge.transform.position, -dashDirection, DashTakeoffIntensity);
+        }
+        private void OnDashRecharged()
+        {
+            if (isActiveAndEnabled && !FeedbackTimeController.IsSuspended)
+                comicImpacts?.Show(CombatImpactKind.DashReady, bridge.transform.position + Vector3.up * .18f, Vector3.zero, 1f);
         }
         private void OnDashEnd()
         {
@@ -327,7 +343,12 @@ namespace CrowdPunch.Mono.Player
                 bridge.FeedbackSettings = null;
             }
             if (health != null) health.DamageAccepted -= OnDamage;
-            if (controller != null) { controller.DashStarted -= OnDashStart; controller.DashEnded -= OnDashEnd; }
+            if (controller != null)
+            {
+                controller.DashStarted -= OnDashStart;
+                controller.DashEnded -= OnDashEnd;
+                controller.DashRecharged -= OnDashRecharged;
+            }
             if (punch != null) punch.PunchStateReset -= ResetFeedback;
             if (particleMaterial != null) Destroy(particleMaterial);
             if (flashMaterial != null) Destroy(flashMaterial);

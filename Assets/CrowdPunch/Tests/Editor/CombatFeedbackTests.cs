@@ -646,6 +646,53 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Info004_LandingAndDefeatPlayOnceIncludingWhileAwaitingPool()
+        {
+            using var world = new World("Landing and defeat cues");
+            var em = world.EntityManager;
+            var enemy = em.CreateEntity(typeof(EnemyImpactFeedback), typeof(EnemyLaunchState),
+                typeof(LocalTransform), typeof(Unity.Physics.PhysicsVelocity), typeof(RespawnRequest));
+            em.SetComponentEnabled<RespawnRequest>(enemy, false);
+            em.SetComponentData(enemy, LocalTransform.Identity);
+            var settings = ScriptableObject.CreateInstance<CombatFeedbackSettings>();
+            var go = new GameObject("Phase feedback bridge");
+            var bridge = go.AddComponent<PlayerEcsBridge>();
+            bridge.FeedbackSettings = settings;
+            PlayerBridgeRegistry.TryGetBridge(out var previous);
+            PlayerBridgeRegistry.Register(bridge);
+            var delivered = new System.Collections.Generic.List<CombatImpactKind>();
+            bridge.ImpactReceived += impact => delivered.Add(impact.Kind);
+            try
+            {
+                var system = world.GetOrCreateSystem<CombatFeedbackBridgeSystem>();
+                void Present(EnemyLaunchPhase phase)
+                {
+                    em.SetComponentData(enemy, new EnemyLaunchState { Phase = phase });
+                    system.Update(world.Unmanaged);
+                }
+                Present(EnemyLaunchPhase.Active);
+                Present(EnemyLaunchPhase.Launched);
+                Present(EnemyLaunchPhase.Recovering);
+                Present(EnemyLaunchPhase.Recovering);
+                em.SetComponentEnabled<RespawnRequest>(enemy, true);
+                Present(EnemyLaunchPhase.Defeated);
+                Present(EnemyLaunchPhase.Defeated);
+                em.SetComponentEnabled<RespawnRequest>(enemy, false);
+                Present(EnemyLaunchPhase.Active);
+                Present(EnemyLaunchPhase.Defeated);
+                Assert.That(delivered, Is.EqualTo(new[] { CombatImpactKind.Landing, CombatImpactKind.EnemyDefeat,
+                    CombatImpactKind.EnemyDefeat }));
+            }
+            finally
+            {
+                PlayerBridgeRegistry.Unregister(bridge);
+                if (previous != null) PlayerBridgeRegistry.Register(previous);
+                Object.DestroyImmediate(go);
+                Object.DestroyImmediate(settings);
+            }
+        }
+
+        [Test]
         public void Vision006ConfirmedPunchTakesPriorityWithinTheSharedImpactBudget()
         {
             using var world = new World("Punch feedback priority");

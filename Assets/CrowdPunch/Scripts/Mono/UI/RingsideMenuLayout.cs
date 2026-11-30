@@ -1,3 +1,6 @@
+using CrowdPunch.Configuration;
+using MoreMountains.Feedbacks;
+using MoreMountains.Tools;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -60,7 +63,7 @@ namespace CrowdPunch.Mono.UI
             frame.localScale = Vector3.one * Mathf.Min(size.x / ReferenceWidth, size.y / ReferenceHeight);
         }
 
-        internal void Heading(string title, string kicker = null)
+        internal void Heading(string title, string kicker = null, bool result = false)
         {
             if (!string.IsNullOrEmpty(kicker))
                 RingsideUi.Label(Content, kicker, 24, 34, RingsideUi.Muted);
@@ -72,6 +75,29 @@ namespace CrowdPunch.Mono.UI
             label.verticalOverflow = VerticalWrapMode.Truncate;
             CelComicUi.AddInkShadow(label, 4);
             RingsideUi.Rule(Content, RingsideUi.Red, levelClear ? 6 : 4);
+            if (result && Application.isPlaying && !PlayerPreferences.Enabled(PlayerPreference.ReducedEffects))
+                StampResult(label);
+        }
+
+        private static void StampResult(Text label)
+        {
+            var player = label.gameObject.AddComponent<MMF_Player>();
+            player.InitializationMode = MMFeedbacks.InitializationModes.Script;
+            player.PlayerTimescaleMode = TimescaleModes.Unscaled;
+            var stamp = (MMF_Scale)player.AddFeedback(typeof(MMF_Scale));
+            stamp.Label = "Result stamp";
+            stamp.AnimateScaleTarget = label.transform;
+            stamp.Timing.TimescaleMode = TimescaleModes.Unscaled;
+            stamp.AnimateScaleDuration = .28f;
+            stamp.RemapCurveZero = 0f;
+            stamp.RemapCurveOne = 1f;
+            stamp.AnimateZ = false;
+            stamp.AnimateScaleTweenX = new MMTweenType(new AnimationCurve(
+                new Keyframe(0f, .91f), new Keyframe(.29f, 1.045f), new Keyframe(1f, 1f)));
+            stamp.AnimateScaleTweenY = new MMTweenType(new AnimationCurve(
+                new Keyframe(0f, 1.24f), new Keyframe(.29f, .89f), new Keyframe(.65f, 1.035f), new Keyframe(1f, 1f)));
+            player.Initialization();
+            player.PlayFeedbacks();
         }
 
         private static RectTransform Stack(Transform parent, string name, float width, bool top, float y, bool boxed = false)
