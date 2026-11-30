@@ -22,7 +22,7 @@ MonoBehaviour:
   - Control the Ground
   - Crowd Mastery
   - Bring Down the Sky
-  chapterStarts: 000000000a000000140000001e00000028000000320000003c0000004600000050000000
+  chapterStarts: 000000000a000000140000001e00000028000000320000003c0000004600000050000000i
   levels:
   - id: cp-001
     title: First Line
@@ -61,8 +61,8 @@ MonoBehaviour:
     objective: Clear the waves
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_09.unity
   - id: cp-010
-    title: The Gatekeeper
-    objective: Defeat the boss
+    title: Falling Giants
+    objective: Topple pillars onto the boss
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_10.unity
   - id: cp-011
     title: First Fuse
@@ -101,7 +101,7 @@ MonoBehaviour:
     objective: Knock the cargo into place
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_19.unity
   - id: cp-020
-    title: Chicken Run
+    title: Rolling Blob
     objective: Defeat the boss
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_20.unity
   - id: cp-021
@@ -141,7 +141,7 @@ MonoBehaviour:
     objective: Destroy the target behind rotating cover
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_29.unity
   - id: cp-030
-    title: Rolling Blob
+    title: Chicken Run
     objective: Defeat the boss
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_30.unity
   - id: cp-031
@@ -181,8 +181,8 @@ MonoBehaviour:
     objective: Knock the cargo into place
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_39.unity
   - id: cp-040
-    title: Falling Giants
-    objective: Topple pillars onto the boss
+    title: The Gatekeeper
+    objective: Defeat the boss
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_40.unity
   - id: cp-041
     title: Back to Bodies
@@ -221,8 +221,8 @@ MonoBehaviour:
     objective: Clear the waves
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_49.unity
   - id: cp-050
-    title: Gatekeeper Returns
-    objective: Defeat the boss
+    title: Giants Fall Again
+    objective: Topple pillars onto the boss
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_50.unity
   - id: cp-051
     title: Fresh Fuse
@@ -261,7 +261,7 @@ MonoBehaviour:
     objective: Clear the waves
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_59.unity
   - id: cp-060
-    title: Chicken Crossfire
+    title: Rolling Pressure
     objective: Defeat the boss
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_60.unity
   - id: cp-061
@@ -301,7 +301,7 @@ MonoBehaviour:
     objective: Knock the cargo into place
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_69.unity
   - id: cp-070
-    title: Rolling Pressure
+    title: Chicken Crossfire
     objective: Defeat the boss
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_70.unity
   - id: cp-071
@@ -341,8 +341,8 @@ MonoBehaviour:
     objective: Clear the waves
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_79.unity
   - id: cp-080
-    title: Giants Fall Again
-    objective: Topple pillars onto the boss
+    title: Gatekeeper Returns
+    objective: Defeat the boss
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_80.unity
   - id: cp-081
     title: Bring Down the Sky

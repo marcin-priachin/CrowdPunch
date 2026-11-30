@@ -121,7 +121,7 @@ The player approaches or is pressured by a crowd, chooses position and launch di
 
 Status: Must
 
-The campaign contains 81 levels: the existing eight chapters of ten plus a one-level ninth chapter containing the final encounter (FINALE-001..007). Every tenth level in Chapters 1-8 is a boss. Introduce Gatekeeper, Chicken, Rolling Blob and Dino in Chapters 1-4 and revisit them in that order in Chapters 5-8. Introduce the original eight enemy archetypes, objectives and static hazards by level 40; later enemies follow LOOP-009 and the three-shooter integration follows LOOP-011. Each level has one main objective. Use distinct authored enclosed layouts; retain each boss's existing arena geometry for introduction and rematch. Compact layouts are the default, with protected-point lanes, TRACK-006's progressive routes, BARRICADE-007's room chains and LOOP-008's large crowd arenas as exceptions. The accepted encounter table is [Campaign80Proposal.md](Campaign80Proposal.md); implementation proceeds in chapter batches.
+The campaign contains 81 levels: the existing eight chapters of ten plus a one-level ninth chapter containing the final encounter (FINALE-001..007). Every tenth level in Chapters 1-8 is a boss. Introduce Dino, Rolling Blob, Chicken and the Gatekeeper in Chapters 1-4 and revisit them in that order in Chapters 5-8. Introduce the original eight enemy archetypes, objectives and static hazards by level 40; later enemies follow LOOP-009 and the three-shooter integration follows LOOP-011. Each level has one main objective. Use distinct authored enclosed layouts; retain each boss's arena footprint and gameplay geometry for introduction and rematch, with surfaces, scenery and lighting dressed for the destination chapter. Compact layouts are the default, with protected-point lanes, TRACK-006's progressive routes, BARRICADE-007's room chains and LOOP-008's large crowd arenas as exceptions. The accepted encounter table is [Campaign80Proposal.md](Campaign80Proposal.md); implementation proceeds in chapter batches.
 
 Existing numbered gauntlet placements and single-introduction restrictions elsewhere in this document describe the preserved legacy encounters. They do not constrain campaign placement or repetition. Mechanic eligibility, damage, ownership, ammunition and lifecycle rules remain mandatory. Preserve all 27 legacy encounters outside campaign progression and player builds; retain them in the existing Level Play Editor window without modifying campaign saves. Campaign wave and objective/boss tuning must not overwrite legacy assets or shared ordinary-enemy profiles.
 
@@ -281,7 +281,7 @@ uses 48/56/72/88 allocations with 132 Baselines out of 264 enemies. Phases 1
 and 3 advance on time, phase 2 has an Elite clear checkpoint, and the final
 phase uses cumulative clearance with the Wizard safeguard. Levels 36/38 have
 two/four periodic patches away from rocks and spawn banks. Level 39 remains
-the quieter track encounter before Dino.
+the quieter track encounter before the Gatekeeper.
 
 Chapters 1–4 are implemented. Chapters 5–9 follow in their respective batches.
 Hardware and performance acceptance remains OQ-001.
@@ -1584,7 +1584,7 @@ Status: Must
 
 The boss consists of a head weak spot and two detached hands. Only player-owned launched enemy bodies, including propagated player launch chains, can damage the head. Direct punches, ordinary contact, ranged projectiles and explosion splash cannot. Each accepted hit starts configurable, clearly visible brief invulnerability while collision remains active. Suppress duplicate and sustained-contact damage within a source launch. The boss never enters the ordinary launch lifecycle. Openings emerge from physical shielding and hand behaviour, without scheduled vulnerability windows.
 
-In the Gatekeeper battles at campaign levels 10 and 50, player punch aim assistance prioritizes the living head within its configured acquisition range and cone. Its own hands do not obstruct head selection or retention; they still physically intercept launched bodies. Keep the normal release cone, target-switch delay, solid-wall obstruction and disabled-assistance behavior (PLAYER-004).
+In the Gatekeeper battles at campaign levels 40 and 80, player punch aim assistance prioritizes the living head within its configured acquisition range and cone. Its own hands do not obstruct head selection or retention; they still physically intercept launched bodies. Keep the normal release cone, target-switch delay, solid-wall obstruction and disabled-assistance behavior (PLAYER-004).
 
 ### BOSS-002 - Physical Hands And Committed Attacks
 

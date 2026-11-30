@@ -62,7 +62,7 @@ namespace CrowdPunch.Tests
         [TestCase(76), TestCase(77), TestCase(78), TestCase(79), TestCase(80)]
         public void Loop002_ChapterEightWiresNavigationObjectivesAndSafeHazards(int n)
         {
-            int[][] populations={new[]{7,14},new[]{16},new[]{20,22,30},new[]{8},new[]{18,20,24},new[]{12},new[]{20,22,24},new[]{40,48,56,68,64,78},new[]{10,10},new[]{12}};
+            int[][] populations={new[]{7,14},new[]{16},new[]{20,22,30},new[]{8},new[]{18,20,24},new[]{12},new[]{20,22,24},new[]{40,48,56,68,64,78},new[]{10,10},new[]{13}};
             var setup=EditorSceneManager.GetSceneManagerSetup();
             try
             {
@@ -127,12 +127,6 @@ namespace CrowdPunch.Tests
                         var d=new Vector2(Mathf.Abs(range.Center.x-patch.transform.position.x),Mathf.Abs(range.Center.z-patch.transform.position.z));
                         Assert.That(d.x>range.Width*.5f+patch.width*.5f+.5f || d.y>range.Depth*.5f+patch.depth*.5f+.5f,Is.True,$"Level {n} spawn bank overlaps hazard.");
                     }
-                    if(n==80) foreach(var pillar in UnityEngine.Object.FindObjectsByType<FallingPillarAuthoring>(FindObjectsSortMode.None))
-                    {
-                        var d=new Vector2(Mathf.Max(0,Mathf.Abs(pillar.transform.position.x-patch.transform.position.x)-patch.width*.5f),Mathf.Max(0,Mathf.Abs(pillar.transform.position.z-patch.transform.position.z)-patch.depth*.5f));
-                        Assert.That(d.magnitude,Is.GreaterThanOrEqualTo(crowd.dinoBoss.settings.pillarCrowdRadius+1));
-                        Assert.That(pillar.boss,Is.EqualTo(crowd.dinoBoss));
-                    }
                 }
                 if(patches.Length==2 && n!=74) Assert.That(patches.Select(p=>p.cycleOffset).OrderBy(x=>x),Is.EqualTo(new[]{0f,4f}));
                 if(revised)
@@ -152,13 +146,15 @@ namespace CrowdPunch.Tests
                 }
                 if(n==80)
                 {
-                    Assert.That(crowd.dinoBoss,Is.Not.Null);
-                    var tuning=crowd.dinoBoss.settings.BakeBoss();
-                    Assert.That(tuning.RequiredHits,Is.EqualTo(3)); Assert.That(tuning.EnemiesPerPillar,Is.EqualTo(2));
-                    Assert.That(tuning.ChaseDurations,Is.EqualTo(new Unity.Mathematics.float3(6,4.5f,3.5f)));
-                    Assert.That(tuning.WarningDuration,Is.EqualTo(1));
-                    Assert.That(crowd.dinoBoss.settings.fallDirection,Is.EqualTo(PillarFallDirection.TowardBoss));
-                    Assert.That(crowd.Waves.Single().ReplenishWhileBossLives,Is.True); Assert.That(crowd.Waves.Single().BossReplenishDelay,Is.EqualTo(4));
+                    var boss=UnityEngine.Object.FindFirstObjectByType<BossEncounterAuthoring>();
+                    Assert.That(AssetDatabase.GetAssetPath(boss.settings),Does.StartWith(Data));
+                    var tuning=boss.settings.Bake();
+                    Assert.That(tuning.Health,Is.EqualTo(360));
+                    Assert.That(new[]{tuning.Slam.Anticipation,tuning.Lunge.Anticipation,tuning.Sweep.Anticipation},Is.EqualTo(new[]{.65f,.65f,.85f}));
+                    Assert.That(new[]{tuning.Slam.Recovery,tuning.Lunge.Recovery,tuning.Sweep.Recovery},Is.EqualTo(new[]{2.8f,2.8f,3f}));
+                    Assert.That(crowd.Waves.Single().ReplenishWhileBossLives,Is.True);
+                    Assert.That(crowd.Waves.Single().BossReplenishDelay,Is.EqualTo(4));
+                    Assert.That(patches.Select(p=>p.cycleOffset).OrderBy(x=>x),Is.EqualTo(new[]{0f,4f}));
                 }
             }
             finally { Restore(setup); }
@@ -182,27 +178,6 @@ namespace CrowdPunch.Tests
                 Assert.That(x+halfWidth<=1 || x-halfWidth>=5,Is.True,"Keep an open route through the central crossing.");
         }
 
-        [Test] public void Pillar006_RematchPreservesOriginalArenaAndPillarPositions()
-        {
-            var setup=EditorSceneManager.GetSceneManagerSetup();
-            try
-            {
-                string[] Snapshot(string path)
-                {
-                    var scene=EditorSceneManager.OpenScene(path);
-                    return scene.GetRootGameObjects().Where(g=>g.GetComponent<GroundHazardAuthoring>()==null)
-                        .SelectMany(g=>g.GetComponentsInChildren<Transform>(true)).Select(t=>
-                    {
-                        var mesh=t.GetComponent<MeshCollider>();
-                        return $"{t.name}|{t.position:R}|{t.rotation:R}|{t.lossyScale:R}|"+(mesh!=null?AssetDatabase.GetAssetPath(mesh.sharedMesh):"");
-                    }).OrderBy(s=>s).ToArray();
-                }
-                Assert.That(Snapshot(Scenes+"Campaign_80/Campaign_80 Sub Scene.unity"),Is.EqualTo(Snapshot("Assets/CrowdPunch/Scenes/Gauntlets/Gauntlet_22/Gauntlet_22 Sub Scene.unity")));
-                var intro=AssetDatabase.LoadAssetAtPath<DinoBossSettings>(Data+"Settings/L40_Dino.asset").BakeBoss();
-                Assert.That(intro.ChaseDurations,Is.EqualTo(new Unity.Mathematics.float3(7,5.5f,4)));
-            }
-            finally { Restore(setup); }
-        }
         [Test] public void Loop002_NotchedFloorsHaveUpwardFacesAndExactPolygonArea()
         {
             for(int level=71;level<=79;level++)
@@ -228,6 +203,15 @@ namespace CrowdPunch.Tests
                 Assert.That(triangleArea,Is.EqualTo(Mathf.Abs(polygonArea)*.5f).Within(.001f),$"Level {level} floor overlaps the notches.");
             }
         }
+
+        [Test] public void Boss002_RematchWarningOverridePreservesLegacyFloor()
+        {
+            var legacy=AssetDatabase.LoadAssetAtPath<BossEncounterSettings>("Assets/CrowdPunch/Data/Settings/BossEncounterSettings.asset");
+            Assert.That(legacy.Bake().Slam.Anticipation,Is.EqualTo(Mathf.Max(.8f,legacy.slam.Anticipation)));
+            var intro=AssetDatabase.LoadAssetAtPath<BossEncounterSettings>(Data+"Settings/L40_Gatekeeper.asset");
+            Assert.That(intro.Bake().Slam.Anticipation,Is.EqualTo(.8f));
+        }
+
 
         private static void Restore(SceneSetup[] setup)
         {

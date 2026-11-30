@@ -71,7 +71,9 @@ namespace CrowdPunch.Tests
             {
                 if(r.GetComponent<BarricadeVisualAuthoring>()==null && r.GetComponent<CoverPanelAuthoring>()==null &&
                     r.GetComponent<VillageExitCueAuthoring>()==null && r.GetComponent<TrackSocketVisualAuthoring>()==null &&
-                    r.GetComponentInParent<BossPartAuthoring>()==null && r.GetComponentInParent<ChickenBossAuthoring>()==null) continue;
+                    r.GetComponentInParent<BossPartAuthoring>()==null && r.GetComponentInParent<ChickenBossAuthoring>()==null &&
+                    r.GetComponentInParent<RollingBossAuthoring>()==null && r.GetComponentInParent<DinoBossAuthoring>()==null &&
+                    r.GetComponentInParent<FallingPillarAuthoring>()==null) continue;
                 changing++;
                 Assert.That(GameObjectUtility.GetStaticEditorFlags(r.gameObject).HasFlag(StaticEditorFlags.ContributeGI),Is.False,r.name);
                 if(stage>10)

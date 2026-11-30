@@ -165,13 +165,13 @@ namespace CrowdPunch.Editor
                     GauntletNatureEnvironment.ApplyCampaignLevel(i+41);
                     PositionCampaignTrackEntry(i+41);
                 }
-                CopyCampaignGatekeeperRematch();
+                CopyCampaignDinoRematch();
                 catalog=AssetDatabase.LoadAssetAtPath<CampaignCatalog>(CampaignBuildRegistration.CatalogPath);
                 for(int n=41;n<=50;n++) catalog.Get(n-1).scenePath=$"{CampaignScenes}Campaign_{n:00}.unity";
                 EditorUtility.SetDirty(catalog); AssetDatabase.SaveAssets(); CampaignBuildRegistration.Apply();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("Chapter Five authored: levels 41-50, finite defense without Elites, 320-enemy Firebreak and Gatekeeper rematch.");
+            Debug.Log("Chapter Five authored: levels 41-50, finite defense without Elites, 320-enemy Firebreak and Dino rematch.");
         }
 
         private static void AuthorChapterFiveInterior(int number)
@@ -258,30 +258,28 @@ namespace CrowdPunch.Editor
             patch.shape=GroundHazardShape.Rectangle; patch.width=3; patch.depth=6;
         }
 
-        private static void CopyCampaignGatekeeperRematch()
+        private static void CopyCampaignDinoRematch()
         {
-            // LOOP-002: copy the original boss geometry; only crowd, timing and side hazards change.
+            // LOOP-002/PILLAR-006: retain the complete arena and all three pillar positions.
             Directory.CreateDirectory(Path.GetDirectoryName(CampaignSub(50))); AssetDatabase.Refresh();
-            if(!AssetDatabase.CopyAsset(BossGauntletBuilder.SubPath,CampaignSub(50))
-                || !AssetDatabase.CopyAsset(BossGauntletBuilder.ScenePath,CampaignScenes+"Campaign_50.unity"))
-                throw new InvalidOperationException("Could not copy the authored Gatekeeper arena.");
+            if(!AssetDatabase.CopyAsset(Scenes+"Gauntlet_22/Gauntlet_22 Sub Scene.unity",CampaignSub(50))
+                || !AssetDatabase.CopyAsset(Scenes+"Gauntlet_22.unity",CampaignScenes+"Campaign_50.unity"))
+                throw new InvalidOperationException("Could not copy the authored Dino arena.");
             var sub=EditorSceneManager.OpenScene(CampaignSub(50),OpenSceneMode.Single);
-            var navigation=UnityEngine.Object.FindFirstObjectByType<ArenaAuthoring>().gameObject.AddComponent<NavigationArenaAuthoring>();
-            navigation.settings=AssetDatabase.LoadAssetAtPath<NavigationSettings>(Root+"Data/Settings/NavigationSettings.asset");
-            var boss=UnityEngine.Object.FindFirstObjectByType<BossEncounterAuthoring>();
-            boss.settings=CampaignSettings<BossEncounterSettings>("BossEncounterSettings","L50_Gatekeeper");
-            var tuning=boss.settings;
-            tuning.health=360; tuning.openingDuration=1.5f; tuning.minimumAnticipation=.65f;
-            tuning.slam.Anticipation=.65f; tuning.lunge.Anticipation=.65f; tuning.sweep.Anticipation=.85f;
-            EditorUtility.SetDirty(tuning);
+            var boss=UnityEngine.Object.FindFirstObjectByType<DinoBossAuthoring>();
+            boss.settings=CampaignSettings<DinoBossSettings>("DinoBossSettings","L50_Dino");
+            boss.settings.requiredSuccessfulHits=3; boss.settings.enemiesPerPillar=2;
+            boss.settings.chaseDurations=new Vector3(6,4.5f,3.5f); boss.settings.warningDuration=1;
+            boss.settings.fallDirection=PillarFallDirection.TowardBoss; EditorUtility.SetDirty(boss.settings);
             var encounter=UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
-            var wave=WaveAsset("CP50_01_Gatekeeper_Returns",W("Gatekeeper Returns",12,new[]{Range(0,0,20,18)},r:1),LoadCampaignProfiles(),CampaignData+"Waves/");
+            var wave=WaveAsset("CP50_01_Giants_Fall_Again",W("Giants Fall Again",10,encounter.Waves[0].SpawnRectangles.ToArray(),r:1,d:1),LoadCampaignProfiles(),CampaignData+"Waves/");
             var wd=new SerializedObject(wave); wd.FindProperty("replenishWhileBossLives").boolValue=true;
             wd.FindProperty("bossReplenishDelay").floatValue=4; wd.ApplyModifiedPropertiesWithoutUndo();
+            encounter.dinoBoss=boss;
             var data=new SerializedObject(encounter); data.FindProperty("waves").arraySize=1;
             data.FindProperty("waves").GetArrayElementAtIndex(0).objectReferenceValue=wave; data.ApplyModifiedPropertiesWithoutUndo();
-            CampaignGround(encounter,50,"West side warning",new Vector2(-15,0),true);
-            CampaignGround(encounter,50,"East side warning",new Vector2(15,0),true,4);
+            CampaignGround(encounter,50,"West outer approach",new Vector2(-28,0),true);
+            CampaignGround(encounter,50,"East outer approach",new Vector2(28,0),true,4);
             EditorSceneManager.MarkSceneDirty(sub); EditorSceneManager.SaveScene(sub); AssetDatabase.SaveAssets();
             var main=EditorSceneManager.OpenScene(CampaignScenes+"Campaign_50.unity",OpenSceneMode.Single);
             UnityEngine.Object.FindFirstObjectByType<SubScene>().SceneAsset=AssetDatabase.LoadAssetAtPath<SceneAsset>(CampaignSub(50));

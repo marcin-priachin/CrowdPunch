@@ -78,7 +78,18 @@ namespace CrowdPunch.Tests
                     EditorSceneManager.OpenScene(AssetDatabase.GetAssetPath(sub.SceneAsset));
                     var crowd=CampaignBarricadeRoomTests.FirstCrowd();
                     Assert.That(crowd.Waves.All(w=>AssetDatabase.GetAssetPath(w).StartsWith(Data)),Is.True);
-                    CampaignChapterTwoTests.AssertNavigationClearance(UnityEngine.Object.FindFirstObjectByType<NavigationArenaAuthoring>(),n);
+                    if(n!=40) CampaignChapterTwoTests.AssertNavigationClearance(UnityEngine.Object.FindFirstObjectByType<NavigationArenaAuthoring>(),n);
+                    if(n==40)
+                    {
+                        var boss=crowd.bossEncounter;
+                        Assert.That(AssetDatabase.GetAssetPath(boss.settings),Does.StartWith(Data));
+                        var original=AssetDatabase.LoadAssetAtPath<BossEncounterSettings>("Assets/CrowdPunch/Data/Settings/BossEncounterSettings.asset");
+                        var tuning=boss.settings.Bake();
+                        Assert.That(tuning.RouteExtents,Is.EqualTo(original.Bake().RouteExtents));
+                        Assert.That(tuning.Slam.Anticipation,Is.EqualTo(.8f));
+                        Assert.That(tuning.OpeningDuration,Is.EqualTo(1.5f));
+                        Assert.That(crowd.Waves.Single().TotalEnemyCount,Is.EqualTo(10));
+                    }
                     if(n==31) Assert.That(crowd.Waves.All(w=>w.WizardAmmunitionProfile!=null && w.WaitForPersistentHazards),Is.True);
                     if(n==33) Assert.That(crowd.Waves.All(w=>w.WizardAmmunitionProfile==null && !w.WaitForPersistentHazards),Is.True);
                     if(n==32 || n==39)
@@ -145,40 +156,31 @@ namespace CrowdPunch.Tests
                             Assert.That(d.x>range.Width*.5f+half.x+.5f || d.y>range.Depth*.5f+half.y+.5f,Is.True,$"Level {n} spawn bank overlaps hazard.");
                         }
                     }
-                    if(n==40)
-                    {
-                        Assert.That(crowd.dinoBoss,Is.Not.Null);
-                        Assert.That(AssetDatabase.GetAssetPath(crowd.dinoBoss.settings),Does.StartWith(Data));
-                        Assert.That(crowd.dinoBoss.settings.requiredSuccessfulHits,Is.EqualTo(3));
-                        Assert.That(crowd.dinoBoss.settings.enemiesPerPillar,Is.EqualTo(2));
-                        var pillars=UnityEngine.Object.FindObjectsByType<FallingPillarAuthoring>(FindObjectsSortMode.None);
-                        Assert.That(pillars.Length,Is.EqualTo(3)); Assert.That(pillars.All(p=>p.boss==crowd.dinoBoss),Is.True);
-                        Assert.That(crowd.Waves.Single().TotalEnemyCount,Is.EqualTo(8));
-                        Assert.That(crowd.Waves.Single().ReplenishWhileBossLives,Is.True);
-                    }
                 }
             }
             finally { Restore(setup); }
         }
 
-        [Test] public void Pillar006_CampaignPreservesLegacyArenaAndPillarGeometry()
+        [Test] public void Pillar006_ChapterOneIntroducesDinoAndThreePillars()
         {
             var setup=EditorSceneManager.GetSceneManagerSetup();
             try
             {
-                string[] Snapshot(string path)
-                {
-                    var scene=EditorSceneManager.OpenScene(path);
-                    return scene.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<Transform>(true)).Select(t=>
-                    {
-                        var mesh=t.GetComponent<MeshCollider>();
-                        return $"{t.name}|{t.position:R}|{t.rotation:R}|{t.lossyScale:R}|"+(mesh!=null?AssetDatabase.GetAssetPath(mesh.sharedMesh):"");
-                    }).OrderBy(s=>s).ToArray();
-                }
-                Assert.That(Snapshot(Scenes+"Campaign_40/Campaign_40 Sub Scene.unity"),Is.EqualTo(Snapshot("Assets/CrowdPunch/Scenes/Gauntlets/Gauntlet_22/Gauntlet_22 Sub Scene.unity")));
+                EditorSceneManager.OpenScene(Scenes+"Campaign_10/Campaign_10 Sub Scene.unity");
+                var crowd=CampaignBarricadeRoomTests.FirstCrowd();
+                Assert.That(crowd.dinoBoss,Is.Not.Null);
+                Assert.That(AssetDatabase.GetAssetPath(crowd.dinoBoss.settings),Does.StartWith(Data));
+                Assert.That(crowd.dinoBoss.settings.requiredSuccessfulHits,Is.EqualTo(3));
+                Assert.That(crowd.dinoBoss.settings.enemiesPerPillar,Is.EqualTo(2));
+                Assert.That(crowd.dinoBoss.settings.BakeBoss().ChaseDurations,Is.EqualTo(new Unity.Mathematics.float3(7,5.5f,4)));
+                var pillars=UnityEngine.Object.FindObjectsByType<FallingPillarAuthoring>(FindObjectsSortMode.None);
+                Assert.That(pillars.Length,Is.EqualTo(3)); Assert.That(pillars.All(p=>p.boss==crowd.dinoBoss),Is.True);
+                Assert.That(crowd.Waves.Single().TotalEnemyCount,Is.EqualTo(8));
+                Assert.That(crowd.Waves.Single().ReplenishWhileBossLives,Is.True);
             }
             finally { Restore(setup); }
         }
+
 
         private static void Restore(SceneSetup[] setup)
         {

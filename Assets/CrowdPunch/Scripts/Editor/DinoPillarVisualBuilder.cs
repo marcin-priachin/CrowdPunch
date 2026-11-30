@@ -17,16 +17,18 @@ namespace CrowdPunch.Editor
         public const string ModelPath = "Assets/CrowdPunch/Models/KayKit_Dungeon_Pack_1.1_FREE/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/pillar.fbx";
         public const string Output = "Assets/CrowdPunch/Data/DinoBoss/Pillars";
         private const string VisualName = "KayKit Pillar";
+        private static readonly string[] PartNames = { "Stone", "Collar", "Brass" };
 
-        [MenuItem("Crowd Punch/Bosses/Apply KayKit Pillars To Campaign 40 And 80")]
+        [MenuItem("Crowd Punch/Bosses/Apply KayKit Pillars To Dino Arenas")]
         public static void Apply()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Exit Play Mode before replacing pillar visuals.");
+            ChapterFiveNecropolisAssets.Prepare();
             var active = SceneManager.GetActiveScene();
             try
             {
-                foreach (int stage in new[] { 40, 80 })
+                foreach (int stage in new[] { 10, 50 })
                 {
                     string path = $"Assets/CrowdPunch/Scenes/Campaign/Campaign_{stage}/Campaign_{stage} Sub Scene.unity";
                     var scene = SceneManager.GetSceneByPath(path);
@@ -38,7 +40,7 @@ namespace CrowdPunch.Editor
                     {
                         var pillars = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<FallingPillarAuthoring>(true)).ToArray();
                         if (pillars.Length != 3) throw new InvalidOperationException("Expected three pillars in " + path);
-                        foreach (var pillar in pillars) Build(pillar, stage == 80);
+                        foreach (var pillar in pillars) Build(pillar, stage == 50);
                         EditorSceneManager.MarkSceneDirty(scene);
                         EditorSceneManager.SaveScene(scene);
                     }
@@ -49,13 +51,13 @@ namespace CrowdPunch.Editor
             finally { if (active.IsValid() && active.isLoaded) SceneManager.SetActiveScene(active); }
         }
 
-        private static void Build(FallingPillarAuthoring pillar, bool citadel)
+        private static void Build(FallingPillarAuthoring pillar, bool necropolis)
         {
             if (pillar.boss == null || pillar.boss.settings == null)
                 throw new InvalidOperationException("The pillar needs its existing boss settings.");
             var tuning = pillar.boss.settings;
             var meshes = FittedMeshes(tuning.pillarWidth, tuning.pillarHeight);
-            var materials = Materials(citadel);
+            var materials = Materials(necropolis);
             // Only the old presentation children are replaced; root IDs and authored gameplay remain intact.
             foreach (Transform child in pillar.GetComponentsInChildren<Transform>(true))
                 if (child != null && (child.name == "Pillar Shaft" || child.name == "Stone Band" || child.name == VisualName))
@@ -69,7 +71,7 @@ namespace CrowdPunch.Editor
             // Multiple submeshes create extra render entities that do not inherit that gameplay colour component.
             for (int i = 0; i < meshes.Length; i++)
             {
-                var piece = new GameObject(new[] { "Stone", "Collar", "Brass" }[i]);
+                var piece = new GameObject(PartNames[i]);
                 piece.transform.SetParent(visual.transform, false);
                 piece.AddComponent<MeshFilter>().sharedMesh = meshes[i];
                 var renderer = piece.AddComponent<MeshRenderer>();
@@ -81,13 +83,16 @@ namespace CrowdPunch.Editor
             }
         }
 
-        internal static void RefreshMaterials(FallingPillarAuthoring pillar, bool citadel)
+        internal static void RefreshMaterials(Scene scene, bool necropolis)
         {
-            var visual = pillar.transform.Find(VisualName);
-            if (visual == null) return;
-            var materials = Materials(citadel);
-            for (int i = 0; i < materials.Length; i++)
-                visual.Find(new[] { "Stone", "Collar", "Brass" }[i]).GetComponent<MeshRenderer>().sharedMaterial = materials[i];
+            var pillars = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<FallingPillarAuthoring>(true))
+                .Select(pillar => pillar.transform.Find(VisualName)).Where(visual => visual != null).ToArray();
+            if (pillars.Length == 0) return;
+
+            var materials = Materials(necropolis);
+            foreach (var visual in pillars)
+                for (int i = 0; i < materials.Length; i++)
+                    visual.Find(PartNames[i]).GetComponent<MeshRenderer>().sharedMaterial = materials[i];
         }
 
         private static Mesh[] FittedMeshes(float width, float height)
@@ -134,7 +139,7 @@ namespace CrowdPunch.Editor
             var meshes = new Mesh[3];
             for (int i = 0; i < meshes.Length; i++)
             {
-                string name = new[] { "Stone", "Collar", "Brass" }[i];
+                string name = PartNames[i];
                 string path = prefix + " " + name + ".asset";
                 var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
                 if (mesh == null) { mesh = new Mesh(); AssetDatabase.CreateAsset(mesh, path); }
@@ -151,22 +156,31 @@ namespace CrowdPunch.Editor
             return meshes;
         }
 
-        private static Material[] Materials(bool citadel)
+        private static Material[] Materials(bool necropolis)
         {
             string folder = Output + "/Materials";
             Directory.CreateDirectory(folder); AssetDatabase.Refresh();
-            string sourceFolder = citadel ? ChapterEightCitadelAssets.Output : ChapterFourObservatoryAssets.Output;
-            string[] recipes = citadel ? new[] { "PillarStone", "Slate", "PillarBrass" } : new[] { "Limestone", "Sage", "Ochre" };
+            const string shaderName = "CrowdPunch/Cel/Painted Foundry";
+            string[] necropolisRecipes = { "Limestone", "Slate", "Ochre" };
+            Color[] villagePigments = { new(.64f, .59f, .43f), new(.36f, .25f, .16f), new(.58f, .39f, .18f) };
             var result = new Material[3];
             for (int i = 0; i < result.Length; i++)
             {
-                string sourcePath = sourceFolder + "/Materials/" + recipes[i] + " Local.mat";
-                var source = AssetDatabase.LoadAssetAtPath<Material>(sourcePath);
-                if (source == null) throw new InvalidOperationException("Missing chapter material " + sourcePath);
-                string path = folder + "/" + (citadel ? "Citadel" : "Observatory") + " " + new[] { "Stone", "Collar", "Brass" }[i] + ".mat";
+                string path = folder + "/" + (necropolis ? "Necropolis" : "Village") + " " + PartNames[i] + ".mat";
                 var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-                if (material == null) { material = new Material(source); AssetDatabase.CreateAsset(material, path); }
-                else material.CopyPropertiesFromMaterial(source);
+                if (material == null)
+                {
+                    material = new Material(Shader.Find(shaderName));
+                    AssetDatabase.CreateAsset(material, path);
+                }
+
+                Color pigment = villagePigments[i];
+                if (necropolis)
+                {
+                    var source = ChapterFiveNecropolisAssets.Surface(necropolisRecipes[i], moving: true);
+                    material.CopyPropertiesFromMaterial(source);
+                    pigment = source.GetColor("_BaseColor");
+                }
                 material.name = Path.GetFileNameWithoutExtension(path);
                 material.enableInstancing = true;
                 material.SetFloat("_ObjectSpacePaint", 1);
@@ -176,7 +190,6 @@ namespace CrowdPunch.Editor
                 material.SetFloat("_SceneryHaze", 0);
                 // Compensate the legacy resting pillar tint while retaining its existing event flashes.
                 var restTint = new Color(.7f, .8f, .85f, 1);
-                var pigment = source.GetColor("_BaseColor");
                 material.SetColor("_BaseColor", new Color(pigment.r / restTint.r, pigment.g / restTint.g, pigment.b / restTint.b, pigment.a));
                 material.SetFloat("_TextureStrength", i == 0 ? .10f : 0);
                 EditorUtility.SetDirty(material); result[i] = material;

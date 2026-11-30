@@ -84,7 +84,7 @@ namespace CrowdPunch.Editor
                     AuthorCampaignInterior(i+1, designs[i]);
                     GauntletNatureEnvironment.ApplyCampaignLevel(i+1);
                 }
-                CopyCampaignBoss(profiles);
+                CopyCampaignDino();
                 var catalog = ScriptableObject.CreateInstance<CampaignCatalog>();
                 catalog.chapterNames = new[]{"First Impact","Moving Ammunition","Pressure and Space","Living Hazards","Better Angles","Deliberate Reactions","Control the Ground","Crowd Mastery"};
                 var rows = File.ReadAllLines("Docs/Design/Campaign80Proposal.md")
@@ -249,27 +249,28 @@ namespace CrowdPunch.Editor
             if(number==7) ChapterOneRotatingTargetVisuals.Build(cover);
         }
 
-        private static void CopyCampaignBoss(EnemySpawnSettings[] profiles)
+        private static Wave DinoPillarCrowd(EnemyWaveSettings.SpawnRectangle[] ranges)
+            => W("Pillar Crowd", 8, ranges, batch:4, interval:5);
+
+        private static void CopyCampaignDino()
         {
+            // PILLAR-006/LOOP-002: keep the boss model, arena and all three pillar transforms.
             Directory.CreateDirectory(Path.GetDirectoryName(CampaignSub(10))); AssetDatabase.Refresh();
-            AssetDatabase.CopyAsset(BossGauntletBuilder.SubPath,CampaignSub(10));
-            AssetDatabase.CopyAsset(BossGauntletBuilder.ScenePath,CampaignScenes+"Campaign_10.unity");
-            var tuning=CampaignSettings<BossEncounterSettings>("BossEncounterSettings","L10_Gatekeeper");
-            var td=new SerializedObject(tuning);
-            td.FindProperty("health").floatValue=300; td.FindProperty("openingDuration").floatValue=1.5f;
-            td.FindProperty("slam").FindPropertyRelative("Anticipation").floatValue=.8f;
-            td.FindProperty("lunge").FindPropertyRelative("Anticipation").floatValue=.8f;
-            td.FindProperty("sweep").FindPropertyRelative("Anticipation").floatValue=1;
-            td.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(tuning);
+            if(!AssetDatabase.CopyAsset(Scenes+"Gauntlet_22/Gauntlet_22 Sub Scene.unity",CampaignSub(10))
+                || !AssetDatabase.CopyAsset(Scenes+"Gauntlet_22.unity",CampaignScenes+"Campaign_10.unity"))
+                throw new InvalidOperationException("Could not copy the authored Dino arena.");
             var sub=EditorSceneManager.OpenScene(CampaignSub(10),OpenSceneMode.Single);
-            tuning=AssetDatabase.LoadAssetAtPath<BossEncounterSettings>(CampaignData+"Settings/L10_Gatekeeper.asset");
-            UnityEngine.Object.FindFirstObjectByType<BossEncounterAuthoring>().settings=tuning;
-            profiles = ProfileNames.Select(n => AssetDatabase.LoadAssetAtPath<EnemySpawnSettings>(Root+"Data/Settings/Enemies/"+n+".asset")).ToArray();
-            var wave=WaveAsset("CP10_01_Gatekeeper",W("Gatekeeper",10,new[]{Range(0,0,22,22)},batch:4,interval:6),profiles,CampaignData+"Waves/");
-            var wd=new SerializedObject(wave); wd.FindProperty("bossReplenishDelay").floatValue=4; wd.ApplyModifiedPropertiesWithoutUndo();
-            var crowd=new SerializedObject(UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>());
-            crowd.FindProperty("waves").arraySize=1; crowd.FindProperty("waves").GetArrayElementAtIndex(0).objectReferenceValue=wave; crowd.ApplyModifiedPropertiesWithoutUndo();
-            EditorSceneManager.MarkSceneDirty(sub); EditorSceneManager.SaveScene(sub);
+            var boss=UnityEngine.Object.FindFirstObjectByType<DinoBossAuthoring>();
+            boss.settings=CampaignSettings<DinoBossSettings>("DinoBossSettings","L10_Dino");
+            var encounter=UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
+            // Preserve the legacy safe spawn banks around the pillars.
+            var wave=WaveAsset("CP10_01_Pillar_Crowd",DinoPillarCrowd(encounter.Waves[0].SpawnRectangles.ToArray()),LoadCampaignProfiles(),CampaignData+"Waves/");
+            var wd=new SerializedObject(wave); wd.FindProperty("replenishWhileBossLives").boolValue=true;
+            wd.FindProperty("bossReplenishDelay").floatValue=4; wd.ApplyModifiedPropertiesWithoutUndo();
+            encounter.dinoBoss=boss;
+            var data=new SerializedObject(encounter); data.FindProperty("waves").arraySize=1;
+            data.FindProperty("waves").GetArrayElementAtIndex(0).objectReferenceValue=wave; data.ApplyModifiedPropertiesWithoutUndo();
+            EditorSceneManager.MarkSceneDirty(sub); EditorSceneManager.SaveScene(sub); AssetDatabase.SaveAssets();
             var main=EditorSceneManager.OpenScene(CampaignScenes+"Campaign_10.unity",OpenSceneMode.Single);
             UnityEngine.Object.FindFirstObjectByType<SubScene>().SceneAsset=AssetDatabase.LoadAssetAtPath<SceneAsset>(CampaignSub(10));
             EditorSceneManager.MarkSceneDirty(main); EditorSceneManager.SaveScene(main);

@@ -207,9 +207,9 @@ namespace CrowdPunch.Editor
             }
             if (level == 10)
             {
-                using var bosses = em.CreateEntityQuery(typeof(BossEncounter));
-                var boss = bosses.GetSingletonEntity(); var state = em.GetComponentData<BossEncounter>(boss);
-                state.Cycle = BossCycle.Defeated; em.SetComponentData(boss, state); return;
+                using var bosses = em.CreateEntityQuery(typeof(DinoBoss));
+                var boss = bosses.GetSingletonEntity(); var state = em.GetComponentData<DinoBoss>(boss);
+                state.Phase = DinoPhase.Defeated; em.SetComponentData(boss, state); return;
             }
             if (!final && definition.ActivationMode == (byte)EnemyWaveActivationMode.DurationElapsed) return;
             foreach (var e in roots) if (e != sentinel) Defeat(em, e);

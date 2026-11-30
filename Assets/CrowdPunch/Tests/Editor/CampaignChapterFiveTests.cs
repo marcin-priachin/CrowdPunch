@@ -58,7 +58,7 @@ namespace CrowdPunch.Tests
         [TestCase(46), TestCase(47), TestCase(48), TestCase(49), TestCase(50)]
         public void Loop002_ChapterFiveHasSafeNavigationExactWavesAndWiredObjectives(int n)
         {
-            int[][] populations={new[]{8,16},new[]{8},new[]{7,10},new[]{15},new[]{16,20,22},new[]{12},new[]{16,20,22},new[]{48,56,64,72,80},new[]{9,12},new[]{13}};
+            int[][] populations={new[]{8,16},new[]{8},new[]{7,10},new[]{15},new[]{16,20,22},new[]{12},new[]{16,20,22},new[]{48,56,64,72,80},new[]{9,12},new[]{12}};
             var setup=EditorSceneManager.GetSceneManagerSetup();
             try
             {
@@ -121,6 +121,12 @@ namespace CrowdPunch.Tests
                         Assert.That(patch.width,Is.EqualTo(3)); Assert.That(patch.depth,Is.EqualTo(permanent||shortStrip?6:8));
                         Assert.That(patch.operation,Is.EqualTo(permanent?GroundHazardOperation.AlwaysActive:GroundHazardOperation.Periodic));
                     }
+                    if(n==50) foreach(var pillar in UnityEngine.Object.FindObjectsByType<FallingPillarAuthoring>(FindObjectsSortMode.None))
+                    {
+                        var d=new Vector2(Mathf.Max(0,Mathf.Abs(pillar.transform.position.x-patch.transform.position.x)-patch.width*.5f),Mathf.Max(0,Mathf.Abs(pillar.transform.position.z-patch.transform.position.z)-patch.depth*.5f));
+                        Assert.That(d.magnitude,Is.GreaterThanOrEqualTo(crowd.dinoBoss.settings.pillarCrowdRadius+1));
+                        Assert.That(pillar.boss,Is.EqualTo(crowd.dinoBoss));
+                    }
                     if(n is 45 or 47 or 48)
                     {
                         Assert.That(patch.GetComponent<GroundHazardAppearanceAuthoring>().style,Is.EqualTo(GroundHazardStyle.Necropolis));
@@ -146,47 +152,19 @@ namespace CrowdPunch.Tests
                 }
                 if(n==50)
                 {
-                    var boss=UnityEngine.Object.FindFirstObjectByType<BossEncounterAuthoring>();
-                    Assert.That(AssetDatabase.GetAssetPath(boss.settings),Does.StartWith(Data));
-                    var tuning=boss.settings.Bake();
-                    Assert.That(tuning.Health,Is.EqualTo(360));
-                    Assert.That(new[]{tuning.Slam.Anticipation,tuning.Lunge.Anticipation,tuning.Sweep.Anticipation},Is.EqualTo(new[]{.65f,.65f,.85f}));
-                    Assert.That(new[]{tuning.Slam.Recovery,tuning.Lunge.Recovery,tuning.Sweep.Recovery},Is.EqualTo(new[]{2.8f,2.8f,3f}));
-                    Assert.That(crowd.Waves.Single().ReplenishWhileBossLives,Is.True);
-                    Assert.That(crowd.Waves.Single().BossReplenishDelay,Is.EqualTo(4));
-                    Assert.That(patches.Select(p=>p.cycleOffset).OrderBy(x=>x),Is.EqualTo(new[]{0f,4f}));
+                    Assert.That(crowd.dinoBoss,Is.Not.Null);
+                    var tuning=crowd.dinoBoss.settings.BakeBoss();
+                    Assert.That(tuning.RequiredHits,Is.EqualTo(3)); Assert.That(tuning.EnemiesPerPillar,Is.EqualTo(2));
+                    Assert.That(tuning.ChaseDurations,Is.EqualTo(new Unity.Mathematics.float3(6,4.5f,3.5f)));
+                    Assert.That(tuning.WarningDuration,Is.EqualTo(1));
+                    Assert.That(crowd.dinoBoss.settings.fallDirection,Is.EqualTo(PillarFallDirection.TowardBoss));
+                    Assert.That(crowd.Waves.Single().ReplenishWhileBossLives,Is.True); Assert.That(crowd.Waves.Single().BossReplenishDelay,Is.EqualTo(4));
                 }
             }
             finally { Restore(setup); }
         }
 
-        [Test] public void Boss002_RematchWarningOverridePreservesLegacyFloor()
-        {
-            var legacy=AssetDatabase.LoadAssetAtPath<BossEncounterSettings>("Assets/CrowdPunch/Data/Settings/BossEncounterSettings.asset");
-            Assert.That(legacy.Bake().Slam.Anticipation,Is.EqualTo(Mathf.Max(.8f,legacy.slam.Anticipation)));
-            var intro=AssetDatabase.LoadAssetAtPath<BossEncounterSettings>(Data+"Settings/L10_Gatekeeper.asset");
-            Assert.That(intro.Bake().Slam.Anticipation,Is.EqualTo(.8f));
-        }
 
-        [Test] public void Loop002_RematchPreservesLegacyBossArenaGeometry()
-        {
-            var setup=EditorSceneManager.GetSceneManagerSetup();
-            try
-            {
-                string[] Snapshot(string path)
-                {
-                    var scene=EditorSceneManager.OpenScene(path);
-                    return scene.GetRootGameObjects().Where(g=>g.GetComponent<GroundHazardAuthoring>()==null)
-                        .SelectMany(g=>g.GetComponentsInChildren<Transform>(true)).Select(t=>
-                    {
-                        var mesh=t.GetComponent<MeshCollider>();
-                        return $"{t.name}|{t.position:R}|{t.rotation:R}|{t.lossyScale:R}|"+(mesh!=null?AssetDatabase.GetAssetPath(mesh.sharedMesh):"");
-                    }).OrderBy(s=>s).ToArray();
-                }
-                Assert.That(Snapshot(Scenes+"Campaign_50/Campaign_50 Sub Scene.unity"),Is.EqualTo(Snapshot("Assets/CrowdPunch/Scenes/Gauntlets/Gauntlet_11/Gauntlet_11 Sub Scene.unity")));
-            }
-            finally { Restore(setup); }
-        }
         private static void Restore(SceneSetup[] setup)
         {
             if(setup.Any(s=>s.isLoaded && s.isActive)) EditorSceneManager.RestoreSceneManagerSetup(setup);

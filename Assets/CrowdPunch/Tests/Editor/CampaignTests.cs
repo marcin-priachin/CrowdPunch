@@ -25,6 +25,94 @@ namespace CrowdPunch.Tests
         {
             foreach(var file in new[]{path,path+".bak",path+".tmp"}) if(File.Exists(file)) File.Delete(file);
         }
+        [TestCase(10, "Falling Giants", typeof(DinoBossAuthoring), "Sunlit Border Village", GroundHazardStyle.Default)]
+        [TestCase(20, "Rolling Blob", typeof(RollingBossAuthoring), "Emberworks Foundry", GroundHazardStyle.Default)]
+        [TestCase(30, "Chicken Run", typeof(ChickenBossAuthoring), "Highland Quarry and Aqueduct", GroundHazardStyle.Default)]
+        [TestCase(40, "The Gatekeeper", typeof(BossEncounterAuthoring), "Overgrown Observatory", GroundHazardStyle.Default)]
+        [TestCase(50, "Giants Fall Again", typeof(DinoBossAuthoring), "Twilight Necropolis", GroundHazardStyle.Necropolis)]
+        [TestCase(60, "Rolling Pressure", typeof(RollingBossAuthoring), "Sunscarred Canyon Outpost", GroundHazardStyle.Canyon)]
+        [TestCase(70, "Chicken Crossfire", typeof(ChickenBossAuthoring), "Frostbound Vault", GroundHazardStyle.Vault)]
+        [TestCase(80, "Gatekeeper Returns", typeof(BossEncounterAuthoring), "Ashen Crown Citadel", GroundHazardStyle.Citadel)]
+        public void Loop002_BossSlotKeepsCampaignIdentityAndUsesChapterDressing(
+            int stage, string title, Type bossType, string sceneryName, GroundHazardStyle hazardStyle)
+        {
+            var level = catalog.Get(stage - 1);
+            Assert.That(level.id, Is.EqualTo($"cp-{stage:000}"));
+            Assert.That(level.title, Is.EqualTo(title));
+            Assert.That(level.scenePath, Does.EndWith($"/Campaign_{stage:00}.unity"));
+            var main = EditorSceneManager.OpenPreviewScene(level.scenePath);
+            try
+            {
+                var roots = main.GetRootGameObjects();
+                var scenery = roots.Single(go => go.name.StartsWith("Chapter ") && go.name.EndsWith(sceneryName));
+                Assert.That(scenery.GetComponentsInChildren<Collider>(true), Is.Empty);
+                var reference = roots.SelectMany(go => go.GetComponentsInChildren<Unity.Scenes.SubScene>()).Single();
+                string subPath = AssetDatabase.GetAssetPath(reference.SceneAsset);
+                Assert.That(subPath, Does.EndWith($"/Campaign_{stage:00}/Campaign_{stage:00} Sub Scene.unity"));
+                var sub = EditorSceneManager.OpenPreviewScene(subPath);
+                try
+                {
+                    var subRoots = sub.GetRootGameObjects();
+                    var crowd = subRoots.SelectMany(go => go.GetComponentsInChildren<EnemyWaveSequenceAuthoring>()).Single();
+                    var owners = new Component[] { crowd.dinoBoss, crowd.rollingBoss, crowd.chickenBoss, crowd.bossEncounter };
+                    Assert.That(owners.Single(owner => owner != null).GetType(), Is.EqualTo(bossType));
+                    var hazards = subRoots.SelectMany(go => go.GetComponentsInChildren<GroundHazardAppearanceAuthoring>()).ToArray();
+                    Assert.That(hazards.Length, Is.EqualTo(stage <= 40 ? 0 : 2));
+                    Assert.That(hazards.All(hazard => hazard.style == hazardStyle), Is.True);
+                }
+                finally { EditorSceneManager.ClosePreviewScene(sub); }
+            }
+            finally { EditorSceneManager.ClosePreviewScene(main); }
+        }
+
+
+
+
+        [TestCase(10, 50)]
+        [TestCase(20, 60)]
+        [TestCase(30, 70)]
+        [TestCase(40, 80)]
+        public void Loop002_BossRematchKeepsTheArenaAndPillarGeometry(int introStage, int rematchStage)
+        {
+            var intro = OpenArena(introStage);
+            try
+            {
+                var rematch = OpenArena(rematchStage);
+                try
+                {
+                    var introGeometry = ColliderGeometry(intro);
+                    var rematchGeometry = ColliderGeometry(rematch);
+                    Assert.That(introGeometry.Length, Is.GreaterThan(0));
+                    Assert.That(rematchGeometry, Is.EqualTo(introGeometry));
+                    Assert.That(PillarPositions(rematch), Is.EqualTo(PillarPositions(intro)));
+                }
+                finally { EditorSceneManager.ClosePreviewScene(rematch); }
+            }
+            finally { EditorSceneManager.ClosePreviewScene(intro); }
+
+            UnityEngine.SceneManagement.Scene OpenArena(int stage)
+            {
+                string name = $"Campaign_{stage:00}";
+                return EditorSceneManager.OpenPreviewScene($"Assets/CrowdPunch/Scenes/Campaign/{name}/{name} Sub Scene.unity");
+            }
+
+            (string Name, Vector3 Position, Quaternion Rotation, Vector3 Scale, Bounds MeshBounds, int Vertices)[] ColliderGeometry(
+                UnityEngine.SceneManagement.Scene scene)
+            {
+                var layout = scene.GetRootGameObjects().Single(go => go.name.StartsWith("Layout - "));
+                return layout.GetComponentsInChildren<MeshCollider>(true)
+                    .OrderBy(collider => collider.name).ThenBy(collider => collider.transform.position.x)
+                    .ThenBy(collider => collider.transform.position.z)
+                    .Select(collider => (collider.name, collider.transform.position, collider.transform.rotation,
+                        collider.transform.lossyScale, collider.sharedMesh.bounds, collider.sharedMesh.vertexCount))
+                    .ToArray();
+            }
+
+            Vector3[] PillarPositions(UnityEngine.SceneManagement.Scene scene) => scene.GetRootGameObjects()
+                .SelectMany(go => go.GetComponentsInChildren<FallingPillarAuthoring>())
+                .Select(pillar => pillar.transform.position).OrderBy(position => position.x).ThenBy(position => position.z).ToArray();
+        }
+
         [Test] public void Loop007_SaveReloadReplayAndChapterUnlockPreserveProgress()
         {
             var progress=new CampaignProgress(path);
@@ -149,7 +237,7 @@ namespace CrowdPunch.Tests
             var floor=AssetDatabase.LoadAssetAtPath<Mesh>("Assets/CrowdPunch/Data/Campaign/Layouts/Campaign_08_Floor.asset");
             Assert.That(floor.bounds.size.x,Is.EqualTo(100)); Assert.That(floor.bounds.size.z,Is.EqualTo(100));
         }
-        [Test] public void Loop006_SceneReferencesAndBossGeometryRemainValid()
+        [Test] public void Loop006_ChapterOneSceneReferencesRemainValid()
         {
             var setup=EditorSceneManager.GetSceneManagerSetup();
             try
@@ -173,15 +261,6 @@ namespace CrowdPunch.Tests
                         Assert.That(wall.settings.requiredHits,Is.EqualTo(3));
                         Assert.That(crowd.barricade,Is.EqualTo(wall));
                         if(i!=6) Assert.That(wall.exit.position.z,Is.GreaterThan(wall.transform.position.z));
-                    }
-                    if(i==9)
-                    {
-                        var boss=UnityEngine.Object.FindFirstObjectByType<BossEncounterAuthoring>();
-                        Assert.That(AssetDatabase.GetAssetPath(boss.settings),Does.StartWith("Assets/CrowdPunch/Data/Campaign/"));
-                        var original=AssetDatabase.LoadAssetAtPath<BossEncounterSettings>("Assets/CrowdPunch/Data/Settings/BossEncounterSettings.asset");
-                        Assert.That(boss.settings.Bake().RouteExtents,Is.EqualTo(original.Bake().RouteExtents));
-                        Assert.That(boss.settings.Bake().Slam.Anticipation,Is.EqualTo(.8f));
-                        Assert.That(boss.settings.Bake().OpeningDuration,Is.EqualTo(1.5f));
                     }
                 }
             }

@@ -146,16 +146,13 @@ namespace CrowdPunch.Tests
                         var spike = crowd.Waves.Single().Enemies.Single(e => e.Settings.Archetype == EnemyArchetype.AlienSpike);
                         Assert.That(spike.MinimumCount, Is.EqualTo(1));
                     }
-                    if (n==20)
+                    if(n==20)
                     {
-                        var chicken = UnityEngine.Object.FindFirstObjectByType<ChickenBossAuthoring>();
-                        Assert.That(crowd.chickenBoss,Is.EqualTo(chicken));
-                        Assert.That(chicken.projectilePrefab,Is.Not.Null);
-                        Assert.That(AssetDatabase.GetAssetPath(chicken.settings),Does.StartWith(Data));
-                        var original = AssetDatabase.LoadAssetAtPath<ChickenBossSettings>("Assets/CrowdPunch/Data/Settings/ChickenBossSettings.asset");
-                        Assert.That(JsonUtility.ToJson(chicken.settings),Is.EqualTo(JsonUtility.ToJson(original)));
+                        Assert.That(crowd.rollingBoss,Is.Not.Null);
+                        Assert.That(AssetDatabase.GetAssetPath(crowd.rollingBoss.settings),Does.StartWith(Data));
+                        Assert.That(JsonUtility.ToJson(crowd.rollingBoss.settings),Is.EqualTo(JsonUtility.ToJson(AssetDatabase.LoadAssetAtPath<RollingBossSettings>("Assets/CrowdPunch/Data/Settings/RollingBossSettings.asset"))));
                         Assert.That(crowd.Waves.Single().TotalEnemyCount,Is.EqualTo(6));
-                        Assert.That(crowd.Waves.Single().BossReplenishDelay,Is.EqualTo(4));
+                        Assert.That(crowd.Waves.Single().ReplenishWhileBossLives,Is.True);
                     }
                 }
             }
@@ -195,32 +192,6 @@ namespace CrowdPunch.Tests
             finally { blob.Dispose(); }
         }
 
-        [Test]
-        public void Chicken006_CampaignPreservesLegacyArenaTransformsAndCollisionMeshes()
-        {
-            var setup = EditorSceneManager.GetSceneManagerSetup();
-            try
-            {
-                string[] Snapshot(string path)
-                {
-                    var scene = EditorSceneManager.OpenScene(path);
-                    return scene.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<Transform>(true))
-                        .Select(t=>
-                        {
-                            var mesh=t.GetComponent<MeshCollider>();
-                            return $"{t.name}|{t.position:R}|{t.rotation:R}|{t.lossyScale:R}|"+
-                                (mesh!=null ? AssetDatabase.GetAssetPath(mesh.sharedMesh) : "");
-                        })
-                        .OrderBy(s=>s).ToArray();
-                }
-                var original = Snapshot("Assets/CrowdPunch/Scenes/Gauntlets/Gauntlet_20/Gauntlet_20 Sub Scene.unity");
-                Assert.That(Snapshot(Scenes+"Campaign_20/Campaign_20 Sub Scene.unity"),Is.EqualTo(original));
-            }
-            finally
-            {
-                if (setup.Any(s=>s.isLoaded && s.isActive)) EditorSceneManager.RestoreSceneManagerSetup(setup);
-                else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-            }
-        }
+
     }
 }

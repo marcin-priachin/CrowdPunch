@@ -1,5 +1,21 @@
 # Crowd Punch â€” Current Architecture
 
+## Campaign boss order (2026-11-30, LOOP-002)
+
+| Boss | Introduction | Rematch |
+| --- | --- | --- |
+| Dino | 10, Sunlit Border Village | 50, Twilight Necropolis |
+| Rolling Blob | 20, Emberworks Foundry | 60, Sunscarred Canyon Outpost |
+| Chicken | 30, Highland Quarry and Aqueduct | 70, Frostbound Vault |
+| The Gatekeeper | 40, Overgrown Observatory | 80, Ashen Crown Citadel |
+
+Each fight carries its player entry, arena collision, boss settings, crowd supply and
+rematch hazards to its new slot. The destination scene keeps its catalog ID and
+SubScene GUID, so saved completion and unlocks still address the same slots.
+Chapter art builders fit scenery and lighting to the arena footprint and reapply
+chapter surfaces and hazard visuals. Earlier chapter rollout notes below describe
+their original encounter placements.
+
 ## Chapter One encounter revision (2026-11-16, LOOP-011)
 
 Chapter 1 implements the Mushroom Shooter introduction in the approved campaign revision.

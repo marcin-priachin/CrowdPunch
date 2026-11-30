@@ -10,6 +10,8 @@ namespace CrowdPunch.Bakers
     {
         public override void Bake(SolidObstacleAuthoring authoring)
         {
+            if (!IsActive()) return;
+
             // Navigation footprints stay world aligned; collision follows the actual visible surfaces.
             if (authoring.transform.rotation != UnityEngine.Quaternion.identity || authoring.transform.lossyScale != UnityEngine.Vector3.one)
                 throw new System.InvalidOperationException("Solid obstacles require world identity rotation/scale. Use footprint dimensions and Snap.");

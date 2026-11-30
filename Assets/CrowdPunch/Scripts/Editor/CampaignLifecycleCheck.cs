@@ -250,7 +250,7 @@ namespace CrowdPunch.Editor
                 if(wall.CompleteOnDestruction==0)
                     player.GetComponent<PlayerController>().SetLevelEntryPoint(wall.ExitPosition,Quaternion.identity);
             }
-            else if(level==9 || level==49)
+            else if(level==39 || level==79)
             {
                 using var bosses=em.CreateEntityQuery(typeof(BossEncounter));
                 Require(bosses.CalculateEntityCount()==1,"Boss missing.");
@@ -268,21 +268,21 @@ namespace CrowdPunch.Editor
                 em.SetComponentData(target,motion);
                 Record("INJECT track destination; actual physics slide/arrival must complete the encounter.");
             }
-            else if(level==19 || level==59)
+            else if(level==29 || level==69)
             {
                 using var bosses=em.CreateEntityQuery(typeof(ChickenBoss));
                 Require(bosses.CalculateEntityCount()==1,"Chicken missing.");
                 var boss=bosses.GetSingletonEntity(); var state=em.GetComponentData<ChickenBoss>(boss);
                 state.Phase=ChickenPhase.Defeated; em.SetComponentData(boss,state);
             }
-            else if(level==29 || level==69)
+            else if(level==19 || level==59)
             {
                 using var bosses=em.CreateEntityQuery(typeof(RollingBoss));
                 Require(bosses.CalculateEntityCount()==1,"Rolling boss missing.");
                 var boss=bosses.GetSingletonEntity(); var state=em.GetComponentData<RollingBoss>(boss);
                 state.Phase=RollingPhase.Defeated; em.SetComponentData(boss,state);
             }
-            else if(level==39 || level==79)
+            else if(level==9 || level==49)
             {
                 using var bosses=em.CreateEntityQuery(typeof(DinoBoss));
                 using var pillars=em.CreateEntityQuery(typeof(FallingPillar));

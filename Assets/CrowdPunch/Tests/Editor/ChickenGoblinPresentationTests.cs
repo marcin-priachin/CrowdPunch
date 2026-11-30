@@ -35,7 +35,7 @@ namespace CrowdPunch.Tests
             }
         }
 
-        [TestCase("Campaign", 20)] [TestCase("Campaign", 60)] [TestCase("Gauntlets", 20)]
+        [TestCase("Campaign", 30)] [TestCase("Campaign", 70)] [TestCase("Gauntlets", 20)]
         public void Chicken007_SavedWizardPreservesPrefabScalesAndValidSamples(string folder, int level)
         {
             string name = folder == "Campaign" ? "Campaign" : "Gauntlet";
