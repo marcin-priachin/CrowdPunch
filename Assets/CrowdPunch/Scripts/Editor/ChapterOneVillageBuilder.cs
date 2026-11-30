@@ -20,7 +20,7 @@ namespace CrowdPunch.Editor
         public static readonly string[] Settings = {
             "Orchard Commons", "Stonecutters Lane", "Market Court", "West Village Gate",
             "Caravan Square", "Mill Courtyard", "Bell Tower Garden", "Harvest Fairgrounds",
-            "Watchtower Approach", "Gatekeepers Keep" };
+            "Watchtower Approach", "Village pillar court" };
         private static SceneSetup[] previousSetup;
         public static int Completed { get; private set; }
         public static bool Running { get; private set; }
@@ -82,6 +82,7 @@ namespace CrowdPunch.Editor
             // Keep existing damage bands, cracks, exit cues and all collider/authoring data.
             foreach(var renderer in renderers.Where(r=>r.name=="Solid plate"))
                 renderer.sharedMaterials=Enumerable.Repeat(Surface("Gate timber",new Color(.48f,.29f,.13f)),renderer.sharedMaterials.Length).ToArray();
+            DinoPillarVisualBuilder.RefreshMaterials(sub, necropolis: false);
             ChapterOnePaintedLook.ApplyScene(sub);
             EditorSceneManager.MarkSceneDirty(sub); EditorSceneManager.SaveScene(sub);
 

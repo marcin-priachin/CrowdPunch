@@ -14,7 +14,7 @@ namespace CrowdPunch.Editor
     public static class ChapterThreeQuarryBuilder
     {
         public const string RootName = "Chapter Three - Highland Quarry and Aqueduct";
-        public static readonly string[] Compositions = { "Armorer's stone court", "Quarry terraces", "Aqueduct crossing", "Supply causeway", "Geothermal cut", "Winch court", "Kiln walk", "Grand quarry basin", "Ruined valve rotunda", "Rolling pit" };
+        public static readonly string[] Compositions = { "Armorer's stone court", "Quarry terraces", "Aqueduct crossing", "Supply causeway", "Geothermal cut", "Winch court", "Kiln walk", "Grand quarry basin", "Ruined valve rotunda", "Aqueduct spillway" };
         internal static string MainPath(int stage) => $"Assets/CrowdPunch/Scenes/Campaign/Campaign_{stage:00}.unity";
         internal static string SubPath(int stage) => $"Assets/CrowdPunch/Scenes/Campaign/Campaign_{stage:00}/Campaign_{stage:00} Sub Scene.unity";
 

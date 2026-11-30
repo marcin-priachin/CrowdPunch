@@ -46,8 +46,8 @@ namespace CrowdPunch.Editor
                 W("Last Alignment",10,new[]{Range(-10,0,4,24),Range(10,0,4,24)},batch:4,interval:5) } }
         };
 
-        private static Wave ChapterFourPillarCrowd(EnemyWaveSettings.SpawnRectangle[] ranges)
-            => W("Pillar Crowd", 8, ranges, batch:4, interval:5);
+        private static Wave GatekeeperCrowd(EnemyWaveSettings.SpawnRectangle[] ranges)
+            => W("Gatekeeper", 10, ranges, batch:4, interval:6);
 
         [MenuItem("Crowd Punch/Campaign/Apply Chapter Four Encounter Revision")]
         public static void ApplyChapterFourEncounterRevision()
@@ -61,7 +61,7 @@ namespace CrowdPunch.Editor
                 throw new InvalidOperationException("An installed Chapter Four is required.");
 
             var recipes = ChapterFourDesigns().Select(level => level.Waves)
-                .Append(new[] { ChapterFourPillarCrowd(Array.Empty<EnemyWaveSettings.SpawnRectangle>()) }).ToArray();
+                .Append(new[] { GatekeeperCrowd(Array.Empty<EnemyWaveSettings.SpawnRectangle>()) }).ToArray();
             var setup = EditorSceneManager.GetSceneManagerSetup();
             var roomWavePaths = Array.Empty<string>();
             try
@@ -195,13 +195,13 @@ namespace CrowdPunch.Editor
                     GauntletNatureEnvironment.ApplyCampaignLevel(i+31);
                     PositionCampaignTrackEntry(i+31);
                 }
-                CopyCampaignDino();
+                CopyCampaignGatekeeper();
                 catalog=AssetDatabase.LoadAssetAtPath<CampaignCatalog>(CampaignBuildRegistration.CatalogPath);
                 for(int n=31;n<=40;n++) catalog.Get(n-1).scenePath=$"{CampaignScenes}Campaign_{n:00}.unity";
                 EditorUtility.SetDirty(catalog); AssetDatabase.SaveAssets(); CampaignBuildRegistration.Apply();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("Chapter Four authored: levels 31-40, Wizard/Trail introductions, timed defense, 264-enemy arena and preserved Dino pillars.");
+            Debug.Log("Chapter Four authored: levels 31-40, Wizard/Trail introductions, timed defense, 264-enemy arena and preserved Gatekeeper arena.");
         }
 
         private static void AuthorChapterFourInterior(int number)
@@ -275,25 +275,27 @@ namespace CrowdPunch.Editor
                 part.SetPositionAndRotation(rotation*part.position,rotation*part.rotation);
         }
 
-        private static void CopyCampaignDino()
+        private static void CopyCampaignGatekeeper()
         {
-            // PILLAR-006/LOOP-002: keep the boss model, arena and all three pillar transforms.
             Directory.CreateDirectory(Path.GetDirectoryName(CampaignSub(40))); AssetDatabase.Refresh();
-            if(!AssetDatabase.CopyAsset(Scenes+"Gauntlet_22/Gauntlet_22 Sub Scene.unity",CampaignSub(40))
-                || !AssetDatabase.CopyAsset(Scenes+"Gauntlet_22.unity",CampaignScenes+"Campaign_40.unity"))
-                throw new InvalidOperationException("Could not copy the authored Dino arena.");
+            if(!AssetDatabase.CopyAsset(BossGauntletBuilder.SubPath,CampaignSub(40))
+                || !AssetDatabase.CopyAsset(BossGauntletBuilder.ScenePath,CampaignScenes+"Campaign_40.unity"))
+                throw new InvalidOperationException("Could not copy the authored Gatekeeper arena.");
+            var tuning=CampaignSettings<BossEncounterSettings>("BossEncounterSettings","L40_Gatekeeper");
+            var td=new SerializedObject(tuning);
+            td.FindProperty("health").floatValue=300; td.FindProperty("openingDuration").floatValue=1.5f;
+            td.FindProperty("slam").FindPropertyRelative("Anticipation").floatValue=.8f;
+            td.FindProperty("lunge").FindPropertyRelative("Anticipation").floatValue=.8f;
+            td.FindProperty("sweep").FindPropertyRelative("Anticipation").floatValue=1;
+            td.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(tuning);
             var sub=EditorSceneManager.OpenScene(CampaignSub(40),OpenSceneMode.Single);
-            var boss=UnityEngine.Object.FindFirstObjectByType<DinoBossAuthoring>();
-            boss.settings=CampaignSettings<DinoBossSettings>("DinoBossSettings","L40_Dino");
-            var encounter=UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
-            // Preserve the legacy safe spawn banks around the pillars.
-            var wave=WaveAsset("CP40_01_Pillar_Crowd",ChapterFourPillarCrowd(encounter.Waves[0].SpawnRectangles.ToArray()),LoadCampaignProfiles(),CampaignData+"Waves/");
-            var wd=new SerializedObject(wave); wd.FindProperty("replenishWhileBossLives").boolValue=true;
-            wd.FindProperty("bossReplenishDelay").floatValue=4; wd.ApplyModifiedPropertiesWithoutUndo();
-            encounter.dinoBoss=boss;
-            var data=new SerializedObject(encounter); data.FindProperty("waves").arraySize=1;
-            data.FindProperty("waves").GetArrayElementAtIndex(0).objectReferenceValue=wave; data.ApplyModifiedPropertiesWithoutUndo();
-            EditorSceneManager.MarkSceneDirty(sub); EditorSceneManager.SaveScene(sub); AssetDatabase.SaveAssets();
+            tuning=AssetDatabase.LoadAssetAtPath<BossEncounterSettings>(CampaignData+"Settings/L40_Gatekeeper.asset");
+            UnityEngine.Object.FindFirstObjectByType<BossEncounterAuthoring>().settings=tuning;
+            var wave=WaveAsset("CP40_01_Gatekeeper",GatekeeperCrowd(new[]{Range(0,0,22,22)}),LoadCampaignProfiles(),CampaignData+"Waves/");
+            var wd=new SerializedObject(wave); wd.FindProperty("bossReplenishDelay").floatValue=4; wd.ApplyModifiedPropertiesWithoutUndo();
+            var crowd=new SerializedObject(UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>());
+            crowd.FindProperty("waves").arraySize=1; crowd.FindProperty("waves").GetArrayElementAtIndex(0).objectReferenceValue=wave; crowd.ApplyModifiedPropertiesWithoutUndo();
+            EditorSceneManager.MarkSceneDirty(sub); EditorSceneManager.SaveScene(sub);
             var main=EditorSceneManager.OpenScene(CampaignScenes+"Campaign_40.unity",OpenSceneMode.Single);
             UnityEngine.Object.FindFirstObjectByType<SubScene>().SceneAsset=AssetDatabase.LoadAssetAtPath<SceneAsset>(CampaignSub(40));
             EditorSceneManager.MarkSceneDirty(main); EditorSceneManager.SaveScene(main);

@@ -51,6 +51,7 @@ namespace CrowdPunch.Editor
                 r.forceMeshLod = 0;
             }
             ChapterFiveNecropolisObjectives.Apply(sub);
+            DinoPillarVisualBuilder.RefreshMaterials(sub, necropolis: true);
             EditorSceneManager.MarkSceneDirty(sub); EditorSceneManager.SaveScene(sub);
             var main = EditorSceneManager.OpenScene(MainPath(stage));
             // Layout refreshes are explicit; ordinary material refreshes never rebuild scenery.

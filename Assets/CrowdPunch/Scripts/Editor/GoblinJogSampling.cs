@@ -25,7 +25,7 @@ namespace CrowdPunch.Editor
             try { Configure(root, "EnemyElite"); }
             finally { PrefabUtility.UnloadPrefabContents(root); }
             // Existing sample references/stride settings remain valid. Only shared blob assets change.
-            var scene = EditorSceneManager.OpenPreviewScene("Assets/CrowdPunch/Scenes/Campaign/Campaign_40/Campaign_40 Sub Scene.unity");
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/CrowdPunch/Scenes/Campaign/Campaign_10/Campaign_10 Sub Scene.unity");
             try
             {
                 var boss = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<DinoBossAuthoring>()).Single();

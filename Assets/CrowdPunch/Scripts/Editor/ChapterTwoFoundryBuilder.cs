@@ -39,7 +39,7 @@ namespace CrowdPunch.Editor
             {
                 Material material=null;
                 if(floors.Contains(r)) material=Ground;
-                else if(r.name.StartsWith("Perimeter ") || r.name=="Nature rock") material=Steel;
+                else if(r.name.StartsWith("Perimeter ") || r.name == "Nature rock" || r.name.StartsWith("Interior Obstacle ")) material=Steel;
                 else if(r.name=="Entry Apron" || r.name=="Launch Lane") {r.enabled=false; continue;}
                 else if(r.name=="Presentation Backdrop") material=Earth;
                 if(material!=null) r.sharedMaterials=Enumerable.Repeat(material,r.sharedMaterials.Length).ToArray();

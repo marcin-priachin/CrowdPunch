@@ -40,7 +40,7 @@ namespace CrowdPunch.Editor
                     for (int w = 0; w < count; w++)
                     {
                         var existing = encounter.Waves[w];
-                        string name = level == 10 ? "CP10_01_Gatekeeper"
+                        string name = level == 10 ? "CP10_01_Pillar_Crowd"
                             : $"CP{level:00}_{w + 1:00}_" + designs[level - 1].Waves[w].Name.Replace(' ', '_');
                         if (existing == null || AssetDatabase.GetAssetPath(existing) != CampaignData + "Waves/" + name + ".asset")
                             throw new InvalidOperationException($"Unexpected wave asset in level {level}.");
@@ -54,7 +54,7 @@ namespace CrowdPunch.Editor
                 for (int level = 1; level <= 10; level++)
                 {
                     var recipes = level == 10
-                        ? new[] { W("Gatekeeper", 10, Array.Empty<EnemyWaveSettings.SpawnRectangle>(), batch: 4, interval: 6) }
+                        ? new[] { DinoPillarCrowd(Array.Empty<EnemyWaveSettings.SpawnRectangle>()) }
                         : designs[level - 1].Waves;
                     for (int w = 0; w < recipes.Length; w++)
                     {

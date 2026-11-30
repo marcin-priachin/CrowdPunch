@@ -19,8 +19,8 @@ namespace CrowdPunch.Editor
         public const string AnimationFolder = ChickenModelBuilder.AnimationFolder;
         public static readonly string[] ScenePaths = {
             "Assets/CrowdPunch/Scenes/Gauntlets/Gauntlet_22/Gauntlet_22 Sub Scene.unity",
-            "Assets/CrowdPunch/Scenes/Campaign/Campaign_40/Campaign_40 Sub Scene.unity",
-            "Assets/CrowdPunch/Scenes/Campaign/Campaign_80/Campaign_80 Sub Scene.unity" };
+            "Assets/CrowdPunch/Scenes/Campaign/Campaign_10/Campaign_10 Sub Scene.unity",
+            "Assets/CrowdPunch/Scenes/Campaign/Campaign_50/Campaign_50 Sub Scene.unity" };
 
         [MenuItem("Crowd Punch/Bosses/Apply Goblin Dino Model")]
         public static void Apply()

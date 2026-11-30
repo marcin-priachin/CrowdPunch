@@ -128,13 +128,13 @@ namespace CrowdPunch.Tests
                 }
                 if(n==70)
                 {
-                    Assert.That(crowd.rollingBoss,Is.Not.Null);
-                    Assert.That(AssetDatabase.GetAssetPath(crowd.rollingBoss.settings),Does.StartWith(Data));
-                    var tuning=crowd.rollingBoss.settings.Bake();
-                    Assert.That(tuning.Health,Is.EqualTo(600)); Assert.That(tuning.Aim,Is.EqualTo(RollingAim.Reflect));
-                    Assert.That(tuning.PauseDurations,Is.EqualTo(new Unity.Mathematics.float3(2.5f,1.8f,1.2f)));
-                    var original=AssetDatabase.LoadAssetAtPath<RollingBossSettings>(Data+"Settings/L30_Rolling.asset").Bake();
-                    Assert.That(tuning.RollSpeeds,Is.EqualTo(original.RollSpeeds));
+                    Assert.That(crowd.chickenBoss,Is.Not.Null);
+                    Assert.That(AssetDatabase.GetAssetPath(crowd.chickenBoss.settings),Does.StartWith(Data));
+                    var tuning=crowd.chickenBoss.settings.Bake();
+                    Assert.That(tuning.Health,Is.EqualTo(2100)); Assert.That(tuning.ShotAim,Is.EqualTo(ChickenShotAim.MovementLead));
+                    Assert.That(tuning.WindUp,Is.EqualTo(.8f)); Assert.That(tuning.ShotSpacing,Is.EqualTo(1.5f));
+                    Assert.That(tuning.StageOnePattern,Is.EqualTo(ChickenPattern.Single));
+                    Assert.That(tuning.StageTwoPattern,Is.EqualTo(ChickenPattern.Paired)); Assert.That(tuning.StageThreePattern,Is.EqualTo(ChickenPattern.Paired));
                     Assert.That(crowd.Waves.Single().ReplenishWhileBossLives,Is.True); Assert.That(crowd.Waves.Single().BossReplenishDelay,Is.EqualTo(4));
                 }
             }
@@ -156,27 +156,6 @@ namespace CrowdPunch.Tests
                 Assert.That(Mathf.Abs(patch.transform.position.x)-patch.width*.5f,Is.GreaterThanOrEqualTo(5),"Keep the central north-south lane clear.");
         }
 
-        [Test] public void Roll006_RematchPreservesOriginalArenaGeometryAndLegacyTuning()
-        {
-            var setup=EditorSceneManager.GetSceneManagerSetup();
-            try
-            {
-                string[] Snapshot(string path)
-                {
-                    var scene=EditorSceneManager.OpenScene(path);
-                    return scene.GetRootGameObjects().Where(g=>g.GetComponent<GroundHazardAuthoring>()==null)
-                        .SelectMany(g=>g.GetComponentsInChildren<Transform>(true)).Select(t=>
-                    {
-                        var mesh=t.GetComponent<MeshCollider>();
-                        return $"{t.name}|{t.position:R}|{t.rotation:R}|{t.lossyScale:R}|"+(mesh!=null?AssetDatabase.GetAssetPath(mesh.sharedMesh):"");
-                    }).OrderBy(s=>s).ToArray();
-                }
-                Assert.That(Snapshot(Scenes+"Campaign_70/Campaign_70 Sub Scene.unity"),Is.EqualTo(Snapshot("Assets/CrowdPunch/Scenes/Gauntlets/Gauntlet_21/Gauntlet_21 Sub Scene.unity")));
-                var intro=AssetDatabase.LoadAssetAtPath<RollingBossSettings>(Data+"Settings/L30_Rolling.asset").Bake();
-                Assert.That(intro.Health,Is.EqualTo(500)); Assert.That(intro.Aim,Is.EqualTo(RollingAim.ReaimOnCollision));
-            }
-            finally { Restore(setup); }
-        }
         [Test] public void Loop002_NotchedFloorsHaveUpwardFacesAndExactPolygonArea()
         {
             for(int level=61;level<=69;level++)
@@ -201,6 +180,13 @@ namespace CrowdPunch.Tests
                 Assert.That(faces,Is.EqualTo(n-2));
                 Assert.That(triangleArea,Is.EqualTo(Mathf.Abs(polygonArea)*.5f).Within(.001f),$"Level {level} floor overlaps the notches.");
             }
+        }
+
+        [Test] public void Chicken006_IntroductionKeepsTheOriginalShotAim()
+        {
+            var intro=AssetDatabase.LoadAssetAtPath<ChickenBossSettings>(Data+"Settings/L30_Chicken.asset").Bake();
+            Assert.That(intro.Health,Is.EqualTo(1800));
+            Assert.That(intro.ShotAim,Is.EqualTo(ChickenShotAim.PlayerPosition));
         }
 
         private static void Restore(SceneSetup[] setup)

@@ -14,8 +14,8 @@ namespace CrowdPunch.Editor
         public const string Source = "Assets/Polygonal Magma/Prefabs/Polygonal Magma Orange.prefab";
         public const string Art = "Assets/CrowdPunch/Data/Boss/";
         public static readonly string[] Scenes = {
-            "Assets/CrowdPunch/Scenes/Campaign/Campaign_10/Campaign_10 Sub Scene.unity",
-            "Assets/CrowdPunch/Scenes/Campaign/Campaign_50/Campaign_50 Sub Scene.unity",
+            "Assets/CrowdPunch/Scenes/Campaign/Campaign_40/Campaign_40 Sub Scene.unity",
+            "Assets/CrowdPunch/Scenes/Campaign/Campaign_80/Campaign_80 Sub Scene.unity",
             "Assets/CrowdPunch/Scenes/Gauntlets/Gauntlet_11/Gauntlet_11 Sub Scene.unity"
         };
 

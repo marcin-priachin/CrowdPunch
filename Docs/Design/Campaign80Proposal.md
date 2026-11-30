@@ -22,7 +22,7 @@ wave-clear encounters, excluding introductions and ammunition-dependent support.
 
 | Chapter | Enemy integration and encounter emphasis | Baseline target | Static hazard target |
 |---|---|---|---|
-| 1 / 1-10 | Mushroom Shooter at 5, returning at 8/9. Preserve fundamentals at 1-4, target objectives and Gatekeeper. Timed practice at 2/8/9. | 65-75% | None; cover and firing lanes first. |
+| 1 / 1-10 | Mushroom Shooter at 5, returning at 8/9. Preserve fundamentals at 1-4 and target objectives. Dino closes the chapter. Timed practice at 2/8/9. | 65-75% | None; cover and firing lanes first. |
 | 2 / 11-20 | Preserve Exploder 11 and Dasher 14; introduce Alien Spike at 15. One Spike in 17 support; alternate Spike/Exploder and Shooter/Dasher groups at 18; 19 stays gentle. | 55-65% | None; retain hazard introduction order. |
 | 3 / 21-30 | Preserve Armor, Elite, defense and ground introductions. Add familiar Shooters/Spikes to 22/28; keep 25/27 focused on their hazard lessons. | 50-60% | Introduce permanent at 25, periodic at 27; about 3 patches at 28. |
 | 4 / 31-40 | Preserve Wizard 31 and Trail 33. Shooter/Trail at 35; varied established normals at defense 36. Rotate Shooter/Armor, Spike/Exploder and Wizard/Trail at 38. | 45-55% | 2-3 in pressure encounters 35/36, 4 at 38; 39 stays quiet. |
@@ -356,9 +356,9 @@ Accepted amendment (2026-10-10): every chapter must contain one 100 x 100m level
 
 Protected-zone levels exclude Elites (PROTECT-001, user clarification 2026-10-10). The former Elite entries in levels 47, 57, 75 and 77 are removed without replacement; other wave counts remain unchanged.
 
-The boss order moves from choosing exposed body-shot angles, to returning mobile projectiles, to reading protected movement cycles, to baiting a pursuing boss into falling pillars. Each introduction and rematch preserves its corresponding legacy arena geometry: Gatekeeper from Gauntlet_11, Chicken from _20, Rolling Blob from _21, Dino from _22. Rematches change existing settings/support/hazard placement only.
+The boss order moves from baiting Dino into falling pillars, to reading Rolling Blob's protected movement cycles, to returning Chicken's projectiles, to choosing exposed body-shot angles against the Gatekeeper. Each introduction and rematch preserves its corresponding legacy arena geometry: Gatekeeper from Gauntlet_11, Chicken from _20, Rolling Blob from _21, Dino from _22. Rematches use their existing settings, support and hazard placement. Both encounters use their destination chapter's surfaces, scenery and lighting.
 
-Introduction order: fundamentals (1-2), Ranged (3), barricade (4), Mushroom Shooter (5), rotating cover (7), Gatekeeper (10); Exploder (11), shell (12), Dasher (14), Alien Spike (15), track (16), Chicken (20); Armored (21), Elite (23), defense (24), always-active ground (25), periodic ground (27), Rolling Blob (30); Wizard (31), Trail (33), Dino/pillars (40); LinkedPair (41), Sporella (43), Dragon (52, after the familiar shell breather at 51), Snake (61), Ninja (71). New shooter introductions follow the exact recipes above; the original four later introductions retain Baseline-only support. Wave-clear peaks alternate with smaller precision objectives and recovery encounters.
+Introduction order: fundamentals (1-2), Ranged (3), barricade (4), Mushroom Shooter (5), rotating cover (7), Dino/pillars (10); Exploder (11), shell (12), Dasher (14), Alien Spike (15), track (16), Rolling Blob (20); Armored (21), Elite (23), defense (24), always-active ground (25), periodic ground (27), Chicken (30); Wizard (31), Trail (33), the Gatekeeper (40); LinkedPair (41), Sporella (43), Dragon (52, after the familiar shell breather at 51), Snake (61), Ninja (71). New shooter introductions follow the exact recipes above; the original four later introductions retain Baseline-only support. Wave-clear peaks alternate with smaller precision objectives and recovery encounters.
 
 ## Four-enemy campaign revision (2026-10-14)
 
@@ -403,7 +403,7 @@ Verification for implementation: check no early appearances and every recurrence
 | 07 | Through the Opening / destroy rotating-cover target | 34 x 34 octagon; open ring around enclosure; south/west support | Hold 8B; 3 hits; 100-degree opening, continuous 20 degrees/s | None | Introduce opening timing and dangerous returned bodies | 75-105s |
 | 08 | Changing Sides / clear waves | 100 x 100 broad court; two offset rock islands, connected open combat areas; north, west, east, north-east banks | 28B+8R+4M ~> 42B+12R+6M ~> 52B+16R+8M ~> 64B+20R+10M; batch 8/6s | None | Sustained mixed reinforcement; launch Shooters through crowds and change firing angles | 3.5-4.5min |
 | 09 | One Good Shot / clear waves | 30 x 30 fan-shaped court, one side alcove; two broad far rectangles | 6B+2R ~> 6B+2R+1M; batch 4/6s | None | Short familiar mixed breather before the boss | 60-90s |
-| 10 | The Gatekeeper / defeat boss | Preserve Gauntlet_11 round court and boss route; safe interior crowd rectangle | Hold 10B; three existing boss stages | None | Body shots into exposed head, dodge committed hands; campaign warning tune below | 2-3min |
+| 10 | Falling Giants / defeat Dino with pillars | Preserve Gauntlet_22 arena and all three pillar positions | Hold 8B general support plus 2B per unconsumed pillar | None | Bait pursuit and topple pillars with player-owned bodies; 3 successful hits | 2-3min |
 
 Chapter 1 opening hints, shown briefly without stopping play:
 
@@ -416,9 +416,9 @@ Chapter 1 opening hints, shown briefly without stopping play:
 7. "Send bodies through the rotating opening. Watch for returned shots."
 8. "Mixed reinforcements keep arriving from changing sides. Launch Mushroom Shooters through the crowd, then clear the survivors."
 9. "One last small group is coming. Line up the Mushroom Shooter with the crowd."
-10. "Launch enemies into the head. Dodge the hands and shoot through the openings."
+10. "Launch enemies into the pillars. Lure Dino into their fall."
 
-Chapter 1 proposals specific to campaign-owned assets: Gatekeeper retains 300 health, existing three stages and damage/ownership rules. Change slam/lunge/sweep anticipation from current 0.1s to 0.8/0.8/1.0s; retain current recovery 2.8/2.8/3.0s initially. Use 1.5s exposed opening and 4s crowd replacement delay. Durations require playtesting; do not pad fights with waits or modify shared enemy stats. Level 7 cover keeps reflection multiplier 1.0, no hit response, and existing enclosure solidity/target eligibility. Barricades retain three hits and existing launch-source eligibility. Later boss/settings proposals below are starting tunes, not changes to legacy assets.
+Level 7 cover keeps reflection multiplier 1.0, no hit response, and existing enclosure solidity/target eligibility. Barricades retain three hits and existing launch-source eligibility. Later boss/settings proposals below are starting tunes, not changes to legacy assets.
 
 ## Chapter 2: Moving Ammunition
 
@@ -433,7 +433,7 @@ Chapter 1 proposals specific to campaign-owned assets: Gatekeeper retains 300 he
 | 17 | Moving Window / destroy rotating-cover target | 36 x 32 broad ring with two outside rock shelves; north/south support | Hold 9B+2X+1AS, 3 hits, 90-degree opening at continuous 25 degrees/s | None | Use Spike bursts on the crowd and send Exploders through the opening | 90-120s |
 | 18 | Crowd Reaction / clear waves | 100 x 100 court with three widely separated rock clusters and long diagonal lanes; north, west, east, split north banks | 30B+12X+6AS ~> 34B+4R+12D+6M ~> 44B+18X+10AS ~> 52B+12R+14D+10M, batch 8/6s | None | Alternate explosive reaction groups with Mushroom Shooter lanes and Dasher pressure | 3.5-4.5min |
 | 19 | Push from Behind / knock into place | 34 x 40 left-turn court; two 10m legs; clear corners and endpoints; outer side support | Hold 8B+2X; 10 net forward hits | None | Pre-boss breather: place explosions on the useful side of the block | 60-90s |
-| 20 | Chicken Run / defeat boss | Preserve Gauntlet_20 open arena and solid perimeter | Hold 6B; existing single/paired shot stages | None | Return punchable shots while respecting dangerous rebounds | 2-3min |
+| 20 | Rolling Blob / defeat boss | Preserve Gauntlet_21 arena and open rolling lanes | Hold 6B; existing protected roll/vulnerable pause cycle | None | Read committed rolls, reclaim launched bodies and use pauses | 2-3min |
 
 ## Chapter 3: Pressure and Space
 
@@ -448,7 +448,7 @@ Chapter 1 proposals specific to campaign-owned assets: Gatekeeper retains 300 he
 | 27 | Wait for the Warning / clear waves | 36 x 38 two broad lanes around short island; north then side banks | 10B+1D ~> 14B+2R+2D, batch 4/5s | P1 west lane | Read the periodic crossing, then use the safe lane against familiar reinforcements | 75-105s |
 | 28 | Crowd Channels / clear waves | 100 x 100 court, two staggered long islands with broad end gaps; north, west, east, split side banks | 26B+10R+6A+6M ~> 30B+15R+4A+6M+1E > 40B+14X+12D+6AS ~> 48B+12R+10D+6A+10M+2E, batch 8/6s | G1 outer pocket and P2 southwest and north crossings at 0s/4s offsets | Break armor with bodies, stop the first Elite's replacements, then use Spike bursts on explosive groups | 3.5-4.5min |
 | 29 | Window of Safety / destroy rotating-cover target | 38 x 36 ring court, asymmetric outer rocks; south/east support | Hold 10B; 3 hits; 100-degree opening, continuous 20 degrees/s | None | Pre-boss breather: a familiar target with generous shot windows | 60-90s |
-| 30 | Rolling Blob / defeat boss | Preserve Gauntlet_21 arena, obstacles and broad lanes | Hold 6B; existing protected roll/vulnerable pause cycle | None | Read committed rolls, reclaim launched bodies and use pauses | 2-3min |
+| 30 | Chicken Run / defeat boss | Preserve Gauntlet_20 open arena and solid perimeter | Hold 6B; existing single/paired shot stages | None | Return punchable shots while respecting dangerous rebounds | 2-3min |
 
 ## Chapter 4: Living Hazards
 
@@ -463,7 +463,9 @@ Chapter 1 proposals specific to campaign-owned assets: Gatekeeper retains 300 he
 | 37 | Blast Shelter / destroy shell and core target | 36 x 34 side-notched court, two rear rocks, open central target | Hold 12B plus specialized pair of 2X; 3 shell explosions | G1 far outer corner | Recovery encounter: known explosion objective and ample safe ground | 75-105s |
 | 38 | The Crowd Moves / clear waves | 100 x 100 court with four shallow perimeter bays and open diagonal lanes; west, east, north, split side banks | 24B+12R+6A+6M ~> 28B+12D+6A+8M+2E > 36B+18X+12D+6AS ~> 44B+16R+10X+10D+3W+5T, batch 8/6s | Four staggered 3 x 8m periodic strips | Break armor, shut down Elite supply, then redirect Spike bursts and living hazards | 3.5-4.5min |
 | 39 | Last Alignment / knock into place | 42 x 52 right-turn stair court; five 10m legs; clear corners and endpoints; outer side support | Hold 10B; 25 net forward hits | None | Pre-boss breather: place body shots into an environmental target | 60-90s |
-| 40 | Falling Giants / defeat Dino with pillars | Preserve Gauntlet_22 arena and all three pillar positions | Hold 8B general support plus 2B per unconsumed pillar | None | Bait pursuit and topple pillars with player-owned bodies; 3 successful hits | 2-3min |
+| 40 | The Gatekeeper / defeat boss | Preserve Gauntlet_11 round court and boss route; safe interior crowd rectangle | Hold 10B; three existing boss stages | None | Body shots into exposed head, dodge committed hands; campaign warning tune in the encounter notes | 2-3min |
+
+Gatekeeper's campaign-owned introduction in Chapter 4 retains 300 health, existing three stages and damage/ownership rules. Change slam/lunge/sweep anticipation from current 0.1s to 0.8/0.8/1.0s; retain current recovery 2.8/2.8/3.0s initially. Use 1.5s exposed opening and 4s crowd replacement delay. Confirm the encounter duration through playtesting.
 
 ## Chapter 5: Better Angles
 
@@ -477,8 +479,8 @@ Chapter 1 proposals specific to campaign-owned assets: Gatekeeper retains 300 he
 | 46 | Measured Push / knock into place | 52 x 52 left-turn stair court; six 10m legs; clear corners and endpoints; outer side support | Hold 10B+2X; 30 net forward hits | None | Mid-chapter relief; control direction and rebound space | 75-105s |
 | 47 | Divided Approach / protect point through finite waves | 32 x 96 lane, long island splitting north approach, merged south half | 10B+4R+2X ~> 12B+5D+3X ~> 13B+4R+3D+2X; batch 4/4s | Two staggered 3 x 6m approach strips | Intercept timed groups from the separated approaches and clear every remaining attacker | 90-120s |
 | 48 | Firebreak / clear waves | 100 x 100 court with two broad side basins linked through a wide centre; north, west, east, split north, side banks | 22B+14X+6AS+2D+2LP ~> 25B+12R+8M+5D+3LP ~> 29B+8A+5SP+8X+4D+2R+2E+3LP > 32B+12D+12X+6SP+4AS+3LP ~> 36B+12R+8M+8X+4T+4SP+2W+3LP; batch 8/6s | G2 outer pockets and P3 staggered strips | Alternate Spike, Mushroom Shooter and Sporella pressure by bank, then clear the Elite checkpoint and reposition through the warning gaps | 4-5min |
-| 49 | Make Room / clear waves | 34 x 34 open fan with two boundary outcrops; far bank | 8B+1W > 10B+2R; batch 4/5s, Wizard safeguards | None | Breather before Gatekeeper rematch | 75-105s |
-| 50 | Gatekeeper Returns / defeat boss | Exact Gatekeeper arena geometry; safe interior support | Hold 12B+1R; at most one live non-Baseline; three stages | P2 in side sectors, clear central shooting apron | Harder positioning; 0.65/0.65/0.85s warnings, retain recoveries; 360 health | 3-4min |
+| 49 | Make Room / clear waves | 34 x 34 open fan with two boundary outcrops; far bank | 8B+1W > 10B+2R; batch 4/5s, Wizard safeguards | None | Breather before the Dino rematch | 75-105s |
+| 50 | Giants Fall Again / defeat Dino with pillars | Exact Dino arena and three pillar positions | Hold 10B+1R+1D general support plus 2B per unconsumed pillar | P2 between outer approaches; pillar setup areas remain safe | Three successful pillars; existing chase intervals 6/4.5/3.5s, 1s warning; toward-boss fall | 3-5min |
 
 ## Chapter 6: Deliberate Reactions
 
@@ -493,7 +495,7 @@ Chapter 1 proposals specific to campaign-owned assets: Gatekeeper retains 300 he
 | 57 | Long Watch / protect point through finite waves | 32 x 96 three staggered approach islands, broad recovery area before zone | 10B+4R+2D ~> 12B+5D+3X ~> 12B+4R+4X+2T; batch 4/4s | Three staggered 3 x 6m side strips | Intercept timed groups and clear every attacker. First breach fails | 90-120s |
 | 58 | Moving Batteries / clear waves | 100 x 100 court, three offset islands and wide cross-court shooting lanes; north, west, east, split sides, north banks | 21B+2F+6SP+9R+6D+2LP ~> 25B+8AS+14X+3D+3LP ~> 29B+8A+6M+8X+5R+2E+3LP > 32B+3F+5SP+11D+7X+8R+3LP ~> 39B+2F+4AS+8M+12X+10R+5D+2W+3LP; batch 8/6s | Five staggered 3 x 8m strips, including two outer crossings | Alternate flame and projectile pressure by bank. Clear the Elite group midway | 4-5min |
 | 59 | Open Air / clear waves | 36 x 32 wide shallow court with boundary alcoves; far banks | 8B+2X ~> 8B+2R; batch 4/5s | None | Deliberate relief after endurance and before boss | 60-90s |
-| 60 | Chicken Crossfire / defeat boss | Exact Chicken arena geometry, no new interior blockers | Hold 8B+2X; existing single/paired patterns | P2 narrow edge sectors, broad central safe space | Movement-leading shot aim; retain readable 0.8s wind-up, 1.5s shot spacing; 2100 health | 3-4min |
+| 60 | Rolling Pressure / defeat boss | Exact Rolling Blob arena and open rolling lanes | Hold 8B+2X; existing three stages | P2 in outer pockets, all broad boss lanes retained | Existing physical-reflection mode; 600 health; pause 2.5/1.8/1.2s, same roll speeds | 3-4min |
 
 ## Chapter 7: Control the Ground
 
@@ -508,7 +510,7 @@ Chapter 1 proposals specific to campaign-owned assets: Gatekeeper retains 300 he
 | 67 | Keep It Moving / clear waves | 42 x 40 staggered islands, continuous outside lane; north/east waves | 7B+1M+1F+3R+3D+3X ~> 9B+1F+1S+2A+4D+3X; batch 6/5s, armor safeguard | Three staggered 3 x 6m strips at island approaches | Read the Mushroom Shooter's lane and the Dragon sweep before changing sides to reach the Snake tip | 90-120s |
 | 68 | Shifting Front / clear waves | 100 x 100 four-bay court with widely separated islands and a broad central cross; north, west, east, south, split side, north banks | 16B+6M+6R+7D+1F+2LP ~> 19B+6AS+15X+4D+2LP ~> 23B+8A+6R+9X+2F+3LP+2E > 23B+2S+4SP+6T+10D+7X+2LP ~> 26B+1F+5SP+7M+5R+10D+6X+2LP ~> 26B+1S+2F+4AS+6X+5A+8R+4D+2W+3LP; batch 8/6s | Six staggered 3 x 6m approach strips with a broad central crossing | Change angles for each sector, clear the Elite checkpoint, then circle to exposed Snake tips | 4-5min |
 | 69 | Straighten Up / knock into place | 62 x 62 left-turn stair court; eight 10m legs; clear corners and endpoints; outer side support | Hold 10B+2X; 40 net forward hits | None | Pre-boss recovery with deliberate directional hits | 60-90s |
-| 70 | Rolling Pressure / defeat boss | Exact Rolling Blob arena and obstacle geometry | Hold 8B+2X; existing three stages | P2 in outer pockets, all broad boss lanes retained | Existing physical-reflection mode; 600 health; pause 2.5/1.8/1.2s, same roll speeds | 3-4min |
+| 70 | Chicken Crossfire / defeat boss | Exact Chicken arena geometry, no new interior blockers | Hold 8B+2X; existing single/paired patterns | P2 narrow edge sectors, broad central safe space | Movement-leading shot aim; retain readable 0.8s wind-up, 1.5s shot spacing; 2100 health | 3-4min |
 
 ## Chapter 8: Crowd Mastery
 
@@ -522,8 +524,8 @@ Chapter 1 proposals specific to campaign-owned assets: Gatekeeper retains 300 he
 | 76 | A Clear Purpose / destroy shell and core target | 36 x 38 open target court, low boundary rock fans; side support | Hold 10B plus specialized pair of 2X; 3 shell explosions | None | Breather using a familiar readable target | 75-105s |
 | 77 | Final Stand / protect point through finite waves | 32 x 96 broad zigzag approaches, two long islands with generous end gaps | 10B+2A+4X+4D ~> 11B+5X+5D+1R ~> 12B+6R+4D+2W; batch 4/4s | Four staggered 3 x 6m side strips | Reposition around the islands to intercept early Exploders and late Wizards | 90-120s |
 | 78 | Claim the Ground / clear waves | 100 x 100 court, staggered rock crescents forming broad linked combat areas; north, west, east, split north, split sides, far banks | 15B+2N+6M+7R+6D+2LP ~> 18B+2F+6AS+13X+5D+2LP ~> 22B+8A+2E+9R+9X+3LP > 22B+2S+5SP+6T+1F+8D+6X+3LP ~> 25B+3N+5SP+7M+6R+8D+4X+3LP ~> 27B+1S+2F+4AS+6A+2W+8R+10X+6D+3LP; batch 8/6s | Seven staggered 3 x 6m strips across all four sectors and the central crossing | Shift launch angles with each bank and clear the Elite checkpoint before the final mixed groups | 4-5min |
-| 79 | Room to Breathe / clear waves | 38 x 34 open rounded trapezoid, isolated far rock; far banks | 8B+2X ~> 8B+2R; batch 4/5s | None | Short release before Dino. Line up clean launches as the shooters arrive | 60-90s |
-| 80 | Giants Fall Again / defeat Dino with pillars | Exact Dino arena and three pillar positions | Hold 10B+1R+1D general support plus 2B per unconsumed pillar | P2 between outer approaches; pillar setup areas remain safe | Three successful pillars; existing chase intervals 6/4.5/3.5s, 1s warning; toward-boss fall | 3-5min |
+| 79 | Room to Breathe / clear waves | 38 x 34 open rounded trapezoid, isolated far rock; far banks | 8B+2X ~> 8B+2R; batch 4/5s | None | Short release before the Gatekeeper rematch. Line up clean launches as the shooters arrive | 60-90s |
+| 80 | Gatekeeper Returns / defeat boss | Exact Gatekeeper arena geometry; safe interior support | Hold 12B+1R; at most one live non-Baseline; three stages | P2 in side sectors, clear central shooting apron | Harder positioning; 0.65/0.65/0.85s warnings, retain recoveries; 360 health | 3-4min |
 
 2026-10-11 update: TRACK-006 replaces the former equal-length straight/diagonal rails with
 successive 10m additions and left/right route turns. Level 16 retains its 10m introduction;
@@ -567,7 +569,7 @@ room confinement also applies to specialist movement and newly started attacks.
 2. Add local saved completion/unlocks, Continue, chapter/level selection and confirmed New Campaign. Continue selects the next unfinished playable campaign level. An unfinished future chapter must not be presented as full campaign completion.
 3. Ordinary completion advances; retries reload only the current level at full health. A replay cannot reduce progression and returns to selection with Retry and Next Level where available. Completing level 10 saves the Chapter 2 unlock and shows Chapter 1 Complete with selection/replay access; until Chapter 2 exists, show its unavailable state and disable its Continue action. This is a proposed temporary batch boundary, not a change to the complete 80-level lifecycle.
 4. Extend the existing Level Play Editor window with Campaign/Legacy choices. All 23 legacy encounters remain editable/playable through that window without touching campaign saves. The player build includes Bootstrap and implemented campaign scenes only; validation and legacy scenes stay development-only.
-5. Author Chapter 1 scenes, ECS SubScenes, wave assets, campaign-owned objective/boss settings, entry points, hints and distinct kit layouts. Preserve the exact Gatekeeper arena. Reuse the current additive scene lifecycle and Mono/ECS bridge ownership.
+5. Author Chapter 1 scenes, ECS SubScenes, wave assets, campaign-owned objective/boss settings, entry points, hints and distinct kit layouts. Preserve Dino's arena and pillar placements. Reuse the current additive scene lifecycle and Mono/ECS bridge ownership.
 6. Update LOOP-002..006 and resolve the campaign-specific scope of OQ-009/013/018. Document architecture after actual implementation. Leave unrelated weapons, effect grammar, art/input and hardware-performance questions open.
 7. Verify save/reopen, sequential unlocks, replay, New Campaign confirmation, retry/full-health, completion/transition cleanup, boss authority, Chapter 1 boundary, keyboard/controller menus, legacy save isolation and build registration. Compile through dotnet when practical and Unity after import; inspect baking and play every Chapter 1 encounter. Check aiming, replenishment, geometry/navigation, timing and representative crowd performance separately. In level 8, verify the 100 x 100m footprint, 270 authored enemies across four waves (peak initial wave population 94, before defeats), navigation/collision/presentation cost and a playtest duration above three minutes. Larger-wave duration remains tuning-dependent; do not claim it from spawn counts alone. Report any unavailable runtime verification explicitly.
 

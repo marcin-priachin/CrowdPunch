@@ -17,8 +17,8 @@ namespace CrowdPunch.Editor
         public const string ControllerPath = "Assets/CrowdPunch/Data/RollingBoss/Spike.controller";
         public static readonly string[] ScenePaths = {
             "Assets/CrowdPunch/Scenes/Gauntlets/Gauntlet_21/Gauntlet_21 Sub Scene.unity",
-            "Assets/CrowdPunch/Scenes/Campaign/Campaign_30/Campaign_30 Sub Scene.unity",
-            "Assets/CrowdPunch/Scenes/Campaign/Campaign_70/Campaign_70 Sub Scene.unity" };
+            "Assets/CrowdPunch/Scenes/Campaign/Campaign_20/Campaign_20 Sub Scene.unity",
+            "Assets/CrowdPunch/Scenes/Campaign/Campaign_60/Campaign_60 Sub Scene.unity" };
 
         [MenuItem("Crowd Punch/Bosses/Apply Rolling Spike Model")]
         public static void Apply()

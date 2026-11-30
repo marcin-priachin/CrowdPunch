@@ -61,7 +61,7 @@ namespace CrowdPunch.Editor
             return levels;
         }
 
-        private static Wave ChapterTwoChickenCrowd()
+        private static Wave ChickenCrowd()
             => W("Chicken Crowd", 6, new[] { Range(0, 0, 28, 28) }, batch: 4, interval: 5);
 
         [MenuItem("Crowd Punch/Campaign/Apply Chapter Two Encounter Revision")]
@@ -73,7 +73,7 @@ namespace CrowdPunch.Editor
                     throw new InvalidOperationException("Save open scenes before authoring.");
 
             var designs = ChapterTwoDesigns().Select(level => level.Waves)
-                .Append(new[] { ChapterTwoChickenCrowd() }).ToArray();
+                .Append(new[] { RollingCrowd() }).ToArray();
             var setup = EditorSceneManager.GetSceneManagerSetup();
             try
             {
@@ -146,7 +146,7 @@ namespace CrowdPunch.Editor
                     GauntletNatureEnvironment.ApplyCampaignLevel(i+11);
                     PositionCampaignTrackEntry(i+11);
                 }
-                CopyCampaignChicken();
+                CopyCampaignRolling();
                 // Single-scene loads can unload cached Unity asset wrappers.
                 catalog = AssetDatabase.LoadAssetAtPath<CampaignCatalog>(CampaignBuildRegistration.CatalogPath);
                 for (int number=11; number<=20; number++)
@@ -156,7 +156,7 @@ namespace CrowdPunch.Editor
                 CampaignBuildRegistration.Apply();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("Chapter Two authored: levels 11-20, shell/track objectives, 264-enemy large arena and preserved Chicken arena.");
+            Debug.Log("Chapter Two authored: levels 11-20, shell/track objectives, 264-enemy large arena and preserved Rolling Blob arena.");
         }
 
         private static EnemySpawnSettings[] LoadCampaignProfiles() => ProfileNames.Select(n =>
@@ -272,31 +272,25 @@ namespace CrowdPunch.Editor
             return clone;
         }
 
-        private static void CopyCampaignChicken()
+        private static void CopyCampaignRolling()
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(CampaignSub(20)));
-            AssetDatabase.Refresh();
-            if (!AssetDatabase.CopyAsset(Scenes+"Gauntlet_20/Gauntlet_20 Sub Scene.unity",CampaignSub(20))
-                || !AssetDatabase.CopyAsset(Scenes+"Gauntlet_20.unity",CampaignScenes+"Campaign_20.unity"))
-                throw new InvalidOperationException("Could not copy the authored Chicken arena.");
-            var sub = EditorSceneManager.OpenScene(CampaignSub(20),OpenSceneMode.Single);
-            var chicken = UnityEngine.Object.FindFirstObjectByType<ChickenBossAuthoring>();
-            chicken.settings = CampaignSettings<ChickenBossSettings>("ChickenBossSettings","L20_Chicken");
-            var wave = WaveAsset("CP20_01_Chicken_Crowd",ChapterTwoChickenCrowd(),LoadCampaignProfiles(),CampaignData+"Waves/");
-            var wd = new SerializedObject(wave);
-            wd.FindProperty("replenishWhileBossLives").boolValue = true;
-            wd.FindProperty("bossReplenishDelay").floatValue = 4;
-            wd.ApplyModifiedPropertiesWithoutUndo();
-            var encounter = UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
-            encounter.chickenBoss = chicken;
-            var data = new SerializedObject(encounter);
-            data.FindProperty("waves").arraySize = 1;
-            data.FindProperty("waves").GetArrayElementAtIndex(0).objectReferenceValue = wave;
-            data.ApplyModifiedPropertiesWithoutUndo();
-            EditorSceneManager.MarkSceneDirty(sub); EditorSceneManager.SaveScene(sub);
-            AssetDatabase.SaveAssets();
-            var main = EditorSceneManager.OpenScene(CampaignScenes+"Campaign_20.unity",OpenSceneMode.Single);
-            UnityEngine.Object.FindFirstObjectByType<SubScene>().SceneAsset = AssetDatabase.LoadAssetAtPath<SceneAsset>(CampaignSub(20));
+            // ROLL-006/LOOP-002: preserve every boss arena transform and collider.
+            Directory.CreateDirectory(Path.GetDirectoryName(CampaignSub(20))); AssetDatabase.Refresh();
+            if(!AssetDatabase.CopyAsset(Scenes+"Gauntlet_21/Gauntlet_21 Sub Scene.unity",CampaignSub(20))
+                || !AssetDatabase.CopyAsset(Scenes+"Gauntlet_21.unity",CampaignScenes+"Campaign_20.unity"))
+                throw new InvalidOperationException("Could not copy the authored Rolling Blob arena.");
+            var sub=EditorSceneManager.OpenScene(CampaignSub(20),OpenSceneMode.Single);
+            var boss=UnityEngine.Object.FindFirstObjectByType<RollingBossAuthoring>();
+            boss.settings=CampaignSettings<RollingBossSettings>("RollingBossSettings","L20_Rolling");
+            var wave=WaveAsset("CP20_01_Rolling_Crowd",RollingCrowd(),LoadCampaignProfiles(),CampaignData+"Waves/");
+            var wd=new SerializedObject(wave); wd.FindProperty("replenishWhileBossLives").boolValue=true;
+            wd.FindProperty("bossReplenishDelay").floatValue=4; wd.ApplyModifiedPropertiesWithoutUndo();
+            var encounter=UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>(); encounter.rollingBoss=boss;
+            var data=new SerializedObject(encounter); data.FindProperty("waves").arraySize=1;
+            data.FindProperty("waves").GetArrayElementAtIndex(0).objectReferenceValue=wave; data.ApplyModifiedPropertiesWithoutUndo();
+            EditorSceneManager.MarkSceneDirty(sub); EditorSceneManager.SaveScene(sub); AssetDatabase.SaveAssets();
+            var main=EditorSceneManager.OpenScene(CampaignScenes+"Campaign_20.unity",OpenSceneMode.Single);
+            UnityEngine.Object.FindFirstObjectByType<SubScene>().SceneAsset=AssetDatabase.LoadAssetAtPath<SceneAsset>(CampaignSub(20));
             EditorSceneManager.MarkSceneDirty(main); EditorSceneManager.SaveScene(main);
         }
     }

@@ -29,7 +29,7 @@ namespace CrowdPunch.Editor
             // All three Chicken encounters share these sample assets. Resample the
             // existing rig in a preview scene without rebuilding or saving any scene.
             var scene = EditorSceneManager.OpenPreviewScene(
-                "Assets/CrowdPunch/Scenes/Campaign/Campaign_20/Campaign_20 Sub Scene.unity");
+                "Assets/CrowdPunch/Scenes/Campaign/Campaign_30/Campaign_30 Sub Scene.unity");
             try
             {
                 var boss = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<ChickenBossAuthoring>()).Single();
@@ -53,8 +53,8 @@ namespace CrowdPunch.Editor
             {
                 foreach (string path in new[] {
                     "Assets/CrowdPunch/Scenes/Gauntlets/Gauntlet_20/Gauntlet_20 Sub Scene.unity",
-                    "Assets/CrowdPunch/Scenes/Campaign/Campaign_20/Campaign_20 Sub Scene.unity",
-                    "Assets/CrowdPunch/Scenes/Campaign/Campaign_60/Campaign_60 Sub Scene.unity" })
+                    "Assets/CrowdPunch/Scenes/Campaign/Campaign_30/Campaign_30 Sub Scene.unity",
+                    "Assets/CrowdPunch/Scenes/Campaign/Campaign_70/Campaign_70 Sub Scene.unity" })
                 {
                     var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
                     foreach (var boss in scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<ChickenBossAuthoring>(true)))
