@@ -95,8 +95,7 @@ namespace CrowdPunch.Systems.Combat
                             continue;
                         if (!BodyProjectileDamage.TryDamage(em, hit.Entity, entity, history, shot.EnemyDamage,
                             shot.PunchSequence, now, shot.ChainDepth)) continue;
-                        bridge?.ReceiveProjectileBurst(visual, hit.Position, hit.SurfaceNormal, .55f, owner);
-                        if (shot.Kind != SporellaShotKind.ImpactShot) continue;
+                        bridge?.ReceiveProjectileBurst(visual, hit.Position, hit.SurfaceNormal, owner: owner);
                         enemyStop = true;
                         stopAt = hit.Fraction;
                         break;
@@ -112,10 +111,10 @@ namespace CrowdPunch.Systems.Combat
                     bridge?.ReceiveEnemyHit(shot.PlayerDamage, shot.PlayerInvincibility, float3.zero);
                     float3 normal = math.normalizesafe(pose.ValueRO.Position - player.Position, -shot.Direction);
                     bridge?.ReceiveProjectileBurst(visual, player.Position + normal * math.max(0f, player.Radius),
-                        normal, .8f, owner);
+                        normal, owner: owner);
                 }
                 if (coverHit && !enemyStop)
-                    bridge?.ReceiveProjectileBurst(visual, cover.Position, cover.SurfaceNormal, .7f, owner);
+                    bridge?.ReceiveProjectileBurst(visual, cover.Position, cover.SurfaceNormal, owner: owner);
                 if (playerHit || coverHit || enemyStop || shot.Distance >= shot.Range) commands.DestroyEntity(entity);
             }
             commands.Playback(em);

@@ -75,6 +75,7 @@ namespace CrowdPunch.Mono.Player
             int[] counts = { Mathf.Clamp(library.RangedCapacity, 1, 128), Mathf.Clamp(library.BossCapacity, 1, 64),
                 Mathf.Clamp(library.SnakeCapacity, 1, 64), Mathf.Clamp(library.RangedCapacity, 1, 128), 32 };
             const int spikeCapacity = 96;
+            const int spikeSplashCapacity = 24; // Two full twelve-shot volleys can land together.
             slots = new Slot[counts[0] + counts[1] + counts[2] + counts[3] + counts[4] + spikeCapacity];
             mushroomLanes = new MushroomLanePresentation(root);
             var projectileGlow = Resources.Load<Shader>("Shaders/ProjectileGlow");
@@ -106,7 +107,8 @@ namespace CrowdPunch.Mono.Player
                 { ProjectileVisualKind.Ranged, new ParticleBurstPool(root, library.RangedImpact, library.BurstCapacity) },
                 { ProjectileVisualKind.Boss, new ParticleBurstPool(root, library.BossImpact, library.BurstCapacity, true) },
                 { ProjectileVisualKind.Snake, new ParticleBurstPool(root, library.SnakeSever, library.BurstCapacity) },
-                { ProjectileVisualKind.AlienSpike, new ParticleBurstPool(root, library.AlienSpikeImpact, library.BurstCapacity, true) },
+                { ProjectileVisualKind.AlienSpike, new ParticleBurstPool(root, library.AlienSpikeImpact,
+                    Mathf.Max(library.BurstCapacity, spikeSplashCapacity), true, perFrameLimit: spikeSplashCapacity) },
                 { ProjectileVisualKind.MushroomBeam, new ParticleBurstPool(root, library.MushroomBeamImpact, library.BurstCapacity, true) },
                 { ProjectileVisualKind.SporellaEnemy, new ParticleBurstPool(root, library.SporellaImpact, library.BurstCapacity, true) }
             };
@@ -359,6 +361,8 @@ namespace CrowdPunch.Mono.Player
             if (!isActiveAndEnabled || FeedbackTimeController.IsSuspended || bursts == null
                 || !bursts.TryGetValue(kind, out var pool)) return;
 
+            if (kind is ProjectileVisualKind.AlienSpike or ProjectileVisualKind.SporellaEnemy)
+                position += direction.normalized * .08f; // Keep the splash ring in front of the struck surface.
             Color? accent = owner == EnemyLaunchOwner.None ? null : CombatOwnershipTint.Accent(owner, library);
             pool.Show(position, direction, scale, accent);
         }

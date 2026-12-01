@@ -9,9 +9,12 @@ namespace CrowdPunch.Mono.Player
         private readonly ParticleSystem[] effects;
         private readonly ParticleSystem[][] tintedLayers;
         private readonly ParticleSystem.MinMaxGradient[] authoredColors;
+        private readonly int perFrameLimit;
         private int frame = -1, emitted;
-        public ParticleBurstPool(Transform parent, ParticleSystem prefab, int capacity, bool tintByOwner = false)
+        public ParticleBurstPool(Transform parent, ParticleSystem prefab, int capacity, bool tintByOwner = false,
+            int perFrameLimit = 8)
         {
+            this.perFrameLimit = perFrameLimit;
             effects = new ParticleSystem[prefab == null ? 0 : Mathf.Clamp(capacity, 1, 64)];
             if (effects.Length > 0 && tintByOwner)
             {
@@ -32,7 +35,7 @@ namespace CrowdPunch.Mono.Player
         {
             if (FeedbackTimeController.IsSuspended) return;
             if (frame != Time.frameCount) { frame = Time.frameCount; emitted = 0; }
-            if (emitted >= 8) return;
+            if (emitted >= perFrameLimit) return;
             for (int i = 0; i < effects.Length; i++)
             {
                 var effect = effects[i];

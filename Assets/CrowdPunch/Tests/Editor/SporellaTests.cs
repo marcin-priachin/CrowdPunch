@@ -163,17 +163,17 @@ namespace CrowdPunch.Tests
 
         [TestCase(SporellaShotKind.EnemyShot)]
         [TestCase(SporellaShotKind.ImpactShot)]
-        public void RedirectWinsPunchOverlapAndPiercesOncePerEnemyWithoutLaunching(SporellaShotKind kind)
+        public void RedirectWinsPunchOverlapAndStopsAtFirstEligibleEnemyWithoutLaunching(SporellaShotKind kind)
         {
             MovePlayer(new float3(0, .94f, 0));
-            var first = Body(new float3(0, .94f, 2f), true);
-            var second = Body(new float3(0, .94f, 4f), true);
-            var armored = Body(new float3(0, .94f, 6f), true);
+            var armored = Body(new float3(0, .94f, 2f), true);
             em.AddComponentData(armored, new EnemyArmor { Stages = 1 });
-            var boss = Body(new float3(0, .94f, 8f), true);
+            var boss = Body(new float3(0, .94f, 4f), true);
             em.SetComponentData(boss, new EnemyTier { Value = EnemyCombatTier.Boss });
-            var objective = Body(new float3(0, .94f, 10f), true);
+            var objective = Body(new float3(0, .94f, 6f), true);
             em.AddComponent<Barricade>(objective);
+            var first = Body(new float3(0, .94f, 8f), true);
+            var second = Body(new float3(0, .94f, 10f), true);
             Body(new float3(0, .94f, 12f));
             var behindCover = Body(new float3(0, .94f, 14f), true);
             RebuildPhysics();
@@ -199,16 +199,45 @@ namespace CrowdPunch.Tests
             Assert.That(playerHits, Is.Zero);
             Tick<SporellaProjectileSystem>(1f);
             Assert.That(HealthOf(first), Is.EqualTo(20f));
-            Assert.That(HealthOf(second), Is.EqualTo(20f));
+            Assert.That(HealthOf(second), Is.EqualTo(30f));
             Assert.That(em.GetComponentData<EnemyDamageState>(first).LastDamageOwner, Is.EqualTo(EnemyLaunchOwner.Player));
-            Assert.That(em.GetComponentData<EnemyLaunchState>(second).Phase, Is.EqualTo(EnemyLaunchPhase.Active));
+            Assert.That(em.GetComponentData<EnemyLaunchState>(first).Phase, Is.EqualTo(EnemyLaunchPhase.Active));
             Assert.That(HealthOf(armored), Is.EqualTo(30f));
             Assert.That(HealthOf(boss), Is.EqualTo(30f));
             Assert.That(HealthOf(objective), Is.EqualTo(30f));
             Assert.That(HealthOf(behindCover), Is.EqualTo(30f));
             Assert.That(em.Exists(shot), Is.False);
-            Assert.That(contacts.Count, Is.EqualTo(3), "SPORELLA-003: two pierced enemies followed by cover.");
-            Assert.That(contacts[2].z, Is.EqualTo(11.55f).Within(.03f));
+            Assert.That(contacts.Count, Is.EqualTo(1), "SPORELLA-003: one splash at the first eligible hit.");
+            Assert.That(contacts[0].z, Is.EqualTo(7.55f).Within(.03f));
+        }
+
+        [TestCase(SporellaShotKind.EnemyShot)]
+        [TestCase(SporellaShotKind.ImpactShot)]
+        [TestCase(SporellaShotKind.PunchReturn)]
+        public void CoverConsumesShotWithOneSplashOnItsSurface(SporellaShotKind kind)
+        {
+            var origin = new float3(0, .94f, 0);
+            Body(origin + math.forward() * 2f);
+            var enemy = Body(origin + math.forward() * 4f, true);
+            RebuildPhysics();
+            int splashes = 0;
+            bridge.ProjectileBurstReceived += (visual, point, normal, _, owner) =>
+            {
+                splashes++;
+                Assert.That(point.z, Is.EqualTo(1.55f).Within(.03f));
+                Assert.That(normal.z, Is.LessThan(-.9f));
+                bool hostile = kind == SporellaShotKind.EnemyShot;
+                Assert.That(visual, Is.EqualTo(hostile ? ProjectileVisualKind.SporellaEnemy : ProjectileVisualKind.SporellaPlayer));
+                Assert.That(owner, Is.EqualTo(hostile ? EnemyLaunchOwner.Enemy : EnemyLaunchOwner.Player));
+            };
+
+            var shot = Shot(origin, math.forward(), kind);
+            Tick<SporellaProjectileSystem>(1f);
+
+            Assert.That(em.Exists(shot), Is.False);
+            Assert.That(splashes, Is.EqualTo(1));
+            Assert.That(HealthOf(enemy), Is.EqualTo(30f));
+            Assert.That(playerHits, Is.Zero);
         }
 
         [TestCase(SporellaShotKind.EnemyShot)]
@@ -221,6 +250,8 @@ namespace CrowdPunch.Tests
             var second = Body(origin + direction * 5f, true);
             MovePlayer(origin + direction * 8f);
             RebuildPhysics();
+            var splashes = new List<Vector3>();
+            bridge.ProjectileBurstReceived += (_, point, _, _, _) => splashes.Add(point);
             Shot(origin, math.forward(), kind);
             Tick<SporellaProjectileSystem>(1f);
 
@@ -229,6 +260,8 @@ namespace CrowdPunch.Tests
             Assert.That(HealthOf(second), Is.EqualTo(30f));
             Assert.That(playerHits, Is.EqualTo(impact ? 0 : 1));
             Assert.That(CountShots(), Is.Zero);
+            Assert.That(splashes.Count, Is.EqualTo(1));
+            Assert.That(splashes[0].z, Is.EqualTo(impact ? 1.55f : 7.5f).Within(.03f));
 
             if (!impact) return;
             Shot(origin, math.forward(), kind);

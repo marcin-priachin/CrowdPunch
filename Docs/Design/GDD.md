@@ -2273,6 +2273,7 @@ own shots until redirected. Ordinary spike damage preserves movement and flight.
 absorbs the shot without losing a stage. Boss and puzzle target eligibility remains unchanged.
 Eligible Exploders consume the shot and detonate by default. The ordinary-damage option still
 consumes the shot. Detonation uses the shot's punch sequence and ordinary explosion rules.
+Each stopping hit, including an arena wall, replaces the projectile with a splash at contact.
 
 ### SPIKE-004 - Punchable shots
 
@@ -2380,10 +2381,11 @@ Status: Must
 Provide punch redirect only, launch-triggered emission only, and both (default).
 Either kind of projectile can be redirected once if enabled. A valid punch
 prioritizes it over enemies in the same area and sends it straight in the punch
-direction. Enemy shots pass enemies harmlessly. Impact shots stop on the first
-eligible enemy they damage. Punch returns pierce eligible enemies once per shot. Player-owned projectiles credit the player without launching
+direction. Enemy shots pass enemies harmlessly. Impact shots and punch returns stop on the
+first eligible enemy they damage. Player-owned projectiles credit the player without launching
 targets. Preserve armor, boss, and objective gates. All three kinds stop at solid
-cover and can hurt the player under standard damage and invulnerability rules.
+cover or arena walls and can hurt the player under standard damage and invulnerability rules.
+Each stopping hit replaces the projectile with a splash at contact.
 After a punch redirect, protect the player from the shot until it leaves the
 redirect overlap. Sweep the traveled path
 and use the authored Sporella model, textures, and clips in Full Cel with shared

@@ -128,8 +128,9 @@ Punch detection considers eligible Sporella and Mushroom shots before enemy
 targets. A redirect changes direction at the contact point and changes
 the scoring punch and presentation ownership. Sporella shares Mushroom's
 non-launching body projectile damage gates, player hit bridge, and redirect-contact
-protection. Each kind uses its own termination rule. The presentation bridge
-publishes position, velocity, and ownership to the existing projectile pool.
+protection. Impact shots and punch returns terminate on their first eligible enemy hit.
+All three kinds terminate at the player or solid cover, including perimeter colliders.
+The presentation bridge publishes flight samples and a single splash at each stopping contact.
 
 **Crowd Punch > Levels > Build Sporella Gauntlet 34** authors the prefab,
 settings, two waves, and Legacy Level Play entry. Campaign registration is
@@ -4946,16 +4947,16 @@ optional core colour through EntityManager to synchronize with scheduled materia
 it never stores or queries entities. ECS retains all trajectory, collision, damage and ownership rules.
 Ranged and boss contact systems publish finite impact events. Boss re-punch and detached Snake
 accents follow presentation sequence changes, keeping managed callbacks outside Burst punch code.
-Defaults reserve 32 ranged, 16 boss and 16 Snake flight slots; each impact kind has 12 slots and
-accepts at most eight new bursts/frame. Exhaustion drops decoration, preserving ECS projectile cores.
+Defaults reserve 32 ranged, 16 boss and 16 Snake flight slots. Most impact pools have 12 slots
+and accept at most eight new bursts per frame. Exhaustion drops decoration, preserving ECS projectile cores.
 Slots freed by disappearing shots are available to new shots in the same presentation frame.
 Alien Spike and Sporella reserve 96 and 32 slots respectively and reuse additional slots
 when a volley exceeds those counts. Each shot gets the same core, ribbon and halo treatment.
 Alien Spike, Mushroom Shooter and Sporella publish contact position, normal and ownership
 through the same bridge (SPIKE-003/004, MUSHROOM-002/003, SPORELLA-003).
-Their separate pools use directional splinters, a short ring flash and a spore splash,
-respectively, tinted from the shared ownership palette. Mushroom's held beam publishes
-one burst per player or enemy hit and one whenever contact with a new cover body begins.
+Spike and Sporella use the layered splash prefab with separate pools and shared ownership
+tints. Spike can play two twelve-shot volleys of contact splashes together. Mushroom's held beam
+publishes one burst per player or enemy hit and one whenever contact with a new cover body begins.
 Both Sporella ownership kinds share its splash budget. Burst prefab references live in
 `CombatVfxLibrary.asset`.
 Ranged comets, boss orbs, Alien Spike shots and Sporella seeds use painted ribbons with a
