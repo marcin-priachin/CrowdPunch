@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CrowdPunch.Components;
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Levels;
@@ -52,7 +53,7 @@ namespace CrowdPunch.Tests
         }
         private void Projectiles() => world.GetOrCreateSystem<ChickenProjectileSystem>().Update(world.Unmanaged);
 
-        [TestCase(20)] [TestCase(60)]
+        [TestCase(30)] [TestCase(70)]
         public void Player003_ChickenDottedPreviewPublishesWithoutEnemyPhysicsAndCommitsDirection(int level)
         {
             // Both campaign encounters share this projectile path; exercise each authored return speed.
@@ -307,6 +308,12 @@ namespace CrowdPunch.Tests
             Assert.AreEqual(start.Scale,after.Scale); Assert.AreEqual(start.Position.y,after.Position.y);
             Assert.AreEqual(after.Position,b.PreviousPosition); Assert.AreEqual(after.Position,b.Destination);
             Assert.AreEqual(ChickenPhase.Pause,b.Phase); Assert.AreEqual(0,b.ShotSequence);
+            var feedback = ReadFeedback();
+            Assert.That(feedback.Count, Is.EqualTo(2));
+            Assert.That(feedback[0].Kind, Is.EqualTo(CombatImpactKind.OrbBlinkDeparture));
+            Assert.That(feedback[0].Position, Is.EqualTo((Vector3)start.Position));
+            Assert.That(feedback[1].Kind, Is.EqualTo(CombatImpactKind.OrbBlinkArrival));
+            Assert.That(feedback[1].Position, Is.EqualTo((Vector3)after.Position));
             using var shots=em.CreateEntityQuery(typeof(ChickenProjectile)); Assert.AreEqual(0,shots.CalculateEntityCount());
             ChickenEncounterReset.Reset(em); Assert.AreEqual(ChickenPhase.Pause,em.GetComponentData<ChickenBoss>(boss).Phase);
         }
@@ -406,11 +413,53 @@ namespace CrowdPunch.Tests
         {
             var s=Shot(new float3(0,1,-9),new float3(0,0,-100),redirected); Projectiles(); Assert.IsFalse(em.Exists(s));
         }
-        [Test] public void Chicken004_ReturnConsumedDuringBossInvulnerability()
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        public void Chicken004_ReturnConsumesOrbAndPublishesBurstOnlyWhenDamageIsAccepted(bool protectedBoss, bool lethal)
         {
-            var b=em.GetComponentData<ChickenBoss>(boss); b.InvulnerableUntil=20; em.SetComponentData(boss,b);
-            var s=Shot(new float3(0,1,8),new float3(0,0,100),1); Projectiles(); Damage();
-            Assert.IsFalse(em.Exists(s)); Assert.AreEqual(t.Health,em.GetComponentData<Health>(boss).Current);
+            var state = em.GetComponentData<ChickenBoss>(boss);
+            if (protectedBoss) state.InvulnerableUntil = 20;
+            em.SetComponentData(boss, state);
+            float health = lethal ? 1f : t.Health;
+            em.SetComponentData(boss, new Health { Current = health, Max = t.Health });
+            float3 center = em.GetComponentData<LocalTransform>(boss).Position;
+            var shot = Shot(center - math.forward() * (t.BodyRadius + t.ProjectileRadius + .05f), math.forward() * 8f, 1);
+            Projectiles();
+            Damage();
+
+            Assert.IsFalse(em.Exists(shot));
+            float expectedHealth = protectedBoss ? health : math.max(0f, health - t.ReturnedBossDamage);
+            Assert.That(em.GetComponentData<Health>(boss).Current, Is.EqualTo(expectedHealth));
+            var feedback = ReadFeedback();
+            Assert.That(feedback.Count, Is.EqualTo(protectedBoss ? 0 : 1));
+            if (protectedBoss) return;
+            Assert.That(feedback[0].Kind, Is.EqualTo(CombatImpactKind.OrbReturnHit));
+            Assert.That(feedback[0].Direction, Is.EqualTo(Vector3.back));
+            Assert.That(feedback[0].Position.z, Is.EqualTo(center.z - t.BodyRadius).Within(.001f));
+        }
+
+        private List<CombatFeedbackMessage> ReadFeedback()
+        {
+            var root = new GameObject("Chicken feedback test player");
+            var bridge = root.AddComponent<PlayerEcsBridge>();
+            PlayerBridgeRegistry.TryGetBridge(out var previous);
+            PlayerBridgeRegistry.Register(bridge);
+            try
+            {
+                var messages = new List<CombatFeedbackMessage>();
+                bridge.ImpactReceived += messages.Add;
+                var feedback = world.GetOrCreateSystem<ChickenFeedbackSystem>();
+                feedback.Update(world.Unmanaged);
+                feedback.Update(world.Unmanaged);
+                return messages;
+            }
+            finally
+            {
+                PlayerBridgeRegistry.Unregister(bridge);
+                if (previous != null) PlayerBridgeRegistry.Register(previous);
+                Object.DestroyImmediate(root);
+            }
         }
         [Test] public void Chicken005_UntouchedShotCannotDamageBoss()
         {

@@ -17,9 +17,12 @@ namespace CrowdPunch.Mono.Player
             public float Age, Intensity, ChainAccent;
             public float SizeMultiplier;
             public float BlastRadius;
+            public readonly bool IsOrbBlink => Kind is CombatImpactKind.OrbBlinkDeparture or CombatImpactKind.OrbBlinkArrival;
             public readonly float Lifetime => IsBlast ? BlastFlashDuration
                 : Kind == CombatImpactKind.PillarDust ? .57f
                 : Kind == CombatImpactKind.BossHit ? .44f
+                : Kind == CombatImpactKind.OrbReturnHit ? .42f
+                : IsOrbBlink ? .36f
                 : Kind == CombatImpactKind.EnemyDefeat ? .37f
                 : Kind == CombatImpactKind.DefeatDust ? .25f
                 : Kind == CombatImpactKind.Obstacle ? .30f
@@ -52,6 +55,8 @@ namespace CrowdPunch.Mono.Player
         private static readonly Color BlastFlashEdge = new Color(7f, 2.36f, .38f);
         private static readonly Color ObstacleAmber = new Color(1f, .50f, .13f);
         private static readonly Color ObstacleGold = new Color(1f, .80f, .36f);
+        private static readonly Color ArcaneViolet = new Color(.56f, .22f, 1f);
+        private static readonly Color ArcaneLight = new Color(.82f, .72f, 1f);
         private readonly Impact[] impacts;
         private readonly Vector3[] vertices;
         private readonly Color[] colors;
@@ -97,7 +102,8 @@ namespace CrowdPunch.Mono.Player
                 kind is not (CombatImpactKind.Punch or CombatImpactKind.EnemyCollision
                     or CombatImpactKind.PlayerDamage or CombatImpactKind.Environment or CombatImpactKind.Obstacle
                     or CombatImpactKind.EnemyDefeat or CombatImpactKind.Landing or CombatImpactKind.DashReady
-                    or CombatImpactKind.BossHit or CombatImpactKind.PillarDust or CombatImpactKind.DefeatDust)) return;
+                    or CombatImpactKind.BossHit or CombatImpactKind.PillarDust or CombatImpactKind.DefeatDust
+                    or CombatImpactKind.OrbBlinkDeparture or CombatImpactKind.OrbBlinkArrival or CombatImpactKind.OrbReturnHit)) return;
             if ((kind is CombatImpactKind.Environment or CombatImpactKind.Landing)
                 && PlayerPreferences.Enabled(PlayerPreference.ReducedEffects)) return;
             Queue(new Impact
@@ -135,7 +141,7 @@ namespace CrowdPunch.Mono.Player
         }
 
         private static bool IsPriority(Impact impact) =>
-            impact.IsBlast || impact.PreserveDuringClear
+            impact.IsBlast || impact.PreserveDuringClear || impact.IsOrbBlink
             || impact.Kind is CombatImpactKind.Punch or CombatImpactKind.PlayerDamage or CombatImpactKind.BossHit;
 
         public void Tick(float unscaledDeltaTime, UnityEngine.Camera camera)
@@ -152,7 +158,7 @@ namespace CrowdPunch.Mono.Player
                 bool firstFrame = !impact.HasDrawn;
                 // Start important contact accents on a rendered frame, even after a hitch.
                 if (!firstFrame || !canDraw || (!IsDirectPunch(impact) && !impact.PreserveDuringClear
-                    && impact.Kind != CombatImpactKind.BossHit))
+                    && impact.Kind != CombatImpactKind.BossHit && !impact.IsOrbBlink))
                     impact.Age += delta;
                 if (impact.Age >= impact.Lifetime) { impact.Active = false; continue; }
                 ActiveCount++;
@@ -169,6 +175,10 @@ namespace CrowdPunch.Mono.Player
                     DrawDefeatDust(impact, camera, reducedEffects);
                 else if (impact.Kind == CombatImpactKind.BossHit)
                     DrawBossHit(impact, camera, reducedEffects);
+                else if (impact.Kind == CombatImpactKind.OrbReturnHit)
+                    DrawOrbReturnHit(impact, camera, reducedEffects);
+                else if (impact.IsOrbBlink)
+                    DrawOrbBlink(impact, camera, reducedEffects);
                 else if (impact.Kind == CombatImpactKind.PillarDust)
                     DrawPillarDust(impact, camera);
                 else if (impact.Kind == CombatImpactKind.DashReady)
@@ -331,10 +341,8 @@ namespace CrowdPunch.Mono.Player
             float fade = 1f - Smooth(Mathf.InverseLerp(.30f, 1f, t));
             float radius = settings.ComicImpactScale * impact.SizeMultiplier;
             // Pull toward the camera on the same ray so the burst clears the boss's armour.
-            Ray view = camera.ViewportPointToRay(camera.WorldToViewportPoint(impact.Position));
-            float depth = Vector3.Dot(impact.Position - view.origin, view.direction);
             float clearance = Mathf.Max(3.5f, impact.SizeMultiplier * 3.1f);
-            Vector3 surface = impact.Position - view.direction * Mathf.Clamp(depth - .1f, 0f, clearance);
+            Vector3 surface = InFrontOfModel(camera, impact.Position, clearance);
             SetBillboard(surface, impact.Direction, camera.transform, 0f, .23f);
 
             float snap = radius * Mathf.Lerp(.82f, 1.23f, Smooth(Mathf.Clamp01(t / .19f)))
@@ -357,6 +365,73 @@ namespace CrowdPunch.Mono.Player
                 Burst(point, size, WithAlpha(Ink, fade), StarOutline, angle + t);
                 Burst(point, size * .72f, WithAlpha(ObstacleGold, fade), StarOutline, angle + t);
             }
+        }
+
+        private void DrawOrbBlink(Impact impact, UnityEngine.Camera camera, bool reducedEffects)
+        {
+            bool arrival = impact.Kind == CombatImpactKind.OrbBlinkArrival;
+            float t = impact.Age / impact.Lifetime;
+            float travel = MMTween.EaseOutCubic(t);
+            float fade = 1f - Smooth(Mathf.InverseLerp(.30f, 1f, t));
+            float size = settings.ComicImpactScale * impact.SizeMultiplier;
+            Vector3 surface = arrival ? InFrontOfModel(camera, impact.Position, 2.1f) : impact.Position;
+            SetBillboard(surface, impact.Direction, camera.transform, .04f);
+
+            float radius = size * (arrival ? Mathf.Lerp(.38f, 1.43f, travel) : Mathf.Lerp(1.34f, .28f, travel));
+            float thickness = Mathf.Min(radius * .40f, size * .15f) * Mathf.Lerp(1f, .42f, t);
+            Ring(radius, thickness, WithAlpha(ArcaneViolet, fade * .93f), broken: true);
+            Ring(radius * .97f, thickness * .41f, WithAlpha(ArcaneLight, fade), broken: true);
+            float blink = 1f - Smooth(Mathf.InverseLerp(.07f, .60f, t));
+            Burst(Vector2.zero, size * .58f * blink, WithAlpha(ArcaneLight, blink), StarOutline, 0f);
+            if (!settings.UseReducedFlashes)
+                Burst(Vector2.zero, size * .32f * blink, WithAlpha(new Color(1f, .94f, .78f), blink), StarOutline, 0f);
+            if (reducedEffects) return;
+
+            for (int i = 0; i < 6; i++)
+            {
+                float angle = (i + .4f) * Mathf.PI / 3f + (arrival ? travel : -travel) * .46f;
+                Vector2 orbit = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                float distance = radius * (i % 2 == 0 ? 1.27f : .91f);
+                Burst(orbit * distance, size * (.10f + .047f * (i % 3)) * fade,
+                    WithAlpha(i % 2 == 0 ? ArcaneLight : ObstacleGold, fade), StarOutline, angle);
+            }
+        }
+
+        private void DrawOrbReturnHit(Impact impact, UnityEngine.Camera camera, bool reducedEffects)
+        {
+            float t = impact.Age / impact.Lifetime;
+            float travel = MMTween.EaseOutCubic(t);
+            float fade = 1f - Smooth(Mathf.InverseLerp(.28f, 1f, t));
+            float size = settings.ComicImpactScale * impact.SizeMultiplier;
+            Vector3 surface = InFrontOfModel(camera, impact.Position, 3.5f);
+            SetBillboard(surface, impact.Direction, camera.transform, .06f);
+
+            float snap = size * Mathf.Lerp(.77f, 1.19f, Smooth(Mathf.Clamp01(t / .17f)))
+                * (1f - Smooth(Mathf.InverseLerp(.22f, .71f, t)));
+            Burst(Vector2.zero, snap, WithAlpha(Ink, fade), BurstOutline, .12f);
+            Burst(Vector2.zero, snap * .89f, WithAlpha(ObstacleAmber, fade), BurstOutline, .12f);
+            Burst(Vector2.zero, snap * .67f, WithAlpha(settings.UseReducedFlashes ? ObstacleGold
+                : new Color(1f, .96f, .74f), fade), PunchFlashOutline, .18f);
+            Ring(size * Mathf.Lerp(.57f, 1.72f, travel), size * .13f * fade,
+                WithAlpha(ArcaneViolet, fade * .88f), broken: true);
+            if (reducedEffects) return;
+
+            for (int i = 0; i < 6; i++)
+            {
+                float angle = (i + .27f) * Mathf.PI / 3f;
+                Vector2 outward = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                Vector2 point = (outward * Mathf.Lerp(.67f, 1.89f, travel) + Vector2.right * travel * .35f) * size;
+                float spark = size * (i % 2 == 0 ? .25f : .15f) * fade;
+                Burst(point, spark, WithAlpha(Ink, fade), StarOutline, angle);
+                Burst(point, spark * .72f, WithAlpha(i % 2 == 0 ? ObstacleGold : ArcaneLight, fade), StarOutline, angle);
+            }
+        }
+
+        private static Vector3 InFrontOfModel(UnityEngine.Camera camera, Vector3 position, float clearance)
+        {
+            Ray view = camera.ViewportPointToRay(camera.WorldToViewportPoint(position));
+            float depth = Vector3.Dot(position - view.origin, view.direction);
+            return position - view.direction * Mathf.Clamp(depth - .1f, 0f, clearance);
         }
 
         private void DrawDashReady(Impact impact, UnityEngine.Camera camera, bool reducedEffects)

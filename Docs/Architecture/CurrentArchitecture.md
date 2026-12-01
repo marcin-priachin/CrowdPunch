@@ -751,6 +751,10 @@ the action through the existing phase transition. Cast animation bypasses direct
 
 Elastic plays a deep creature grunt for each accepted hit. Teleporting publishes separate
 departure and arrival cues from the actual teleport sequence and positions (CHICKEN-002/005/007).
+`ChickenFeedbackSystem` consumes the two committed endpoints for a violet closing blink at departure
+and an opening blink at arrival. A swept returned orb carries its contact point through damage
+resolution to an amber and violet comic burst. Only an accepted hit queues that burst, including
+the finishing hit (CHICKEN-002/004/007).
 Quiet projectile loops follow the existing projectile samples. The nearest eight shots
 use pooled voices, with a small pitch rise after player redirection and a fade on removal.
 The punch acknowledgement carries the first redirected shot's contact position for the
@@ -760,7 +764,7 @@ the player or boss plays a thump with a discharge tail, including when protectio
 damage. The discharge can finish over results after a lethal hit. Lifetime expiry uses its
 existing visual burst (CHICKEN-003/004).
 
-`ChickenModelBuilder` replaces Chicken presentation in Campaign 20/60 and Gauntlet 20 with the
+`ChickenModelBuilder` replaces Chicken presentation in Campaign 30/70 and Gauntlet 20 with the
 supplied Giant Wizard prefab at authored scale and Giant-pack Humanoid clips. CPA3 body, shoulder,
 hat and wand samples remain ECS-owned; CPJ1 directional jogs override only legs below the
 original pelvis. `ChickenSkinPose` preserves authored scales through rotation interpolation.
@@ -4960,8 +4964,9 @@ publishes one burst per player or enemy hit and one whenever contact with a new 
 Both Sporella ownership kinds share its splash budget. Burst prefab references live in
 `CombatVfxLibrary.asset`.
 Ranged comets, boss orbs, Alien Spike shots and Sporella seeds use painted ribbons with a
-bright inner stripe and a feathered, fading edge. Each ribbon starts at the projectile's
-collision diameter throughout launch, flight and redirection, then tapers toward the tail.
+bright inner stripe and a feathered, fading edge. The boss orb ribbon has a narrower, rounded
+shoulder and a distance-scaled opacity and color blend just behind the core. Ribbons taper
+toward their tails through flight and redirection.
 Pooled LineRenderers draw a bounded, time-limited history of the same position samples used
 by the core. Each ribbon starts at the latest sample and clears its history on redirect or release.
 Their depth-tested head halos share

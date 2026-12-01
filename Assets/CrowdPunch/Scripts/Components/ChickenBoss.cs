@@ -19,8 +19,9 @@ namespace CrowdPunch.Components
         public double InvulnerableUntil;
         public uint RushSequence, AcceptedHits;
         public uint ShotSequence, TeleportSequence;
-        public float3 TeleportDeparture;
-        public byte RushHitPlayer, AlternateSide;
+        public float3 TeleportDeparture, TeleportArrival;
+        public ReturnedOrbContact ReturnedOrbImpact;
+        public byte RushHitPlayer, AlternateSide, TeleportEffectPending;
     }
 
     public struct ChickenTuning : IComponentData
@@ -51,6 +52,13 @@ namespace CrowdPunch.Components
         public Entity Source;
         public uint Launch, Lifetime;
         public float Damage;
+        public ReturnedOrbContact ReturnedOrb;
+    }
+
+    public struct ReturnedOrbContact
+    {
+        public float3 Position, Normal;
+        public byte Pending;
     }
     public struct ChickenHitHistory : IBufferElementData
     {

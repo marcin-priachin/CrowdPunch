@@ -16,15 +16,22 @@ namespace CrowdPunch.Systems.Combat
                 damage=em.GetComponentData<DasherSettings>(source).BossDamage;
             Queue(em,boss,source,launch.LaunchSequence,damage*em.GetComponentData<ChickenTuning>(boss).BodyDamageMultiplier);
         }
-        public static void Queue(EntityManager em, Entity boss, Entity source, uint launch, float damage)
+        public static void Queue(EntityManager em, Entity boss, Entity source, uint launch, float damage,
+            ReturnedOrbContact returnedOrb = default)
         {
             if(!em.HasComponent<ChickenBoss>(boss) || damage<=0 || !math.isfinite(damage)) return;
             uint lifetime=em.HasComponent<EnemyLifetime>(source)?em.GetComponentData<EnemyLifetime>(source).Generation:0;
             var hits=em.GetBuffer<ChickenHit>(boss);
             for(int i=0;i<hits.Length;i++)
                 if(hits[i].Source==source && hits[i].Launch==launch && hits[i].Lifetime==lifetime)
-                { var h=hits[i]; h.Damage=math.max(h.Damage,damage); hits[i]=h; return; }
-            hits.Add(new ChickenHit { Source=source,Launch=launch,Lifetime=lifetime,Damage=damage });
+                {
+                    var hit = hits[i];
+                    hit.Damage = math.max(hit.Damage, damage);
+                    if (returnedOrb.Pending != 0) hit.ReturnedOrb = returnedOrb;
+                    hits[i] = hit;
+                    return;
+                }
+            hits.Add(new ChickenHit { Source=source,Launch=launch,Lifetime=lifetime,Damage=damage,ReturnedOrb=returnedOrb });
         }
 
         internal static bool Apply(ref ChickenBoss b,ref Health h,in ChickenTuning t,float damage,double now)

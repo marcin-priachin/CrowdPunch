@@ -173,14 +173,20 @@ namespace CrowdPunch.Mono.Player
         {
             bool objectImpact = message.Kind == CombatImpactKind.InteractiveObject;
             bool defeatDust = message.Kind == CombatImpactKind.DefeatDust;
-            bool bossHit = message.Kind == CombatImpactKind.BossHit;
+            bool bossHit = message.Kind is CombatImpactKind.BossHit or CombatImpactKind.OrbReturnHit;
             bool resolvingClear = (objectImpact || defeatDust || bossHit) && FeedbackTimeController.AllowsLaunchTrails;
             if (!isActiveAndEnabled || (FeedbackTimeController.IsSuspended && !resolvingClear)
                 || !bridge.gameObject.activeInHierarchy) return;
             if (bossHit)
             {
                 comicImpacts.Show(message.Kind, message.Position, message.Direction, message.Intensity,
-                    preserveDuringClear: true, sizeMultiplier: 2.15f);
+                    preserveDuringClear: true, sizeMultiplier: message.Kind == CombatImpactKind.BossHit ? 2.15f : 1.45f);
+                return;
+            }
+            if (message.Kind is CombatImpactKind.OrbBlinkDeparture or CombatImpactKind.OrbBlinkArrival)
+            {
+                comicImpacts.Show(message.Kind, message.Position + Vector3.up * .32f, Vector3.up,
+                    message.Intensity, sizeMultiplier: 1.55f);
                 return;
             }
             if (defeatDust)

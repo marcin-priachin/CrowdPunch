@@ -3,6 +3,7 @@ Shader "CrowdPunch/VFX/Projectile Glow"
     Properties
     {
         [Toggle] _Halo ("Projectile head halo", Float) = 0
+        [HideInInspector] _OrbBlendLength ("Orb attachment blend", Float) = 0
     }
     SubShader
     {
@@ -19,6 +20,7 @@ Shader "CrowdPunch/VFX/Projectile Glow"
 
             CBUFFER_START(UnityPerMaterial)
                 float _Halo;
+                float _OrbBlendLength;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; half4 color : COLOR; };
@@ -53,12 +55,14 @@ Shader "CrowdPunch/VFX/Projectile Glow"
                 half band = 1 - smoothstep(.53 - aa, .53 + aa, distance);
                 half feather = 1 - smoothstep(.35, 1, distance);
                 half stripe = 1 - smoothstep(.14 - aa, .23 + aa, abs(crossTrail + .10));
-                // The head is at U=0. Fade only the far section.
+                // The head is at U=0, inside the sphere. Orb opacity rises through the join.
+                half emerge = _OrbBlendLength > 0 ? smoothstep(0, _OrbBlendLength, input.uv.x) : 1;
                 half fade = 1 - smoothstep(.41, 1, input.uv.x);
-                half opacity = input.color.a * fade;
+                half opacity = input.color.a * fade * emerge;
                 half edgeAlpha = feather * .36 * opacity;
                 half bandAlpha = band * .94 * opacity;
                 half3 paint = lerp(hue * 1.28, light * 1.8, stripe * (.9 - .35 * input.uv.x));
+                paint = lerp(hue * 1.7, paint, emerge);
                 return half4(paint * bandAlpha + hue * 1.3 * edgeAlpha * (1 - bandAlpha),
                     bandAlpha + edgeAlpha * (1 - bandAlpha));
             }

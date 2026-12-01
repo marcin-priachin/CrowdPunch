@@ -30,7 +30,10 @@ namespace CrowdPunch.Systems.Combat
                     if(duplicate) continue;
                     history.Add(new ChickenHitHistory { Source=hit.Source,Launch=hit.Launch,Lifetime=hit.Lifetime });
                     if(ChickenDamageResolution.Apply(ref boss.ValueRW,ref health.ValueRW,tuning.ValueRO,hit.Damage,SystemAPI.Time.ElapsedTime))
+                    {
+                        if (hit.ReturnedOrb.Pending != 0) boss.ValueRW.ReturnedOrbImpact = hit.ReturnedOrb;
                         em.SetComponentData(entity,new PhysicsVelocity());
+                    }
                 }
                 hits.Clear();
             }

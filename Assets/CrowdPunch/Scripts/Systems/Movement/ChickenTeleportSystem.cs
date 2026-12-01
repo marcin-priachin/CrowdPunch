@@ -26,6 +26,8 @@ namespace CrowdPunch.Systems.Movement
                 boss.ValueRW.TeleportDeparture = pose.ValueRO.Position;
                 boss.ValueRW.TeleportSequence++;
                 var position = FarthestPosition(player.Position, pose.ValueRO.Position.y, tuning.ValueRO);
+                boss.ValueRW.TeleportArrival = position;
+                boss.ValueRW.TeleportEffectPending = 1;
                 // Explicit teleport before the physics world is built. Normal movement remains velocity-owned.
                 pose.ValueRW.Position = position;
                 velocity.ValueRW = default;

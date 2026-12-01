@@ -9,14 +9,18 @@ namespace CrowdPunch.Mono.Player
         private const int MaxSamples = 64;
         private static readonly AnimationCurve Width = new AnimationCurve(
             new Keyframe(0, 1f), new Keyframe(.32f, .92f), new Keyframe(.72f, .57f), new Keyframe(1f, .14f));
+        private static readonly AnimationCurve OrbWidth = new AnimationCurve(
+            new Keyframe(0, .66f), new Keyframe(.16f, .76f), new Keyframe(.48f, .58f), new Keyframe(1f, .06f));
+        private static readonly int OrbBlendLength = Shader.PropertyToID("_OrbBlendLength");
 
         private readonly LineRenderer renderer;
         private readonly float lifetime;
+        private readonly MaterialPropertyBlock orbProperties;
         private readonly Vector3[] positions = new Vector3[MaxSamples];
         private readonly double[] sampleTimes = new double[MaxSamples];
         private int count;
 
-        public ProjectileRibbon(Transform parent, string name, Material material, float lifetime)
+        public ProjectileRibbon(Transform parent, string name, Material material, float lifetime, bool blendIntoOrb = false)
         {
             this.lifetime = lifetime;
             var go = new GameObject(name);
@@ -26,7 +30,12 @@ namespace CrowdPunch.Mono.Player
             renderer.alignment = LineAlignment.View;
             renderer.sharedMaterial = material;
             renderer.textureMode = LineTextureMode.Stretch;
-            renderer.widthCurve = Width;
+            renderer.widthCurve = blendIntoOrb ? OrbWidth : Width;
+            if (blendIntoOrb)
+            {
+                orbProperties = new MaterialPropertyBlock();
+                renderer.numCornerVertices = 2;
+            }
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             Clear();
@@ -54,6 +63,15 @@ namespace CrowdPunch.Mono.Player
             renderer.widthMultiplier = diameter;
             renderer.startColor = color;
             renderer.endColor = color;
+            if (orbProperties != null && count > 1)
+            {
+                float length = 0f;
+                for (int i = 1; i < count; i++) length += Vector3.Distance(positions[i - 1], positions[i]);
+                // U is stretched along the whole trail. Keep the blend about one orb radius
+                // long as the flight history grows or the shot changes speed on return.
+                orbProperties.SetFloat(OrbBlendLength, diameter * .675f / Mathf.Max(.001f, length));
+                renderer.SetPropertyBlock(orbProperties);
+            }
             renderer.enabled = true;
         }
 

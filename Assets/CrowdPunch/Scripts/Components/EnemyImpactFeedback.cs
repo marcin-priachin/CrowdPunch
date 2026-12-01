@@ -6,7 +6,8 @@ namespace CrowdPunch.Components
     public enum CombatImpactKind : byte
     {
         Punch, EnemyCollision, Environment, PlayerDamage, DashStart, DashMove, DashEnd, Obstacle,
-        EnemyDefeat, Landing, DashReady, BossHit, PillarDust, InteractiveObject, DefeatDust
+        EnemyDefeat, Landing, DashReady, BossHit, PillarDust, InteractiveObject, DefeatDust,
+        OrbBlinkDeparture, OrbBlinkArrival, OrbReturnHit
     }
 
     // Bounded presentation contacts, independent of gameplay requests.

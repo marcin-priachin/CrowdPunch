@@ -98,7 +98,8 @@ namespace CrowdPunch.Mono.Player
                 }
                 if (kind < 2)
                     slot.Trail = new ProjectileRibbon(root, kind == 0 ? "Arcane comet streak" : "Archmage orb streak",
-                        kind == 0 ? library.ArcaneTrail : library.BossTrail, kind == 0 ? .25f : .32f);
+                        kind == 0 ? library.ArcaneTrail : library.BossTrail, kind == 0 ? .25f : .32f,
+                        blendIntoOrb: slot.Kind == ProjectileVisualKind.Boss);
                 slots[index++] = slot;
             }
             for (int i = 0; i < spikeCapacity; i++) slots[index++] = new Slot { Kind = ProjectileVisualKind.AlienSpike };

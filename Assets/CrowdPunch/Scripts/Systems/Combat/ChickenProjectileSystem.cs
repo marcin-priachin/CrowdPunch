@@ -77,8 +77,14 @@ namespace CrowdPunch.Systems.Combat
                     }
                     if(bossHit)
                     {
-                        if (hasBridge) bridge.ReceiveProjectileBurst(ProjectileVisualKind.Boss, position, -p.Velocity, 1.2f, burstOwner);
-                        ChickenDamageResolution.Queue(em,p.Boss,entity,p.Launch,t.ReturnedBossDamage); destroy=true; break;
+                        if (hasBridge) bridge.ReceiveProjectileBurst(ProjectileVisualKind.Boss, position, -p.Velocity, .85f, burstOwner);
+                        float3 surfaceNormal = math.normalizesafe((position - bossPose) * new float3(1f, 0f, 1f),
+                            math.normalizesafe(-p.Velocity));
+                        ChickenDamageResolution.Queue(em, p.Boss, entity, p.Launch, t.ReturnedBossDamage,
+                            new ReturnedOrbContact { Position = position - surfaceNormal * t.ProjectileRadius,
+                                Normal = surfaceNormal, Pending = 1 });
+                        destroy = true;
+                        break;
                     }
                     if(fraction>=1) break;
                     remaining*=1-fraction;
