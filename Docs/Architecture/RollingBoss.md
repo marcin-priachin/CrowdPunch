@@ -16,7 +16,7 @@ damage; `CycleStage` updates only when the next pause starts. Wind-up tracks pla
 rolling direction is fixed between redirects. `RollingMotionSystem` writes motor velocity
 and uses a shape-matched capsule sweep into the previous step's static collision world.
 Entering contacts with a substantial horizontal normal redirect, including the top edges of
-the low perimeter rails in campaign levels 30 and 70 (ROLL-001/003). Floor contacts and
+the low perimeter rails in campaign levels 20 and 60 (ROLL-001/003). Floor contacts and
 outgoing contacts are ignored. Redirection uses the horizontal normal, and collision-time re-aim
 requires an outward component, preventing a player across the wall from repeatedly pulling
 the boss into it. The dynamic 250kg collider stays upright through zero inverse inertia;
@@ -54,13 +54,17 @@ and immutable navigation footprints share the same authored dimensions.
 The supplied `Assets/Spike Cute Series/Prefabs/Spike.prefab` provides the visual with a constant
 uniform scene scale fitted to the existing hitbox footprint. `RollingSpikeBuilder` measures the
 idle/spin samples, preserves proportions and aligns the visual with the collider floor. Runtime
-never resizes it. The builder applies it to legacy Gauntlet 21 and campaign 30/70. Dedicated
+never resizes it. The supplied model appears in legacy Gauntlet 21 and campaign 20/60. Dedicated
 `CrowdPunch/Cel/Enemy` materials preserve the Spike texture. The CPA3 samples contain Idle,
 Hide and Spin Attack In Place, reversed Hide to Idle for wind-up, Take Damage, Die and forward
 Hide to Idle for recovery. Sampled floor corrections use translation only, including defeat.
 `RollingAnimationSystem` uses `RollingAnimationState` and accepted-hit sequences to select these
 clips without changing combat timers or physics. Quaternion interpolation preserves authored
 bone scale. The procedural roll, squash and material-color presentation system are removed.
+`RollingBossFeedbackSystem` sends the committed roll pose to `CombatFeedback` for tapered
+wind streaks and a pooled ground dust wake. Accepted body or blast damage queues a single
+gold comic burst on the struck side, including the final hit. The cues leave the Spike model
+and its animation untouched (ROLL-001/005/007).
 The existing elite-style Canvas publishes one boss bar; there is no countdown UI.
 
 **Crowd Punch > Levels > Build Rolling Blob Gauntlet 21** reproduces this level, generated

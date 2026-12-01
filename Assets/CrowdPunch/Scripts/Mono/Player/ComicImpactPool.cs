@@ -15,10 +15,11 @@ namespace CrowdPunch.Mono.Player
             public CombatImpactKind Kind;
             public Vector3 Position, Direction, FlashOffset;
             public float Age, Intensity, ChainAccent;
+            public float SizeMultiplier;
             public float BlastRadius;
             public readonly float Lifetime => IsBlast ? BlastFlashDuration
                 : Kind == CombatImpactKind.PillarDust ? .57f
-                : Kind == CombatImpactKind.PillarBossHit ? .44f
+                : Kind == CombatImpactKind.BossHit ? .44f
                 : Kind == CombatImpactKind.EnemyDefeat ? .37f
                 : Kind == CombatImpactKind.DefeatDust ? .25f
                 : Kind == CombatImpactKind.Obstacle ? .30f
@@ -90,19 +91,20 @@ namespace CrowdPunch.Mono.Player
 
         public void Show(CombatImpactKind kind, Vector3 position, Vector3 direction, float intensity,
             bool brightFlash = false, Vector3 flashOffset = default, int playerChainDepth = 0,
-            bool preserveDuringClear = false)
+            bool preserveDuringClear = false, float sizeMultiplier = 1f)
         {
             if (settings.ComicImpactScale <= 0f ||
                 kind is not (CombatImpactKind.Punch or CombatImpactKind.EnemyCollision
                     or CombatImpactKind.PlayerDamage or CombatImpactKind.Environment or CombatImpactKind.Obstacle
                     or CombatImpactKind.EnemyDefeat or CombatImpactKind.Landing or CombatImpactKind.DashReady
-                    or CombatImpactKind.PillarBossHit or CombatImpactKind.PillarDust or CombatImpactKind.DefeatDust)) return;
+                    or CombatImpactKind.BossHit or CombatImpactKind.PillarDust or CombatImpactKind.DefeatDust)) return;
             if ((kind is CombatImpactKind.Environment or CombatImpactKind.Landing)
                 && PlayerPreferences.Enabled(PlayerPreference.ReducedEffects)) return;
             Queue(new Impact
             {
                 Active = true, Kind = kind, Position = position, Direction = direction,
                 PreserveDuringClear = preserveDuringClear,
+                SizeMultiplier = sizeMultiplier,
                 Intensity = Mathf.Clamp01(intensity), BrightFlash = brightFlash, FlashOffset = flashOffset,
                 ChainAccent = kind == CombatImpactKind.EnemyCollision ? Mathf.InverseLerp(1f, 4f, playerChainDepth) : 0f
             });
@@ -134,7 +136,7 @@ namespace CrowdPunch.Mono.Player
 
         private static bool IsPriority(Impact impact) =>
             impact.IsBlast || impact.PreserveDuringClear
-            || impact.Kind is CombatImpactKind.Punch or CombatImpactKind.PlayerDamage or CombatImpactKind.PillarBossHit;
+            || impact.Kind is CombatImpactKind.Punch or CombatImpactKind.PlayerDamage or CombatImpactKind.BossHit;
 
         public void Tick(float unscaledDeltaTime, UnityEngine.Camera camera)
         {
@@ -150,7 +152,7 @@ namespace CrowdPunch.Mono.Player
                 bool firstFrame = !impact.HasDrawn;
                 // Start important contact accents on a rendered frame, even after a hitch.
                 if (!firstFrame || !canDraw || (!IsDirectPunch(impact) && !impact.PreserveDuringClear
-                    && impact.Kind != CombatImpactKind.PillarBossHit))
+                    && impact.Kind != CombatImpactKind.BossHit))
                     impact.Age += delta;
                 if (impact.Age >= impact.Lifetime) { impact.Active = false; continue; }
                 ActiveCount++;
@@ -165,8 +167,8 @@ namespace CrowdPunch.Mono.Player
                     DrawDefeat(impact, camera, reducedEffects);
                 else if (impact.Kind == CombatImpactKind.DefeatDust)
                     DrawDefeatDust(impact, camera, reducedEffects);
-                else if (impact.Kind == CombatImpactKind.PillarBossHit)
-                    DrawPillarBossHit(impact, camera, reducedEffects);
+                else if (impact.Kind == CombatImpactKind.BossHit)
+                    DrawBossHit(impact, camera, reducedEffects);
                 else if (impact.Kind == CombatImpactKind.PillarDust)
                     DrawPillarDust(impact, camera);
                 else if (impact.Kind == CombatImpactKind.DashReady)
@@ -322,16 +324,17 @@ namespace CrowdPunch.Mono.Player
             }
         }
 
-        private void DrawPillarBossHit(Impact impact, UnityEngine.Camera camera, bool reducedEffects)
+        private void DrawBossHit(Impact impact, UnityEngine.Camera camera, bool reducedEffects)
         {
             float t = impact.Age / impact.Lifetime;
             float spread = MMTween.EaseOutCubic(t);
             float fade = 1f - Smooth(Mathf.InverseLerp(.30f, 1f, t));
-            float radius = settings.ComicImpactScale;
+            float radius = settings.ComicImpactScale * impact.SizeMultiplier;
             // Pull toward the camera on the same ray so the burst clears the boss's armour.
             Ray view = camera.ViewportPointToRay(camera.WorldToViewportPoint(impact.Position));
             float depth = Vector3.Dot(impact.Position - view.origin, view.direction);
-            Vector3 surface = impact.Position - view.direction * Mathf.Clamp(depth - .1f, 0f, 3.5f);
+            float clearance = Mathf.Max(3.5f, impact.SizeMultiplier * 3.1f);
+            Vector3 surface = impact.Position - view.direction * Mathf.Clamp(depth - .1f, 0f, clearance);
             SetBillboard(surface, impact.Direction, camera.transform, 0f, .23f);
 
             float snap = radius * Mathf.Lerp(.82f, 1.23f, Smooth(Mathf.Clamp01(t / .19f)))

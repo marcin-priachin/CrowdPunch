@@ -39,7 +39,7 @@ namespace CrowdPunch.Mono.Player
         {
             if (bossHit)
             {
-                impacts.Show(CombatImpactKind.PillarBossHit, position, direction, 1f);
+                impacts.Show(CombatImpactKind.BossHit, position, direction, 1f);
                 return;
             }
 

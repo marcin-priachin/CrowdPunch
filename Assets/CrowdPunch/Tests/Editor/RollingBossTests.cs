@@ -1,10 +1,12 @@
 using CrowdPunch.Components;
 using CrowdPunch.Configuration;
+using CrowdPunch.Mono.Player;
 using CrowdPunch.Systems.AI;
 using CrowdPunch.Systems.Combat;
 using CrowdPunch.Systems.Initialization;
 using CrowdPunch.Systems.Lifetime;
 using CrowdPunch.Systems.Movement;
+using CrowdPunch.Systems.Presentation;
 using NUnit.Framework;
 using Unity.Core;
 using Unity.Entities;
@@ -51,6 +53,39 @@ namespace CrowdPunch.Tests
             b=em.GetComponentData<RollingBoss>(boss);
             Assert.AreEqual(accepted?t.Health-40:t.Health,em.GetComponentData<Health>(boss).Current);
             Assert.AreEqual(phase,b.Phase); Assert.AreEqual(2,b.Remaining);
+            Assert.AreEqual(accepted ? 1 : 0, b.HitEffectPending);
+        }
+
+        [Test]
+        public void Roll007_ConfirmedHitPublishesOneBurstTowardTheSource()
+        {
+            var player = new GameObject("Rolling feedback test player");
+            var bridge = player.AddComponent<PlayerEcsBridge>();
+            PlayerBridgeRegistry.TryGetBridge(out var previous);
+            PlayerBridgeRegistry.Register(bridge);
+            try
+            {
+                int bursts = 0;
+                bridge.ImpactReceived += effect =>
+                {
+                    bursts++;
+                    Assert.That(effect.Kind, Is.EqualTo(CombatImpactKind.BossHit));
+                    Assert.That(effect.Direction, Is.EqualTo(Vector3.back));
+                    Assert.That(effect.Position.z, Is.LessThan(t.InitialPosition.z));
+                };
+                var feedback = world.GetOrCreateSystem<RollingBossFeedbackSystem>();
+                RollingDamageResolution.Queue(em, boss, body, 0, 40f);
+                Damage();
+                feedback.Update(world.Unmanaged);
+                feedback.Update(world.Unmanaged);
+                Assert.That(bursts, Is.EqualTo(1));
+            }
+            finally
+            {
+                PlayerBridgeRegistry.Unregister(bridge);
+                if (previous != null) PlayerBridgeRegistry.Register(previous);
+                Object.DestroyImmediate(player);
+            }
         }
         [Test] public void Roll002_OverflowClampsEachStageAndNewTuningWaitsForNextCycle()
         {

@@ -1,7 +1,9 @@
 using CrowdPunch.Components;
 using CrowdPunch.Systems.Groups;
 using Unity.Entities;
+using Unity.Mathematics;
 using Unity.Physics;
+using Unity.Transforms;
 
 namespace CrowdPunch.Systems.Combat
 {
@@ -29,7 +31,17 @@ namespace CrowdPunch.Systems.Combat
                     foreach(var old in history) if(old.Source==hit.Source && old.Launch==hit.Launch && old.Lifetime==hit.Lifetime) { duplicate=true; break; }
                     if(duplicate) continue;
                     history.Add(new RollingHitHistory { Source=hit.Source,Launch=hit.Launch,Lifetime=hit.Lifetime });
-                    RollingDamageResolution.Apply(ref boss.ValueRW,ref health.ValueRW,tuning.ValueRO,hit.Damage,SystemAPI.Time.ElapsedTime);
+                    ref var rolling = ref boss.ValueRW;
+                    if (!RollingDamageResolution.Apply(ref rolling, ref health.ValueRW, tuning.ValueRO, hit.Damage,
+                        SystemAPI.Time.ElapsedTime)) continue;
+
+                    float3 fromSource = float3.zero;
+                    if (em.HasComponent<LocalTransform>(hit.Source) && em.HasComponent<LocalTransform>(e))
+                        fromSource = em.GetComponentData<LocalTransform>(hit.Source).Position
+                            - em.GetComponentData<LocalTransform>(e).Position;
+                    fromSource.y = 0f;
+                    rolling.HitDirection = math.normalizesafe(fromSource, -rolling.Direction);
+                    rolling.HitEffectPending = 1;
                 }
                 if(boss.ValueRO.Phase==RollingPhase.Defeated) em.SetComponentData(e,new PhysicsVelocity());
                 hits.Clear();

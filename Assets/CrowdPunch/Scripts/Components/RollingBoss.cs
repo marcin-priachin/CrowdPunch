@@ -20,6 +20,8 @@ namespace CrowdPunch.Components
         public float3 Direction, PreviousPosition;
         public double InvulnerableUntil, NextPlayerContact;
         public uint RollSequence, AcceptedHits;
+        public float3 HitDirection;
+        public byte HitEffectPending;
     }
 
     public struct RollingTuning : IComponentData

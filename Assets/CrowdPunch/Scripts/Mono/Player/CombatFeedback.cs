@@ -26,6 +26,7 @@ namespace CrowdPunch.Mono.Player
         private ComicImpactPool comicImpacts;
         private LaunchDeparturePool launchDepartures;
         private PillarImpactParticles pillarImpacts;
+        private RollingBossSpinEffect rollingSpin;
         private UnityEngine.Camera feedbackCamera;
         private DasherTelegraphParticlePool dasherTelegraphs;
         private LaunchedTrailPool trails;
@@ -78,6 +79,7 @@ namespace CrowdPunch.Mono.Player
             bridge.ImpactReceived += OnImpact;
             bridge.ExplosionReceived += OnExplosion;
             bridge.PillarImpactReceived += OnPillarImpact;
+            bridge.RollingBossSpinReceived += OnRollingBossSpin;
             bridge.LaunchReceived += OnLaunch;
             bridge.PunchApproachApplied += OnPunchApproach;
             bridge.PunchResolved += OnPunchResolved;
@@ -155,13 +157,32 @@ namespace CrowdPunch.Mono.Player
             nextExplosionCameraTime = now + settings.CollisionCameraInterval;
         }
 
+        private void OnRollingBossSpin(Vector3 groundPosition, Vector3 direction, float radius)
+        {
+            if (radius <= 0f || !isActiveAndEnabled || !bridge.gameObject.activeInHierarchy
+                || FeedbackTimeController.IsSuspended)
+            {
+                rollingSpin?.Hide();
+                return;
+            }
+            rollingSpin ??= new RollingBossSpinEffect(poolRoot, particleMaterial);
+            rollingSpin.Show(groundPosition, direction, radius, Time.deltaTime);
+        }
+
         private void OnImpact(CombatFeedbackMessage message)
         {
             bool objectImpact = message.Kind == CombatImpactKind.InteractiveObject;
             bool defeatDust = message.Kind == CombatImpactKind.DefeatDust;
-            bool resolvingClear = (objectImpact || defeatDust) && FeedbackTimeController.AllowsLaunchTrails;
+            bool bossHit = message.Kind == CombatImpactKind.BossHit;
+            bool resolvingClear = (objectImpact || defeatDust || bossHit) && FeedbackTimeController.AllowsLaunchTrails;
             if (!isActiveAndEnabled || (FeedbackTimeController.IsSuspended && !resolvingClear)
                 || !bridge.gameObject.activeInHierarchy) return;
+            if (bossHit)
+            {
+                comicImpacts.Show(message.Kind, message.Position, message.Direction, message.Intensity,
+                    preserveDuringClear: true, sizeMultiplier: 2.15f);
+                return;
+            }
             if (defeatDust)
             {
                 comicImpacts.Show(message.Kind, message.Position, Vector3.zero, message.Intensity, preserveDuringClear: true);
@@ -307,6 +328,7 @@ namespace CrowdPunch.Mono.Player
             particles?.Clear(preserveClearEffects);
             comicImpacts?.Clear(preserveClearEffects);
             dasherTelegraphs?.Clear();
+            rollingSpin?.Clear();
             flash?.Clear();
             launchDepartures?.Clear();
             if (!preserveClearEffects)
@@ -350,6 +372,8 @@ namespace CrowdPunch.Mono.Player
             launchDepartures = null;
             pillarImpacts?.Dispose();
             pillarImpacts = null;
+            rollingSpin?.Dispose();
+            rollingSpin = null;
         }
         private void OnDestroy()
         {
@@ -359,6 +383,7 @@ namespace CrowdPunch.Mono.Player
                 bridge.ImpactReceived -= OnImpact;
                 bridge.ExplosionReceived -= OnExplosion;
                 bridge.PillarImpactReceived -= OnPillarImpact;
+                bridge.RollingBossSpinReceived -= OnRollingBossSpin;
                 bridge.LaunchReceived -= OnLaunch;
                 bridge.PunchApproachApplied -= OnPunchApproach;
                 bridge.PunchResolved -= OnPunchResolved;
