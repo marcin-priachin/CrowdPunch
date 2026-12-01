@@ -82,7 +82,7 @@ namespace CrowdPunch.Systems.Presentation
                 PunchRequest punch = SystemAPI.GetComponent<PunchRequest>(playerEntity);
                 if (punch.IsResolved)
                 {
-                    bridge.ReceivePunchResult(punch.Sequence, punch.HitEnemy);
+                    bridge.ReceivePunchResult(punch.Sequence, punch.HitEnemy, punch.HitEnemyBody);
                     if (punch.Sequence == bridge.PunchSequence)
                     {
                         if (punch.HitArmor) bridge.ReceiveGameplaySfx(GameplaySfxCue.ArmorBlock, punch.ArmorContact);

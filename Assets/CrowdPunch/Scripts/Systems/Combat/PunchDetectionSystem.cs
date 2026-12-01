@@ -72,6 +72,7 @@ namespace CrowdPunch.Systems.Combat
                         && PunchResolution.Contains(state.EntityManager, enemy, pose.Position, punch))
                     {
                         punchRequest.HitEnemy = true;
+                        punchRequest.HitEnemyBody = true;
                         if (!punchRequest.HitArmor && SystemAPI.HasComponent<EnemyArmor>(enemy))
                         {
                             punchRequest.HitArmor = true;
@@ -103,6 +104,7 @@ namespace CrowdPunch.Systems.Combat
                 if (PunchResolution.TryApply(state.EntityManager, enemy, targetPunch))
                 {
                     punchRequest.HitEnemy = true;
+                    punchRequest.HitEnemyBody = true;
                     RecordContactApproach(state.EntityManager, enemy, pose, playerPosition,
                         ref punchRequest, ref closestApproach);
                 }

@@ -134,6 +134,63 @@ namespace CrowdPunch.Tests
             Assert.That(feedback.transform.Find("hand_r/Punch Ready Flash").GetComponent<ParticleSystem>().particleCount, Is.Zero);
         }
 
+        [TestCase(true, true, 1.25f)]
+        [TestCase(true, false, 1.25f)]
+        [TestCase(false, false, .25f)]
+        public void Player008_OnlyEnemyContactAddsHeatAndSmoke(bool hitForCooldown, bool hitEnemyBody, float duration)
+        {
+            var renderer = root.AddComponent<SkinnedMeshRenderer>();
+            var authored = AssetDatabase.LoadAssetAtPath<PlayerPunchSettings>("Assets/CrowdPunch/Data/Settings/PlayerPunchSettings.asset");
+            Set(settings, "enemyContactSmokeMaterial", authored.EnemyContactSmokeMaterial);
+            CreateHandFeedback();
+            var smoke = Get<ParticleSystem>(feedback, "contactSmoke");
+            Assert.That(smoke, Is.Not.Null);
+
+            punch.RequestPunch();
+            uint sequence = bridge.PunchSequence;
+            bridge.ReceivePunchResult(sequence + 1, true, true);
+            Call(feedback, "LateUpdate");
+            Assert.That(ReadHeat(), Is.Zero, "A stale hit cannot start the effect.");
+            bridge.ReceivePunchResult(sequence, hitForCooldown, hitEnemyBody);
+            Call(feedback, "LateUpdate");
+            Assert.That(Get<float>(punch, "activeCooldownDuration"), Is.EqualTo(duration));
+            float initialHeat = ReadHeat();
+            Assert.That(initialHeat > 0f, Is.EqualTo(hitEnemyBody));
+            Assert.That(smoke.particleCount > 0, Is.EqualTo(hitEnemyBody));
+            float initialSmokeRate = smoke.emission.rateOverTime.constant;
+            float initialSmokeAlpha = smoke.main.startColor.color.a;
+            foreach (float timeLeft in new[] { .5f, .01f })
+            {
+                Set(punch, "nextPunchTime", Time.time + duration * timeLeft);
+                Call(punch, "UpdateCooldownFeedback");
+                Call(feedback, "LateUpdate");
+                Assert.That(ReadHeat(), Is.EqualTo(initialHeat));
+                Assert.That(smoke.isPlaying, Is.EqualTo(hitEnemyBody));
+                Assert.That(smoke.emission.rateOverTime.constant, Is.EqualTo(initialSmokeRate));
+                Assert.That(smoke.main.startColor.color.a, Is.EqualTo(initialSmokeAlpha));
+            }
+            Set(punch, "nextPunchTime", Time.time - .01f);
+            Call(punch, "UpdateCooldownFeedback");
+            Assert.That(ReadHeat(), Is.Zero);
+            Assert.That(smoke.isStopped, Is.True);
+            Assert.That(smoke.particleCount, Is.Zero);
+
+            punch.RequestPunch();
+            bridge.ReceivePunchResult(bridge.PunchSequence, true, true);
+            Call(feedback, "LateUpdate");
+            Assert.That(smoke.particleCount, Is.Positive);
+            punch.ResetPunchState();
+            Assert.That(ReadHeat(), Is.Zero);
+            Assert.That(smoke.particleCount, Is.Zero);
+
+            float ReadHeat()
+            {
+                var properties = new MaterialPropertyBlock();
+                renderer.GetPropertyBlock(properties);
+                return properties.GetFloat("_PunchFistHeat");
+            }
+        }
+
         private Transform CreateHandFeedback()
         {
             Transform hand = new GameObject("hand_r").transform;

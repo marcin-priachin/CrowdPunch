@@ -2272,7 +2272,7 @@ playback on gameplay reset/disable. Animation never delays hits, spends cooldown
 dash movement (PLAYER-005, PLAYER-009). The shared cooldown property also drives hand feedback.
 `PlayerPunchCooldownFeedback` falls back from the configured legacy `hand_r` name to the
 humanoid RightHand (`mixamorig:RightHand` on this model), scales it from the authored
-cooldown multiplier to the ready multiplier, and creates two child particle systems at runtime.
+cooldown multiplier to the ready multiplier, and creates the hand-bound particle systems at runtime.
 The looping aura increases its emission and size during recovery before changing to the ready
   color; a separate burst flashes once when recovery completes.
   The `Enable Cooldown Aura` toggle in `PlayerPunchSettings` controls both continuous aura
@@ -2283,6 +2283,10 @@ The looping aura increases its emission and size during recovery before changing
   star texture with the project's URP particle shader), with randomized rotation and a soft fade.
   Accepting another punch cancels the accent immediately; reset, hide and disable clear it without
   playing a completion cue. Zero-duration cooldowns do not trigger it (PLAYER-008/009).
+  `PunchRequest` carries enemy body contact alongside the existing cooldown outcome through
+  `PlayerEcsBridge`. Enemy body contact holds the red tint and smoke emission at full strength
+  until the punch becomes ready. The tint mask comes from the right-hand skin weights on
+  `PlayerModel`, and the world-space smoke starts at the animated knuckle (PLAYER-008/009).
   All feedback remains local to the hand; gameplay timing and ECS data are unchanged.
   Verification (2026-10-27): all 12 `PlayerPunchCooldownTests` pass, covering PLAYER-008/009
   timing plus one-shot completion, scale restoration and immediate punch/reset cancellation.

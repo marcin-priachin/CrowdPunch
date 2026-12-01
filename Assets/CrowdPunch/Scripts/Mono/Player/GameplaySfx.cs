@@ -249,7 +249,7 @@ namespace CrowdPunch.Mono.Player
             collisionScore = chainScore = 0f;
         }
 
-        private void OnPunch(uint sequence, bool hit)
+        private void OnPunch(uint sequence, bool hit, bool hitEnemyBody)
         {
             if (sequence != bridge.PunchSequence || sequence == punchSequence) return;
             punchSequence = sequence;

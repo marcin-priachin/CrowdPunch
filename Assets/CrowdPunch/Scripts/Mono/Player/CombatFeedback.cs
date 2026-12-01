@@ -117,7 +117,7 @@ namespace CrowdPunch.Mono.Player
             particles.Show(CombatImpactKind.DashEnd, end, backward, DashTravelIntensity, scale, playbackSpeed);
         }
 
-        private void OnPunchResolved(uint sequence, bool hit)
+        private void OnPunchResolved(uint sequence, bool hit, bool hitEnemyBody)
         {
             if (!isActiveAndEnabled || sequence != bridge.PunchSequence || sequence == observedPunch) return;
             observedPunch = sequence;

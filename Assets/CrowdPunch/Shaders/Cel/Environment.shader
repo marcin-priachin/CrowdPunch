@@ -5,6 +5,7 @@ Shader "CrowdPunch/Cel/Environment"
         // Specular vs Metallic workflow
         _WorkflowMode("WorkflowMode", Float) = 1.0
         [Toggle(_PLAYER_RIM)] _PlayerRim("Player rim", Float) = 0
+        [HideInInspector][NoScaleOffset] _PunchFistMask("Punch fist mask", 2D) = "black" {}
 
         [MainTexture] _BaseMap("Albedo", 2D) = "white" {}
         [MainColor] _BaseColor("Color", Color) = (1,1,1,1)

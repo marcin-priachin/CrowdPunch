@@ -62,6 +62,7 @@ MonoBehaviour:
   cooldownHandScale: 1.2
   readyHandScale: 1
   cooldownParticleMaterial: {fileID: 2100000, guid: d8aa515267ba45b4da20349355379b65, type: 2}
+  enemyContactSmokeMaterial: {fileID: 2100000, guid: 8f295b1cf6e1d714b935704a04519241, type: 2}
   readyPopDuration: 0.24
   readyPopScale:
     serializedVersion: 2

@@ -32,6 +32,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: 65c2c4e2bdc54d34c821ffe3bcacc1a2, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _PunchFistMask:
+        m_Texture: {fileID: 2800000, guid: f2b3f2a52f3643c4892ba943721f171e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _BumpMap:
         m_Texture: {fileID: 2800000, guid: c249305348be286468e59d52da83d174, type: 3}
         m_Scale: {x: 1, y: 1}

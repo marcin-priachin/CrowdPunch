@@ -8,10 +8,16 @@ namespace CrowdPunch.Mono.Player
     [DefaultExecutionOrder(200)]
     public sealed class PlayerPunchCooldownFeedback : MonoBehaviour
     {
+        private static readonly int FistHeatProperty = Shader.PropertyToID("_PunchFistHeat");
         private PlayerPunchSettings settings;
         private Transform hand;
         private ParticleSystem cooldownAura;
         private ParticleSystem readyFlash;
+        private ParticleSystem contactSmoke;
+        private SkinnedMeshRenderer[] tintRenderers;
+        private MaterialPropertyBlock tint;
+        private bool showContactCooldown;
+        private float appliedHeat;
         private Vector3 animatedHandScale;
         private float scaleMultiplier = 1f;
         private float readyPopStartedAt = float.NegativeInfinity;
@@ -32,6 +38,10 @@ namespace CrowdPunch.Mono.Player
 
             cooldownAura = CreateCooldownAura();
             readyFlash = CreateReadyFlash();
+            if (settings.EnemyContactSmokeMaterial != null)
+                contactSmoke = CreateContactSmoke();
+            tintRenderers = GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            tint = new MaterialPropertyBlock();
         }
 
         public void ShowReady()
@@ -41,6 +51,8 @@ namespace CrowdPunch.Mono.Player
 
             visible = true;
             wasCoolingDown = false;
+            showContactCooldown = false;
+            ClearContactFeedback();
             CancelReadyFeedback();
             ApplyAura(1f, false);
         }
@@ -49,18 +61,23 @@ namespace CrowdPunch.Mono.Player
         {
             visible = false;
             wasCoolingDown = false;
+            showContactCooldown = false;
+            ClearContactFeedback();
             CancelReadyFeedback();
             if (cooldownAura != null)
                 cooldownAura.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             RestoreHandScale();
         }
 
-        public void SetCooldownState(float progress, bool coolingDown)
+        public void SetCooldownState(float progress, bool coolingDown, bool hitEnemyBody = false)
         {
             if (!visible || !IsInitialized())
                 return;
 
             progress = Mathf.Clamp01(progress);
+            showContactCooldown = coolingDown && hitEnemyBody;
+            if (!showContactCooldown)
+                ClearContactFeedback();
             bool stateChanged = coolingDown != wasCoolingDown;
             if (stateChanged)
             {
@@ -99,6 +116,10 @@ namespace CrowdPunch.Mono.Player
                 : 1f;
             hand.localScale = animatedHandScale * (scaleMultiplier * popScale);
             hasScaleOverride = true;
+            if (showContactCooldown && !FeedbackTimeController.IsSuspended)
+                ApplyContactFeedback();
+            else
+                ClearContactFeedback();
         }
 
         private void OnDisable()
@@ -120,6 +141,8 @@ namespace CrowdPunch.Mono.Player
                 Destroy(cooldownAura.gameObject);
             if (readyFlash != null)
                 Destroy(readyFlash.gameObject);
+            if (contactSmoke != null)
+                Destroy(contactSmoke.gameObject);
         }
 
         private bool IsInitialized()
@@ -218,6 +241,51 @@ namespace CrowdPunch.Mono.Player
             return effect;
         }
 
+        private ParticleSystem CreateContactSmoke()
+        {
+            var effect = CreateParticleSystem("Punch Contact Smoke");
+            var animator = GetComponentInChildren<Animator>(true);
+            Transform knuckle = animator != null && animator.isHuman
+                ? animator.GetBoneTransform(HumanBodyBones.RightMiddleProximal) : null;
+            if (knuckle != null && knuckle.IsChildOf(hand))
+                effect.transform.SetParent(knuckle, false);
+
+            var main = effect.main;
+            main.loop = true;
+            main.duration = 1f;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.scalingMode = ParticleSystemScalingMode.Shape;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(.34f, .50f);
+            main.startSpeed = 0f;
+            main.startSize = new ParticleSystem.MinMaxCurve(.36f, .51f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.maxParticles = 12;
+
+            var shape = effect.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = .075f;
+
+            var velocity = effect.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.space = ParticleSystemSimulationSpace.World;
+            velocity.x = new ParticleSystem.MinMaxCurve(-.17f, .17f);
+            velocity.y = new ParticleSystem.MinMaxCurve(1.05f, 1.55f);
+            velocity.z = new ParticleSystem.MinMaxCurve(-.17f, .17f);
+
+            var fade = new Gradient();
+            fade.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(.58f, 0f), new GradientAlphaKey(1f, .13f), new GradientAlphaKey(0f, 1f) });
+            var color = effect.colorOverLifetime;
+            color.enabled = true;
+            color.color = fade;
+
+            var size = effect.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, .65f, 1f, 1.55f));
+            effect.GetComponent<ParticleSystemRenderer>().sharedMaterial = settings.EnemyContactSmokeMaterial;
+            return effect;
+        }
+
         private ParticleSystem CreateParticleSystem(string objectName)
         {
             var effectObject = new GameObject(objectName);
@@ -261,6 +329,49 @@ namespace CrowdPunch.Mono.Player
                 progress);
             if (!cooldownAura.isPlaying)
                 cooldownAura.Play(true);
+        }
+
+        private void ApplyContactFeedback()
+        {
+            SetFistHeat(.88f);
+            if (contactSmoke == null)
+                return;
+
+            var emitter = contactSmoke.transform;
+            emitter.position = emitter.parent.position + Vector3.up * .10f;
+            bool reduced = PlayerPreferences.Enabled(PlayerPreference.ReducedEffects);
+            var main = contactSmoke.main;
+            main.startColor = new Color(.94f, .92f, .91f, reduced ? .38f : .73f);
+            var emission = contactSmoke.emission;
+            emission.rateOverTime = reduced ? 6f : 15f;
+            if (!contactSmoke.isPlaying)
+            {
+                contactSmoke.Play();
+                contactSmoke.Emit(reduced ? 1 : 2);
+            }
+        }
+
+        private void ClearContactFeedback()
+        {
+            SetFistHeat(0f);
+            if (contactSmoke != null && (!contactSmoke.isStopped || contactSmoke.particleCount > 0))
+                contactSmoke.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+
+        private void SetFistHeat(float heat)
+        {
+            if (heat == appliedHeat || tintRenderers == null)
+                return;
+
+            appliedHeat = heat;
+            foreach (var renderer in tintRenderers)
+            {
+                if (renderer == null)
+                    continue;
+                renderer.GetPropertyBlock(tint);
+                tint.SetFloat(FistHeatProperty, heat);
+                renderer.SetPropertyBlock(tint);
+            }
         }
 
         private void PlayReadyFlash()

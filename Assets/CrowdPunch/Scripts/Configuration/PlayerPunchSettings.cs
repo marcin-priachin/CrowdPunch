@@ -113,6 +113,8 @@ namespace CrowdPunch.Configuration
         private float readyHandScale = 1.15f;
         [SerializeField, Tooltip("Aura material and fallback for the ready burst.")]
         private Material cooldownParticleMaterial;
+        [SerializeField, Tooltip("Smoke material for the right fist during recovery from enemy contact.")]
+        private Material enemyContactSmokeMaterial;
 
         [Header("Ready Pop")]
         [SerializeField, Min(0f), Tooltip("Duration of the presentation-only fist bounce when a nonzero cooldown finishes. Zero disables it.")]
@@ -191,6 +193,7 @@ namespace CrowdPunch.Configuration
         public float CooldownHandScale => cooldownHandScale;
         public float ReadyHandScale => readyHandScale;
         public Material CooldownParticleMaterial => cooldownParticleMaterial;
+        public Material EnemyContactSmokeMaterial => enemyContactSmokeMaterial;
         public float ReadyPopDuration => readyPopDuration;
         public AnimationCurve ReadyPopScale => readyPopScale;
         public Material ReadyFlashMaterial => readyFlashMaterial != null ? readyFlashMaterial : cooldownParticleMaterial;

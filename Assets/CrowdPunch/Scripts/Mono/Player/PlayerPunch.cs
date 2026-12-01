@@ -21,6 +21,7 @@ namespace CrowdPunch.Mono.Player
         private float nextPunchTime;
         private float activeCooldownDuration;
         private bool awaitingPunchResult;
+        private bool enemyContactCooldown;
         private uint pendingPunchSequence;
 
         public float PunchRadius => settings == null ? 0f : settings.Radius;
@@ -142,7 +143,7 @@ namespace CrowdPunch.Mono.Player
 
         private void UpdateCooldownFeedback()
         {
-            cooldownFeedback?.SetCooldownState(CooldownProgress, IsCoolingDown);
+            cooldownFeedback?.SetCooldownState(CooldownProgress, IsCoolingDown, enemyContactCooldown);
         }
 
         public void RequestPunch()
@@ -160,6 +161,7 @@ namespace CrowdPunch.Mono.Player
             awaitingPunchResult = false;
             nextPunchTime = 0f;
             activeCooldownDuration = 0f;
+            enemyContactCooldown = false;
             cooldownFeedback?.ShowReady();
             ecsBridge?.ClearPunch();
             PunchStateReset?.Invoke();
@@ -200,14 +202,15 @@ namespace CrowdPunch.Mono.Player
                 : originTransform.forward;
         }
 
-        private void OnPunchResolved(uint sequence, bool hitEnemy)
+        private void OnPunchResolved(uint sequence, bool hitForCooldown, bool hitEnemyBody)
         {
             if (!awaitingPunchResult || sequence != pendingPunchSequence)
                 return;
 
             awaitingPunchResult = false;
             // PLAYER-009: the acknowledged outcome selects one independently tuned cooldown.
-            activeCooldownDuration = Mathf.Max(0f, hitEnemy ? settings.Cooldown : settings.MissCooldown);
+            activeCooldownDuration = Mathf.Max(0f, hitForCooldown ? settings.Cooldown : settings.MissCooldown);
+            enemyContactCooldown = hitForCooldown && hitEnemyBody;
             nextPunchTime = Time.time + activeCooldownDuration;
             UpdateCooldownFeedback();
             if (activeCooldownDuration > 0f)
