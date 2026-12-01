@@ -168,8 +168,9 @@ cleared. The original west strip and a southeast strip use 0s/4s offsets.
 Level 47 has finite groups of 16/20/22 in batches of four every four seconds,
 with each reinforcement starting six seconds after the preceding phase's last
 successful batch. Any breach fails the attempt. Complete the encounter by
-clearing all remaining attackers. Two 3 x 6m warning strips on the southern
-approach use 0s/4s offsets and leave a direct route to the protected zone.
+clearing all remaining attackers. Two 3 x 6m warning strips on the upper
+approach use 0s/4s offsets. A late island splits the advance before a clear
+apron leads to the protected zone.
 
 Level 48 has 320 allocated enemies (144 Baselines, 45%) across five phases,
 including 28 LinkedPair endpoints and two Elites. It releases up to eight
@@ -476,10 +477,10 @@ Gatekeeper's campaign-owned introduction in Chapter 4 retains 300 health, existi
 | 43 | Turn the Shot / clear waves | 38 x 36 court with three widely spaced islands; west/east banks | 6B+1SP > 8B+2SP; batch 4/5s | None | Read Sporella's windup from cover, redirect a shot and launch Sporella to sweep shots through the crowd | 90-120s |
 | 44 | Stop and Go / destroy rotating-cover target | 40 x 36 unequal outer bays around enclosure; side support | Hold 12B+2R+1X; 4 hits; 85-degree opening, rotate 3s at 30 degrees/s / pause 1s | None | Existing cover pause mode rewards planning a shot | 90-120s |
 | 45 | Armor in Motion / clear waves | 38 x 40 clipped corridor with cross lanes; north/east/west banks | 8B+2A+1LP+2SP+2X ~> 9B+2A+1LP+2SP+3D+2R ~> 10B+2A+1LP+2SP+5R+1E; batch 6/5s, armor safeguard | Two staggered 3m-wide warning strips, 8m west and 6m southeast | Launch bodies to crack armor and turn Sporella's fire against the crowd | 90-120s |
-| 46 | Measured Push / knock into place | 52 x 52 left-turn stair court; six 10m legs; clear corners and endpoints; outer side support | Hold 10B+2X; 30 net forward hits | None | Mid-chapter relief; control direction and rebound space | 75-105s |
-| 47 | Divided Approach / protect point through finite waves | 32 x 96 lane, long island splitting north approach, merged south half | 10B+4R+2X ~> 12B+5D+3X ~> 13B+4R+3D+2X; batch 4/4s | Two staggered 3 x 6m approach strips | Intercept timed groups from the separated approaches and clear every remaining attacker | 90-120s |
+| 46 | Measured Push / knock into place | 52 x 52 court, six 10m rail legs wrap around a low tomb before returning south toward the dock | Hold 10B+2X; 30 net forward hits | None | Set up a southbound push from the north bay, then move around the last turn to dock | 75-105s |
+| 47 | Divided Approach / protect point through finite waves | 32 x 96 lane, open upper approach, late split around an island and clear apron at the protected zone | 10B+4R+2X ~> 12B+5D+3X ~> 13B+4R+3D+2X; batch 4/4s | Two staggered 3 x 6m strips upstream of the split | Intercept early or fall back to cover both late approaches | 90-120s |
 | 48 | Firebreak / clear waves | 100 x 100 court with two broad side basins linked through a wide centre; north, west, east, split north, side banks | 22B+14X+6AS+2D+2LP ~> 25B+12R+8M+5D+3LP ~> 29B+8A+5SP+8X+4D+2R+2E+3LP > 32B+12D+12X+6SP+4AS+3LP ~> 36B+12R+8M+8X+4T+4SP+2W+3LP; batch 8/6s | G2 outer pockets and P3 staggered strips | Alternate Spike, Mushroom Shooter and Sporella pressure by bank, then clear the Elite checkpoint and reposition through the warning gaps | 4-5min |
-| 49 | Make Room / clear waves | 34 x 34 open fan with two boundary outcrops; far bank | 8B+1W > 10B+2R; batch 4/5s, Wizard safeguards | None | Breather before the Dino rematch | 75-105s |
+| 49 | Make Room / clear waves | 42 x 44 fan with an angled stone screen, short east approach and wider west flank; far bank | 8B+1W > 10B+2R; batch 4/5s, Wizard safeguards | None | Flank the Wizard and use the screen as cover from the Ranged enemies in the second wave | 75-105s |
 | 50 | Giants Fall Again / defeat Dino with pillars | Exact Dino arena and three pillar positions | Hold 10B+1R+1D general support plus 2B per unconsumed pillar | P2 between outer approaches; pillar setup areas remain safe | Three successful pillars; existing chase intervals 6/4.5/3.5s, 1s warning; toward-boss fall | 3-5min |
 
 ## Chapter 6: Deliberate Reactions
