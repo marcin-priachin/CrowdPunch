@@ -21,12 +21,12 @@ MonoBehaviour:
     Weight: 0
   eliteEnemies: []
   spawnRectangles:
-  - Center: {x: 0, y: 2, z: -8.125}
-    Width: 28
-    Depth: 12.25
-  - Center: {x: 9.25, y: 2, z: 2.25}
-    Width: 12
-    Depth: 24
+  - Center: {x: -5.5, y: 2, z: -10.5}
+    Width: 11
+    Depth: 6
+  - Center: {x: 11.5, y: 2, z: 7.5}
+    Width: 11
+    Depth: 11
   replenishWhileBossLives: 1
   bossReplenishDelay: 4
   delayBeforeWave: 3

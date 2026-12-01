@@ -211,9 +211,11 @@ namespace CrowdPunch.Tests
             TrackObjectMotion.Retarget(track, ref state, -10); Assert.That(state.TargetStep, Is.Zero);
         }
 
-        [Test] public void Track001_CompletionWaitsForPhysicalArrivalAndKeepsSurvivors()
+        [Test] public void Track001_DockingCompletesImmediatelyWithSurvivorsAndPendingDefeats()
         {
             var survivor = em.CreateEntity(typeof(Enemy));
+            var defeatingEnemy = em.CreateEntity(typeof(Enemy), typeof(RespawnRequest));
+            em.SetComponentData(defeatingEnemy, new RespawnRequest { WaitForDefeatAnimation = 1, PoolNotBefore = 2 });
             em.SetComponentData(target, new TrackObjectState { TargetStep = 5, Moving = 1 });
             var completion = world.GetOrCreateSystemManaged<GauntletCompletionSystem>();
             uint before = GauntletCompletionRegistry.Sequence;
@@ -223,8 +225,10 @@ namespace CrowdPunch.Tests
             world.SetTime(new TimeData(.2, .2f)); motion.Update(world.Unmanaged); arrival.Update(world.Unmanaged);
             completion.Update(); Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before));
             world.SetTime(new TimeData(.4, .2f)); motion.Update(world.Unmanaged); arrival.Update(world.Unmanaged);
-            completion.Update(); completion.Update();
-            Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before + 1));
+            completion.Update();
+            Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before + 1), "Report the clear on the docking update.");
+            completion.Update();
+            Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before + 1), "Report docking once.");
             Assert.That(em.GetComponentData<TrackObjectState>(target).Locked, Is.EqualTo(1));
             Assert.That(em.GetComponentData<LocalTransform>(target).Position.z, Is.EqualTo(10));
             Assert.That(em.GetComponentData<PhysicsVelocity>(target).Linear, Is.EqualTo(float3.zero));
