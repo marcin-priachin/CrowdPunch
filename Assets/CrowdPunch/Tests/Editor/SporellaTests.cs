@@ -412,6 +412,7 @@ namespace CrowdPunch.Tests
             var launch = em.GetComponentData<EnemyLaunchState>(sporella);
             Assert.That(launch.Phase, Is.EqualTo(EnemyLaunchPhase.Defeated));
             Assert.That(launch.LaunchSequence, Is.Zero);
+            Assert.That(em.GetComponentData<EnemyDamageState>(sporella).PlayDefeatAnimation, Is.EqualTo(1));
             Tick<DefeatedEnemyLifecycleSystem>(.02f);
             Assert.That(em.GetComponentData<RespawnRequest>(sporella).PoolNotBefore, Is.EqualTo(now + dieDuration).Within(.0001d));
 

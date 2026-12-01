@@ -134,7 +134,7 @@ namespace CrowdPunch.Systems.Combat
             if (!EnemyCollisionDamage.CanDamage(tier.Value, source.Owner)) return false;
             var damage = em.IsComponentEnabled<DamageRequest>(target) ? em.GetComponentData<DamageRequest>(target) : default;
             float previousHealth = em.GetComponentData<Health>(target).Current;
-            damage.Add(t.EnemyDamage, previousHealth, source.OriginatingPunchSequence);
+            damage.Add(t.EnemyDamage, previousHealth, source.OriginatingPunchSequence, playDefeatAnimation: true);
             em.SetComponentData(target, damage); em.SetComponentEnabled<DamageRequest>(target, true);
             // A launched Snake tip detaches before its queued damage resolves.
             if (attached) return launch.Phase == EnemyLaunchPhase.Launched && previousHealth > 0f && t.EnemyDamage > 0f;

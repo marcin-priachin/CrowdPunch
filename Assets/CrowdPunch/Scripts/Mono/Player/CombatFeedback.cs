@@ -158,9 +158,15 @@ namespace CrowdPunch.Mono.Player
         private void OnImpact(CombatFeedbackMessage message)
         {
             bool objectImpact = message.Kind == CombatImpactKind.InteractiveObject;
-            bool resolvingClear = objectImpact && FeedbackTimeController.IsLevelClear && !FeedbackTimeController.IsTransitioning;
+            bool defeatDust = message.Kind == CombatImpactKind.DefeatDust;
+            bool resolvingClear = (objectImpact || defeatDust) && FeedbackTimeController.AllowsLaunchTrails;
             if (!isActiveAndEnabled || (FeedbackTimeController.IsSuspended && !resolvingClear)
                 || !bridge.gameObject.activeInHierarchy) return;
+            if (defeatDust)
+            {
+                comicImpacts.Show(message.Kind, message.Position, Vector3.zero, message.Intensity, preserveDuringClear: true);
+                return;
+            }
             if (message.Kind is CombatImpactKind.EnemyDefeat or CombatImpactKind.Landing)
             {
                 Vector3 origin = message.Kind == CombatImpactKind.EnemyDefeat ? message.Position + Vector3.up * .55f : message.Position;

@@ -125,7 +125,7 @@ namespace CrowdPunch.Systems.Combat
             float remainingHealth = em.GetComponentData<Health>(target).Current;
             if (remainingHealth <= 0f || shot.Tuning.BurstDamage <= 0f) return;
             var damage = new DamageRequest();
-            damage.Add(shot.Tuning.BurstDamage, remainingHealth, shot.PunchSequence);
+            damage.Add(shot.Tuning.BurstDamage, remainingHealth, shot.PunchSequence, playDefeatAnimation: true);
             em.SetComponentData(target, damage);
             em.SetComponentEnabled<DamageRequest>(target, true);
             EnemyDamageResolution.ApplyPending(em, target, now, EnemyLaunchOwner.Player, shot.Source,

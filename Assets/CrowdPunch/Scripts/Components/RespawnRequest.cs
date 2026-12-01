@@ -11,6 +11,7 @@ namespace CrowdPunch.Components
         public byte IsPooled;
         public double ForcePoolAt;
         public double PoolNotBefore;
+        public byte WaitForDefeatAnimation;
         public byte FromPlayerPunch;
     }
 }

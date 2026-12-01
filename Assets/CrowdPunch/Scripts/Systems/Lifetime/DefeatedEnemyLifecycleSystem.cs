@@ -2,7 +2,9 @@ using CrowdPunch.Components;
 using CrowdPunch.Systems.Groups;
 using CrowdPunch.Systems.Physics;
 using Unity.Burst;
+using Unity.Deformations;
 using Unity.Entities;
+using Unity.Transforms;
 
 namespace CrowdPunch.Systems.Lifetime
 {
@@ -21,7 +23,6 @@ namespace CrowdPunch.Systems.Lifetime
         public void OnUpdate(ref SystemState state)
         {
             double elapsedTime = SystemAPI.Time.ElapsedTime;
-            var damage = SystemAPI.GetComponentLookup<EnemyDamageState>(true);
 
             foreach ((RefRW<RespawnRequest> respawnRequest,
                          EnabledRefRW<RespawnRequest> respawnRequestEnabled,
@@ -40,44 +41,40 @@ namespace CrowdPunch.Systems.Lifetime
                 if (SystemAPI.HasComponent<EnemyLandingAnimation>(enemy))
                 {
                     var animation = SystemAPI.GetComponent<EnemyLandingAnimation>(enemy);
-                    if (elite)
-                    {
-                        landingDuration = animation.Duration;
-                    }
-                    else if (animation.OrdinaryDefeatDuration > 0f)
-                    {
-                        // Exploders use the detonation clip after an explosion and Die for ordinary defeats.
-                        landingDuration = SystemAPI.HasComponent<ExplosiveEnemyState>(enemy)
-                            && SystemAPI.GetComponent<ExplosiveEnemyState>(enemy).HasExploded != 0
-                            ? animation.Duration : animation.OrdinaryDefeatDuration;
-                    }
-                    else if (damage.TryGetComponent(enemy, out var hit) && hit.PlayDefeatAnimation != 0
-                        || SystemAPI.HasComponent<EnemyLaunchState>(enemy)
-                            && SystemAPI.GetComponent<EnemyLaunchState>(enemy).LaunchSequence != 0)
-                    {
-                        landingDuration = animation.Duration;
-                    }
+                    // Exploders use the detonation clip after an explosion and Die for ordinary defeats.
+                    bool detonated = SystemAPI.HasComponent<ExplosiveEnemyState>(enemy)
+                        && SystemAPI.GetComponent<ExplosiveEnemyState>(enemy).HasExploded != 0;
+                    landingDuration = !elite && !detonated && animation.OrdinaryDefeatDuration > 0f
+                        ? animation.OrdinaryDefeatDuration : animation.Duration;
                 }
                 respawnRequest.ValueRW = new RespawnRequest
                 {
                     ForcePoolAt = elapsedTime + (elite && landingDuration > 0d ? landingDuration : MaximumDefeatTravelSeconds),
-                    PoolNotBefore = elapsedTime + landingDuration
+                    PoolNotBefore = elapsedTime + landingDuration,
+                    WaitForDefeatAnimation = (byte)(landingDuration > 0d ? 1 : 0)
                 };
                 respawnRequestEnabled.ValueRW = true;
                 deathRequestEnabled.ValueRW = false;
             }
         }
 
-        internal static bool IsEliteDefeatPlaying(EntityManager em, Entity enemy)
+        internal static bool TryGetDefeatPlayback(EntityManager em, Entity enemy, out EnemyAnimationPlayback playback)
         {
-            if (!IsElite(em, enemy) || !em.HasComponent<EnemyLandingAnimation>(enemy)
+            playback = default;
+            if (!em.HasComponent<EnemyLandingAnimation>(enemy)
                 || !em.HasComponent<EnemyLaunchState>(enemy)
                 || em.GetComponentData<EnemyLaunchState>(enemy).Phase != EnemyLaunchPhase.Defeated) return false;
 
             Entity visual = em.GetComponentData<EnemyLandingAnimation>(enemy).Visual;
-            return em.HasComponent<EnemyAnimation>(visual) && em.GetComponentData<EnemyAnimation>(visual).Owner == enemy
-                && em.HasComponent<EnemyAnimationPlayback>(visual) && !em.HasComponent<Disabled>(visual)
-                && em.GetComponentData<EnemyAnimationPlayback>(visual).DefeatFinished == 0;
+            if (!em.HasComponent<EnemyAnimation>(visual) || !em.HasComponent<EnemyAnimationPlayback>(visual)
+                || em.HasComponent<Disabled>(visual) || !em.HasBuffer<SkinMatrix>(visual)
+                || !em.HasComponent<DesiredMovement>(enemy) || !em.HasComponent<EnemyMovementSettings>(enemy)
+                || !em.HasComponent<LocalTransform>(enemy)) return false;
+            var animation = em.GetComponentData<EnemyAnimation>(visual);
+            if (animation.Owner != enemy || !animation.Samples.IsCreated
+                || em.GetBuffer<SkinMatrix>(visual, true).Length != animation.Samples.Value.BoneCount) return false;
+            playback = em.GetComponentData<EnemyAnimationPlayback>(visual);
+            return true;
         }
 
         internal static bool IsElite(EntityManager em, Entity enemy) => em.HasComponent<EnemyTier>(enemy)

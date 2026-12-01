@@ -423,6 +423,7 @@ namespace CrowdPunch.Tests
             var damage = em.GetComponentData<EnemyDamageState>(emitter);
             Assert.That(damage.DefeatPunchSequence, Is.EqualTo(41));
             Assert.That(damage.DefeatOwner, Is.EqualTo(EnemyLaunchOwner.Player));
+            Assert.That(damage.PlayDefeatAnimation, Is.EqualTo(1));
         }
 
         [TestCase(AlienSpikeExploderMode.DetonateOnHit, true, 20)]

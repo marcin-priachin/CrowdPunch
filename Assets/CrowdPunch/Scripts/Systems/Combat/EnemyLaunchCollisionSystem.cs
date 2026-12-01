@@ -553,7 +553,7 @@ namespace CrowdPunch.Systems.Combat
                 history.Add(new CollisionDamageHistory { Source = source, SourceLaunchSequence = launch.LaunchSequence });
 
                 var request = Requests.IsComponentEnabled(target) ? Requests[target] : default;
-                request.Add(damage, Health[target].Current, launch.OriginatingPunchSequence);
+                request.Add(damage, Health[target].Current, launch.OriginatingPunchSequence, playDefeatAnimation: true);
                 Requests[target] = request;
                 Requests.SetComponentEnabled(target, true);
                 return true;

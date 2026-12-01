@@ -3671,12 +3671,13 @@ Active beams use the shared ownership palette with a bright core and a feathered
 Two depth-tested crossed quads per beam bound the glow to the resolved endpoint and radius.
 Reduced Effects dims the glow and keeps the beam readable (MUSHROOM-001..003, VISION-005/006).
 
-Lethal beam damage records a defeat animation request in `EnemyDamageState`.
-`DefeatedEnemyLifecycleSystem` holds the victim for its baked defeat clip,
-including victims with no launch history. A victim already in flight completes
-the usual deferred-defeat lifecycle first. Final-wave accounting waits for these
-deferred defeats, and `GauntletCompletionSystem` waits for the resulting animation
-deadline before showing results (MUSHROOM-003, COMBAT-010/011).
+Lethal projectiles and launched bodies record a defeat animation request in `EnemyDamageState`.
+`DefeatedEnemyLifecycleSystem` reserves the baked clip even for victims with no launch history.
+A victim already in flight completes the usual deferred-defeat lifecycle first.
+`EnemyAnimationSystem` acknowledges the final sample before `EnemyRespawnSystem` may pool the body.
+Final-wave accounting waits for projectile victims to finish their flight, and
+`GauntletCompletionSystem` lets pending defeat animations reach pooling before showing results
+(MUSHROOM-003, COMBAT-010/011, INFO-004).
 
 **Crowd Punch > Levels > Build Mushroom Shooter Gauntlet 33** rebuilds the legacy encounter
 and registers it for Editor Level Play. Campaign build registration remains catalog-driven.
@@ -4989,6 +4990,11 @@ Reduced Effects drops decorative strokes and the echo. Reduced Flashes keeps a d
 radius ring. Reduced Camera Motion clears every camera impulse, including the dash spring.
 GameplaySfx reuses its existing voices and volume controls for stronger punch and dash cues,
 collision pitch variation, and a deeper detonation for larger blasts.
+`EnemyRespawnSystem` posts one disappearance cue at the defeated body's last location as it
+moves the body into the pool. `CombatFeedbackBridgeSystem` consumes the cue through its per-frame
+impact budget, and the pooled comic mesh draws a low cream dust puff for 0.25 seconds.
+Reduced Effects drops the two drifting flecks. The puff can finish during the level-clear pause
+(COMBAT-011, INFO-004, VISION-005/006).
 
 WizardZonePresentationSystem keeps every authoritative ground boundary and decorates up to
 32 zones with 12 cloud quads each by default. Pollen count scales with each zone's area,

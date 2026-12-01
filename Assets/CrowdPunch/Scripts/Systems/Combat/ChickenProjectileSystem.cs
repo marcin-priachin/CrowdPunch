@@ -167,8 +167,11 @@ namespace CrowdPunch.Systems.Combat
             if(em.HasComponent<DasherState>(enemy))
             { var dash=em.GetComponentData<DasherState>(enemy); dash.Phase=DasherPhase.Positioning; dash.SecondsRemaining=0; em.SetComponentData(enemy,dash); }
             EnemyDamageResolution.ApplyPending(em,enemy,now);
-            em.SetComponentData(enemy,new DamageRequest { Amount=t.ProjectileDamage }); em.SetComponentEnabled<DamageRequest>(enemy,true);
-            EnemyDamageResolution.ApplyPending(em,enemy,now,owner,source,owner==EnemyLaunchOwner.Player?1:0);
+            var damage = new DamageRequest();
+            damage.Add(t.ProjectileDamage, em.GetComponentData<Health>(enemy).Current, 0, playDefeatAnimation: true);
+            em.SetComponentData(enemy, damage);
+            em.SetComponentEnabled<DamageRequest>(enemy, true);
+            EnemyDamageResolution.ApplyPending(em, enemy, now, owner, source, owner == EnemyLaunchOwner.Player ? 1 : 0);
         }
     }
 }

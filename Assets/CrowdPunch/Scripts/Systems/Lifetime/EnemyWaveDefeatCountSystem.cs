@@ -78,7 +78,7 @@ namespace CrowdPunch.Systems.Lifetime
                     || definitions[wave].ActivationMode == (byte)EnemyWaveActivationMode.DurationElapsed)
                     continue;
 
-                // Laser defeats finish their existing flight before the visible defeat and level clear.
+                // Projectile defeats finish their existing flight before the visible defeat and level clear.
                 if (damage.TryGetComponent(enemy, out var hit) && hit.PlayDefeatAnimation != 0
                     && animations.TryGetComponent(enemy, out var animation)
                     && (animation.Duration > 0f || animation.OrdinaryDefeatDuration > 0f)) continue;

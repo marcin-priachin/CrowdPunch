@@ -107,6 +107,19 @@ namespace CrowdPunch.Systems.Presentation
             {
                 if (!reset && feedback.ValueRO.ObjectImpact.Pending != 0)
                     CollectObjectImpact(ref feedback.ValueRW, settings, SystemAPI.Time.ElapsedTime);
+                if (feedback.ValueRO.DefeatDustSize > 0f)
+                {
+                    if (!reset && backgroundImpacts.Length < settings.MaximumImpactsPerFrame)
+                        backgroundImpacts.Add(new DeferredImpact
+                        {
+                            Message = new CombatFeedbackMessage
+                            {
+                                Kind = CombatImpactKind.DefeatDust, Position = feedback.ValueRO.DefeatDustPosition,
+                                Intensity = math.unlerp(.75f, 1.8f, feedback.ValueRO.DefeatDustSize)
+                            }
+                        });
+                    feedback.ValueRW.DefeatDustSize = 0f;
+                }
 
                 bool pooled = SystemAPI.HasComponent<RespawnRequest>(entity)
                     && SystemAPI.IsComponentEnabled<RespawnRequest>(entity);
@@ -228,14 +241,14 @@ namespace CrowdPunch.Systems.Presentation
                         size, f.LaunchAge, launch.ValueRO.Owner);
                 }
             }
-            // Confirmed punches emit first, then interactive contacts and other incidental effects.
+            // Confirmed punches emit first, then objective contacts.
             if (!reset)
             {
                 int remaining = math.min(objectImpacts.Length, settings.MaximumImpactsPerFrame - emitted);
                 for (int i = 0; i < remaining; i++) bridge.ReceiveImpact(objectImpacts[i]);
                 emitted += remaining;
             }
-            if (!reset && !trailsOnly)
+            if (!reset)
             {
                 int remaining = math.min(backgroundImpacts.Length, settings.MaximumImpactsPerFrame - emitted);
                 for (int i = 0; i < remaining; i++) Publish(bridge, backgroundImpacts[i]);

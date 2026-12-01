@@ -23,6 +23,13 @@ namespace CrowdPunch.Systems.Initialization
                         .WithOptions(EntityQueryOptions.IncludeDisabledEntities).WithEntityAccess()) {
                         if(owner.ValueRO.Sequence!=e) continue;
                         live |= !SystemAPI.IsComponentEnabled<RespawnRequest>(enemy) && launch.ValueRO.Phase!=EnemyLaunchPhase.Defeated;
+                        if (SystemAPI.IsComponentEnabled<RespawnRequest>(enemy))
+                        {
+                            var respawn = SystemAPI.GetComponent<RespawnRequest>(enemy);
+                            live |= respawn.WaitForDefeatAnimation != 0 && respawn.IsPooled == 0
+                                || SystemAPI.HasComponent<EnemyImpactFeedback>(enemy)
+                                    && SystemAPI.GetComponent<EnemyImpactFeedback>(enemy).DefeatDustSize > 0f;
+                        }
                     }
                     if(live) continue;
                     foreach(var (owner,enemy) in SystemAPI.Query<RefRO<EnemyWaveOwnership>>().WithOptions(EntityQueryOptions.IncludeDisabledEntities).WithEntityAccess())

@@ -1,11 +1,17 @@
 using CrowdPunch.Components;
+using CrowdPunch.Configuration;
+using CrowdPunch.Mono.Player;
 using CrowdPunch.Systems.Lifetime;
+using CrowdPunch.Systems.Presentation;
 using NUnit.Framework;
+using Unity.Collections;
 using Unity.Core;
+using Unity.Deformations;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
 using Unity.Transforms;
+using UnityEngine;
 
 namespace CrowdPunch.Tests
 {
@@ -102,6 +108,81 @@ namespace CrowdPunch.Tests
             em.CompleteAllTrackedJobs();
             Assert.That(em.IsComponentEnabled<RespawnRequest>(enemy), Is.False);
             Assert.That(em.GetSharedComponent<PhysicsWorldIndex>(enemy).Value, Is.Zero);
+        }
+
+        [Test]
+        public void Combat011PoolAndDustWaitForTheLastSample()
+        {
+            using var world = new World("Defeat dust lifetime");
+            var em = world.EntityManager;
+            em.CreateEntity(typeof(ArenaBounds));
+            em.CreateSingleton(new ArenaGroundPlane { SurfaceHeight = .25f });
+            var enemy = em.CreateEntity(typeof(Enemy), typeof(RespawnRequest), typeof(DeathRequest),
+                typeof(EnemyLaunchState), typeof(EnemyLandingAnimation), typeof(LocalTransform),
+                typeof(Health), typeof(HealthBar), typeof(EnemyDamageState), typeof(EnemyRespawnSettings), typeof(EnemyLifetime),
+                typeof(PhysicsVelocity), typeof(KnockbackRecovery), typeof(DesiredMovement), typeof(EnemyGroundConstraint),
+                typeof(EnemyMovementSettings), typeof(EnemyImpactFeedback));
+            var position = new float3(2f, 1f, 3f);
+            em.SetComponentData(enemy, LocalTransform.FromPosition(position));
+            em.SetComponentData(enemy, new EnemyLaunchState { Phase = EnemyLaunchPhase.Defeated });
+            em.SetComponentData(enemy, new EnemyDamageState { PlayDefeatAnimation = 1 });
+            em.SetComponentEnabled<RespawnRequest>(enemy, false);
+            em.SetComponentEnabled<KnockbackRecovery>(enemy, false);
+            em.AddSharedComponent(enemy, new PhysicsWorldIndex());
+            em.AddBuffer<CollisionDamageHistory>(enemy);
+
+            using var builder = new BlobBuilder(Allocator.Temp);
+            ref var root = ref builder.ConstructRoot<EnemyAnimationSamples>();
+            root.BoneCount = 1;
+            var samples = builder.CreateBlobAssetReference<EnemyAnimationSamples>(Allocator.Persistent);
+            var visual = em.CreateEntity(typeof(EnemyAnimation), typeof(EnemyAnimationPlayback));
+            em.AddBuffer<SkinMatrix>(visual).Add(default);
+            em.SetComponentData(visual, new EnemyAnimation { Owner = enemy, Samples = samples });
+            em.SetComponentData(enemy, new EnemyLandingAnimation { Visual = visual, Duration = .5f });
+
+            var go = new GameObject("Dust test bridge");
+            var bridge = go.AddComponent<PlayerEcsBridge>();
+            var settings = ScriptableObject.CreateInstance<CombatFeedbackSettings>();
+            bridge.FeedbackSettings = settings;
+            PlayerBridgeRegistry.TryGetBridge(out var previousBridge);
+            PlayerBridgeRegistry.Register(bridge);
+            int puffs = 0;
+            Vector3 origin = default;
+            bridge.ImpactReceived += impact =>
+            {
+                if (impact.Kind != CombatImpactKind.DefeatDust) return;
+                puffs++;
+                origin = impact.Position;
+            };
+            try
+            {
+                var respawn = world.GetOrCreateSystem<EnemyRespawnSystem>();
+                var feedback = world.GetOrCreateSystem<CombatFeedbackBridgeSystem>();
+                world.SetTime(new TimeData(10, .02f));
+                feedback.Update(world.Unmanaged);
+                world.GetOrCreateSystem<DefeatedEnemyLifecycleSystem>().Update(world.Unmanaged);
+                world.SetTime(new TimeData(14, .02f));
+                respawn.Update(world.Unmanaged);
+                feedback.Update(world.Unmanaged);
+                Assert.That(em.GetComponentData<RespawnRequest>(enemy).IsPooled, Is.Zero);
+                Assert.That(puffs, Is.Zero);
+
+                em.SetComponentData(visual, new EnemyAnimationPlayback { DefeatFinished = 1 });
+                respawn.Update(world.Unmanaged);
+                Assert.That(em.GetComponentData<RespawnRequest>(enemy).IsPooled, Is.EqualTo(1));
+                feedback.Update(world.Unmanaged);
+                feedback.Update(world.Unmanaged);
+                Assert.That(puffs, Is.EqualTo(1));
+                Assert.That(origin, Is.EqualTo(new Vector3(position.x, .25f, position.z)));
+            }
+            finally
+            {
+                PlayerBridgeRegistry.Unregister(bridge);
+                if (previousBridge != null) PlayerBridgeRegistry.Register(previousBridge);
+                Object.DestroyImmediate(go);
+                Object.DestroyImmediate(settings);
+                samples.Dispose();
+            }
         }
     }
 }

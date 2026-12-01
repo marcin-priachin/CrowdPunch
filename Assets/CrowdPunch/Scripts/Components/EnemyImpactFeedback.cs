@@ -6,7 +6,7 @@ namespace CrowdPunch.Components
     public enum CombatImpactKind : byte
     {
         Punch, EnemyCollision, Environment, PlayerDamage, DashStart, DashMove, DashEnd, Obstacle,
-        EnemyDefeat, Landing, DashReady, PillarBossHit, PillarDust, InteractiveObject
+        EnemyDefeat, Landing, DashReady, PillarBossHit, PillarDust, InteractiveObject, DefeatDust
     }
 
     // Bounded presentation contacts, independent of gameplay requests.
@@ -19,6 +19,8 @@ namespace CrowdPunch.Components
         public CombatImpactKind Kind;
         public byte Pending, PlayerOwned;
         public InteractiveObjectImpact ObjectImpact;
+        public float3 DefeatDustPosition;
+        public float DefeatDustSize;
         public float VisualRemaining, VisualDuration, FlashRemaining, FlashDuration, Intensity, Squash, Flash;
         public float3 VisualDirection;
         // Presentation observes launch identity independently of the throttled contact mailbox.

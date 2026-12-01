@@ -178,7 +178,7 @@ namespace CrowdPunch.Systems.Combat
                     || EnemyCollisionDamage.CanDamage(targetTier.Value, launches[source].Owner)))
             {
                 DamageRequest pending = damageRequests.IsComponentEnabled(target) ? damageRequests[target] : default;
-                pending.Add(damage, health[target].Current, launches[source].OriginatingPunchSequence);
+                pending.Add(damage, health[target].Current, launches[source].OriginatingPunchSequence, playDefeatAnimation: true);
                 damageRequests[target] = pending;
                 damageRequests.SetComponentEnabled(target, true);
             }

@@ -20,6 +20,7 @@ namespace CrowdPunch.Mono.Player
                 : Kind == CombatImpactKind.PillarDust ? .57f
                 : Kind == CombatImpactKind.PillarBossHit ? .44f
                 : Kind == CombatImpactKind.EnemyDefeat ? .37f
+                : Kind == CombatImpactKind.DefeatDust ? .25f
                 : Kind == CombatImpactKind.Obstacle ? .30f
                 : Kind == CombatImpactKind.EnemyCollision ? .31f + .075f * ChainAccent : Duration;
         }
@@ -38,6 +39,7 @@ namespace CrowdPunch.Mono.Player
         private static readonly Vector2[] PunchFlashOutline = MakeOutline(8, .34f);
         private static readonly Vector2[] BlastFlashOutline = MakeOutline(14, .82f, .10f);
         private static readonly Vector2[] SmokeOutline = MakeOutline(6, .84f, .08f);
+        private static readonly Vector2[] DustOutline = MakeOutline(9, .97f, .025f);
         private static readonly Color FlashCentre = new Color(6.8f, 6.4f, 4.6f);
         private static readonly Color FlashInner = new Color(5.6f, 4.8f, 3.1f);
         private static readonly Color PunchFlashEdge = new Color(6f, 2.5f, .40f);
@@ -94,7 +96,7 @@ namespace CrowdPunch.Mono.Player
                 kind is not (CombatImpactKind.Punch or CombatImpactKind.EnemyCollision
                     or CombatImpactKind.PlayerDamage or CombatImpactKind.Environment or CombatImpactKind.Obstacle
                     or CombatImpactKind.EnemyDefeat or CombatImpactKind.Landing or CombatImpactKind.DashReady
-                    or CombatImpactKind.PillarBossHit or CombatImpactKind.PillarDust)) return;
+                    or CombatImpactKind.PillarBossHit or CombatImpactKind.PillarDust or CombatImpactKind.DefeatDust)) return;
             if ((kind is CombatImpactKind.Environment or CombatImpactKind.Landing)
                 && PlayerPreferences.Enabled(PlayerPreference.ReducedEffects)) return;
             Queue(new Impact
@@ -161,6 +163,8 @@ namespace CrowdPunch.Mono.Player
                     DrawObstacle(impact, camera, reducedEffects);
                 else if (impact.Kind == CombatImpactKind.EnemyDefeat)
                     DrawDefeat(impact, camera, reducedEffects);
+                else if (impact.Kind == CombatImpactKind.DefeatDust)
+                    DrawDefeatDust(impact, camera, reducedEffects);
                 else if (impact.Kind == CombatImpactKind.PillarBossHit)
                     DrawPillarBossHit(impact, camera, reducedEffects);
                 else if (impact.Kind == CombatImpactKind.PillarDust)
@@ -258,6 +262,40 @@ namespace CrowdPunch.Mono.Player
                 edge *= .48f;
                 end = Vector2.Lerp(start, end, .82f);
                 Triangle(start - edge, start + edge, end, WithAlpha(accent, fade));
+            }
+        }
+
+        private void DrawDefeatDust(Impact impact, UnityEngine.Camera camera, bool reducedEffects)
+        {
+            float t = impact.Age / impact.Lifetime;
+            float spread = MMTween.EaseOutCubic(t);
+            float fade = 1f - Smooth(Mathf.InverseLerp(.30f, 1f, t));
+            float scale = settings.ComicImpactScale * Mathf.Lerp(.75f, 1.8f, impact.Intensity);
+            float radius = scale * Mathf.Lerp(.37f, .70f, spread);
+            SetBillboard(impact.Position + Vector3.up * radius * .44f, Vector3.zero, camera.transform, .05f);
+            up *= .64f;
+
+            // Draw the silhouette first, then overlap the cream lobes for a single outlined cloud.
+            Color shade = WithAlpha(new Color(.84f, .69f, .52f), fade);
+            Color cream = WithAlpha(new Color(1f, .93f, .79f), fade);
+            for (int layer = 0; layer < 2; layer++)
+            {
+                for (int lobe = -1; lobe <= 1; lobe++)
+                {
+                    bool middle = lobe == 0;
+                    var offset = new Vector2(lobe * Mathf.Lerp(.66f, .94f, spread), middle ? .17f : -.19f) * radius;
+                    float size = radius * (middle ? 1f : .68f);
+                    bool outline = layer == 0;
+                    if (!outline) offset.y += radius * .06f;
+                    Burst(offset, size * (outline ? 1f : .88f), outline ? WithAlpha(Ink, fade) : middle ? cream : shade,
+                        DustOutline, lobe * .6f);
+                }
+            }
+            if (reducedEffects) return;
+            for (int sign = -1; sign <= 1; sign += 2)
+            {
+                var offset = new Vector2(sign * Mathf.Lerp(1.13f, 2.45f, spread), .10f + .24f * spread) * radius;
+                Burst(offset, radius * .16f * fade, cream, DustOutline, sign);
             }
         }
 

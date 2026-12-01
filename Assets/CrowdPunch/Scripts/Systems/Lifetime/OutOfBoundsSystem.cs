@@ -1,5 +1,6 @@
 using CrowdPunch.Components;
 using CrowdPunch.Systems.Groups;
+using CrowdPunch.Systems.Physics;
 using Unity.Burst;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -12,6 +13,7 @@ namespace CrowdPunch.Systems.Lifetime
     /// </summary>
     [BurstCompile]
     [UpdateInGroup(typeof(GamePostPhysicsGroup))]
+    [UpdateAfter(typeof(EnemyRecoverySystem))]
     public partial struct OutOfBoundsSystem : ISystem
     {
         [BurstCompile]
@@ -46,7 +48,9 @@ namespace CrowdPunch.Systems.Lifetime
                     continue;
                 }
 
-                if (respawnSettings.ValueRO.Enabled != 0)
+                bool projectileDefeat = health.ValueRO.Current <= 0f && SystemAPI.HasComponent<EnemyDamageState>(enemy)
+                    && SystemAPI.GetComponent<EnemyDamageState>(enemy).PlayDefeatAnimation != 0;
+                if (respawnSettings.ValueRO.Enabled != 0 && !deathRequestEnabled.ValueRO && !projectileDefeat)
                 {
                     respawnRequest.ValueRW = new RespawnRequest { ForcePoolAt = elapsedTime };
                     respawnRequestEnabled.ValueRW = true;

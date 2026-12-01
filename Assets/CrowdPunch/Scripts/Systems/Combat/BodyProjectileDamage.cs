@@ -6,8 +6,7 @@ namespace CrowdPunch.Systems.Combat
     internal static class BodyProjectileDamage
     {
         internal static bool TryDamage(EntityManager em, Entity target, Entity shotEntity,
-            DynamicBuffer<BodyProjectileHit> history, float enemyDamage, uint punchSequence, double now, int chainDepth,
-            bool playDefeatAnimation = false)
+            DynamicBuffer<BodyProjectileHit> history, float enemyDamage, uint punchSequence, double now, int chainDepth)
         {
             if (!em.HasComponent<Enemy>(target) || !em.HasComponent<EnemyTier>(target)
                 || em.GetComponentData<EnemyTier>(target).Value == EnemyCombatTier.Boss
@@ -30,11 +29,10 @@ namespace CrowdPunch.Systems.Combat
             var health = em.GetComponentData<Health>(target);
             if (health.Current <= 0f) return false;
             var damage = new DamageRequest();
-            damage.Add(enemyDamage, health.Current, punchSequence);
+            damage.Add(enemyDamage, health.Current, punchSequence, playDefeatAnimation: true);
             em.SetComponentData(target, damage);
             em.SetComponentEnabled<DamageRequest>(target, true);
-            EnemyDamageResolution.ApplyPending(em, target, now, EnemyLaunchOwner.Player, shotEntity, chainDepth,
-                playDefeatAnimation: playDefeatAnimation);
+            EnemyDamageResolution.ApplyPending(em, target, now, EnemyLaunchOwner.Player, shotEntity, chainDepth);
             return true;
         }
     }

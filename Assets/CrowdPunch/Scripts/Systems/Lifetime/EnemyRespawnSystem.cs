@@ -42,6 +42,7 @@ namespace CrowdPunch.Systems.Lifetime
             using var groundHazards = GroundHazardSpawnClearance.Capture(state.EntityManager);
             using var commands = new EntityCommandBuffer(Allocator.Temp);
             ArenaBounds arenaBounds = SystemAPI.GetSingleton<ArenaBounds>();
+            bool hasFloor = SystemAPI.TryGetSingleton<ArenaGroundPlane>(out var floor);
             PlayerSnapshot playerSnapshot = SystemAPI.HasSingleton<PlayerSnapshot>()
                 ? SystemAPI.GetSingleton<PlayerSnapshot>()
                 : default;
@@ -75,7 +76,10 @@ namespace CrowdPunch.Systems.Lifetime
                         physicsVelocity.ValueRW.Linear.xz = math.lengthsq(slide) <= DefeatSlideStopSpeed * DefeatSlideStopSpeed
                             ? float2.zero : slide;
                     }
-                    if (DefeatedEnemyLifecycleSystem.IsEliteDefeatPlaying(state.EntityManager, enemy)
+                    if (elapsedTime < respawnRequest.ValueRO.PoolNotBefore
+                        || (respawnRequest.ValueRO.WaitForDefeatAnimation != 0
+                            && DefeatedEnemyLifecycleSystem.TryGetDefeatPlayback(state.EntityManager, enemy, out var playback)
+                            && playback.DefeatFinished == 0)
                         || !IsReadyToPool(
                             elapsedTime,
                             respawnRequest.ValueRO,
@@ -86,6 +90,7 @@ namespace CrowdPunch.Systems.Lifetime
                         continue;
                     }
 
+                    float3 lastPosition = transform.ValueRO.Position;
                     transform.ValueRW.Position = GetPoolPosition(arenaBounds);
                     physicsVelocity.ValueRW = default;
                     health.ValueRW.Current = health.ValueRO.Max;
@@ -159,7 +164,21 @@ namespace CrowdPunch.Systems.Lifetime
                         SystemAPI.GetBuffer<ArmorHitHistory>(enemy).Clear();
                     }
                     if (SystemAPI.HasComponent<EnemyImpactFeedback>(enemy))
-                        SystemAPI.SetComponent(enemy, new EnemyImpactFeedback());
+                    {
+                        var feedback = new EnemyImpactFeedback
+                        {
+                            ObjectImpact = SystemAPI.GetComponent<EnemyImpactFeedback>(enemy).ObjectImpact
+                        };
+                        if (SystemAPI.HasComponent<EnemyLaunchState>(enemy)
+                            && SystemAPI.GetComponent<EnemyLaunchState>(enemy).Phase == EnemyLaunchPhase.Defeated
+                            && math.all(math.isfinite(lastPosition)))
+                        {
+                            if (hasFloor && math.abs(lastPosition.y - floor.SurfaceHeight) < 3f) lastPosition.y = floor.SurfaceHeight;
+                            feedback.DefeatDustPosition = lastPosition;
+                            feedback.DefeatDustSize = math.clamp(transform.ValueRO.Scale, .75f, 1.8f);
+                        }
+                        SystemAPI.SetComponent(enemy, feedback);
+                    }
                     Combat.CommittedLaunchPlan.Reset(state.EntityManager, enemy);
                     if (SystemAPI.HasComponent<EnemyLaunchState>(enemy))
                     {
@@ -314,7 +333,6 @@ namespace CrowdPunch.Systems.Lifetime
             ref PhysicsVelocity physicsVelocity,
             float deltaTime)
         {
-            if (elapsedTime < respawnRequest.PoolNotBefore) return false;
             if (elapsedTime >= respawnRequest.ForcePoolAt)
             {
                 return true;

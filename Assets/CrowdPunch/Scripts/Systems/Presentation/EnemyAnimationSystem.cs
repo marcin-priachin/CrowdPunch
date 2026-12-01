@@ -121,7 +121,18 @@ namespace CrowdPunch.Systems.Presentation
                     playback.Initialized = 1;
                 }
                 EnemyLaunchState launch = Launches[owner];
-                if (launch.Phase != EnemyLaunchPhase.Defeated) playback.DefeatFinished = 0;
+                if (launch.Phase != EnemyLaunchPhase.Defeated)
+                {
+                    if (playback.Landing == RequestedDefeat) playback.Landing = 0;
+                    playback.DefeatFinished = 0;
+                }
+                else if ((Respawns.HasComponent(owner) && Respawns.IsComponentEnabled(owner)
+                        && Respawns[owner].WaitForDefeatAnimation != 0)
+                    || (Damage.TryGetComponent(owner, out var defeat) && defeat.PlayDefeatAnimation != 0))
+                {
+                    AnimateRequestedDefeat(owner, animation, launch, ref playback, ref skin, ref samples);
+                    return;
+                }
                 Entity spawnOwner = owner;
                 if (animation.Profile == (byte)EnemyAnimationProfile.SlimeSegment && SnakeSegments.HasComponent(owner)
                     && SnakeSegments[owner].Detached == 0) spawnOwner = SnakeSegments[owner].Head;
@@ -303,14 +314,10 @@ namespace CrowdPunch.Systems.Presentation
                     || (launch.LaunchSequence != 0 && playback.LaunchSequence != launch.LaunchSequence);
                 if (launch.Phase == EnemyLaunchPhase.Recovering || launch.Phase == EnemyLaunchPhase.Defeated)
                 {
-                    const byte defeatLanding = 2;
-                    bool startRequestedDefeat = launch.Phase == EnemyLaunchPhase.Defeated
-                        && playback.Landing != defeatLanding
-                        && Damage.TryGetComponent(owner, out var damage) && damage.PlayDefeatAnimation != 0;
-                    if (startRequestedDefeat || endingLaunch || (launch.Phase == EnemyLaunchPhase.Defeated && playback.Landing == 0
+                    if (endingLaunch || (launch.Phase == EnemyLaunchPhase.Defeated && playback.Landing == 0
                         && DefeatOffsets.HasComponent(owner) && DefeatOffsets[owner].Frames > 0))
                     {
-                        playback.Landing = startRequestedDefeat ? defeatLanding : (byte)1;
+                        playback.Landing = 1;
                         playback.ImpactPhase = 0f;
                         float impactDuration = samples.Durations[EnemyAnimationSamples.ImpactMotion];
                         playback.ImpactDuration = launch.Phase == EnemyLaunchPhase.Recovering
@@ -362,6 +369,50 @@ namespace CrowdPunch.Systems.Presentation
                     float3x4 right = Sample(ref samples, second + 1, a, b, bone, between);
                     skin[bone] = new SkinMatrix { Value = idle * (1f - amount) + (left * (1f - turn) + right * turn) * amount };
                 }
+            }
+
+            private const byte RequestedDefeat = 2;
+
+            private void AnimateRequestedDefeat(Entity owner, in EnemyAnimation animation, EnemyLaunchState launch,
+                ref EnemyAnimationPlayback playback, ref DynamicBuffer<SkinMatrix> skin, ref EnemyAnimationSamples samples)
+            {
+                var profile = (EnemyAnimationProfile)animation.Profile;
+                bool starting = playback.Landing != RequestedDefeat;
+                if (starting) playback.Landing = 0;
+                if (profile == EnemyAnimationProfile.Wizard)
+                {
+                    float clearance = WizardTuning.TryGetComponent(owner, out var wizard)
+                        ? math.max(0f, wizard.AnimationGroundClearance) * animation.WorldToAnimationHeight : 0f;
+                    AnimateWizard(owner, ref playback, ref skin, ref samples, launch, clearance);
+                }
+                else if (profile is EnemyAnimationProfile.MushroomShooter or EnemyAnimationProfile.Sporella)
+                    AnimateRanged(owner, ref playback, ref skin, ref samples, launch, true);
+                else
+                    SampleDefeatClip(owner, profile, starting, ref playback, ref skin, ref samples);
+
+                playback.Landing = RequestedDefeat;
+                playback.DefeatFinished = (byte)(playback.ImpactPhase >= 1f ? 1 : 0);
+            }
+
+            private void SampleDefeatClip(Entity owner, EnemyAnimationProfile profile, bool starting,
+                ref EnemyAnimationPlayback playback, ref DynamicBuffer<SkinMatrix> skin, ref EnemyAnimationSamples samples)
+            {
+                int motion = profile == EnemyAnimationProfile.Explosive
+                    && (!Exploders.TryGetComponent(owner, out var exploder) || exploder.HasExploded == 0)
+                    ? 8 : EnemyAnimationSamples.ImpactMotion;
+                playback.WasLaunched = playback.WasAttacking = playback.HitActive = 0;
+                playback.GoblinMotion = (byte)motion;
+                playback.ImpactPhase = starting ? 0f : math.saturate(playback.ImpactPhase
+                    + DeltaTime / math.max(.01f, samples.Durations[motion]));
+                float frame = DefeatPhase(owner, playback.ImpactPhase, samples.FrameCount) * (samples.FrameCount - 1);
+                int from = (int)frame;
+                int to = math.min(from + 1, samples.FrameCount - 1);
+                if (profile is EnemyAnimationProfile.Dasher or EnemyAnimationProfile.Dragon or EnemyAnimationProfile.Ninja
+                    or EnemyAnimationProfile.Trail or EnemyAnimationProfile.Slime or EnemyAnimationProfile.SlimeSegment
+                    or EnemyAnimationProfile.AlienSpike or EnemyAnimationProfile.GoblinArmored || ElitePunches.HasComponent(owner))
+                    ApplyDasherFrame(ref skin, ref samples, motion, from, to, math.frac(frame));
+                else
+                    ApplyFrame(ref skin, ref samples, motion, from, to, math.frac(frame));
             }
 
             // ENEMY-005..008 / INFO-004: animation follows gameplay clocks and never writes

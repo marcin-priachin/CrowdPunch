@@ -96,19 +96,16 @@ namespace CrowdPunch.Systems.Presentation
             foreach (var (boss, entity) in SystemAPI.Query<RefRO<FinaleBoss>>().WithEntityAccess())
                 SetBossResult(boss.ValueRO.Phase == FinalePhase.Defeated && boss.ValueRO.Remaining <= 0, entity);
 
-            // Let explicit defeat animations finish before the results screen slows or pauses play.
+            // Keep the final authored pose and its pooling cue ahead of the results pause.
             if (isComplete && !completionReported)
             {
                 double now = SystemAPI.Time.ElapsedTime;
                 foreach (var (respawn, entity) in SystemAPI.Query<RefRO<RespawnRequest>>().WithEntityAccess())
                 {
                     if (respawn.ValueRO.IsPooled != 0) continue;
-                    bool waitingForClip = respawn.ValueRO.PoolNotBefore > now
-                        && (DefeatedEnemyLifecycleSystem.IsElite(EntityManager, entity)
-                            || SystemAPI.HasComponent<SporellaSettings>(entity)
-                            || SystemAPI.HasComponent<EnemyDamageState>(entity)
-                                && SystemAPI.GetComponent<EnemyDamageState>(entity).PlayDefeatAnimation != 0);
-                    if (!waitingForClip && !DefeatedEnemyLifecycleSystem.IsEliteDefeatPlaying(EntityManager, entity)) continue;
+                    if (respawn.ValueRO.WaitForDefeatAnimation == 0
+                        || (respawn.ValueRO.PoolNotBefore <= now
+                            && !DefeatedEnemyLifecycleSystem.TryGetDefeatPlayback(EntityManager, entity, out _))) continue;
                     isComplete = false;
                     break;
                 }

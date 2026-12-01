@@ -65,11 +65,17 @@ namespace CrowdPunch.Tests
 
         private float3 Pose => world.EntityManager.GetBuffer<SkinMatrix>(visual)[0].Value.c3;
 
-        [TestCase(EnemyLaunchPhase.Active)]
-        [TestCase(EnemyLaunchPhase.Recovering)]
-        public void MUSHROOM003RequestedDefeatStartsImpactClip(EnemyLaunchPhase from)
+        [TestCase(EnemyLaunchPhase.Active, EnemyAnimationProfile.Standard, false, EnemyAnimationSamples.ImpactMotion)]
+        [TestCase(EnemyLaunchPhase.Recovering, EnemyAnimationProfile.Standard, false, EnemyAnimationSamples.ImpactMotion)]
+        [TestCase(EnemyLaunchPhase.Active, EnemyAnimationProfile.Sporella, false, EnemyAnimationSamples.ImpactMotion)]
+        [TestCase(EnemyLaunchPhase.Recovering, EnemyAnimationProfile.AlienSpike, false, EnemyAnimationSamples.ImpactMotion)]
+        [TestCase(EnemyLaunchPhase.Active, EnemyAnimationProfile.Explosive, false, 8)]
+        [TestCase(EnemyLaunchPhase.Recovering, EnemyAnimationProfile.Explosive, true, EnemyAnimationSamples.ImpactMotion)]
+        public void Combat011RequestedDefeatPlaysAuthoredClip(EnemyLaunchPhase from, EnemyAnimationProfile profile,
+            bool exploded, int motion)
         {
             var em = world.EntityManager;
+            em.SetComponentData(visual, new EnemyAnimation { Owner = owner, Samples = samples, Profile = (byte)profile });
             em.SetComponentData(owner, new EnemyLaunchState { Phase = from });
             em.SetComponentData(visual, new EnemyAnimationPlayback
             {
@@ -77,12 +83,17 @@ namespace CrowdPunch.Tests
                 ImpactPhase = .5f, ImpactDuration = .5f
             });
             em.AddComponentData(owner, new EnemyDamageState { PlayDefeatAnimation = 1 });
+            if (exploded) em.AddComponentData(owner, new ExplosiveEnemyState { HasExploded = 1 });
             em.SetComponentData(owner, new EnemyLaunchState { Phase = EnemyLaunchPhase.Defeated });
 
             Tick();
-            Assert.That(Pose, Is.EqualTo(new float3(EnemyAnimationSamples.ImpactMotion, 0, 0)));
+            Assert.That(Pose, Is.EqualTo(new float3(motion, 0, 0)));
             Tick();
-            Assert.That(Pose, Is.EqualTo(new float3(EnemyAnimationSamples.ImpactMotion, .25f, 0)));
+            Assert.That(Pose, Is.EqualTo(new float3(motion, .25f, 0)));
+            Assert.That(em.GetComponentData<EnemyAnimationPlayback>(visual).DefeatFinished, Is.Zero);
+            Tick(.75f);
+            Assert.That(Pose, Is.EqualTo(new float3(motion, 1, 0)));
+            Assert.That(em.GetComponentData<EnemyAnimationPlayback>(visual).DefeatFinished, Is.EqualTo(1));
         }
 
         [Test, Combinatorial]
