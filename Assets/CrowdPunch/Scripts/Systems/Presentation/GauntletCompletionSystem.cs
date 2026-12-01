@@ -99,11 +99,11 @@ namespace CrowdPunch.Systems.Presentation
             // TRACK-001: physical docking completes the objective even during a crowd defeat animation.
             bool trackDocked = subject != Entity.Null && SystemAPI.HasComponent<TrackObjectState>(subject)
                 && SystemAPI.GetComponent<TrackObjectState>(subject).Locked != 0;
-            // COVER-005: the destroyed target ends the level while its supporting crowd is still present.
-            bool coveredTargetDestroyed = subject != Entity.Null && SystemAPI.HasComponent<Barricade>(subject)
-                && SystemAPI.GetComponent<Barricade>(subject).Cover != Entity.Null;
+            // COVER-005, SHELL-001: target destruction ends the level while its supporting crowd is still present.
+            bool targetDestroyed = subject != Entity.Null && SystemAPI.HasComponent<Barricade>(subject)
+                && (SystemAPI.GetComponent<Barricade>(subject).Cover != Entity.Null || SystemAPI.HasComponent<ShellTarget>(subject));
             // Keep the final authored pose and its pooling cue ahead of the results pause.
-            if (isComplete && !completionReported && !trackDocked && !coveredTargetDestroyed)
+            if (isComplete && !completionReported && !trackDocked && !targetDestroyed)
             {
                 double now = SystemAPI.Time.ElapsedTime;
                 foreach (var (respawn, entity) in SystemAPI.Query<RefRO<RespawnRequest>>().WithEntityAccess())

@@ -18,8 +18,7 @@ Material:
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap:
-    CrowdPunchSourceMaterial: Assets/CrowdPunch/Data/ChapterFourObservatory/ProtectedPoint/Star-chart
-      ivory.mat
+    CrowdPunchSourceMaterial: Assets/CrowdPunch/Data/ChapterFourObservatory/ProtectedPoint/Star-chart ivory.mat
   disabledShaderPasses: []
   m_LockedProperties: 
   m_SavedProperties:
@@ -67,7 +66,7 @@ Material:
     - _WashStrength: 0.045
     - _Window: 0
     m_Colors:
-    - _BakedShadowST: {r: 0.00049824, g: 0.0004982393, b: 0.29760548, a: 0.3151836}
+    - _BakedShadowST: {r: 0.00049824, g: 0.0004982393, b: 0.3024883, a: 0.3415508}
     - _BaseColor: {r: 0.88, g: 0.83, b: 0.66, a: 1}
     - _Bounds: {r: 0, g: 0, b: 20, a: 20}
     - _CourtPaintBounds: {r: 0, g: 0, b: 0, a: 0}

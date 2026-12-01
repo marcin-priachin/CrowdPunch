@@ -62,12 +62,16 @@ namespace CrowdPunch.Tests
         [Test] public void Shell001_CoreDeathCompletesWithSurvivorsAndWithoutPlayerAtTarget()
         {
             Expose(5);
+            var defeatingEnemy = em.CreateEntity(typeof(Enemy), typeof(RespawnRequest));
+            em.SetComponentData(defeatingEnemy, new RespawnRequest { WaitForDefeatAnimation = 1, PoolNotBefore = 2 });
             var completion = world.GetOrCreateSystemManaged<GauntletCompletionSystem>();
             uint before = GauntletCompletionRegistry.Sequence;
             completion.Update(); Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before));
             ShellHitResolution.Punch(em, target, 10, 0, default);
-            completion.Update(); completion.Update();
-            Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before + 1));
+            completion.Update();
+            Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before + 1), "Report the clear on the core destruction update.");
+            completion.Update();
+            Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before + 1), "Report core destruction once.");
             Assert.That(em.Exists(source), Is.True);
         }
 

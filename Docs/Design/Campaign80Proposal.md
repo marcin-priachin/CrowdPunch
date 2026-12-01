@@ -135,8 +135,9 @@ introduction retains its ammunition and persistent-zone checks. Level 35 holds
 two 1.5m radius periodic pockets. Level 36's 14/18/20 finite groups arrive in
 batches of four every four seconds. The second and third groups each start six
 seconds after the preceding final batch. A single active breach fails the
-attempt and victory resolves all remaining attackers. Two periodic 3 x 6m
-patches leave an open route to the protected zone. No Elite or Wizard
+attempt and victory resolves all remaining attackers. The central island splits the
+approach. An 11 x 6m crossing spans the east shortcut and the second 3 x 6m
+strip stays on the east side. Both routes meet before the protected zone. No Elite or Wizard
 ammunition enters this defense encounter.
 
 Level 38 has 264 enemies including two Elites and 132 Baselines (50%). Each
@@ -147,8 +148,7 @@ from phase 1. Wizards appear in the final phase, with the existing
 ammunition and persistent-zone gate. The last clear includes earlier
 survivors. Four periodic 3 x 8m strips sit on open floor with a connected
 central route and offsets of 0/2/4/6s. Levels 35/36 use offsets of 0/4s.
-All new patches have at least four metres of clearance from solid islands
-and use the standard 4s inactive, 1.5s warning and 2.5s active timing.
+Periodic patches use the standard 4s inactive, 1.5s warning and 2.5s active timing.
 
 Other encounters start with batches of four every five seconds and retain
 their existing objectives and support caps. The chapter keeps the
@@ -459,10 +459,10 @@ Level 7 cover keeps reflection multiplier 1.0, no hit response, and existing enc
 | 33 | Leave a Trail / clear waves | 36 x 36 open rounded diamond; far-bank waves | 6B+1T > 12B+2T | None | Trail introduction; redirect its path, avoid lingering sections | 75-105s |
 | 34 | Break the Detour / break barricade and reach exit | 3 distinct ascending sectors, 32 x 132m total; final original detour; sealed 2m gates | Hold 8 > 11 > 14; final 9B+1R+2X+1D+1A; saved gate setting is 3 hits | Final original P1 only | Build pressure before the final warning shortcut | Fresh pacing playtest |
 | 35 | Moving Perimeter / destroy rotating-cover target | 40 x 38 open ring, three outer pockets; alternating safe support regions | Hold 11B+1T+1M; 4 hits; 100-degree opening, continuous 25 degrees/s | Two small periodic pockets | Read the opening while the Trail and Mushroom Shooter change safe angles | 90-120s |
-| 36 | Distant Defense / protect point through finite waves | 32 x 96 lane with two widely offset rock islands; north spawns | 10B+3R+1X ~> 11B+4D+3X ~> 12B+4R+3D+1W, batch 4/4s | Two 3 x 6m periodic strips along the approach | Intercept timed groups and resolve all remaining attackers | 90-120s |
-| 37 | Blast Shelter / destroy shell and core target | 36 x 34 side-notched court, two rear rocks, open central target | Hold 12B plus specialized pair of 2X; 3 shell explosions | G1 far outer corner | Recovery encounter: known explosion objective and ample safe ground | 75-105s |
+| 36 | Distant Defense / protect point through finite waves | 32 x 96 court with a central island dividing the north approach and a merge ahead of the defended zone | 10B+3R+1X ~> 11B+4D+3X ~> 12B+4R+3D+1W, batch 4/4s | 11 x 6m east shortcut crossing and 3 x 6m east strip; west detour stays clear | Intercept a lane early or catch both approaches at the merge | 90-120s |
+| 37 | Blast Shelter / destroy shell and core target | 36 x 34 side-notched court; relic in a shallow northern alcove behind an angled stone wing | Hold 12B plus specialized pair of 2X; 3 shell explosions | G1 far outer corner | Set up a diagonal Exploder shot, then flank to reach the exposed core | 75-105s |
 | 38 | The Crowd Moves / clear waves | 100 x 100 court with four shallow perimeter bays and open diagonal lanes; west, east, north, split side banks | 24B+12R+6A+6M ~> 28B+12D+6A+8M+2E > 36B+18X+12D+6AS ~> 44B+16R+10X+10D+3W+5T, batch 8/6s | Four staggered 3 x 8m periodic strips | Break armor, shut down Elite supply, then redirect Spike bursts and living hazards | 3.5-4.5min |
-| 39 | Last Alignment / knock into place | 42 x 52 right-turn stair court; five 10m legs; clear corners and endpoints; outer side support | Hold 10B; 25 net forward hits | None | Pre-boss breather: place body shots into an environmental target | 60-90s |
+| 39 | Last Alignment / knock into place | 42 x 52 court with five 10m legs running north, east, north, west, then north; east approach rock; outer side support | Hold 8B+1X+1R; 25 net forward hits | 6 x 7m periodic east crossing | Break the Ranged enemy's sightline at the rock, then time the direct approach for a westbound body or Exploder shot. A path around the crossing stays cool. | 60-90s |
 | 40 | The Gatekeeper / defeat boss | Preserve Gauntlet_11 round court and boss route; safe interior crowd rectangle | Hold 10B; three existing boss stages | None | Body shots into exposed head, dodge committed hands; campaign warning tune in the encounter notes | 2-3min |
 
 Gatekeeper's campaign-owned introduction in Chapter 4 retains 300 health, existing three stages and damage/ownership rules. Change slam/lunge/sweep anticipation from current 0.1s to 0.8/0.8/1.0s; retain current recovery 2.8/2.8/3.0s initially. Use 1.5s exposed opening and 4s crowd replacement delay. Confirm the encounter duration through playtesting.
