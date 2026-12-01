@@ -80,16 +80,23 @@ namespace CrowdPunch.Systems.Presentation
                         float2 point = cone.Mouth.xz + directions[i + 1] * distance;
                         float size = math.min(.035f, distance * math.sin(half / Steps) * .7f);
                         var across = new Vector3(directions[i + 1].y, 0, -directions[i + 1].x);
-                        embers.Billboard(new Vector3(point.x, math.lerp(cone.Mouth.y, floor + 1.5f, phase), point.y),
+                        float emberCeiling = cone.Mouth.y - size;
+                        float height = math.lerp(emberCeiling, math.min(emberCeiling, floor + .9f), phase);
+                        embers.Billboard(new Vector3(point.x, height, point.y),
                             across, Vector3.up, size, new Color(1, .78f, .19f, .65f * (1 - phase)));
                     }
                 }
-                if (active) stream.Append(cone, reaches, directions, now);
+                float outletLift = flame.ValueRO.FlameOutletLift * pose.ValueRO.Scale;
+                if (active) stream.Append(cone, reaches, directions, now, outletLift);
                 if (camera != null)
                 {
                     float size = active ? .19f : .05f+.11f*math.saturate(1-flame.ValueRO.Remaining/math.max(.01f,tuning.ValueRO.WarningDuration));
                     for (int i = 0; i <= Steps; i++) size = math.min(size, reaches[i] * .45f);
-                    embers.Billboard(cone.Mouth,camera.transform.right,camera.transform.up,size,new Color(1,.84f,.22f,.85f));
+                    Vector3 right = camera.transform.right, up = camera.transform.up;
+                    float3 glow = cone.Mouth;
+                    glow.y += outletLift;
+                    if (active) glow.y -= size * (math.abs(right.y) + math.abs(up.y));
+                    embers.Billboard(glow, right, up, size, new Color(1, .84f, .22f, .85f));
                 }
             }
             mesh.Clear(); if (vertices.Count == 0) return;

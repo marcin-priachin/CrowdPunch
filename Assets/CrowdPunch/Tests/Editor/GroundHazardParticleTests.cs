@@ -1,5 +1,7 @@
 using CrowdPunch.Components;
+using CrowdPunch.Systems.Presentation;
 using CrowdPunch.Utilities;
+using System.Collections.Generic;
 using NUnit.Framework;
 using Unity.Mathematics;
 
@@ -21,6 +23,53 @@ namespace CrowdPunch.Tests
             Assert.That(visible,Is.GreaterThan(0));
             state.Introduced=0;Assert.That(GroundHazardParticleGeometry.Count(patch,state),Is.Zero);
             Assert.That(GroundHazardParticleGeometry.TrySample(patch,state,time,0,out _),Is.False);
+        }
+
+        [TestCase(5.5)]
+        [TestCase(7.99)]
+        public void Ground007_ActiveFireHasAVisiblePlumeThroughTheWholePhase(double time)
+        {
+            var patch = Patch(GroundHazardShape.Rectangle);
+            var state = new GroundHazardState { Introduced = 1, Phase = GroundHazardPhase.Active };
+            Assert.That(GroundHazardParticleGeometry.TrySample(patch, state, time, 0, out var flame), Is.True);
+            Assert.That(flame.Kind, Is.EqualTo(GroundHazardParticleKind.Flame));
+            Assert.That(flame.Height, Is.GreaterThan(1.4f));
+            Assert.That(flame.Opacity, Is.GreaterThanOrEqualTo(.8f));
+            Assert.That(flame.Position.y, Is.EqualTo(patch.Position.y + .06f).Within(.0001f));
+        }
+
+        [TestCase(GroundHazardShape.Circle)]
+        [TestCase(GroundHazardShape.Rectangle)]
+        public void Ground007_FlameLobesAreClosedAndStayWithinTheFootprint(GroundHazardShape shape)
+        {
+            var patch = Patch(shape);
+            var state = new GroundHazardState { Introduced = 1, Phase = GroundHazardPhase.Active };
+            using var batch = new GroundHazardFlameMesh();
+            for (int lane = 0; lane < GroundHazardParticleGeometry.Count(patch, state); lane++)
+                if (GroundHazardParticleGeometry.TrySample(patch, state, 6.25, lane, out var flame) && flame.Kind == GroundHazardParticleKind.Flame)
+                    batch.Append(flame);
+            Assert.That(batch.Upload(), Is.True);
+            foreach (var vertex in batch.Mesh.vertices)
+            {
+                float3 point = vertex;
+                Assert.That(GroundHazardGeometry.Overlaps(patch, point.xz, 0f), Is.True);
+            }
+            var indices = batch.Mesh.triangles;
+            var edges = new Dictionary<(int, int), int>();
+            for (int i = 0; i < indices.Length; i += 3)
+            {
+                AddEdge(indices[i], indices[i + 1]);
+                AddEdge(indices[i + 1], indices[i + 2]);
+                AddEdge(indices[i + 2], indices[i]);
+            }
+            Assert.That(edges.Values, Is.All.EqualTo(2), "Every lobe is a closed mesh with no exposed sides.");
+
+            void AddEdge(int from, int to)
+            {
+                var key = from < to ? (from, to) : (to, from);
+                edges.TryGetValue(key, out int count);
+                edges[key] = count + 1;
+            }
         }
 
         [TestCase(GroundHazardShape.Circle)] [TestCase(GroundHazardShape.Rectangle)]

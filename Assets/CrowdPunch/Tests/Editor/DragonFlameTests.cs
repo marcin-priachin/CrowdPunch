@@ -4,6 +4,7 @@ using CrowdPunch.Systems.AI;
 using CrowdPunch.Systems.Combat;
 using CrowdPunch.Systems.Physics;
 using CrowdPunch.Systems.Presentation;
+using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using Unity.Collections;
@@ -67,7 +68,10 @@ namespace CrowdPunch.Tests
             em.SetComponentData(source, new DragonFlameState { Initialized = 1, Generation = 1,
                 ObservedLaunchSequence = 5, Phase = DragonFlamePhase.Warning, Remaining = .5f });
             var mouth = em.GetBuffer<DragonMouthFrame>(source);
-            for (int i = 0; i < 96; i++) mouth.Add(new DragonMouthFrame { Position = new float3(i % 32, 0, 0) });
+            for (int i = 0; i < 96; i++) mouth.Add(new DragonMouthFrame
+            {
+                Position = new float3(i % 32, 0, 0), FlameOutletLift = .1f + (i % 32) * .004f
+            });
             void Cycle()
             {
                 world.GetOrCreateSystem<DragonFlameCycleSystem>().Update(world.Unmanaged);
@@ -84,12 +88,14 @@ namespace CrowdPunch.Tests
             var active = em.GetComponentData<DragonFlameState>(source);
             Assert.That(active.AnimationPhase, Is.EqualTo(.7525f).Within(.0001f), "Active flame continues the cast instead of freezing it.");
             Assert.That(active.MouthOffset.x, Is.EqualTo(active.AnimationPhase * 31).Within(.0001f));
+            Assert.That(active.FlameOutletLift, Is.EqualTo(.1f + active.AnimationPhase * 31f * .004f).Within(.0001f));
             SourceLaunch(EnemyLaunchPhase.Launched, EnemyLaunchOwner.Player);
             Cycle();
             var launched = em.GetComponentData<DragonFlameState>(source);
             Assert.That(launched.Motion, Is.EqualTo(2));
             Assert.That(launched.AnimationPhase, Is.EqualTo(.8025f).Within(.0001f));
             Assert.That(launched.MouthOffset.x, Is.EqualTo(launched.AnimationPhase * 31).Within(.0001f));
+            Assert.That(launched.FlameOutletLift, Is.EqualTo(.1f + launched.AnimationPhase * 31f * .004f).Within(.0001f));
         }
 
         [TestCase(DragonEnemyFlameMode.PlayerLaunches, EnemyLaunchPhase.Active, EnemyLaunchOwner.None, false)]
@@ -252,6 +258,46 @@ namespace CrowdPunch.Tests
             }
         }
 
+        [TestCase(0f)]
+        [TestCase(35f)]
+        public void Dragon002_StreamSkinClosesAcrossUnevenCoverReaches(float yaw)
+        {
+            Wall(false, 1.5f, 3f, yaw);
+            var mesh = PresentStream();
+            var points = mesh.vertices;
+            var indices = mesh.triangles;
+            var pointsByPosition = new Dictionary<UnityEngine.Vector3, int>();
+            var welded = new int[points.Length];
+            for (int i = 0; i < points.Length; i++)
+            {
+                if (!pointsByPosition.TryGetValue(points[i], out int id))
+                {
+                    id = i;
+                    pointsByPosition.Add(points[i], id);
+                }
+                welded[i] = id;
+            }
+            var edges = new Dictionary<(int, int), (int Count, int Winding)>();
+            for (int i = 0; i < indices.Length; i += 3)
+            {
+                int a = welded[indices[i]], b = welded[indices[i + 1]], c = welded[indices[i + 2]];
+                if (a == b || b == c || c == a) continue;
+                AddEdge(a, b);
+                AddEdge(b, c);
+                AddEdge(c, a);
+            }
+            Assert.That(edges.Count, Is.Positive);
+            foreach (var edge in edges.Values)
+                Assert.That(edge, Is.EqualTo((2, 0)), "After collapsed rows weld together, every skin edge has two opposite faces.");
+
+            void AddEdge(int from, int to)
+            {
+                var key = from < to ? (from, to) : (to, from);
+                edges.TryGetValue(key, out var edge);
+                edges[key] = (edge.Count + 1, edge.Winding + (from < to ? 1 : -1));
+            }
+        }
+
         [Test]
         public void Dragon001_ConnectedStreamFollowsMouthAndClearsBetweenEmissionStates()
         {
@@ -290,6 +336,48 @@ namespace CrowdPunch.Tests
                 rolled |= math.abs(next[i].y - first[i].y) > .01f;
             }
             Assert.That(rolled, Is.True, "The connected volume rolls while its cover-clipped XZ boundary stays fixed.");
+        }
+
+        [TestCase(EnemyLaunchPhase.Active, .45f)]
+        [TestCase(EnemyLaunchPhase.Launched, 2.1f)]
+        public void Dragon002_StreamStaysBelowTheAnimatedMouth(EnemyLaunchPhase phase, float heightAboveFloor)
+        {
+            SourceLaunch(phase, EnemyLaunchOwner.Player);
+            float mouth = tuning.GroundY + heightAboveFloor;
+            em.SetComponentData(source, new DragonFlameState
+            {
+                Initialized = 1, Phase = DragonFlamePhase.Active, MouthOffset = new float3(0f, mouth, .5f)
+            });
+            for (int i = 0; i < 8; i++)
+            {
+                world.SetTime(new TimeData(i * .088, .05f));
+                var mesh = PresentStream();
+                Assert.That(mesh.vertexCount, Is.Positive);
+                Assert.That(mesh.bounds.max.y, Is.EqualTo(mouth).Within(.0001f));
+                Assert.That(mesh.bounds.min.y, Is.LessThan(mouth - .1f));
+            }
+        }
+
+        [Test]
+        public void Dragon002_OutletLiftMovesOnlyTheStartOfTheVisualStream()
+        {
+            var flame = new DragonFlameState
+            {
+                Initialized = 1, Phase = DragonFlamePhase.Active, MouthOffset = new float3(0f, 1.6f, .5f)
+            };
+            em.SetComponentData(source, flame);
+            var unlifted = PresentStream().vertices;
+            flame.FlameOutletLift = .22f;
+            em.SetComponentData(source, flame);
+            var lifted = PresentStream().vertices;
+            Assert.That(lifted[0].y, Is.EqualTo(1.82f).Within(.0001f));
+            for (int i = 0; i < lifted.Length; i++)
+            {
+                Assert.That(lifted[i].x, Is.EqualTo(unlifted[i].x));
+                Assert.That(lifted[i].z, Is.EqualTo(unlifted[i].z));
+                if (lifted[i].z > 1.41f)
+                    Assert.That(lifted[i].y, Is.EqualTo(unlifted[i].y));
+            }
         }
 
         [Test]

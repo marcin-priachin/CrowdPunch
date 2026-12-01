@@ -31,6 +31,7 @@ namespace CrowdPunch.Components
         public DragonFlamePhase Phase;
         public float Remaining, AnimationPhase;
         public float3 MouthOffset;
+        public float FlameOutletLift;
         public int Motion;
         public uint Generation, ObservedLaunchSequence;
         public byte Initialized, WasInactive;
@@ -44,7 +45,11 @@ namespace CrowdPunch.Components
         public double NextHitAt;
     }
 
-    public struct DragonMouthFrame : IBufferElementData { public float3 Position; }
+    public struct DragonMouthFrame : IBufferElementData
+    {
+        public float3 Position;
+        public float FlameOutletLift;
+    }
 
     public struct DragonPlayerHit : IBufferElementData
     {

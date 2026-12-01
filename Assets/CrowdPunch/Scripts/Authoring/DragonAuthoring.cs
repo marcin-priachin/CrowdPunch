@@ -7,5 +7,6 @@ namespace CrowdPunch.Authoring
     {
         public DragonSettings settings;
         [HideInInspector] public Vector3[] mouthFrames;
+        [HideInInspector] public float[] flameOutletLifts;
     }
 }

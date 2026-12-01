@@ -48,12 +48,17 @@ namespace CrowdPunch.Systems.Combat
                     f.AnimationPhase = math.frac(f.AnimationPhase + SystemAPI.Time.DeltaTime
                         / math.max(.01f, f.Motion == 0 ? t.IdleDuration : t.MoveDuration));
                 f.MouthOffset = t.MouthOffset;
+                f.FlameOutletLift = 0f;
                 var mouth = mouths[entity];
                 if (mouth.Length == 96)
                 {
                     float frame = f.AnimationPhase * (f.Motion == 2 ? 31 : 32);
                     int from = (int)frame, to = f.Motion == 2 ? math.min(from + 1, 31) : (from + 1) % 32;
-                    f.MouthOffset = math.lerp(mouth[f.Motion * 32 + from].Position, mouth[f.Motion * 32 + to].Position, math.frac(frame));
+                    var a = mouth[f.Motion * 32 + from];
+                    var b = mouth[f.Motion * 32 + to];
+                    float blend = math.frac(frame);
+                    f.MouthOffset = math.lerp(a.Position, b.Position, blend);
+                    f.FlameOutletLift = math.lerp(a.FlameOutletLift, b.FlameOutletLift, blend);
                 }
             }
         }

@@ -71,16 +71,19 @@ namespace CrowdPunch.Editor
                 // The prefab origin is at its feet; the unchanged capsule floor is one metre below its root.
                 visual.transform.localPosition = Vector3.down;
                 idle.SampleAnimation(visual, 0);
-                var head = visual.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "RigJaw");
-                if (head == null) throw new InvalidOperationException("Dragon Fire has no RigJaw attachment.");
-                tuning.mouthOffset = root.transform.InverseTransformPoint(head.position) + Vector3.forward * .15f;
+                var jaw = visual.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "RigJaw");
+                if (jaw == null) throw new InvalidOperationException("Dragon Fire has no RigJaw attachment.");
+                tuning.mouthOffset = root.transform.InverseTransformPoint(jaw.position) + Vector3.forward * .15f;
                 tuning.idleDuration = idle.length; tuning.moveDuration = walk.length; tuning.castDuration = clips[2].length;
                 dragon.mouthFrames = new Vector3[96];
+                dragon.flameOutletLifts = new float[96];
                 var mouthClips = new[] { idle, walk, FindClip("Cast Spell") };
                 for (int motion = 0; motion < 3; motion++) for (int frame = 0; frame < FrameCount; frame++)
                 {
                     mouthClips[motion].SampleAnimation(visual, mouthClips[motion].length * frame / (motion == 2 ? 31f : 32f));
-                    dragon.mouthFrames[motion * 32 + frame] = root.transform.InverseTransformPoint(head.position) + Vector3.forward * .15f;
+                    int sample = motion * FrameCount + frame;
+                    dragon.mouthFrames[sample] = root.transform.InverseTransformPoint(jaw.position) + Vector3.forward * .15f;
+                    dragon.flameOutletLifts[sample] = SampleFlameOutletLift(root.transform, jaw);
                 }
                 EditorUtility.SetDirty(tuning);
                 for (int index = 0; index < renderers.Length; index++)
@@ -114,6 +117,10 @@ namespace CrowdPunch.Editor
             AssetDatabase.Refresh();
             Debug.Log($"Created {PrefabPath} from Dragon Fire.prefab and assigned it to {SettingsPath}.");
         }
+
+        // The Dragon Fire jaw's local -X points toward the lip and -Y into the open mouth.
+        internal static float SampleFlameOutletLift(Transform root, Transform jaw)
+            => root.InverseTransformVector(jaw.TransformVector(new Vector3(-.18f, -.16f, 0f))).y;
 
         private static AnimationClip FindClip(string name)
         {

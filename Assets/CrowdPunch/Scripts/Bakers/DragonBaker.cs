@@ -15,8 +15,15 @@ namespace CrowdPunch.Bakers
             AddComponent<DragonFlameState>(entity);
             AddBuffer<DragonFlameClock>(entity);
             var mouth = AddBuffer<DragonMouthFrame>(entity);
-            if (authoring.mouthFrames != null)
-                foreach (var frame in authoring.mouthFrames) mouth.Add(new DragonMouthFrame { Position = frame });
+            if (authoring.mouthFrames == null) return;
+            var outletLifts = authoring.flameOutletLifts;
+            bool hasOutletLifts = outletLifts != null && outletLifts.Length == authoring.mouthFrames.Length;
+            for (int i = 0; i < authoring.mouthFrames.Length; i++)
+                mouth.Add(new DragonMouthFrame
+                {
+                    Position = authoring.mouthFrames[i],
+                    FlameOutletLift = hasOutletLifts ? outletLifts[i] : 0f
+                });
         }
     }
 }

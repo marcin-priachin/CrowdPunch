@@ -1396,24 +1396,29 @@ Mono-owned player health without ordinary invulnerability gates.
 
 `DragonFlamePresentationSystem` draws an aggregate vertex-color mesh for moving
 warnings/active ground footprints and sparse mouth/ember sprites. For DRAGON-001/002/006,
-`DragonFlameStreamMesh` batches connected upper/lower flame surfaces from the sampled
-mouth, using 80 angular strips and 16 fixed distance intervals. Each strip and its
-ground footprint stop at the shortest of three solid-cover sweeps (161 shared samples
-per source, read-only `DragonFlameCoverSamplingJob`); enemy bodies remain non-blocking.
+`DragonFlameStreamMesh` batches a connected, rolling flame volume from the sampled
+mouth, using shared edges between 80 angular strips and 24 fixed distance intervals.
+The ground footprint uses the shortest of three solid-cover sweeps per strip. The flame
+skin uses the shorter limit from both neighbors at each shared edge to close cover cuts
+(161 shared samples per source, read-only `DragonFlameCoverSamplingJob`).
 The vertical sweep spans the obstacle faces above the arena floor, so sloped rocks
 cast a shared flame shadow for presentation, damage and avoidance.
 Cover sampling and stream vertex generation run through Burst jobs with reused native
 buffers; the mesh caches its triangle topology. Full-length UVs preserve outward flow
-when cover cuts a stream. Vertical rolling motion never displaces its XZ boundary.
+when cover cuts a stream. Bowed crests roll within the animated mouth-to-floor space on that
+fixed XZ boundary. The first stretch of fire and the mouth glow use a jaw-relative aperture
+sampled with the cast animation. The throat blends back into the lower plume within 0.9 m.
+The original jaw sample remains the origin for the danger footprint and solid-cover sweeps.
 The dedicated Resources `DragonFlameStream` material/shader samples the installed
 Vefects Stylized Fire Perlin/swirl textures for broad flowing shapes, a cream/yellow
-core and orange edges. Visible surfaces write depth so the rear shell cannot paint
-over the front; transparent cutouts discard before depth writes. Reusable mesh buffers
+core and orange edges. Cel shade bands pick out bright ridges and dark sidewalls.
+An opaque skin writes depth, with smooth normals across shared edges and a closed tip.
+Flow textures animate the color bands. Reusable mesh buffers
 clear each update, with no emitters, lingering trails or gameplay-state writes.
 `EnemyAnimationSystem` samples supplied Flying_Idle/Fast_Flying/
 Headbutt/Death poses using the same fixed-step phase as the head attachment. Headbutt
 is a delegated warning pose; no authored breath animation is supplied. Prefab builder
-calibrates and samples the supplied Head bone. Presentation does not modify physics.
+calibrates and samples the supplied `RigJaw` bone. Presentation does not modify physics.
 Pooling and `GameRestartSystem` clear flame state/clocks; effects have no entities or
 persistent hazards to keep an encounter alive.
 
@@ -4497,14 +4502,15 @@ through `ChapterThreeQuarryHazards`; the chapter objective recipe applies it on
 construction too. The ground and particle presentation systems read this component. The ground
 property block selects metre-scaled basalt cells, cold/amber/heated palettes and
 the existing phase pulse in the shared hazard shader. The original circle/rectangle
-clipping and draw transform remain authoritative. Untagged hazards retain the
-original presentation; cycle, damage, navigation and player-bridge systems are unchanged.
+clipping and draw transform remain authoritative. Untagged hazards use the standard ground
+footprint and show flame particles while active.
 
-`GroundHazardParticlePresentationSystem` batches camera-facing cartoon puffs, two-tone
-flame tongues and embers into one dynamic mesh using the shared vertex-colour effect
-shader. `GroundHazardParticleGeometry` derives bounded emission lanes from the same
-phase/wave clock: two faint cooling wisps while inactive, denser smoke during warning,
-and flames/embers only while active. No particle entities, enemy queries, gameplay
+`GroundHazardParticlePresentationSystem` batches rounded, depth-tested flame lobes with the
+dragon's shared fire shader. Smoke and embers use separate particle batches.
+`GroundHazardParticleGeometry` derives bounded emission lanes from the same
+phase/wave clock. Styled inactive patches emit two faint wisps and their warnings add smoke.
+Active patches immediately show tall, grounded flames with animated tips and rising embers.
+No particle entities, enemy queries, gameplay
 state or MonoBehaviour bridge are added. Flames clear immediately in safe states;
 all particle geometry clears for unintroduced patches and unload. The owned material draws after the footprint without
 casting shadows. Footprint clipping, damage, navigation and baked lighting are unchanged.
@@ -5019,10 +5025,10 @@ deliberately retained to avoid changing visible effects (WIZARD-006).
 The Wizard sections of `Resources/CombatVfxLibrary.asset` control pollen spread and flight,
 warning and active fill and ring styling, and the ring's inward thickness as a fraction of
 the zone radius. The presentation system reads these settings for each draw.
-DragonFlamePresentationSystem reuses 81 cover-ray samples and emits 50 flowing textured tongues
-per active cone. Each angular cell uses its shortest sampled reach; tongue tips stay within that
-reach. GroundHazardParticlePresentationSystem reuses its existing bounded samples with textured
-fire/smoke. EnemyTrail adds subtle moving pigment without expanding its damaging footprint.
+DragonFlamePresentationSystem shares 161 cover samples between its footprint and rolling
+stream. Each angular cell stops at its shortest sampled reach. GroundHazardParticlePresentationSystem
+draws closed flame lobes from bounded, footprint-safe sample lanes. EnemyTrail adds subtle
+moving pigment without expanding its damaging footprint.
 No new colliders, renderer features, realtime lights, HUD markers or animation/body deformation were added.
 
 Game-owned materials/prefabs reference the imported Travis impact texture, Kenney particle/smoke

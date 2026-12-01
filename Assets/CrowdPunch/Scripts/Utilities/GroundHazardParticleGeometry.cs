@@ -8,7 +8,7 @@ namespace CrowdPunch.Utilities
     public struct GroundHazardParticleSample
     {
         public float3 Position;
-        public float Radius, Height, Opacity, Bend;
+        public float Radius, Height, Opacity, Bend, Heading;
         public GroundHazardParticleKind Kind;
     }
 
@@ -35,32 +35,49 @@ namespace CrowdPunch.Utilities
                 if(state.Phase==GroundHazardPhase.Warning)phaseAge-=h.InactiveDuration;
                 else if(state.Phase==GroundHazardPhase.Active)phaseAge-=h.InactiveDuration+h.WarningDuration;
             }
-            uint seed=math.hash(new uint4(math.asuint(h.Position.x),math.asuint(h.Position.z),state.RunGeneration^(uint)state.WaveIndex,(uint)lane));
-            float delay=Random(seed)*.28f;
-            if(phaseAge<delay)return false;
-            bool active=state.Phase==GroundHazardPhase.Active;
-            sample.Kind=!active?GroundHazardParticleKind.Smoke:lane%6==0?GroundHazardParticleKind.Ember:lane%6==1?GroundHazardParticleKind.Smoke:GroundHazardParticleKind.Flame;
-            float lifetime=sample.Kind==GroundHazardParticleKind.Flame?.68f:sample.Kind==GroundHazardParticleKind.Ember?1.1f:state.Phase==GroundHazardPhase.Inactive?2.2f:1.45f;
-            double cycles=(phaseAge-delay)/lifetime;uint emission=(uint)math.floor(cycles);
-            float age=(float)(cycles-math.floor(cycles));seed=math.hash(new uint2(seed,emission));
-            float minimum=h.Shape==GroundHazardShape.Circle?h.Radius:math.cmin(h.HalfSize);
-            float size=sample.Kind==GroundHazardParticleKind.Ember?.04f:sample.Kind==GroundHazardParticleKind.Flame?.22f:state.Phase==GroundHazardPhase.Inactive?.17f:.30f;
-            sample.Radius=math.min(size*math.lerp(.8f,1.25f,Random(seed+1))*(sample.Kind==GroundHazardParticleKind.Smoke?math.lerp(.65f,1.25f,age):1),minimum*.16f);
-            float margin=sample.Radius*1.7f+math.min(.14f,minimum*.1f);
+            uint seed = math.hash(new uint4(math.asuint(h.Position.x), math.asuint(h.Position.z), state.RunGeneration ^ (uint)state.WaveIndex, (uint)lane));
+            bool active = state.Phase == GroundHazardPhase.Active;
+            sample.Kind = !active ? GroundHazardParticleKind.Smoke
+                : lane % 8 == 1 ? GroundHazardParticleKind.Ember
+                : lane % 8 == 2 ? GroundHazardParticleKind.Smoke : GroundHazardParticleKind.Flame;
+            bool flame = sample.Kind == GroundHazardParticleKind.Flame;
+            bool ember = sample.Kind == GroundHazardParticleKind.Ember;
+            float lifetime = flame ? .63f : ember ? 1.1f : state.Phase == GroundHazardPhase.Inactive ? 2.2f : 1.45f;
+            float delay = flame ? 0f : Random(seed) * .28f;
+            if (phaseAge < delay && !flame) return false;
+            // Start the tongues together with the damaging phase. Stable anchors keep the
+            // hottest parts of the patch readable as the smoke and embers recycle.
+            double cycles = math.max(0, phaseAge - delay) / lifetime + (flame ? Random(seed) : 0f);
+            double emission = math.floor(cycles);
+            float age = (float)(cycles - emission);
+            if (!flame) seed = math.hash(new uint2(seed, (uint)emission));
+
+            float minimum = h.Shape == GroundHazardShape.Circle ? h.Radius : math.cmin(h.HalfSize);
+            float size = flame ? .43f : ember ? .065f : state.Phase == GroundHazardPhase.Inactive ? .17f : .30f;
+            float growth = !flame && !ember ? math.lerp(.65f, 1.25f, age) : 1f;
+            sample.Radius = math.min(size * math.lerp(.8f, 1.25f, Random(seed + 1)) * growth,
+                minimum * (flame ? .26f : .16f));
+            float driftSpan = math.min(.12f, minimum * .08f);
+            float margin = sample.Radius * 1.55f + driftSpan * 1.12f;
             float2 local;
-            if(h.Shape==GroundHazardShape.Circle)
+            if (flame && lane == 0) local = 0;
+            else if(h.Shape==GroundHazardShape.Circle)
             {float angle=Random(seed+2)*math.PI*2;local=new float2(math.cos(angle),math.sin(angle))*math.sqrt(Random(seed+3))*math.max(0,h.Radius-margin);}
             else local=(new float2(Random(seed+2),Random(seed+3))*2-1)*math.max(0,h.HalfSize-margin);
-            float drift=math.min(.10f,minimum*.08f)*math.sin(age*3+Random(seed+4)*6);
+            float drift = driftSpan * math.sin(age * (flame ? 2f * math.PI : 3f) + Random(seed + 4) * 6f);
             local+=new float2(drift,-drift*.5f);
             float c=math.cos(h.Angle),s=math.sin(h.Angle);
             float2 world=new float2(c*local.x+s*local.y,-s*local.x+c*local.y);
-            float rise=sample.Kind==GroundHazardParticleKind.Flame?.24f:sample.Kind==GroundHazardParticleKind.Ember?1.15f:state.Phase==GroundHazardPhase.Inactive?.40f:1.10f;
-            sample.Position=h.Position+new float3(world.x,.06f+age*rise,world.y);
-            sample.Height=sample.Kind==GroundHazardParticleKind.Flame?math.lerp(.6f,1.05f,Random(seed+5))*(1-age*.4f):sample.Radius*2;
-            sample.Bend=math.sin(age*7+Random(seed+6)*6)*.35f;
-            float peak=sample.Kind==GroundHazardParticleKind.Flame?.9f:sample.Kind==GroundHazardParticleKind.Ember?.85f:state.Phase==GroundHazardPhase.Inactive?.10f:active?.19f:.34f;
-            sample.Opacity=peak*math.smoothstep(0,.12f,age)*(1-math.smoothstep(.62f,1,age));
+            float rise = flame ? 0f : ember ? 2.55f : state.Phase == GroundHazardPhase.Inactive ? .40f : 1.10f;
+            sample.Position = h.Position + new float3(world.x, .06f + age * rise, world.y);
+            float pulse = .5f + .5f * math.sin(age * 2f * math.PI + Random(seed + 5) * 6f);
+            float height = math.lerp(1.05f, 2.65f, math.saturate(minimum / 1.5f));
+            sample.Height = flame ? height * math.lerp(.72f, 1f, Random(seed + 6)) * math.lerp(.76f, 1f, pulse) : sample.Radius * 2f;
+            sample.Bend = math.sin(age * 2f * math.PI + Random(seed + 7) * 6f) * .35f;
+            sample.Heading = h.Angle + Random(seed + 8) * (2f * math.PI);
+            float peak = ember ? .9f : state.Phase == GroundHazardPhase.Inactive ? .10f : active ? .22f : .34f;
+            sample.Opacity = flame ? math.lerp(.80f, 1f, pulse)
+                : peak * math.smoothstep(0f, .12f, age) * (1f - math.smoothstep(.62f, 1f, age));
             return sample.Opacity>.002f;
         }
 
