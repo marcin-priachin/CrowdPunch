@@ -128,7 +128,7 @@ namespace CrowdPunch.Systems.Combat
                     && BarricadeHitResolution.AllowsExplosion(EntityManager, wall.ValueRO, explosive, center))
                 {
                     if (SystemAPI.HasComponent<FinaleBoss>(target))
-                        FinaleHitResolution.Damage(EntityManager, target, explosive, settings.Damage, true, SystemAPI.Time.ElapsedTime);
+                        FinaleHitResolution.Damage(EntityManager, target, explosive, settings.Damage, true, point);
                     else if (SystemAPI.HasComponent<TrackObject>(target))
                         TrackObjectHitResolution.TryHit(EntityManager, target, explosive, blastSequence,
                             wallTransform.ValueRO.Position - center, true, SystemAPI.Time.ElapsedTime, point);

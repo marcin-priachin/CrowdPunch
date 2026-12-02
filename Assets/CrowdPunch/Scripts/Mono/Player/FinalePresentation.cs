@@ -1,3 +1,4 @@
+using CrowdPunch.Components;
 using UnityEngine;
 
 namespace CrowdPunch.Mono.Player
@@ -19,7 +20,7 @@ namespace CrowdPunch.Mono.Player
         private Material material;
         private int previousPhase = -1;
         private float previousHealth = 1;
-        private uint resolvedSequence, restart;
+        private uint resolvedSequence, damageSequence, restart;
         private FinaleWraithAnimation wraithAnimation;
         private FinaleAttackVisuals attacks;
         private FinaleDowningVisuals downing;
@@ -29,9 +30,12 @@ namespace CrowdPunch.Mono.Player
         private uint facingSequence;
         private bool hasAttackFacing;
         private Mono.Camera.CameraFollow cameraFollow;
+        private Configuration.CombatFeedbackSettings feedbackSettings;
+        private double nextDamageShake;
         private void OnEnable() {
             active=this;
-            previousPhase=-1; resolvedSequence=0; restart=Mono.UI.GameRestartRegistry.Sequence;
+            previousPhase=-1; resolvedSequence=damageSequence=0; restart=Mono.UI.GameRestartRegistry.Sequence;
+            nextDamageShake=0;
             hasAttackFacing=false;
             wraithAnimation=new FinaleWraithAnimation(animator);
             if(model!=null)
@@ -40,6 +44,7 @@ namespace CrowdPunch.Mono.Player
                     else if(bone.name=="RigHead") head=bone;
             previousHealth=1;
             healthBar=GetComponent<Mono.UI.BossHealthBar>();
+            feedbackSettings=Resources.Load<Configuration.CombatFeedbackSettings>("CombatFeedbackSettings");
             cameraFollow=FindFirstObjectByType<Mono.Camera.CameraFollow>();
             if(settings!=null) {
                 groundHeight=settings.colliderSize.y*.5f;
@@ -71,7 +76,9 @@ namespace CrowdPunch.Mono.Player
 
         public static void Publish(Vector3 position,Quaternion rotation,int phase,int attack,Vector3 center,Vector3 direction,
             float length,float width,float progress,float health,Vector3 landing,float groundedWeight=0,
-            uint attackSequence=0,uint resolvedAttackSequence=0,int resolvedAttack=0,bool stunned=false)
+            uint attackSequence=0,uint resolvedAttackSequence=0,int resolvedAttack=0,bool stunned=false,
+            float stunProgress=0,FinaleDamageCue damage=default,Vector3 resolvedCenter=default,Vector3 resolvedDirection=default,
+            float resolvedLength=0,float resolvedWidth=0)
         {
             if(active==null) return;
             var a=active;
@@ -79,13 +86,13 @@ namespace CrowdPunch.Mono.Player
             if(a.restart!=Mono.UI.GameRestartRegistry.Sequence || health>a.previousHealth) {
                 a.restart=Mono.UI.GameRestartRegistry.Sequence;
                 a.attacks?.Clear(); a.downing?.Clear(); a.wraithAnimation=new FinaleWraithAnimation(a.animator); a.previousPhase=-1;
-                a.hasAttackFacing=false;
+                a.hasAttackFacing=false; a.nextDamageShake=0;
             }
             bool released=a.previousPhase>=0 && resolvedAttackSequence!=a.resolvedSequence && resolvedAttack!=0
                 && phase!=4 && (phase!=1 || resolvedAttack==5);
             if(a.previousPhase!=phase && (phase==1 || phase==3 || phase==4)) a.attacks?.Clear();
-            bool damaged=phase==2 && health<a.previousHealth;
-            a.wraithAnimation.Present(phase,attack,attackSequence,progress,released,resolvedAttack,damaged,stunned);
+            bool damaged=a.previousPhase>=0 && damage.Sequence!=a.damageSequence;
+            a.wraithAnimation.Present(phase,attack,attackSequence,progress,released,resolvedAttack,damaged,stunned,stunProgress);
             if(attack>=1 && attack<=4 && !stunned && (phase==0 || phase==2)
                 && (!a.hasAttackFacing || a.facingSequence!=attackSequence)) {
                 Vector3 facing=direction; facing.y=0;
@@ -102,11 +109,25 @@ namespace CrowdPunch.Mono.Player
             if(!FeedbackTimeController.IsSuspended) {
                 a.attacks.Present(phase==4?0:attack,center,direction,length,width,progress,
                     a.attackOrigin!=null?a.attackOrigin.position:a.model.position+Vector3.up*2);
-                if(released) a.attacks.Resolve(resolvedAttack);
+                if(released)
+                {
+                    a.attacks.Resolve(resolvedAttack,resolvedCenter,resolvedDirection,resolvedLength,resolvedWidth);
+                    a.ShakeAttack((FinaleAttack)resolvedAttack,resolvedCenter,resolvedDirection,resolvedLength,resolvedWidth);
+                }
                 a.downing.Present(phase,landing,Vector3.zero,Vector3.zero,position,progress,
-                    a.settings!=null?Mathf.Max(a.settings.colliderSize.x,a.settings.colliderSize.z)*.5f+1:6,stunned);
+                    a.settings!=null?Mathf.Max(a.settings.colliderSize.x,a.settings.colliderSize.z)*.5f+1:6,stunned,stunProgress);
+                if(damaged)
+                {
+                    a.downing.Hit(damage.Point,position,damage.Explosion,phase==4);
+                    double now=Time.unscaledTimeAsDouble;
+                    if(now>=a.nextDamageShake || phase==4)
+                    {
+                        a.Shake(damage.Point,Vector3.zero,0,0,Vector3.up,phase==4?.44f:.23f,phase==4?1.38f:.64f);
+                        a.nextDamageShake=now+.10;
+                    }
+                }
             }
-            a.previousPhase=phase; a.resolvedSequence=resolvedAttackSequence; a.previousHealth=health;
+            a.previousPhase=phase; a.resolvedSequence=resolvedAttackSequence; a.damageSequence=damage.Sequence; a.previousHealth=health;
             bool vulnerable=phase==2;
             float pulse=.5f+.5f*Mathf.Sin(Time.time*5);
             if(a.healthBar!=null) a.healthBar.Present(health);
@@ -119,6 +140,37 @@ namespace CrowdPunch.Mono.Player
                 a.vulnerability.startColor=a.vulnerability.endColor=new Color(.1f,1,.9f);
                 a.vulnerability.startWidth=a.vulnerability.endWidth=.3f+pulse*.15f;
             }
+        }
+
+        private void ShakeAttack(FinaleAttack attack,Vector3 center,Vector3 direction,float length,float width)
+        {
+            var (axis,kick,trauma)=attack switch
+            {
+                FinaleAttack.Landing => (Vector3.up,.68f,1.8f),
+                FinaleAttack.Strike => (Vector3.down,.57f,1.44f),
+                FinaleAttack.Sweep => (direction+Vector3.up*.22f,.43f,1.22f),
+                FinaleAttack.Slam => (Vector3.Cross(Vector3.up,direction)+Vector3.up*.35f,.48f,1.32f),
+                _ => (Vector3.up,.54f,1.48f)
+            };
+            Shake(center,direction,length,width,axis,kick,trauma);
+        }
+
+        private void Shake(Vector3 center,Vector3 direction,float length,float width,Vector3 axis,float kick,float trauma)
+        {
+            var view=UnityEngine.Camera.main;
+            if(feedbackSettings==null || view==null || !view.TryGetComponent<Mono.Camera.CombatCameraFeedback>(out var camera)
+                || !PlayerBridgeRegistry.TryGetBridge(out var bridge)) return;
+            Vector3 fromCenter=Vector3.ProjectOnPlane((Vector3)bridge.Position-center,Vector3.up);
+            float distance;
+            if(length>0)
+            {
+                float along=Vector3.Dot(fromCenter,direction);
+                float across=Vector3.Dot(fromCenter,Vector3.Cross(Vector3.up,direction));
+                distance=new Vector2(Mathf.Max(0,Mathf.Abs(along)-length*.5f),Mathf.Max(0,Mathf.Abs(across)-width*.5f)).magnitude;
+            }
+            else distance=Mathf.Max(0,fromCenter.magnitude-width);
+            float weight=1-Mathf.SmoothStep(0,1,distance/Mathf.Max(1f,feedbackSettings.CameraImpactRange));
+            if(weight>0) camera.Impulse(axis+fromCenter.normalized*.24f,kick*weight,trauma*weight);
         }
 
         public static void Anchor(int index,Vector3 position,int status)

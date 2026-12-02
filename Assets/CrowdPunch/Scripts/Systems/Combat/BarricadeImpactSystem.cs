@@ -148,7 +148,7 @@ namespace CrowdPunch.Systems.Combat
                     float impulse = inverseMass > .0001f ? math.max(0, -math.dot(incoming, closest.SurfaceNormal)) / inverseMass : 0;
                     float damage = SystemAPI.HasSingleton<EnemyLaunchSettings>()
                         ? EnemyCollisionDamage.Calculate(launch.ValueRO.LaunchDamage, impulse, SystemAPI.GetSingleton<EnemyLaunchSettings>()) : 0;
-                    FinaleHitResolution.Damage(em, closest.Entity, source, damage, false, now);
+                    FinaleHitResolution.Damage(em, closest.Entity, source, damage, false, closest.Position);
                 }
                 else if (em.HasComponent<TrackObject>(closest.Entity))
                 {

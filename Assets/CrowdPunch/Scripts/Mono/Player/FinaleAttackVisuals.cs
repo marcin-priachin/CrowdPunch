@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using CrowdPunch.Components;
+using MoreMountains.Tools;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -19,10 +21,10 @@ namespace CrowdPunch.Mono.Player
         private readonly List<Color> colors = new List<Color>(16384);
         private readonly List<int> indices = new List<int>(16384);
         private readonly ParticleSystem[] dust = new ParticleSystem[12];
-        private Vector3 center, direction, origin, hitCenter, hitDirection, hitOrigin;
+        private Vector3 center, direction, origin, hitCenter, hitDirection;
         private float length, width, progress, hitLength, hitWidth, hitTime = -10;
         private int attack, hitAttack;
-        private const float Floor = -.845f, Duration = .55f;
+        private const float Floor = -.845f, Duration = .70f;
 
         public FinaleAttackVisuals(Transform parent)
         {
@@ -58,27 +60,32 @@ namespace CrowdPunch.Mono.Player
             this.length = length; this.width = width; this.progress = Mathf.Clamp01(progress); this.origin = origin;
         }
 
-        public void Resolve(int resolvedAttack)
+        public void Resolve(int resolvedAttack, Vector3 center, Vector3 direction, float length, float width)
         {
-            // Retain the committed warning dimensions; the current frame may already be in recovery.
+            // Impact placement comes from the resolved footprint, even if the warning has changed.
+            center.y = Floor;
             hitAttack = resolvedAttack; hitCenter = center; hitDirection = direction;
-            hitLength = length; hitWidth = width; hitOrigin = origin; hitTime = Time.time;
-            bool lane = hitAttack == 2;
-            int count = lane ? 7 : hitAttack == 1 ? 5 : 10;
+            hitLength = length; hitWidth = width; hitTime = Time.time;
+            bool lane = hitAttack == (int)FinaleAttack.Sweep;
+            bool landing = hitAttack == (int)FinaleAttack.Landing;
+            int count = lane || landing ? 12 : hitAttack == (int)FinaleAttack.Strike ? 7 : 10;
+            Vector3 side = Vector3.Cross(Vector3.up, hitDirection);
+            float scale = landing ? 2.45f : hitAttack == (int)FinaleAttack.Shockwave ? 1.8f : 1.55f;
             for (int i = 0; i < count; i++)
             {
                 Vector3 position;
                 if (lane)
                 {
-                    Vector3 start = hitCenter - (hitAttack == 2 ? hitDirection * hitLength * .5f : Vector3.zero);
-                    position = start + hitDirection * (hitLength * (i + .5f) / count);
+                    Vector3 start = hitCenter - hitDirection * hitLength * .5f;
+                    position = start + hitDirection * (hitLength * (i + .5f) / count)
+                        + side * (i % 2 == 0 ? -.33f : .33f) * hitWidth;
                 }
                 else
                 {
                     float angle = i * Mathf.PI * 2 / count;
                     position = hitCenter + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * hitWidth * .72f;
                 }
-                Puff(position + Vector3.up * .12f, hitAttack == 5 ? 1.8f : 1.1f);
+                Puff(position + Vector3.up * .12f, scale * (i % 3 == 0 ? 1.2f : .91f));
             }
         }
 
@@ -96,7 +103,7 @@ namespace CrowdPunch.Mono.Player
         private void Warning()
         {
             Color warm = Color.Lerp(new Color(1, .72f, .13f), new Color(1, .25f, .14f), progress);
-            Color fill = Violet; fill.a = Mathf.Lerp(.12f, .27f, progress);
+            Color fill = Violet; fill.a = Mathf.Lerp(.13f, .32f, progress * progress);
             if (length > 0)
             {
                 Vector3 side = Vector3.Cross(Vector3.up, direction);
@@ -140,12 +147,23 @@ namespace CrowdPunch.Mono.Player
                 Star(center, Mathf.Min(.77f, width * .17f), warm, .04f);
             }
             // Energy gathers at the body, visually connecting the authored attack pose to its destination.
-            if (attack == 1 || attack == 4)
+            if (attack != (int)FinaleAttack.Landing)
             {
-                float size = Mathf.Lerp(.18f, .8f, progress * progress);
-                Vector3 charge = origin + direction * 2;
+                bool wing = attack == (int)FinaleAttack.Sweep || attack == (int)FinaleAttack.Slam;
+                float size = Mathf.Lerp(.25f, wing ? 1.05f : 1.7f, progress * progress);
+                Vector3 charge = origin + direction * 2.35f;
                 StarFacingCamera(charge, size, Ink);
-                StarFacingCamera(charge, size * .72f, warm);
+                StarFacingCamera(charge, size * .77f, warm);
+                var view = UnityEngine.Camera.main;
+                if (view == null) return;
+                for (int i = 0; i < 6; i++)
+                {
+                    float angle = i * Mathf.PI / 3 + progress * 1.9f;
+                    Vector3 radial = view.transform.right * Mathf.Cos(angle) + view.transform.up * Mathf.Sin(angle);
+                    Vector3 at = charge + radial * Mathf.Lerp(4.5f, size * 1.15f, progress);
+                    Vector3 side = Vector3.Cross(radial, view.transform.forward);
+                    Triangle(at - side * .14f, at + side * .14f, at - radial * (.45f + size * .24f), warm);
+                }
             }
         }
 
@@ -155,53 +173,31 @@ namespace CrowdPunch.Mono.Player
             Color purple = new Color(.68f, .3f, 1, fade * .85f);
             Color cream = Cream; cream.a = fade;
             Color ink = Ink; ink.a *= fade;
-            float pop = 1 - Mathf.Pow(1 - t, 3);
-            float flash = Mathf.Clamp01(1 - t / .32f);
+            float pop = MMTween.Tween(t, 0, 1, 0, 1, MMTween.MMTweenCurve.EaseOutCubic);
+            float flash = Mathf.Clamp01(1 - t / .23f);
             bool reduced = feedback != null && feedback.UseReducedFlashes;
             Color flashColor = reduced ? new Color(.25f, .48f, 1, flash * .06f)
                 : new Color(.65f, .86f, 1, flash * .23f);
             if (hitAttack == 2)
             {
-                Vector3 start = hitCenter - (hitAttack == 2 ? hitDirection * hitLength * .5f : Vector3.zero);
+                Vector3 start = hitCenter - hitDirection * hitLength * .5f;
                 Vector3 side = Vector3.Cross(Vector3.up, hitDirection);
                 Quad(start - side * hitWidth * .5f, start + hitDirection * hitLength - side * hitWidth * .5f,
                     start + hitDirection * hitLength + side * hitWidth * .5f, start + side * hitWidth * .5f, flashColor, .035f);
-                // Both strokes cover the resolved lane immediately; no travelling damage is implied.
-                for (int i = -1; i <= 1; i++)
-                {
-                    Vector3 a = start + side * (i * hitWidth * .22f);
-                    Vector3 b = a + hitDirection * hitLength;
-                    float stroke = Mathf.Lerp(.6f, .06f, t);
-                    Quad(a - side * stroke, b - hitDirection * 1.2f, b, a + side * stroke, i == 0 ? cream : purple, .08f);
-                }
-                for (int i = 0; i < 5; i++)
-                    Star(start + hitDirection * (hitLength * (i + .5f) / 5), (1 - t) * .9f, cream, .1f);
+                LaneSlash(start, side, pop, fade, ink, cream);
             }
             else
             {
                 // The flash covers the exact committed circle; it is a single fading impact, not a strobe.
                 Disc(hitCenter + Vector3.up * .035f, hitWidth, flashColor);
                 // The outer ring confirms the entire instantaneous resolved footprint.
-                Ring(hitCenter, hitWidth - .2f, .4f * fade, purple, .06f);
+                Ring(hitCenter, hitWidth - .37f, .70f * fade, purple, .06f);
                 float radius = Mathf.Lerp(hitWidth * .22f, hitWidth - .25f, pop);
-                Ring(hitCenter, radius, Mathf.Lerp(.5f, .1f, t), ink, .07f);
-                Ring(hitCenter, radius, Mathf.Lerp(.28f, .05f, t), cream, .08f);
-                if (hitAttack == 3)
-                {
-                    // A complete circular wing cut, with rotating tapered crescents rather than a lane stroke.
-                    for (int arc = 0; arc < 3; arc++)
-                        for (int i = 0; i < 20; i++)
-                        {
-                            float a = arc * Mathf.PI * 2 / 3 + i * .065f + pop * 1.8f;
-                            float b = a + .065f;
-                            float outer = hitWidth * Mathf.Lerp(.65f, .96f, pop);
-                            float stroke = Mathf.Sin((i + .5f) / 20 * Mathf.PI) * .85f * fade;
-                            Vector3 v = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
-                            Vector3 w = new Vector3(Mathf.Cos(b), 0, Mathf.Sin(b));
-                            Quad(hitCenter + v * outer, hitCenter + w * outer,
-                                hitCenter + w * (outer - stroke), hitCenter + v * (outer - stroke), cream, .14f);
-                        }
-                }
+                Ring(hitCenter, radius, Mathf.Lerp(.83f, .12f, t), ink, .07f);
+                Ring(hitCenter, radius, Mathf.Lerp(.42f, .05f, t), cream, .08f);
+                if (hitAttack == (int)FinaleAttack.Landing || hitAttack == (int)FinaleAttack.Shockwave)
+                    PressureBurst(pop, fade, ink, cream, hitAttack == (int)FinaleAttack.Landing);
+                if (hitAttack == (int)FinaleAttack.Slam) GroundWingSlash(t, reduced);
                 if (hitAttack == 1 || hitAttack == 4)
                 {
                     Lightning(t, reduced);
@@ -217,6 +213,9 @@ namespace CrowdPunch.Mono.Player
             if (camera == null) return;
             float fade = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.12f, .82f, t));
             if (fade <= 0) return;
+            Ray skyEdge = camera.ViewportPointToRay(new Vector3(.5f, 1.15f));
+            Vector3 skyNormal = Vector3.Cross(camera.transform.right, skyEdge.direction);
+            var skyPlane = new Plane(skyNormal, skyEdge.origin);
             // Larger circles get a bounded ring of strikes as well as the central discharge.
             int satellites = Mathf.Clamp(Mathf.CeilToInt(hitWidth * .5f), 3, 8);
             for (int bolt = 0; bolt <= satellites; bolt++)
@@ -225,12 +224,117 @@ namespace CrowdPunch.Mono.Player
                 Vector3 radial = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
                 Vector3 bottom = hitCenter + Vector3.up * .12f;
                 if (bolt > 0) bottom += radial * hitWidth * .78f;
-                float height = Mathf.Max(5, hitWidth * .8f) * (bolt == 0 ? 1.15f : .75f);
-                Vector3 top = bolt == 0 && hitAttack == 1 ? hitOrigin : bottom + Vector3.up * height + radial * .6f;
+                Vector3 skyBase = bottom + radial * .75f;
+                // Intersect a vertical line with the padded top of the view at this bolt's depth.
+                // For a near-vertical view, extend above the camera so the near plane clips the lead.
+                float height = Mathf.Max(24f, camera.transform.position.y - skyBase.y + 6f);
+                if (skyPlane.normal.y < -.001f)
+                    height = Mathf.Max(height, skyPlane.GetDistanceToPoint(skyBase) / -skyPlane.normal.y);
+                Vector3 top = skyBase + Vector3.up * height;
                 float seed = bolt * 3.17f + hitAttack * 1.91f;
-                float stroke = Mathf.Clamp(hitWidth * .01f, .045f, .12f) * (bolt == 0 ? 1 : .65f);
+                float stroke = Mathf.Clamp(hitWidth * .013f, .055f, .21f) * (bolt == 0 ? 1.25f : .72f);
                 Bolt(top, bottom, stroke, seed, fade, t, reduced, camera);
                 ElectricSplash(bottom, hitWidth * (bolt == 0 ? .25f : .14f), fade, t, reduced, camera);
+            }
+        }
+
+        private void GroundWingSlash(float t, bool reduced)
+        {
+            float travel = Mathf.Clamp01(t / .53f);
+            float turn = MMTween.Tween(travel, 0, 1, -.65f, 3.65f, MMTween.MMTweenCurve.EaseOutQuadratic);
+            float reach = MMTween.Tween(travel, 0, 1, .41f, .94f, MMTween.MMTweenCurve.EaseOutCubic);
+            float fade = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.22f, .67f, t));
+            if (fade <= 0) return;
+            float heading = Mathf.Atan2(hitDirection.z, hitDirection.x);
+            float radius = hitWidth * reach;
+            float width = Mathf.Min(hitWidth * .13f, 3.2f);
+            Color edge = new Color(.50f, .20f, .85f, fade);
+            Color steel = reduced ? new Color(.83f, .73f, 1, fade) : new Color(1, .96f, .80f, fade);
+            for (int wing = 0; wing < 2; wing++)
+            {
+                float tip = heading + turn + wing * Mathf.PI;
+                WingBlade(tip - .32f, 1.75f, radius * .89f, width * .73f, fade * .56f,
+                    new Color(.75f, .40f, 1, fade * .48f), new Color(.60f, .27f, .90f, fade * .20f));
+                WingBlade(tip, 2.05f, radius, width, fade, edge, steel);
+
+                // Short cuts trail the tip tangentially and make its direction readable in a single frame.
+                for (int streak = 0; streak < 3; streak++)
+                {
+                    float angle = tip - .34f - streak * .33f;
+                    Vector3 radial = Radial(angle);
+                    Vector3 tangent = Vector3.Cross(radial, Vector3.up);
+                    Vector3 point = hitCenter + radial * (radius - width * (.72f + streak * .55f))
+                        + Vector3.up * (.9f + streak * .27f);
+                    Triangle(point - tangent * (2.4f + streak * .42f), point + radial * .25f,
+                        point + tangent * .85f, new Color(.88f, .70f, 1, fade * .67f));
+                }
+            }
+        }
+
+        private void WingBlade(float tip, float arc, float radius, float width, float fade, Color edge, Color face)
+        {
+            const int segments = 22;
+            Vector3 high = Vector3.up * 1.15f;
+            Color bevel = new Color(Ink.r, Ink.g, Ink.b, fade);
+            for (int i = 0; i < segments; i++)
+            {
+                float a = i / (float)segments, b = (i + 1) / (float)segments;
+                Vector3 u = Radial(tip - arc * (1 - a)), v = Radial(tip - arc * (1 - b));
+                float depthA = Mathf.Sin(a * Mathf.PI) * (1 - a * .40f);
+                float depthB = Mathf.Sin(b * Mathf.PI) * (1 - b * .40f);
+                Vector3 outerA = hitCenter + u * (radius - width * .48f * (1 - a)) + high;
+                Vector3 outerB = hitCenter + v * (radius - width * .48f * (1 - b)) + high;
+                Vector3 bladeA = (Vector3.up * .88f - u * width) * depthA;
+                Vector3 bladeB = (Vector3.up * .88f - v * width) * depthB;
+                Vector3 lightA = outerA + bladeA * .29f, lightB = outerB + bladeB * .29f;
+                Vector3 darkA = outerA + bladeA * .84f, darkB = outerB + bladeB * .84f;
+                Quad(outerA, outerB, lightB, lightA, face);
+                Quad(lightA, lightB, darkB, darkA, edge);
+                Quad(darkA, darkB, outerB + bladeB, outerA + bladeA, bevel);
+            }
+        }
+
+        private void LaneSlash(Vector3 start, Vector3 side, float pop, float fade, Color ink, Color cream)
+        {
+            // Arced blade silhouettes span the full lane at release and then open sideways.
+            Color lilac = new Color(.71f, .38f, 1, fade);
+            for (int blade = -1; blade <= 1; blade++)
+                for (int segment = 0; segment < 20; segment++)
+                {
+                    float a = segment / 20f, b = (segment + 1) / 20f;
+                    float taperA = Mathf.Sin(a * Mathf.PI), taperB = Mathf.Sin(b * Mathf.PI);
+                    float offset = blade * hitWidth * Mathf.Lerp(.14f, .27f, pop);
+                    Vector3 x = start + hitDirection * (a * hitLength) + side * (offset + taperA * hitWidth * .10f)
+                        + Vector3.up * ((.32f + 1.12f * taperA) * fade);
+                    Vector3 y = start + hitDirection * (b * hitLength) + side * (offset + taperB * hitWidth * .10f)
+                        + Vector3.up * ((.32f + 1.12f * taperB) * fade);
+                    Vector3 edgeA = side * ((.04f + taperA * .99f) * fade);
+                    Vector3 edgeB = side * ((.04f + taperB * .99f) * fade);
+                    Quad(x - edgeA, y - edgeB, y + edgeB, x + edgeA, ink);
+                    Quad(x - edgeA * .64f, y - edgeB * .64f, y + edgeB * .64f,
+                        x + edgeA * .64f, blade == 0 ? cream : lilac, .03f);
+                }
+            for (int i = 0; i < 7; i++)
+                Star(start + hitDirection * (hitLength * (i + .5f) / 7), fade * 1.25f, cream, .12f);
+        }
+
+        private void PressureBurst(float pop, float fade, Color ink, Color cream, bool landing)
+        {
+            Color rim = landing ? new Color(.96f, .63f, .23f, fade) : new Color(.46f, .80f, 1, fade);
+            float radius = hitWidth * Mathf.Lerp(.20f, .84f, pop);
+            Ring(hitCenter, radius, .43f * fade, rim, .17f);
+            for (int i = 0; i < 14; i++)
+            {
+                float angle = i * Mathf.PI * 2 / 14;
+                Vector3 axis = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
+                Vector3 side = Vector3.Cross(Vector3.up, axis);
+                Vector3 point = hitCenter + axis * radius;
+                float height = (i % 3 == 0 ? 2.5f : 1.4f) * fade;
+                Vector3 tip = point + axis * (height * .65f) + Vector3.up * height;
+                Vector3 tail = point - axis * (height * .8f);
+                Triangle(tail - side * height * .37f, tip, tail + side * height * .37f, ink, .18f);
+                Triangle(tail - side * height * .16f, tip - Vector3.up * height * .17f, tail + side * height * .18f, rim, .22f);
+                Triangle(tail, tip - Vector3.up * height * .23f, tail + side * height * .09f, cream, .26f);
             }
         }
 
@@ -238,17 +342,20 @@ namespace CrowdPunch.Mono.Player
             bool reduced, UnityEngine.Camera camera)
         {
             Vector3 right = camera.transform.right;
-            float spread = Mathf.Min(1.2f, Vector3.Distance(top, bottom) * .13f);
-            for (int i = 0; i < 16; i++)
+            float length = Vector3.Distance(top, bottom);
+            float spread = Mathf.Min(1.2f, length * .13f);
+            int segments = Mathf.Clamp(Mathf.CeilToInt(length * 1.15f), 16, 36);
+            float frequency = Mathf.Clamp(length / 18f, 1f, 2.5f);
+            for (int i = 0; i < segments; i++)
             {
-                Vector3 a = BoltPoint(top, bottom, right, i / 16f, spread, seed, age);
-                Vector3 b = BoltPoint(top, bottom, right, (i + 1) / 16f, spread, seed, age);
-                ElectricStroke(a, b, width * Mathf.Lerp(.7f, 1, (i + .5f) / 16), fade, reduced, camera);
+                Vector3 a = BoltPoint(top, bottom, right, i / (float)segments, spread, seed, age, frequency);
+                Vector3 b = BoltPoint(top, bottom, right, (i + 1) / (float)segments, spread, seed, age, frequency);
+                ElectricStroke(a, b, width * Mathf.Lerp(.7f, 1, (i + .5f) / segments), fade, reduced, camera);
             }
             for (int branch = 0; branch < 3; branch++)
             {
                 float p = .22f + branch * .24f;
-                Vector3 start = BoltPoint(top, bottom, right, p, spread, seed, age);
+                Vector3 start = BoltPoint(top, bottom, right, p, spread, seed, age, frequency);
                 Vector3 end = start + right * ((branch % 2 == 0 ? 1 : -1) * spread * 2.2f)
                     + (bottom - top) * .22f;
                 for (int i = 0; i < 5; i++)
@@ -260,10 +367,10 @@ namespace CrowdPunch.Mono.Player
             }
         }
 
-        private static Vector3 BoltPoint(Vector3 top, Vector3 bottom, Vector3 right, float p, float spread, float seed, float age)
+        private static Vector3 BoltPoint(Vector3 top, Vector3 bottom, Vector3 right, float p, float spread, float seed, float age, float frequency = 1)
         {
             // Fixed knots keep the silhouette readable. A small continuous drift adds life without frame-random flicker.
-            float kink = Mathf.Sin(p * 39 + seed) * .62f + Mathf.Sin(p * 73 + seed * 2) * .38f;
+            float kink = Mathf.Sin(p * 39 * frequency + seed) * .62f + Mathf.Sin(p * 73 * frequency + seed * 2) * .38f;
             float drift = Mathf.Sin(p * 18 + seed + age * 6) * .12f;
             return Vector3.Lerp(top, bottom, p) + right * ((kink + drift) * Mathf.Sin(p * Mathf.PI) * spread);
         }
@@ -323,7 +430,8 @@ namespace CrowdPunch.Mono.Player
                     p + b * (radius + stroke * .5f), p + a * (radius + stroke * .5f), color, lift);
             }
         }
-        private static Vector3 Radial(int i) => new Vector3(Mathf.Cos(i * Mathf.PI / 32), 0, Mathf.Sin(i * Mathf.PI / 32));
+        private static Vector3 Radial(int i) => Radial(i * Mathf.PI / 32);
+        private static Vector3 Radial(float angle) => new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
         private void Star(Vector3 p, float size, Color color, float lift)
         {
             for (int i = 0; i < 8; i++)

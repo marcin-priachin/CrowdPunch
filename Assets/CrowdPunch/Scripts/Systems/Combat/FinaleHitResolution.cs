@@ -43,7 +43,7 @@ namespace CrowdPunch.Systems.Combat
             em.SetComponentData(a.Boss,boss);
         }
 
-        public static void Damage(EntityManager em, Entity target, Entity source, float damage, bool explosion, double now)
+        public static void Damage(EntityManager em, Entity target, Entity source, float damage, bool explosion, float3 point)
         {
             if (!Owned(em,source) || damage <= 0 || !math.isfinite(damage)) return;
             var boss = em.GetComponentData<FinaleBoss>(target);
@@ -54,7 +54,7 @@ namespace CrowdPunch.Systems.Combat
             foreach (var h in hits) if (h.Source == source && h.Sequence == sequence && h.Explosion == kind) return;
             hits.Add(new FinaleHit { Source=source, Sequence=sequence, Explosion=kind });
             boss.Health = math.max(0,boss.Health-damage);
-            boss.Flash = .25f;
+            boss.DamageCue = new FinaleDamageCue { Point = point, Explosion = explosion, Sequence = boss.DamageCue.Sequence + 1 };
             if (boss.Health <= 0) {
                 boss.Phase = FinalePhase.Defeated;
                 boss.Attack = FinaleAttack.None;

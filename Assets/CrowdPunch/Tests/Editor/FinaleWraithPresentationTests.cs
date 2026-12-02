@@ -89,6 +89,8 @@ namespace CrowdPunch.Tests
                             "Follow-through retains the committed direction.");
                         var effect = root.transform.Find("Finale cartoon attack effects").GetComponent<MeshRenderer>();
                         Assert.That(effect.enabled, Is.True, "A confirmed area resolution emits an impact.");
+                        Assert.That(effect.GetComponent<MeshFilter>().sharedMesh.bounds.center.z, Is.EqualTo(-3).Within(1.5f),
+                            "Impact geometry uses the resolved position instead of the current warning center.");
                         Present(3, 0, 0);
                         Lifecycle(presentation, "LateUpdate");
                         presentation.animator.Update(.2f);
@@ -156,7 +158,9 @@ namespace CrowdPunch.Tests
         private static void Present(int phase, int attack, float progress, float health = 1,
             uint sequence = 0, uint resolvedSequence = 0, int resolvedAttack = 0) => FinalePresentation.Publish(
             new Vector3(0, 3, 0), Quaternion.identity, phase, attack, Vector3.zero, Vector3.forward, 12, 4, progress,
-            health, Vector3.zero, phase == 2 || phase == 4 ? 1 : 0, sequence, resolvedSequence, resolvedAttack);
+            health, Vector3.zero, phase == 2 || phase == 4 ? 1 : 0, sequence, resolvedSequence, resolvedAttack,
+            resolvedCenter: new Vector3(3,0,-3), resolvedDirection: Vector3.forward,
+            resolvedLength: resolvedAttack == 2 ? 12 : 0, resolvedWidth: 4);
 
         private static Color[] ReadFeedbackColors(Renderer renderer)
         {

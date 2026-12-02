@@ -72,6 +72,7 @@ Material:
     m_Colors:
     - _BaseColor: {r: 3, g: 3, b: 3, a: 1}
     - _DirtColor: {r: 0, g: 0, b: 0, a: 0}
+    - _GatekeeperHandStun: {r: 0, g: 0, b: 0, a: 0}
     - _SkinColor: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

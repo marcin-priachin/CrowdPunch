@@ -104,11 +104,24 @@ namespace CrowdPunch.Tests
 
         [Test] public void Finale005_BossWindowOwnershipAndIndependentImpactExplosionIdentity()
         {
-            FinaleHitResolution.Damage(em,boss,source,20,false,0);
+            var contact = new float3(2,.5f,-3);
+            var blast = new float3(3,1,-1);
+            FinaleHitResolution.Damage(em,boss,source,20,false,contact);
             Assert.That(em.GetComponentData<FinaleBoss>(boss).Health,Is.EqualTo(100));
+            Assert.That(em.GetComponentData<FinaleBoss>(boss).DamageCue.Sequence,Is.Zero);
             Phase(FinalePhase.Downed);
-            FinaleHitResolution.Damage(em,boss,source,20,false,0); FinaleHitResolution.Damage(em,boss,source,20,false,0);
-            FinaleHitResolution.Damage(em,boss,source,15,true,0); FinaleHitResolution.Damage(em,boss,source,15,true,0);
+            FinaleHitResolution.Damage(em,boss,source,20,false,contact);
+            FinaleHitResolution.Damage(em,boss,source,20,false,blast);
+            var hit = em.GetComponentData<FinaleBoss>(boss).DamageCue;
+            Assert.That(hit.Sequence,Is.EqualTo(1));
+            Assert.That(hit.Point,Is.EqualTo(contact));
+            Assert.That(hit.Explosion,Is.False);
+            FinaleHitResolution.Damage(em,boss,source,15,true,blast);
+            FinaleHitResolution.Damage(em,boss,source,15,true,contact);
+            hit = em.GetComponentData<FinaleBoss>(boss).DamageCue;
+            Assert.That(hit.Sequence,Is.EqualTo(2));
+            Assert.That(hit.Point,Is.EqualTo(blast));
+            Assert.That(hit.Explosion,Is.True);
             Assert.That(em.GetComponentData<FinaleBoss>(boss).Health,Is.EqualTo(65));
             Launch(EnemyLaunchOwner.Boss,2); FinaleHitResolution.Damage(em,boss,source,50,false,0);
             Assert.That(em.GetComponentData<FinaleBoss>(boss).Health,Is.EqualTo(65));
@@ -116,6 +129,7 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<FinaleBoss>(boss).Health,Is.EqualTo(55));
             Phase(FinalePhase.TakingOff); FinaleHitResolution.Damage(em,boss,source,30,true,0);
             Assert.That(em.GetComponentData<FinaleBoss>(boss).Health,Is.EqualTo(55));
+            Assert.That(em.GetComponentData<FinaleBoss>(boss).DamageCue.Sequence,Is.EqualTo(3));
         }
 
         [Test] public void Finale005_ReboundAvoidsPlayerAndRetainsLaunch()

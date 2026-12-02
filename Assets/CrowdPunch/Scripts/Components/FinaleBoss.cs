@@ -10,14 +10,22 @@ namespace CrowdPunch.Components
     {
         public FinalePhase Phase;
         public FinaleAttack Attack;
-        public float Remaining, AttackRemaining, Health, Flash;
+        public float Remaining, AttackRemaining, Health;
         public float3 Landing, TransitionStart, WarningCenter, WarningDirection, TetherOrigin;
         public int Stage, SpentCount, AttackIndex, GroundAttackIndex;
         public uint AttackSequence;
         public uint ResolvedAttackSequence;
         public FinaleAttack ResolvedAttack;
-        public float3 ResolvedAttackCenter;
+        public float3 ResolvedAttackCenter, ResolvedAttackDirection;
+        public FinaleDamageCue DamageCue;
         public byte Neutralized;
+    }
+
+    public struct FinaleDamageCue
+    {
+        public float3 Point;
+        public uint Sequence;
+        public bool Explosion;
     }
 
     public struct FinaleTuning : IComponentData

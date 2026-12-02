@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MoreMountains.Tools;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -10,6 +11,9 @@ namespace CrowdPunch.Mono.Player
         private static readonly Color Ink = new Color(.08f, .12f, .23f);
         private static readonly Color Cyan = new Color(.12f, 1, .91f);
         private static readonly Color Cream = new Color(1, .94f, .65f);
+        private static readonly Color Gold = new Color(1, .62f, .16f);
+        private static readonly Color Coral = new Color(1, .30f, .21f);
+        private readonly Configuration.CombatFeedbackSettings feedback;
         private readonly Transform root;
         private readonly Mesh mesh;
         private readonly MeshRenderer renderer;
@@ -19,8 +23,17 @@ namespace CrowdPunch.Mono.Player
         private readonly List<int> indices = new List<int>(4096);
         private int phase;
         private bool stunned;
-        private float progress, radius;
+        private float progress, stunProgress, radius;
         private Vector3 source, chest, head, floor;
+        private readonly DamageBurst[] hits = new DamageBurst[4];
+        private int nextHit;
+
+        private struct DamageBurst
+        {
+            public Vector3 Point, Outward;
+            public float Start, Size;
+            public bool Explosion, Lethal;
+        }
 
         public FinaleDowningVisuals(Transform parent)
         {
@@ -30,6 +43,7 @@ namespace CrowdPunch.Mono.Player
             mesh.MarkDynamic();
             root.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
             material = new Material(Resources.Load<Shader>("Shaders/CombatFeedback"));
+            feedback = Resources.Load<Configuration.CombatFeedbackSettings>("CombatFeedbackSettings");
             renderer = root.gameObject.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
@@ -40,21 +54,42 @@ namespace CrowdPunch.Mono.Player
         }
 
         public void Present(int phase, Vector3 source, Vector3 chest, Vector3 head, Vector3 position,
-            float progress, float radius, bool stunned)
+            float progress, float radius, bool stunned, float stunProgress)
         {
             this.phase = phase; this.source = source + Vector3.up * 1.1f;
             this.chest = chest; this.head = head; floor = position; floor.y = -.80f;
-            this.progress = Mathf.Clamp01(progress); this.radius = radius; this.stunned = stunned;
+            this.progress = Mathf.Clamp01(progress); this.radius = radius; this.stunned = stunned; this.stunProgress = stunProgress;
+        }
+
+        public void Hit(Vector3 point, Vector3 boss, bool explosion, bool lethal)
+        {
+            Vector3 outward = Vector3.ProjectOnPlane(point - boss, Vector3.up).normalized;
+            hits[nextHit] = new DamageBurst
+            {
+                Point = point + Vector3.up * .8f + outward * .35f,
+                Outward = outward,
+                Start = Time.time,
+                Size = lethal ? 3.8f : explosion ? 2.9f : 2.25f,
+                Explosion = explosion,
+                Lethal = lethal
+            };
+            nextHit = (nextHit + 1) % hits.Length;
         }
 
         public void Tick()
         {
             vertices.Clear(); colors.Clear(); indices.Clear();
             var camera = UnityEngine.Camera.main;
-            if (camera != null && (phase == 1 || phase == 2))
+            if (camera != null)
             {
                 if (phase == 1) Pull(camera);
-                else Grounded(camera);
+                else if (phase == 2) Grounded(camera);
+                foreach (var hit in hits)
+                {
+                    float age = Time.time - hit.Start;
+                    float duration = hit.Lethal ? .72f : .45f;
+                    if (hit.Size > 0 && age < duration) Damage(camera, hit, age / duration);
+                }
             }
             renderer.enabled = vertices.Count > 0;
             if (!renderer.enabled) return;
@@ -104,16 +139,22 @@ namespace CrowdPunch.Mono.Player
         {
             // Four broad brackets read as a captured giant, leaving the crowd and cyan ring visible.
             float pulse = .5f + .5f * Mathf.Sin(Time.time * 4);
-            // Visible leashes connect the floating Wraith's body to the floor capture marks.
+            // The stun tightens the bindings and releases them to the regular downed cue as the stars settle.
+            float binding = stunned ? 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.83f, 1, stunProgress)) : 0;
             Vector3 cross = camera.transform.right; cross.y = 0; cross.Normalize();
             Vector3 cuff = chest - Vector3.up;
-            Ring(cuff, 1.5f, .13f, Cyan);
+            Ring(cuff, 1.5f + pulse * .16f * binding, .13f + .16f * binding, Cyan);
+            if (stunned)
+            {
+                float pop = MMTween.Tween(Mathf.Clamp01(stunProgress * 13f), 0, 1, .34f, 1f, MMTween.MMTweenCurve.EaseOutCubic);
+                Ring(floor + Vector3.up * .05f, radius * pop, .26f, Alpha(Cyan, 1 - pop));
+            }
             for (int sign = -1; sign <= 1; sign += 2)
             {
                 Vector3 top = cuff + cross * (sign * 1.4f), bottom = floor + cross * (sign * radius * .7f);
                 Vector3 side = Vector3.Cross((bottom - top).normalized, camera.transform.forward).normalized;
-                Stroke(top, bottom, side, .15f, Ink);
-                Stroke(top, bottom, side, .075f, Cyan);
+                Stroke(top, bottom, side, .15f + .13f * binding, Ink);
+                Stroke(top, bottom, side, .075f + .07f * binding, Cyan);
                 for (int link = 1; link < 8; link++)
                 {
                     Vector3 p = Vector3.Lerp(top, bottom, link / 8f);
@@ -146,14 +187,43 @@ namespace CrowdPunch.Mono.Player
             }
             if (!stunned) return;
             // Classic cartoon dizziness belongs only to the real initial stun, never active ground attacks.
-            Vector3 orbit = head + Vector3.up * 1.7f;
-            Ring(orbit, 1.65f, .055f, Alpha(Cream, .65f));
-            for (int i = 0; i < 3; i++)
+            Vector3 orbit = head + Vector3.up * 2.25f + camera.transform.forward * -.28f;
+            float orbitRadius = Mathf.Lerp(1.85f, 2.65f, binding);
+            Ring(orbit, orbitRadius, .13f, Alpha(Ink, .84f * binding));
+            Ring(orbit + Vector3.up * .015f, orbitRadius - .025f, .075f, Alpha(Cyan, .86f * binding));
+            for (int i = 0; i < 4; i++)
             {
-                float angle = Time.time * 2.4f + i * Mathf.PI * 2 / 3;
-                Vector3 p = orbit + new Vector3(Mathf.Cos(angle) * 1.65f, Mathf.Sin(angle * 2) * .18f, Mathf.Sin(angle) * 1.65f);
-                Star(p, camera.transform.right, camera.transform.up, .52f, Ink);
-                Star(p, camera.transform.right, camera.transform.up, .37f, Cream);
+                float angle = Time.time * 3.7f + i * Mathf.PI * .5f;
+                Vector3 p = orbit + cross * (Mathf.Cos(angle) * orbitRadius)
+                    + Vector3.Cross(Vector3.up, cross) * (Mathf.Sin(angle) * orbitRadius) + Vector3.up * Mathf.Cos(angle) * .36f;
+                float size = (.68f + .11f * Mathf.Cos(angle * 2)) * binding;
+                Star(p, camera.transform.right, camera.transform.up, size, Alpha(Ink, .97f * binding));
+                Star(p - camera.transform.forward * .02f, camera.transform.right, camera.transform.up, size * .72f, Alpha(i % 2 == 0 ? Cream : Gold, binding));
+            }
+        }
+
+        private void Damage(UnityEngine.Camera camera, in DamageBurst hit, float t)
+        {
+            float pop = MMTween.Tween(t, 0, 1, 0, 1, MMTween.MMTweenCurve.EaseOutCubic);
+            float fade = 1 - Mathf.SmoothStep(0, 1, t);
+            Vector3 right = camera.transform.right, up = camera.transform.up;
+            Vector3 front = -camera.transform.forward;
+            Vector3 center = hit.Point + hit.Outward * pop * .85f + Vector3.up * (.35f * pop) + front * .18f;
+            float size = hit.Size * Mathf.Lerp(.57f, 1, pop);
+            bool reduced = feedback != null && feedback.UseReducedFlashes;
+            Star(center, right, up, size, Alpha(Ink, fade));
+            Star(center + front * .035f, right, up, size * .83f, Alpha(hit.Explosion || hit.Lethal ? Coral : Gold, fade));
+            Star(center + front * .07f, right, up, size * .54f, Alpha(reduced ? Gold : Cream, fade));
+            for (int i = 0; i < 9; i++)
+            {
+                float angle = i * Mathf.PI * 2 / 9 + .2f;
+                Vector3 along = right * Mathf.Cos(angle) + up * Mathf.Sin(angle);
+                Vector3 side = Vector3.Cross(camera.transform.forward, along);
+                Vector3 start = center + along * (size * (.72f + pop * .73f));
+                float length = size * (i % 2 == 0 ? .54f : .36f) * fade;
+                Triangle(start - side * .17f * fade, start + along * length, start + side * .17f * fade, Alpha(Ink, fade));
+                Triangle(start + front * .04f - side * .09f * fade, start + front * .04f + along * length * .82f,
+                    start + front * .04f + side * .09f * fade, Alpha(i % 2 == 0 ? Gold : Coral, fade));
             }
         }
 
@@ -185,7 +255,11 @@ namespace CrowdPunch.Mono.Player
             for (int i = 0; i < 3; i++) { colors.Add(color); indices.Add(indices.Count); }
         }
         private static Color Alpha(Color color, float alpha) { color.a = alpha; return color; }
-        public void Clear() { phase = 0; renderer.enabled = false; }
+        public void Clear()
+        {
+            phase = 0; nextHit = 0; renderer.enabled = false;
+            System.Array.Clear(hits, 0, hits.Length);
+        }
         public void Dispose()
         {
 #if UNITY_EDITOR

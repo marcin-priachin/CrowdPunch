@@ -159,7 +159,7 @@ namespace CrowdPunch.Editor
                 Record("PASS stage 3 Sporella active.");
                 b.Phase=FinalePhase.Downed; em.SetComponentData(boss,b);
                 projectile=enemies.First(e=>!em.HasComponent<SnakeSegment>(e)); Launch(em,projectile,999);
-                FinaleHitResolution.Damage(em,boss,projectile,999999,false,world.Time.ElapsedTime); Next(10);
+                FinaleHitResolution.Damage(em,boss,projectile,999999,false,em.GetComponentData<LocalTransform>(boss).Position); Next(10);
             }
             else if(step==10 && flow.Screen==CampaignScreen.CampaignComplete) {
                 Require(enemies.Length==0,"Survivors were not neutralized");

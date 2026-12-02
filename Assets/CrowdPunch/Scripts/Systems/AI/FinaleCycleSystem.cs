@@ -25,7 +25,6 @@ namespace CrowdPunch.Systems.AI
                     if (!SystemAPI.HasComponent<EnemyLaunchState>(h.Source) || SystemAPI.GetComponent<EnemyLaunchState>(h.Source).LaunchSequence!=h.Sequence)
                         history.RemoveAtSwapBack(i);
                 }
-                b.Flash = math.max(0,b.Flash-dt);
                 b.Stage = b.Health <= t.Health*t.StageThree ? 3 : b.Health <= t.Health*t.StageTwo ? 2 : 1;
                 collider.ValueRW.Value = b.Phase == FinalePhase.Downed ? wall.ValueRO.IntactCollider : wall.ValueRO.BrokenCollider;
                 if (b.Phase == FinalePhase.Defeated) { b.Remaining -= dt; continue; }
@@ -99,6 +98,7 @@ namespace CrowdPunch.Systems.AI
             boss.ResolvedAttack = boss.Attack;
             boss.ResolvedAttackSequence = boss.AttackSequence;
             boss.ResolvedAttackCenter = boss.WarningCenter;
+            boss.ResolvedAttackDirection = boss.WarningDirection;
         }
     }
 }

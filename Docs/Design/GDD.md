@@ -353,7 +353,7 @@ Status: Must
 
 Boss death immediately ends hostile combat, cancels attacks and replenishment including pending allocations, neutralizes survivors/effects, then presents a short victory before campaign completion. No survivor clear is required. Retry restores full player/boss health, flight, anchors, histories, cover clocks, rail state and supply. Scene exit cleans all encounter state. Provide in-world active/paused/spent/damaged feedback.
 
-The final boss uses the shared boss health bar (INFO-007). Keep the pulsing cyan ground ring for vulnerability. Use authored Wraith animations for flight, attack preparation/follow-through, hit reactions and defeat; do not apply scripted body tint, flashes, shaking or scale changes for readability. Preserve prefab proportions and use the established Full Cel shading. This supersedes the cyan body glow and procedural model feedback on 2026-10-25; the HUD exception was requested on 2026-10-14.
+The final boss uses the shared boss health bar (INFO-007). Keep the pulsing cyan ground ring for vulnerability. Use authored Wraith animations for flight, attack preparation and follow-through, hit reactions and defeat. Preserve the prefab proportions and Full Cel body shading. Accent attack and landing resolutions with local camera impulses and distinct effects. Show orbiting stars and stronger cyan bindings during the initial stun, and warm impact bursts at contacts that damage the boss.
 
 ## Player And Controls
 
