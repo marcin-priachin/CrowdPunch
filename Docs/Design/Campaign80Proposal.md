@@ -35,7 +35,7 @@ wave-clear encounters, excluding introductions and ammunition-dependent support.
 First encounters retain one clear-to-advance checkpoint and no static hazards:
 
 - Mushroom Shooter, 5: **6B+1M > 6B+2R+1M**. Read committed warning, cover clipping and the player-owned piercing launch beam.
-- Alien Spike, 15: **6B+1AS > 6B+2X+2AS**. Read radial volleys and exploit impact bursts beside explosive targets.
+- Alien Spike, 15: **7B+1AS** as a clear checkpoint. Read radial volleys before later phases introduce Spike–Exploder chains across the diagonal.
 - Sporella, 43: **6B+1SP > 8B+2SP**. Read fixed sweeps, redirect shots and discover launch emission.
 
 M = Mushroom Shooter, AS = Alien Spike, SP = Sporella. Existing later introductions
@@ -445,7 +445,7 @@ Level 7 cover keeps reflection multiplier 1.0, no hit response, and existing enc
 | 12 | Crack the Shell / destroy shell and core target | 32 x 32 clipped square, open central target; west/east support | Hold 8B plus specialized pair of 2X; 3 shell explosions; ordinary core health | None | Explosion-only shell, then a fresh attack on the exposed core | 75-120s |
 | 13 | Blast the Gate / break barricade and reach exit | 30 x 42 split approach merging before north exit; side support | Hold 10B+2X; 3 hits | None | Reuse explosions against a familiar objective | 75-105s |
 | 14 | Committed Charge / clear waves | 30 x 40 runway with wide side pockets; far end waves | 8B+1D > 12B+2D | None | Introduce committed Dasher direction in open space | 75-105s |
-| 15 | Crossed Threats / clear waves | 36 x 34 kite shape, diagonal island; alternating side banks | 6B+1AS > 6B+2X+2AS, batch 4/5s | None | Read radial volleys, redirect spikes and launch a Spike into an Exploder group | 75-105s |
+| 15 | Crossed Threats / clear waves | 52 x 54 kite with two central rocks and an open diagonal north of them | 7B+1AS > 13B+7X+2AS ~> 14B+6X+3D+3AS ~> 19B+9X+4AS; batches 4/5s then 6/7/8 every 4s | None | Clear the first Spike and Baselines, then line up Spike–Exploder chains as the arrival banks shift | Playtest |
 | 16 | Fuse Lines / clear waves | 53 x 54 clipped foundry court, two offset islands with an open central diagonal | 15B+6X+3AS ~> 17B+4R+5X+4AS ~> 19B+8X+4D+5AS; batches 6/7/8 every 5s | None | Start with Spike and Exploder chains, then line up shots against reinforcements on the flanks | Playtest |
 | 17 | Moving Window / destroy rotating-cover target | 36 x 32 broad ring with two outside rock shelves; north/south support | Hold 9B+2X+1AS; three hits; 90-degree opening at 25 degrees/s with 3s rotation and 1s pause | None | Land deliberate Exploder and Spike shots as the cover pauses | Playtest |
 | 18 | Crowd Reaction / clear waves | 94 x 94 court with three widely separated rock clusters and long diagonal lanes; north, west, east, split north banks | 18B+10X+4AS ~> 22B+4R+9D+5M ~> 26B+15X+7AS ~> 31B+8R+10D+7M, batch 8/6s | None | Alternate explosive reaction groups with Mushroom Shooter lanes and Dasher pressure | Playtest shortened cadence |

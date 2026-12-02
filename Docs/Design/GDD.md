@@ -259,7 +259,11 @@ the bidirectional cart with a straight 10m track, five net forward hits and
 eight Baselines in batches of four every five seconds. Physical docking
 completes the level immediately. Chapter 1 has no static hazards.
 
-Chapter 2 introduces Alien Spike at 15 with 6B+1AS, then 6B+2X+2AS after clearance.
+Chapter 2 introduces Alien Spike at 15 with 7B+1AS in a 52 x 54m court. Clear that
+phase before Exploders arrive. The three follow-up phases contain 22, 26 and 32
+scheduled enemies, with an open diagonal for Spike–Exploder chains. The first
+two follow-up phases hand off three seconds after their last successful batch.
+The final clear includes survivors from earlier phases.
 Level 17 holds 9B+2X+1AS for the rotating-cover target. Level 18 alternates
 Spike/Exploder and Mushroom Shooter/Dasher mixtures across 32/40/48/56 allocations
 with 97 Baselines out of 176 enemies. It uses 8 enemies every 6s and cumulative

@@ -25,9 +25,13 @@ namespace CrowdPunch.Editor
             new Level { Name="Committed Charge", Outline=Clipped(30,40,5), Spacing=new Vector2(24,34), Entry=new Vector2(0,-14), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("First Charge",8,new[]{Range(0,10,20,8)},d:1),
                 W("Paired Charge",12,new[]{Range(-6,10,6,9),Range(6,10,6,9)},d:2) } },
-            new Level { Name="Crossed Threats", Outline=new[]{new Vector2(-9,-17),new Vector2(9,-17),new Vector2(18,2),new Vector2(0,17),new Vector2(-18,2)}, Spacing=new Vector2(24,26), Entry=new Vector2(0,-12), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                W("West Threats",6,new[]{Range(-10,0,4,12)},alienSpike:1),
-                W("East Threats",6,new[]{Range(10,0,4,12)},x:2,alienSpike:2) } },
+            new Level { Name="Crossed Threats", Outline=new[]{new Vector2(-15,-27),new Vector2(15,-27),
+                new Vector2(26,8),new Vector2(0,27),new Vector2(-26,8)},
+                Spacing=new Vector2(46,48), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                W("West Threats",7,new[]{Range(-9,-6,8,8)},alienSpike:1,batch:4,interval:5,replenishWhileBossLives:false),
+                W("East Threats",13,new[]{Range(-14,4,9,12),Range(12,8,9,10)},x:7,alienSpike:2,delay:2,next:3,batch:6,interval:4,replenishWhileBossLives:false),
+                W("Forked Charge",14,new[]{Range(0,16,14,7),Range(13,-9,8,12)},x:6,d:3,alienSpike:3,delay:0,next:3,batch:7,interval:4,replenishWhileBossLives:false),
+                W("Crossed Volleys",19,new[]{Range(-13,-9,8,12),Range(10,10,8,8)},x:9,alienSpike:4,delay:0,batch:8,interval:4,replenishWhileBossLives:false) } },
             new Level { Name="Fuse Lines", Outline=Clipped(53,54,5), Spacing=new Vector2(47,48), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Block Ammunition",15,new[]{Range(0,12,24,12)},x:6,alienSpike:3,next:4,batch:6,interval:5,replenishWhileBossLives:false),
                 W("West Fuses",17,new[]{Range(-17,5,8,22)},r:4,x:5,alienSpike:4,delay:0,next:4,batch:7,interval:5,replenishWhileBossLives:false),
@@ -53,7 +57,7 @@ namespace CrowdPunch.Editor
                 for (int phase = 0; phase < waves.Length; phase++)
                 {
                     var wave = waves[phase];
-                    if (index + 11 == 16) continue;
+                    if (index + 11 is 15 or 16) continue;
                     wave.Batch = largeArena ? 8 : 4;
                     wave.Interval = largeArena ? 6 : 5;
                     if (!largeArena) continue;
@@ -176,7 +180,7 @@ namespace CrowdPunch.Editor
             navigation.participationAnchor = ChapterTwoNavigationAnchor(number);
             var encounter = UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
             var data = new SerializedObject(encounter);
-            data.FindProperty("minimumPlayerDistance").floatValue = number switch { 16 => 6, 18 => 10, _ => 3 };
+            data.FindProperty("minimumPlayerDistance").floatValue = number switch { 15 or 16 => 6, 18 => 10, _ => 3 };
             data.FindProperty("placementAttemptsPerEnemy").intValue = 48;
             data.ApplyModifiedPropertiesWithoutUndo();
             switch (number)
@@ -221,8 +225,7 @@ namespace CrowdPunch.Editor
         {
             13 => new Vector2(-7,-10),
             14 => new Vector2(0,-11),
-            16 => new Vector2(0,-16),
-            18 => new Vector2(0,-16),
+            15 or 16 or 18 => new Vector2(0,-16),
             19 => new Vector2(2,-12),
             _ => new Vector2(0,-9)
         };
