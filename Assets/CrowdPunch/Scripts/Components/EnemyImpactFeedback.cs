@@ -7,7 +7,7 @@ namespace CrowdPunch.Components
     {
         Punch, EnemyCollision, Environment, PlayerDamage, DashStart, DashMove, DashEnd, Obstacle,
         EnemyDefeat, Landing, DashReady, BossHit, PillarDust, InteractiveObject, DefeatDust,
-        OrbBlinkDeparture, OrbBlinkArrival, OrbReturnHit
+        OrbBlinkDeparture, OrbBlinkArrival, OrbReturnHit, GatekeeperSlam, GatekeeperWake, GatekeeperHandStun
     }
 
     // Bounded presentation contacts, independent of gameplay requests.

@@ -6,6 +6,7 @@ namespace CrowdPunch.Components
     public enum BossPartKind : byte { Head, LeftHand, RightHand }
     public enum BossHandPhase : byte { Returning, Ready, Shielding, Anticipation, Active, Recovery, Staggered }
     public enum BossAttack : byte { Slam, Lunge, Sweep }
+    public enum BossHitCue : byte { None, Blocked, HeadDamage, HandStun }
 
     public struct BossPart : IComponentData
     {
@@ -37,8 +38,8 @@ namespace CrowdPunch.Components
 
     public struct BossImpactFeedback : IComponentData
     {
-        public float FlashRemaining;
-        public byte Pending;
+        public BossHitCue Hit;
+        public uint AttackEffectSequence;
         public float3 Position, Direction;
     }
 

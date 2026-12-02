@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using CrowdPunch.Authoring;
 using CrowdPunch.Components;
 using CrowdPunch.Utilities;
@@ -15,14 +14,12 @@ namespace CrowdPunch.Bakers
             var renderer = GetComponent<SkinnedMeshRenderer>();
             var animator = GetComponentInParent<Animator>();
             var bones = renderer.bones;
-            var left = bones.First(b => b.name == "RigLArm1");
-            var right = bones.First(b => b.name == "RigRArm1");
             int lp = Array.FindIndex(bones, b => b.name == "RigLArmPalm");
             int rp = Array.FindIndex(bones, b => b.name == "RigRArmPalm");
             var animation = GetComponent<EnemyAnimationAuthoring>();
             DependsOn(renderer.sharedMesh);
             DependsOn(animation.Samples);
-            var sides = bones.Select(b => (byte)(b == left || b.IsChildOf(left) ? 1 : b == right || b.IsChildOf(right) ? 2 : 0)).ToArray();
+            var sides = GatekeeperHandGeometry.BoneSides(bones);
             var bounds = GatekeeperHandGeometry.CreateBounds(renderer.sharedMesh, sides, lp, rp, animation.Samples);
             AddBlobAsset(ref bounds, out _);
             var entity = GetEntity(TransformUsageFlags.Dynamic);

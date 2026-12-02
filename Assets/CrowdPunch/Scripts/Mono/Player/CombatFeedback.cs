@@ -79,6 +79,7 @@ namespace CrowdPunch.Mono.Player
             bridge.ImpactReceived += OnImpact;
             bridge.ExplosionReceived += OnExplosion;
             bridge.PillarImpactReceived += OnPillarImpact;
+            bridge.GatekeeperStrikeReceived += OnGatekeeperStrike;
             bridge.RollingBossSpinReceived += OnRollingBossSpin;
             bridge.LaunchReceived += OnLaunch;
             bridge.PunchApproachApplied += OnPunchApproach;
@@ -155,6 +156,23 @@ namespace CrowdPunch.Mono.Player
             Vector3 direction = away.normalized + Vector3.up * .45f;
             cameraFeedback.Impulse(direction, settings.ExplosionKick * attenuation, attenuation);
             nextExplosionCameraTime = now + settings.CollisionCameraInterval;
+        }
+
+        private void OnGatekeeperStrike(BossAttack attack, Vector3 position, Vector3 direction, bool contact)
+        {
+            if (!isActiveAndEnabled || cameraFeedback == null || FeedbackTimeController.IsSuspended
+                || !bridge.gameObject.activeInHierarchy) return;
+            bool slam = attack == BossAttack.Slam;
+            Vector3 away = Vector3.ProjectOnPlane((Vector3)bridge.Position - position, Vector3.up);
+            float range = settings.CameraImpactRange * (slam ? 1f : .76f);
+            float attenuation = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2f, Mathf.Max(3f, range), away.magnitude));
+            if (attenuation <= 0f) return;
+
+            Vector3 axis = slam ? Vector3.up + away.normalized * .24f : direction + Vector3.up * .32f;
+            float strength = slam ? .60f : attack == BossAttack.Lunge ? .44f : .35f;
+            float trauma = slam ? 1.55f : attack == BossAttack.Lunge ? 1.12f : .93f;
+            float weight = attenuation * (slam || contact ? 1f : .62f);
+            cameraFeedback.Impulse(axis, strength * weight, trauma * weight);
         }
 
         private void OnRollingBossSpin(Vector3 groundPosition, Vector3 direction, float radius)
@@ -389,6 +407,7 @@ namespace CrowdPunch.Mono.Player
                 bridge.ImpactReceived -= OnImpact;
                 bridge.ExplosionReceived -= OnExplosion;
                 bridge.PillarImpactReceived -= OnPillarImpact;
+                bridge.GatekeeperStrikeReceived -= OnGatekeeperStrike;
                 bridge.RollingBossSpinReceived -= OnRollingBossSpin;
                 bridge.LaunchReceived -= OnLaunch;
                 bridge.PunchApproachApplied -= OnPunchApproach;

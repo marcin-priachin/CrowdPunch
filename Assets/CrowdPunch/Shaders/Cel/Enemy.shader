@@ -14,6 +14,7 @@ _DirtColor("DirtColor", Color) = (0, 0, 0, 0)
 _DirtAmount("DirtAmount", Range(0, 1)) = 0
 _EyelinerAmount("EyelinerAmount", Range(0, 1)) = 0
 [MainColor]_BaseColor("Enemy Body Tint", Color) = (1, 1, 1, 1)
+[HideInInspector]_GatekeeperHandStun("Gatekeeper hand stun", Vector) = (0, 0, 0, 0)
 _BombStripeEmission("Bomb stripe emission", Range(0,1)) = 0
 [Toggle(_PLAIN_ENEMY)] _PlainEnemy("Omit special enemy accents", Float) = 0
 _ExploderPulse("Exploder Pulse", Range(0, 3)) = 0
@@ -38,6 +39,20 @@ Tags
 "ShaderGraphShader"="true"
 "ShaderGraphTargetId"="UniversalLitSubTarget"
 }
+
+HLSLINCLUDE
+void ApplyGatekeeperHandTint(float2 handMask, float2 stunnedHands, inout float3 albedo, inout float3 emission)
+{
+    float amount = saturate(dot(handMask, stunnedHands));
+    if (amount > 0)
+    {
+        float shade = max(.13, dot(saturate(albedo), float3(.2126, .7152, .0722)) * .82);
+        float3 stone = shade * float3(.96, 1, 1.06);
+        albedo = lerp(albedo, stone, amount * .94);
+        emission *= 1 - amount * .90;
+    }
+}
+ENDHLSL
 Pass
 {
     Name "Universal Forward"
@@ -343,6 +358,7 @@ float _SkinColorAmount;
 float4 _BaseColor;
 float _ExploderPulse;
 float _BombStripeEmission;
+float4 _GatekeeperHandStun;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -353,6 +369,7 @@ UNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _SkinColor)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float, _SkinColorAmount)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _BaseColor)
+    UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _GatekeeperHandStun)
 UNITY_DOTS_INSTANCING_END(MaterialPropertyMetadata)
 // DOTS instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(type, var)
@@ -363,6 +380,7 @@ UNITY_INSTANCING_BUFFER_START(SGPerInstanceData)
     UNITY_DEFINE_INSTANCED_PROP(float4, _SkinColor)
     UNITY_DEFINE_INSTANCED_PROP(float, _SkinColorAmount)
     UNITY_DEFINE_INSTANCED_PROP(float4, _BaseColor)
+    UNITY_DEFINE_INSTANCED_PROP(float4, _GatekeeperHandStun)
 UNITY_INSTANCING_BUFFER_END(SGPerInstanceData)
 // Unity instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_INSTANCED_PROP(SGPerInstanceData, var)
@@ -613,6 +631,7 @@ surface.NormalTS = IN.TangentSpaceNormal;
 surface.Emission = (_PaletteShadowFill_b77d58bc87fe4a2e98ca8c704eb8dafc_Out_2_Vector4.xyz);
 // The last quarter of the Bomb atlas contains its yellow/orange stripe.
 surface.Emission += half3(3,1.26,.14) * _BombStripeEmission * step(.75, frac(IN.uv0.x)) * smoothstep(.28,.65,surface.BaseColor.g);
+ApplyGatekeeperHandTint(IN.uv0.zw, UNITY_ACCESS_HYBRID_INSTANCED_PROP(_GatekeeperHandStun, float4).xy, surface.BaseColor, surface.Emission);
 surface.Metallic = float(0);
 surface.Smoothness = float(0.18);
 surface.Occlusion = float(1);
@@ -1001,6 +1020,7 @@ float _SkinColorAmount;
 float4 _BaseColor;
 float _ExploderPulse;
 float _BombStripeEmission;
+float4 _GatekeeperHandStun;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -1011,6 +1031,7 @@ UNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _SkinColor)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float, _SkinColorAmount)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _BaseColor)
+    UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _GatekeeperHandStun)
 UNITY_DOTS_INSTANCING_END(MaterialPropertyMetadata)
 // DOTS instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(type, var)
@@ -1021,6 +1042,7 @@ UNITY_INSTANCING_BUFFER_START(SGPerInstanceData)
     UNITY_DEFINE_INSTANCED_PROP(float4, _SkinColor)
     UNITY_DEFINE_INSTANCED_PROP(float, _SkinColorAmount)
     UNITY_DEFINE_INSTANCED_PROP(float4, _BaseColor)
+    UNITY_DEFINE_INSTANCED_PROP(float4, _GatekeeperHandStun)
 UNITY_INSTANCING_BUFFER_END(SGPerInstanceData)
 // Unity instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_INSTANCED_PROP(SGPerInstanceData, var)
@@ -1271,6 +1293,7 @@ surface.NormalTS = IN.TangentSpaceNormal;
 surface.Emission = (_PaletteShadowFill_b77d58bc87fe4a2e98ca8c704eb8dafc_Out_2_Vector4.xyz);
 // The last quarter of the Bomb atlas contains its yellow/orange stripe.
 surface.Emission += half3(3,1.26,.14) * _BombStripeEmission * step(.75, frac(IN.uv0.x)) * smoothstep(.28,.65,surface.BaseColor.g);
+ApplyGatekeeperHandTint(IN.uv0.zw, UNITY_ACCESS_HYBRID_INSTANCED_PROP(_GatekeeperHandStun, float4).xy, surface.BaseColor, surface.Emission);
 surface.Metallic = float(0);
 surface.Smoothness = float(0.18);
 surface.Occlusion = float(1);
@@ -1543,6 +1566,7 @@ float _SkinColorAmount;
 float4 _BaseColor;
 float _ExploderPulse;
 float _BombStripeEmission;
+float4 _GatekeeperHandStun;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -1553,6 +1577,7 @@ UNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _SkinColor)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float, _SkinColorAmount)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _BaseColor)
+    UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _GatekeeperHandStun)
 UNITY_DOTS_INSTANCING_END(MaterialPropertyMetadata)
 // DOTS instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(type, var)
@@ -1563,6 +1588,7 @@ UNITY_INSTANCING_BUFFER_START(SGPerInstanceData)
     UNITY_DEFINE_INSTANCED_PROP(float4, _SkinColor)
     UNITY_DEFINE_INSTANCED_PROP(float, _SkinColorAmount)
     UNITY_DEFINE_INSTANCED_PROP(float4, _BaseColor)
+    UNITY_DEFINE_INSTANCED_PROP(float4, _GatekeeperHandStun)
 UNITY_INSTANCING_BUFFER_END(SGPerInstanceData)
 // Unity instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_INSTANCED_PROP(SGPerInstanceData, var)
@@ -1935,6 +1961,7 @@ float _SkinColorAmount;
 float4 _BaseColor;
 float _ExploderPulse;
 float _BombStripeEmission;
+float4 _GatekeeperHandStun;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -1945,6 +1972,7 @@ UNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _SkinColor)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float, _SkinColorAmount)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _BaseColor)
+    UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _GatekeeperHandStun)
 UNITY_DOTS_INSTANCING_END(MaterialPropertyMetadata)
 // DOTS instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(type, var)
@@ -1955,6 +1983,7 @@ UNITY_INSTANCING_BUFFER_START(SGPerInstanceData)
     UNITY_DEFINE_INSTANCED_PROP(float4, _SkinColor)
     UNITY_DEFINE_INSTANCED_PROP(float, _SkinColorAmount)
     UNITY_DEFINE_INSTANCED_PROP(float4, _BaseColor)
+    UNITY_DEFINE_INSTANCED_PROP(float4, _GatekeeperHandStun)
 UNITY_INSTANCING_BUFFER_END(SGPerInstanceData)
 // Unity instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_INSTANCED_PROP(SGPerInstanceData, var)
@@ -2324,6 +2353,7 @@ float _SkinColorAmount;
 float4 _BaseColor;
 float _ExploderPulse;
 float _BombStripeEmission;
+float4 _GatekeeperHandStun;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -2334,6 +2364,7 @@ UNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _SkinColor)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float, _SkinColorAmount)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _BaseColor)
+    UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _GatekeeperHandStun)
 UNITY_DOTS_INSTANCING_END(MaterialPropertyMetadata)
 // DOTS instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(type, var)
@@ -2344,6 +2375,7 @@ UNITY_INSTANCING_BUFFER_START(SGPerInstanceData)
     UNITY_DEFINE_INSTANCED_PROP(float4, _SkinColor)
     UNITY_DEFINE_INSTANCED_PROP(float, _SkinColorAmount)
     UNITY_DEFINE_INSTANCED_PROP(float4, _BaseColor)
+    UNITY_DEFINE_INSTANCED_PROP(float4, _GatekeeperHandStun)
 UNITY_INSTANCING_BUFFER_END(SGPerInstanceData)
 // Unity instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_INSTANCED_PROP(SGPerInstanceData, var)
@@ -2730,6 +2762,7 @@ float _SkinColorAmount;
 float4 _BaseColor;
 float _ExploderPulse;
 float _BombStripeEmission;
+float4 _GatekeeperHandStun;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -2740,6 +2773,7 @@ UNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _SkinColor)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float, _SkinColorAmount)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _BaseColor)
+    UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _GatekeeperHandStun)
 UNITY_DOTS_INSTANCING_END(MaterialPropertyMetadata)
 // DOTS instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(type, var)
@@ -2750,6 +2784,7 @@ UNITY_INSTANCING_BUFFER_START(SGPerInstanceData)
     UNITY_DEFINE_INSTANCED_PROP(float4, _SkinColor)
     UNITY_DEFINE_INSTANCED_PROP(float, _SkinColorAmount)
     UNITY_DEFINE_INSTANCED_PROP(float4, _BaseColor)
+    UNITY_DEFINE_INSTANCED_PROP(float4, _GatekeeperHandStun)
 UNITY_INSTANCING_BUFFER_END(SGPerInstanceData)
 // Unity instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_INSTANCED_PROP(SGPerInstanceData, var)
@@ -3147,6 +3182,7 @@ float _SkinColorAmount;
 float4 _BaseColor;
 float _ExploderPulse;
 float _BombStripeEmission;
+float4 _GatekeeperHandStun;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -3157,6 +3193,7 @@ UNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _SkinColor)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float, _SkinColorAmount)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _BaseColor)
+    UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _GatekeeperHandStun)
 UNITY_DOTS_INSTANCING_END(MaterialPropertyMetadata)
 // DOTS instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(type, var)
@@ -3167,6 +3204,7 @@ UNITY_INSTANCING_BUFFER_START(SGPerInstanceData)
     UNITY_DEFINE_INSTANCED_PROP(float4, _SkinColor)
     UNITY_DEFINE_INSTANCED_PROP(float, _SkinColorAmount)
     UNITY_DEFINE_INSTANCED_PROP(float4, _BaseColor)
+    UNITY_DEFINE_INSTANCED_PROP(float4, _GatekeeperHandStun)
 UNITY_INSTANCING_BUFFER_END(SGPerInstanceData)
 // Unity instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_INSTANCED_PROP(SGPerInstanceData, var)
@@ -3412,6 +3450,7 @@ surface.BaseColor = (_BodyReadability_84a204bce97045fc9c6824c3328d4e49_Out_2_Vec
 surface.Emission = (_PaletteShadowFill_b77d58bc87fe4a2e98ca8c704eb8dafc_Out_2_Vector4.xyz);
 // The last quarter of the Bomb atlas contains its yellow/orange stripe.
 surface.Emission += half3(3,1.26,.14) * _BombStripeEmission * step(.75, frac(IN.uv0.x)) * smoothstep(.28,.65,surface.BaseColor.g);
+ApplyGatekeeperHandTint(IN.uv0.zw, UNITY_ACCESS_HYBRID_INSTANCED_PROP(_GatekeeperHandStun, float4).xy, surface.BaseColor, surface.Emission);
 return surface;
 }
 
@@ -3672,6 +3711,7 @@ float _SkinColorAmount;
 float4 _BaseColor;
 float _ExploderPulse;
 float _BombStripeEmission;
+float4 _GatekeeperHandStun;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -3682,6 +3722,7 @@ UNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _SkinColor)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float, _SkinColorAmount)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _BaseColor)
+    UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _GatekeeperHandStun)
 UNITY_DOTS_INSTANCING_END(MaterialPropertyMetadata)
 // DOTS instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(type, var)
@@ -3692,6 +3733,7 @@ UNITY_INSTANCING_BUFFER_START(SGPerInstanceData)
     UNITY_DEFINE_INSTANCED_PROP(float4, _SkinColor)
     UNITY_DEFINE_INSTANCED_PROP(float, _SkinColorAmount)
     UNITY_DEFINE_INSTANCED_PROP(float4, _BaseColor)
+    UNITY_DEFINE_INSTANCED_PROP(float4, _GatekeeperHandStun)
 UNITY_INSTANCING_BUFFER_END(SGPerInstanceData)
 // Unity instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_INSTANCED_PROP(SGPerInstanceData, var)
@@ -4071,6 +4113,7 @@ float _SkinColorAmount;
 float4 _BaseColor;
 float _ExploderPulse;
 float _BombStripeEmission;
+float4 _GatekeeperHandStun;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -4081,6 +4124,7 @@ UNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _SkinColor)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float, _SkinColorAmount)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _BaseColor)
+    UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _GatekeeperHandStun)
 UNITY_DOTS_INSTANCING_END(MaterialPropertyMetadata)
 // DOTS instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(type, var)
@@ -4091,6 +4135,7 @@ UNITY_INSTANCING_BUFFER_START(SGPerInstanceData)
     UNITY_DEFINE_INSTANCED_PROP(float4, _SkinColor)
     UNITY_DEFINE_INSTANCED_PROP(float, _SkinColorAmount)
     UNITY_DEFINE_INSTANCED_PROP(float4, _BaseColor)
+    UNITY_DEFINE_INSTANCED_PROP(float4, _GatekeeperHandStun)
 UNITY_INSTANCING_BUFFER_END(SGPerInstanceData)
 // Unity instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_INSTANCED_PROP(SGPerInstanceData, var)
@@ -4567,6 +4612,7 @@ float _SkinColorAmount;
 float4 _BaseColor;
 float _ExploderPulse;
 float _BombStripeEmission;
+float4 _GatekeeperHandStun;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -4577,6 +4623,7 @@ UNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _SkinColor)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float, _SkinColorAmount)
     UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _BaseColor)
+    UNITY_DOTS_INSTANCED_PROP_OVERRIDE_SUPPORTED(float4, _GatekeeperHandStun)
 UNITY_DOTS_INSTANCING_END(MaterialPropertyMetadata)
 // DOTS instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(type, var)
@@ -4587,6 +4634,7 @@ UNITY_INSTANCING_BUFFER_START(SGPerInstanceData)
     UNITY_DEFINE_INSTANCED_PROP(float4, _SkinColor)
     UNITY_DEFINE_INSTANCED_PROP(float, _SkinColorAmount)
     UNITY_DEFINE_INSTANCED_PROP(float4, _BaseColor)
+    UNITY_DEFINE_INSTANCED_PROP(float4, _GatekeeperHandStun)
 UNITY_INSTANCING_BUFFER_END(SGPerInstanceData)
 // Unity instancing usage macros
 #define UNITY_ACCESS_HYBRID_INSTANCED_PROP(var, type) UNITY_ACCESS_INSTANCED_PROP(SGPerInstanceData, var)

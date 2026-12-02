@@ -1,8 +1,10 @@
+using System.Collections.Generic;
 using System.Linq;
 using CrowdPunch.Authoring;
 using CrowdPunch.Components;
 using CrowdPunch.Editor;
 using CrowdPunch.Systems.Presentation;
+using CrowdPunch.Utilities;
 using NUnit.Framework;
 using Unity.Collections;
 using Unity.Core;
@@ -19,6 +21,50 @@ namespace CrowdPunch.Tests
 {
     public sealed class GatekeeperMagmaTests
     {
+        [Test]
+        public void Boss008HandMasksFollowSeparateSkinIslands()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(GatekeeperMagmaBuilder.Source);
+            var rig = prefab.GetComponentInChildren<SkinnedMeshRenderer>();
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(GatekeeperMagmaBuilder.HandMeshPath);
+            Assert.That(mesh, Is.Not.Null);
+            Assert.That(mesh.uv, Is.EqualTo(rig.sharedMesh.uv));
+            var sides = GatekeeperHandGeometry.VertexSides(mesh.boneWeights, GatekeeperHandGeometry.BoneSides(rig.bones));
+            var uv = new List<Vector4>();
+            mesh.GetUVs(0, uv);
+            Assert.That(sides.Distinct(), Is.EquivalentTo(new byte[] { 0, 1, 2 }));
+            Assert.That(uv.Count, Is.EqualTo(sides.Length));
+            for (int i = 0; i < uv.Count; i++)
+                Assert.That(new Vector2(uv[i].z, uv[i].w), Is.EqualTo(new Vector2(sides[i] == 1 ? 1f : 0f, sides[i] == 2 ? 1f : 0f)));
+        }
+
+        [Test]
+        public void Boss008StunTintFollowsBothHandsAndClearsOnRecovery()
+        {
+            using var world = new World("Gatekeeper stun tint");
+            var em = world.EntityManager;
+            var boss = em.CreateEntity(typeof(BossEncounter));
+            var left = em.CreateEntity(typeof(BossHand));
+            var right = em.CreateEntity(typeof(BossHand));
+            var visual = em.CreateEntity(typeof(BossVisualOwner), typeof(GatekeeperHandStunTint));
+            em.SetComponentData(visual, new BossVisualOwner { Value = boss });
+            em.SetComponentData(boss, new BossEncounter { LeftHand = left, RightHand = right });
+            var tint = world.GetOrCreateSystem<GatekeeperHandTintSystem>();
+
+            em.SetComponentData(left, new BossHand { Phase = BossHandPhase.Staggered });
+            tint.Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<GatekeeperHandStunTint>(visual).Value, Is.EqualTo(new float4(1f, 0f, 0f, 0f)));
+            em.SetComponentData(right, new BossHand { Phase = BossHandPhase.Staggered });
+            tint.Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<GatekeeperHandStunTint>(visual).Value, Is.EqualTo(new float4(1f, 1f, 0f, 0f)));
+            em.SetComponentData(left, new BossHand { Phase = BossHandPhase.Returning });
+            tint.Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<GatekeeperHandStunTint>(visual).Value, Is.EqualTo(new float4(0f, 1f, 0f, 0f)));
+            em.SetComponentData(right, new BossHand { Phase = BossHandPhase.Returning });
+            tint.Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<GatekeeperHandStunTint>(visual).Value, Is.EqualTo(float4.zero));
+        }
+
         [Test]
         public void Boss008AcceptedHitPlaysCompleteDamageClipWithoutMaterialFlashTimer()
         {
@@ -64,6 +110,7 @@ namespace CrowdPunch.Tests
                 var boss = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<BossEncounterAuthoring>()).Single();
                 var animation = boss.GetComponentInChildren<EnemyAnimationAuthoring>();
                 var renderer = animation.GetComponent<SkinnedMeshRenderer>();
+                Assert.That(AssetDatabase.GetAssetPath(renderer.sharedMesh), Is.EqualTo(GatekeeperMagmaBuilder.HandMeshPath));
                 Assert.That(animation.GetComponent<GatekeeperRigAuthoring>(), Is.Not.Null);
                 Assert.That(PrefabUtility.GetCorrespondingObjectFromOriginalSource(animation.GetComponentInParent<Animator>().gameObject),
                     Is.EqualTo(AssetDatabase.LoadAssetAtPath<GameObject>(GatekeeperMagmaBuilder.Source)));

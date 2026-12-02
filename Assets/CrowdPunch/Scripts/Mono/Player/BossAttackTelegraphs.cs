@@ -20,6 +20,7 @@ namespace CrowdPunch.Mono.Player
         private Material material;
         private GatekeeperAttackParticles particles;
         private uint restart;
+        private bool encounterSeen;
 
         private void OnEnable() { active = this; restart = GameRestartRegistry.Sequence; }
         private void OnDisable()
@@ -33,31 +34,38 @@ namespace CrowdPunch.Mono.Player
             foreach (var mesh in meshes) if (mesh != null) Destroy(mesh);
             if (material != null) Destroy(material);
         }
-        private void Clear()
+        private void Clear(bool preserveClearEffects = false)
         {
             foreach (var renderer in renderers) if (renderer != null) renderer.enabled = false;
-            particles?.Clear();
+            particles?.Clear(preserveClearEffects);
         }
         private void LateUpdate()
         {
-            if (FeedbackTimeController.IsSuspended || restart != GameRestartRegistry.Sequence)
+            bool restarted = restart != GameRestartRegistry.Sequence;
+            if (restarted || FeedbackTimeController.IsSuspended || !encounterSeen)
             {
                 restart = GameRestartRegistry.Sequence;
-                Clear();
+                bool preserveHit = encounterSeen && !restarted && FeedbackTimeController.AllowsLaunchTrails;
+                Clear(preserveHit);
+                if (preserveHit) particles?.Tick(Time.unscaledDeltaTime);
                 return;
             }
             for (int i = 0; i < seen.Length; i++) if (!seen[i]) particles?.Cancel(i);
-            if (!seen[0] && !seen[1]) { particles?.Clear(); return; }
             particles?.Tick(Time.unscaledDeltaTime);
         }
         public static void BeginFrame()
         {
             if (active == null) return;
+            active.encounterSeen = false;
             for (int i = 0; i < 2; i++)
             {
                 active.seen[i] = false;
                 if (active.renderers[i] != null) active.renderers[i].enabled = false;
             }
+        }
+        public static void KeepEncounter()
+        {
+            if (active != null) active.encounterSeen = true;
         }
         public static void Publish(int slot, Vector3 center, Vector3 start, Vector3 direction,
             Vector3 position, float width, BossAttack attack, BossHandPhase phase, uint sequence,
@@ -66,15 +74,22 @@ namespace CrowdPunch.Mono.Player
             if (active == null || FeedbackTimeController.IsSuspended || slot < 0 || slot >= 2) return;
             active.EnsureResources();
             active.seen[slot] = true;
-            active.particles.ShowHand(slot, center, position, direction, attack, phase, sequence, groundHeight);
+            active.particles.ShowHand(slot, position, attack, phase, sequence, groundHeight);
             if (phase == BossHandPhase.Anticipation)
                 active.Draw(slot, center, start, direction, width, attack, progress, groundHeight);
         }
-        public static void Impact(Vector3 position, Vector3 direction, float intensity)
+        public static void Strike(BossAttack attack, Vector3 position, Vector3 direction, float width, bool contact)
         {
             if (active == null || FeedbackTimeController.IsSuspended) return;
             active.EnsureResources();
-            active.particles.Impact(position, direction, intensity);
+            active.particles.Strike(attack, position, direction, width, contact);
+        }
+        public static void Hit(Vector3 position, Vector3 direction, BossHitCue cue)
+        {
+            if (active == null || FeedbackTimeController.IsSuspended &&
+                !(cue == BossHitCue.HeadDamage && FeedbackTimeController.AllowsLaunchTrails)) return;
+            active.EnsureResources();
+            active.particles.Hit(position, direction, cue);
         }
         private void EnsureResources()
         {

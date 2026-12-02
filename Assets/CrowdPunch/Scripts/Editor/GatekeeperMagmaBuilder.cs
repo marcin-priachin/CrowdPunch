@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using CrowdPunch.Authoring;
+using CrowdPunch.Utilities;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
@@ -13,6 +15,7 @@ namespace CrowdPunch.Editor
     {
         public const string Source = "Assets/Polygonal Magma/Prefabs/Polygonal Magma Orange.prefab";
         public const string Art = "Assets/CrowdPunch/Data/Boss/";
+        public const string HandMeshPath = Art + "Gatekeeper Hand Tint Mesh.asset";
         public static readonly string[] Scenes = {
             "Assets/CrowdPunch/Scenes/Campaign/Campaign_40/Campaign_40 Sub Scene.unity",
             "Assets/CrowdPunch/Scenes/Campaign/Campaign_80/Campaign_80 Sub Scene.unity",
@@ -77,6 +80,7 @@ namespace CrowdPunch.Editor
             renderer.rootBone = animator.transform;
             renderer.quality = SkinQuality.Bone4;
             renderer.sharedMaterials = renderer.sharedMaterials.Select(Material).ToArray();
+            renderer.sharedMesh = BuildHandTintMesh(renderer);
             AssetDatabase.SaveAssets();
             string samples = Art + "GatekeeperMovement.bytes";
             GauntletProgressionBuilder.WriteBossSamples(animator, renderer, clips, samples, controllerPath);
@@ -94,6 +98,37 @@ namespace CrowdPunch.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(animator);
             PrefabUtility.RecordPrefabInstancePropertyModifications(visual.transform);
             GatekeeperEffectsBuilder.ConfigureAmbient(root);
+        }
+
+        public static Mesh BuildHandTintMesh(SkinnedMeshRenderer renderer)
+        {
+            var source = renderer.sharedMesh;
+            var uv = new List<Vector4>();
+            source.GetUVs(0, uv);
+            var sides = GatekeeperHandGeometry.VertexSides(source.boneWeights, GatekeeperHandGeometry.BoneSides(renderer.bones));
+            if (uv.Count != sides.Length)
+                throw new InvalidOperationException("The Magma mesh needs texture coordinates for every vertex.");
+            for (int i = 0; i < uv.Count; i++)
+            {
+                var vertex = uv[i];
+                vertex.z = sides[i] == 1 ? 1f : 0f;
+                vertex.w = sides[i] == 2 ? 1f : 0f;
+                uv[i] = vertex;
+            }
+
+            var mesh = UnityEngine.Object.Instantiate(source);
+            mesh.name = "Gatekeeper Hand Tint Mesh";
+            mesh.SetUVs(0, uv);
+            var previous = AssetDatabase.LoadAssetAtPath<Mesh>(HandMeshPath);
+            if (previous == null)
+            {
+                AssetDatabase.CreateAsset(mesh, HandMeshPath);
+                return mesh;
+            }
+
+            EditorUtility.CopySerialized(mesh, previous);
+            UnityEngine.Object.DestroyImmediate(mesh);
+            return previous;
         }
 
         private static Material Material(Material source)

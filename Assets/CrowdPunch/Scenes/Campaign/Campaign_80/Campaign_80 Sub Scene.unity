@@ -6721,6 +6721,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 137604096464692698, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}
+      propertyPath: m_Mesh
+      value:
+      objectReference: {fileID: 4300000, guid: daf61d1a97fa4cc4c99e3605a1e4a803, type: 2}
+    - target: {fileID: 137604096464692698, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}
       propertyPath: m_Quality
       value: 4
       objectReference: {fileID: 0}
@@ -6755,7 +6759,7 @@ PrefabInstance:
     - target: {fileID: 137604096464692698, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: fbd3477e890137449bad5faa56883213, type: 2}
+      objectReference: {fileID: 2100000, guid: acb78a75bd417e84480d5d85c91a5c45, type: 2}
     - target: {fileID: 198319668641197530, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}
       propertyPath: prewarm
       value: 0
@@ -6961,6 +6965,10 @@ PrefabInstance:
       value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 198319668641197530, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}
+      propertyPath: InitialModule.startSpeed.maxCurve.m_Curve.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 198319668641197530, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[0].value
       value: 0.4
       objectReference: {fileID: 0}
@@ -6982,6 +6990,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 198319668641197530, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[1].inWeight
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 198319668641197530, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}
+      propertyPath: InitialModule.gravityModifier.maxCurve.m_Curve.Array.size
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 198319668641197530, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}
@@ -7197,6 +7209,10 @@ PrefabInstance:
       value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 198741465582374480, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}
+      propertyPath: InitialModule.startSpeed.maxCurve.m_Curve.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 198741465582374480, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[0].value
       value: 0.4
       objectReference: {fileID: 0}
@@ -7218,6 +7234,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 198741465582374480, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[1].inWeight
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 198741465582374480, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}
+      propertyPath: InitialModule.gravityModifier.maxCurve.m_Curve.Array.size
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 198741465582374480, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}
@@ -7429,6 +7449,10 @@ PrefabInstance:
       value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 198957898989833772, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}
+      propertyPath: InitialModule.startSpeed.maxCurve.m_Curve.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 198957898989833772, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[0].value
       value: 1
       objectReference: {fileID: 0}
@@ -7450,6 +7474,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 198957898989833772, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[1].inWeight
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 198957898989833772, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}
+      propertyPath: InitialModule.gravityModifier.maxCurve.m_Curve.Array.size
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 198957898989833772, guid: ecde77c4a1dc2204e8254e749fce636d, type: 3}

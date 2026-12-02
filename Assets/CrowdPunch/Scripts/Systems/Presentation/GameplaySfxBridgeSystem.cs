@@ -275,7 +275,8 @@ namespace CrowdPunch.Systems.Presentation
                 bool recovery = attack.Phase == BossHandPhase.Recovery;
                 bool active = attack.Phase == BossHandPhase.Active;
                 Observe(entity, GameplaySfxCue.GatekeeperSlam, attack.Attack == BossAttack.Slam
-                    && (recovery || active && position.y <= attack.Target.y + .5f) ? attack.AttackSequence : 0u, attack.Target);
+                    && (recovery || active && BossPlayerImpactSystem.SlamReachedGround(position.y, attack.Target.y))
+                    ? attack.AttackSequence : 0u, attack.Target);
                 Observe(entity, GameplaySfxCue.GatekeeperLunge, attack.Attack == BossAttack.Lunge
                     && (active || recovery) ? attack.AttackSequence : 0u, position);
                 Observe(entity, GameplaySfxCue.GatekeeperSweep, attack.Attack == BossAttack.Sweep

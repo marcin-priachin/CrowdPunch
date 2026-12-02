@@ -26,7 +26,7 @@ namespace CrowdPunch.Systems.Combat
                     float radius=part.ValueRO.Radius+player.Radius;
                     bool hit;
                     if(hand.ValueRO.Attack==BossAttack.Slam)
-                        hit=current.y<=t.HandHeight+.5f && math.distance(current.xz,player.Position.xz)<=t.Slam.Width+player.Radius;
+                        hit=SlamReachedGround(current.y, t.HandHeight) && math.distance(current.xz,player.Position.xz)<=t.Slam.Width+player.Radius;
                     else
                     {
                         if(hand.ValueRO.Attack==BossAttack.Lunge)
@@ -50,5 +50,7 @@ namespace CrowdPunch.Systems.Combat
                 hand.ValueRW.PreviousPosition=current;
             }
         }
+
+        internal static bool SlamReachedGround(float handHeight, float restingHeight) => handHeight <= restingHeight + .5f;
     }
 }

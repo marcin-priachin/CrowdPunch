@@ -1076,7 +1076,7 @@ See `Docs/Verification/ChapterFourObservatory.md` for evidence and acceptance li
 
 `BossAppearanceBuilder` applies appearance updates to the eight campaign boss introductions/rematches, four legacy boss SubScenes and the finale main scene. It replaces only model children and assigns dedicated atlas materials; encounter roots, collider geometry, settings, waves and progression remain authored. The normal boss recipes reproduce the same model treatment. Source FBXs and their importers remain unchanged.
 
-The Gatekeeper uses the supplied Polygonal Magma Orange prefab in campaign 10/50 and legacy
+The Gatekeeper uses the supplied Polygonal Magma Orange prefab in campaign 40/80 and legacy
 Gauntlet 11 (BOSS-002/008, VISION-006). `GatekeeperMagmaBuilder` preserves encounter settings,
 physics part identities and transforms, generates a default 4.4m head silhouette, and fits
 both rig fists to the existing 5.2m physical diameter. Owned materials use the supplied orange
@@ -1091,31 +1091,36 @@ with movement, transition and defeat driven by the original encounter state. It 
 model entity and animated hand bounds measured from the supplied mesh and skin samples.
 `GatekeeperArmAnimationSystem` runs after body sampling,
 selects each arm's authored attack/stagger/guard pose independently from its physical hand's
-phase clock, then overrides arm-root translation through the sampled skin matrices. Each hand's
+phase clock, then overrides arm-root translation through the sampled skin matrices. Attack
+poses ease into anticipation, accelerate through the strike and settle into recovery. The
+curve keeps the original poses at phase boundaries. Each hand's
 horizontal mesh bounds center follows its physical damage area. A fixed radius measured across
 the clips and the current model world scale determine its size from `BossPart.Radius`, so later
 model scaling does not enlarge the fists. Interpolated mesh bounds conservatively enclose the
 animated vertices; a presentation-only vertical lift keeps their bottom above the encounter
 `ArenaGroundPlane.SurfaceHeight` plus `GatekeeperRigAuthoring.groundClearance` (default 0.02m), including defeat. Finger
-articulation stays authored. Campaign 10/50 retain the user's model scale of 6. No MonoBehaviour queries entities, no runtime
-Animator is introduced, and presentation never writes physics transforms or attack clocks.
+articulation stays authored. Presentation reads the ECS hand positions and attack clocks to
+sample the existing skin data.
 The primitive hand renderers are removed; invisible ECS hand owners keep collisions and
-committed attacks. Whole-arena skin bounds cover their travel. `BossPresentationSystem`
-retains world telegraphs and combat feedback but no longer changes Gatekeeper material colors.
+committed attacks. Whole-arena skin bounds cover their travel. The Gatekeeper mesh stores
+each hand's skin island in spare texture coordinate components. `GatekeeperHandTintSystem`
+passes two independent stagger states to the cel shader on the baked render entities. The affected hand goes stone gray
+and its glow dims for the duration of the stagger (BOSS-002/008).
 
 `BossAttackTelegraphs` renders the Gatekeeper's committed slam, lunge and sweep footprints
 as filled amber/coral meshes with dark borders and cream direction cues (BOSS-002/008,
 VISION-006). Two reusable draw slots replace the thin line outlines. Ground height comes
 from `ArenaGroundPlane`; target positions, footprint dimensions and anticipation clocks
 remain ECS-owned. `BossPresentationSystem` copies hand phase, attack sequence and position
-to this presentation endpoint. `GatekeeperAttackParticles` uses six prewarmed instances of
+to this presentation endpoint. `GatekeeperAttackParticles` uses twelve prewarmed instances of
 `Resources/GatekeeperImpact.prefab`, reusing the installed Cartoon FX smoke atlas and combat
-stroke material, plus the existing comic impact mesh accents. Moving lunges/sweeps leave
-short dust puffs; Active-to-Recovery produces a landing accent once per hand attack.
-Accepted head/hand impacts use the same dedicated pool. There are no enemy queries in
-MonoBehaviours and no writes to physics, damage, attack timing or crowd ownership.
+stroke material, plus comic impact mesh accents. Slams release a fractured ground ring and
+outward dust at the landing height. Lunges and sweeps leave straight and curved wakes and
+accent their first contact or the end of the strike. Each hand attack sends one distance-scaled
+camera impulse through `CombatFeedback`. The hit mailbox distinguishes gold head damage,
+cyan hand stuns, and smaller blocked contacts. A finishing head burst can play over the clear.
 `GatekeeperEffectsBuilder` rebuilds the owned prefab without changing pack assets or
-shared ordinary-enemy effects. Bootstrap's existing endpoint serves campaign 10/50 and
+shared ordinary-enemy effects. Bootstrap's existing endpoint serves campaign 40/80 and
 legacy Gauntlet 11; pause, restart and encounter cancellation clear presentation state.
 
 Elastic uses stone recordings for the Gatekeeper's windup, slam landing, lunge, sweep,

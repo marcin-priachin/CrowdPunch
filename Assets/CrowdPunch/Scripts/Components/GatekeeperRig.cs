@@ -1,5 +1,6 @@
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Rendering;
 
 namespace CrowdPunch.Components
 {
@@ -37,5 +38,11 @@ namespace CrowdPunch.Components
     public struct GatekeeperHandFootprint : IComponentData
     {
         public float Radius;
+    }
+
+    [MaterialProperty("_GatekeeperHandStun")]
+    public struct GatekeeperHandStunTint : IComponentData
+    {
+        public float4 Value;
     }
 }

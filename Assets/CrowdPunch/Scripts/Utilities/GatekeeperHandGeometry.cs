@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using CrowdPunch.Components;
 using Unity.Collections;
 using Unity.Entities;
@@ -11,6 +12,29 @@ namespace CrowdPunch.Utilities
     // Measures the supplied skinned mesh in the same model space as the ECS animation samples.
     public static class GatekeeperHandGeometry
     {
+        internal static byte[] BoneSides(Transform[] bones)
+        {
+            var left = bones.First(b => b.name == "RigLArm1");
+            var right = bones.First(b => b.name == "RigRArm1");
+            return bones.Select(b => (byte)(b == left || b.IsChildOf(left) ? 1 : b == right || b.IsChildOf(right) ? 2 : 0)).ToArray();
+        }
+
+        internal static byte[] VertexSides(BoneWeight[] weights, byte[] boneSides)
+        {
+            var sides = new byte[weights.Length];
+            for (int i = 0; i < weights.Length; i++)
+            {
+                var weight = weights[i];
+                byte side = boneSides[weight.boneIndex0];
+                if (weight.weight1 > .00001f && boneSides[weight.boneIndex1] != side
+                    || weight.weight2 > .00001f && boneSides[weight.boneIndex2] != side
+                    || weight.weight3 > .00001f && boneSides[weight.boneIndex3] != side)
+                    throw new InvalidOperationException("Gatekeeper hands must be detached mesh islands with no weights shared with the head.");
+                sides[i] = side;
+            }
+            return sides;
+        }
+
         public static BlobAssetReference<GatekeeperHandBounds> CreateBounds(Mesh mesh, byte[] sides,
             int leftPalm, int rightPalm, TextAsset asset)
         {
@@ -24,17 +48,7 @@ namespace CrowdPunch.Utilities
             for (int i = 0; i < EnemyAnimationSamples.MotionCount; i++) reader.ReadSingle();
             var vertices = mesh.vertices;
             var weights = mesh.boneWeights;
-            var vertexSides = new byte[vertices.Length];
-            for (int i = 0; i < weights.Length; i++)
-            {
-                var w = weights[i];
-                byte side = sides[w.boneIndex0];
-                if (w.weight1 > .00001f && sides[w.boneIndex1] != side
-                    || w.weight2 > .00001f && sides[w.boneIndex2] != side
-                    || w.weight3 > .00001f && sides[w.boneIndex3] != side)
-                    throw new InvalidOperationException("Gatekeeper hands must be detached mesh islands with no weights shared with the head.");
-                vertexSides[i] = side;
-            }
+            var vertexSides = VertexSides(weights, sides);
             var bind = mesh.bindposes;
             float3 leftBind = bind[leftPalm].inverse.MultiplyPoint3x4(Vector3.zero);
             float3 rightBind = bind[rightPalm].inverse.MultiplyPoint3x4(Vector3.zero);

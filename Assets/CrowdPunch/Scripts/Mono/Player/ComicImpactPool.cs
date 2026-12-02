@@ -23,6 +23,9 @@ namespace CrowdPunch.Mono.Player
                 : Kind == CombatImpactKind.BossHit ? .44f
                 : Kind == CombatImpactKind.OrbReturnHit ? .42f
                 : IsOrbBlink ? .36f
+                : Kind == CombatImpactKind.GatekeeperSlam ? .52f
+                : Kind == CombatImpactKind.GatekeeperWake ? .19f
+                : Kind == CombatImpactKind.GatekeeperHandStun ? .43f
                 : Kind == CombatImpactKind.EnemyDefeat ? .37f
                 : Kind == CombatImpactKind.DefeatDust ? .25f
                 : Kind == CombatImpactKind.Obstacle ? .30f
@@ -103,7 +106,8 @@ namespace CrowdPunch.Mono.Player
                     or CombatImpactKind.PlayerDamage or CombatImpactKind.Environment or CombatImpactKind.Obstacle
                     or CombatImpactKind.EnemyDefeat or CombatImpactKind.Landing or CombatImpactKind.DashReady
                     or CombatImpactKind.BossHit or CombatImpactKind.PillarDust or CombatImpactKind.DefeatDust
-                    or CombatImpactKind.OrbBlinkDeparture or CombatImpactKind.OrbBlinkArrival or CombatImpactKind.OrbReturnHit)) return;
+                    or CombatImpactKind.OrbBlinkDeparture or CombatImpactKind.OrbBlinkArrival or CombatImpactKind.OrbReturnHit
+                    or CombatImpactKind.GatekeeperSlam or CombatImpactKind.GatekeeperWake or CombatImpactKind.GatekeeperHandStun)) return;
             if ((kind is CombatImpactKind.Environment or CombatImpactKind.Landing)
                 && PlayerPreferences.Enabled(PlayerPreference.ReducedEffects)) return;
             Queue(new Impact
@@ -142,7 +146,8 @@ namespace CrowdPunch.Mono.Player
 
         private static bool IsPriority(Impact impact) =>
             impact.IsBlast || impact.PreserveDuringClear || impact.IsOrbBlink
-            || impact.Kind is CombatImpactKind.Punch or CombatImpactKind.PlayerDamage or CombatImpactKind.BossHit;
+            || impact.Kind is CombatImpactKind.Punch or CombatImpactKind.PlayerDamage or CombatImpactKind.BossHit
+                or CombatImpactKind.GatekeeperSlam or CombatImpactKind.GatekeeperHandStun;
 
         public void Tick(float unscaledDeltaTime, UnityEngine.Camera camera)
         {
@@ -158,7 +163,8 @@ namespace CrowdPunch.Mono.Player
                 bool firstFrame = !impact.HasDrawn;
                 // Start important contact accents on a rendered frame, even after a hitch.
                 if (!firstFrame || !canDraw || (!IsDirectPunch(impact) && !impact.PreserveDuringClear
-                    && impact.Kind != CombatImpactKind.BossHit && !impact.IsOrbBlink))
+                    && impact.Kind is not (CombatImpactKind.BossHit or CombatImpactKind.GatekeeperSlam
+                        or CombatImpactKind.GatekeeperHandStun) && !impact.IsOrbBlink))
                     impact.Age += delta;
                 if (impact.Age >= impact.Lifetime) { impact.Active = false; continue; }
                 ActiveCount++;
@@ -179,6 +185,12 @@ namespace CrowdPunch.Mono.Player
                     DrawOrbReturnHit(impact, camera, reducedEffects);
                 else if (impact.IsOrbBlink)
                     DrawOrbBlink(impact, camera, reducedEffects);
+                else if (impact.Kind == CombatImpactKind.GatekeeperSlam)
+                    DrawGatekeeperSlam(impact, reducedEffects);
+                else if (impact.Kind == CombatImpactKind.GatekeeperWake)
+                    DrawGatekeeperWake(impact, camera, reducedEffects);
+                else if (impact.Kind == CombatImpactKind.GatekeeperHandStun)
+                    DrawGatekeeperHandStun(impact, camera, reducedEffects);
                 else if (impact.Kind == CombatImpactKind.PillarDust)
                     DrawPillarDust(impact, camera);
                 else if (impact.Kind == CombatImpactKind.DashReady)
@@ -424,6 +436,86 @@ namespace CrowdPunch.Mono.Player
                 float spark = size * (i % 2 == 0 ? .25f : .15f) * fade;
                 Burst(point, spark, WithAlpha(Ink, fade), StarOutline, angle);
                 Burst(point, spark * .72f, WithAlpha(i % 2 == 0 ? ObstacleGold : ArcaneLight, fade), StarOutline, angle);
+            }
+        }
+
+        private void DrawGatekeeperSlam(Impact impact, bool reducedEffects)
+        {
+            float t = impact.Age / impact.Lifetime;
+            float spread = MMTween.EaseOutCubic(t);
+            float fade = 1f - Smooth(Mathf.InverseLerp(.16f, 1f, t));
+            float size = settings.ComicImpactScale * impact.SizeMultiplier;
+            float radius = size * Mathf.Lerp(.25f, 1.08f, spread);
+            float width = size * Mathf.Lerp(.11f, .035f, t);
+            centre = root.InverseTransformPoint(impact.Position);
+            right = root.InverseTransformVector(Vector3.right);
+            up = root.InverseTransformVector(Vector3.forward);
+
+            Ring(radius, width, WithAlpha(Ink, fade * .88f), broken: true);
+            Ring(radius - width * .15f, width * .58f, WithAlpha(ObstacleGold, fade), broken: true);
+            if (reducedEffects) return;
+            Ring(radius * .77f, width * .38f, WithAlpha(ObstacleAmber, fade * .54f), broken: true);
+            for (int i = 0; i < 8; i++)
+            {
+                float angle = (i + .4f) * Mathf.PI * .25f;
+                Vector2 outward = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle));
+                Vector2 start = outward * radius * (i % 2 == 0 ? .94f : .82f);
+                Vector2 end = outward * (radius + width * (i % 2 == 0 ? 2f : 1f));
+                Triangle(start + Vector2.Perpendicular(outward) * width * .35f,
+                    start - Vector2.Perpendicular(outward) * width * .35f, end,
+                    WithAlpha(ObstacleGold, fade * .82f));
+            }
+        }
+
+        private void DrawGatekeeperWake(Impact impact, UnityEngine.Camera camera, bool reducedEffects)
+        {
+            float t = impact.Age / impact.Lifetime;
+            float fade = 1f - Smooth(t);
+            float size = settings.ComicImpactScale * impact.SizeMultiplier;
+            float bow = Mathf.Lerp(.55f, 0f, impact.Intensity) * size;
+            SetBillboard(impact.Position, impact.Direction, camera.transform, .18f);
+            int sides = reducedEffects ? 0 : 1;
+            for (int side = -sides; side <= sides; side++)
+            {
+                float y = side * size * .29f;
+                float length = size * (side == 0 ? 1.98f : 1.46f) * Mathf.Lerp(.70f, 1f, t);
+                var leading = new Vector2(length * .39f, y);
+                var elbow = new Vector2(-length * .24f, y + bow * .29f);
+                var trailing = new Vector2(-length, y + bow);
+                Vector2 half = Vector2.up * size * (side == 0 ? .088f : .052f) * fade;
+                Color ink = WithAlpha(Ink, fade * .72f);
+                Triangle(leading, elbow + half, elbow - half, ink);
+                Triangle(elbow + half, trailing, elbow - half, ink);
+                Color streak = WithAlpha(side == 0 ? new Color(1f, .95f, .72f) : ObstacleGold, fade * .93f);
+                half *= .58f;
+                Triangle(leading, elbow + half, elbow - half, streak);
+                Triangle(elbow + half, trailing, elbow - half, streak);
+            }
+        }
+
+        private void DrawGatekeeperHandStun(Impact impact, UnityEngine.Camera camera, bool reducedEffects)
+        {
+            float t = impact.Age / impact.Lifetime;
+            float spread = MMTween.EaseOutCubic(t);
+            float fade = 1f - Smooth(Mathf.InverseLerp(.25f, 1f, t));
+            float size = settings.ComicImpactScale * impact.SizeMultiplier;
+            Vector3 surface = InFrontOfModel(camera, impact.Position, 3.8f);
+            SetBillboard(surface, impact.Direction, camera.transform, .04f, .22f);
+            float snap = size * Mathf.Lerp(.82f, 1.17f, spread) * (1f - Smooth(Mathf.InverseLerp(.18f, .74f, t)));
+            Burst(Vector2.zero, snap, WithAlpha(Ink, fade), PunchFlashOutline, 0f);
+            Burst(Vector2.zero, snap * .84f, WithAlpha(CollisionAccent, fade), PunchFlashOutline, 0f);
+            Burst(Vector2.zero, snap * .48f, WithAlpha(settings.UseReducedFlashes ? CollisionAccent : CollisionCore, fade), StarOutline, 0f);
+            Ring(size * Mathf.Lerp(.53f, 1.46f, spread), size * .075f * fade,
+                WithAlpha(CollisionAccent, fade * .82f), broken: true);
+            if (reducedEffects) return;
+            for (int i = 0; i < 5; i++)
+            {
+                float angle = (i + .3f) * Mathf.PI * .4f;
+                Vector2 ray = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                Vector2 point = ray * (size * Mathf.Lerp(.68f, 1.65f, spread));
+                float spark = size * (i % 2 == 0 ? .24f : .14f) * fade;
+                Burst(point, spark, WithAlpha(Ink, fade), StarOutline, angle - t);
+                Burst(point, spark * .72f, WithAlpha(CollisionCore, fade), StarOutline, angle - t);
             }
         }
 

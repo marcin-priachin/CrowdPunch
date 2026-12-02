@@ -23,6 +23,25 @@ namespace CrowdPunch.Systems.Presentation
             }.ScheduleParallel(state.Dependency);
         }
 
+        internal static float AttackPosePhase(BossAttack attack, BossHandPhase phase, float progress)
+        {
+            float t = math.saturate(progress);
+            if (phase == BossHandPhase.Anticipation)
+                return .45f * math.smoothstep(0f, .86f, t);
+            if (phase == BossHandPhase.Recovery)
+            {
+                float remaining = 1f - t;
+                return .75f + .25f * (1f - remaining * remaining * remaining);
+            }
+
+            // The authored striking segment has the same start/end poses in every attack.
+            // Shift the articulation inside that segment while the physical hand follows its own clock.
+            float strike = attack == BossAttack.Slam ? t * t * t
+                : attack == BossAttack.Lunge ? math.smoothstep(0f, .84f, t)
+                : math.smoothstep(0f, 1f, t);
+            return .45f + .30f * strike;
+        }
+
         [BurstCompile] private partial struct Animate : IJobEntity
         {
             [ReadOnly] public ComponentLookup<BossEncounter> Bosses;
@@ -58,8 +77,7 @@ namespace CrowdPunch.Systems.Presentation
                 else if (hand.Phase == BossHandPhase.Anticipation || hand.Phase == BossHandPhase.Active || hand.Phase == BossHandPhase.Recovery)
                 {
                     motion = 5 + (int)hand.Attack;
-                    phase = hand.Phase == BossHandPhase.Anticipation ? progress * .45f
-                        : hand.Phase == BossHandPhase.Active ? .45f + progress * .3f : .75f + progress * .25f;
+                    phase = AttackPosePhase(hand.Attack, hand.Phase, progress);
                 }
                 if (cycle == BossCycle.Relocating && motion == 0) motion = 1;
                 if (cycle == BossCycle.Transition) { motion = 2; phase = bodyPhase; }

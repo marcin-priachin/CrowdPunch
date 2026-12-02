@@ -27,27 +27,47 @@ namespace CrowdPunch.Systems.Combat
                 if(history[i].Source==source && history[i].SourceLaunchSequence==launch.LaunchSequence) return false;
             // Consume even protected contacts: resting against a collider cannot become a delayed hit.
             history.Add(new CollisionDamageHistory { Source=source, SourceLaunchSequence=launch.LaunchSequence });
-            em.SetComponentData(part,new BossImpactFeedback { FlashRemaining=.22f, Pending=1, Position=point, Direction=direction });
             if(p.Kind!=BossPartKind.Head)
             {
                 var hand=em.GetComponentData<BossHand>(part);
-                if(boss.Cycle==BossCycle.Transition || now<hand.StaggerProtectedUntil || impulse<tuning.StaggerMinimumImpulse) return false;
-                hand.Phase=BossHandPhase.Staggered; hand.Remaining=tuning.StaggerDuration;
+                if (boss.Cycle==BossCycle.Transition || now<hand.StaggerProtectedUntil || impulse<tuning.StaggerMinimumImpulse)
+                {
+                    RecordImpact(em, part, BossHitCue.Blocked, point, direction);
+                    return false;
+                }
+                hand.Phase=BossHandPhase.Staggered; hand.Duration=hand.Remaining=tuning.StaggerDuration;
                 hand.StaggerProtectedUntil=now+tuning.StaggerDuration+tuning.StaggerProtection;
                 hand.PlayerHit=1;
                 em.SetComponentData(part,hand);
+                RecordImpact(em, part, BossHitCue.HandStun, point, direction);
                 return true;
             }
-            if(boss.Cycle==BossCycle.Transition || now<boss.InvulnerableUntil) return false;
+            if (boss.Cycle==BossCycle.Transition || now<boss.InvulnerableUntil)
+            {
+                RecordImpact(em, part, BossHitCue.Blocked, point, direction);
+                return false;
+            }
             var health=em.GetComponentData<Health>(part);
             ApplyHeadDamage(ref boss,ref health,tuning,damage,now);
             em.SetComponentData(part,health); em.SetComponentData(part,boss);
+            RecordImpact(em, part, BossHitCue.HeadDamage, point, direction);
             // Cancel both hitboxes in this same physics step, before player-hit interpretation.
             if(boss.Cycle==BossCycle.Transition || boss.Cycle==BossCycle.Defeated)
             {
                 CancelHand(em,boss.LeftHand); CancelHand(em,boss.RightHand);
             }
             return true;
+        }
+
+        private static void RecordImpact(EntityManager em, Entity part, BossHitCue cue, float3 point, float3 direction)
+        {
+            var feedback = em.GetComponentData<BossImpactFeedback>(part);
+            // A second body can glance off the same part in the frame it was hurt or stunned.
+            if ((byte)cue < (byte)feedback.Hit) return;
+            feedback.Hit = cue;
+            feedback.Position = point;
+            feedback.Direction = direction;
+            em.SetComponentData(part, feedback);
         }
 
         internal static void ApplyHeadDamage(ref BossEncounter boss, ref Health health, in BossTuning t, float damage, double now)

@@ -94,6 +94,9 @@ namespace CrowdPunch.Mono.Player
         public event Action<Vector3, Vector3, float, float, bool> PillarImpactReceived;
         public void ReceivePillarImpact(Vector3 position, Vector3 direction, float width, float length, bool bossHit)
             => PillarImpactReceived?.Invoke(position, direction, width, length, bossHit);
+        internal event Action<BossAttack, Vector3, Vector3, bool> GatekeeperStrikeReceived;
+        internal void ReceiveGatekeeperStrike(BossAttack attack, Vector3 position, Vector3 direction, bool contact)
+            => GatekeeperStrikeReceived?.Invoke(attack, position, direction, contact);
         public event Action TrailsBegan, TrailsEnded;
         public event Action<ulong, uint, Vector3, float, int, Vector3, float, EnemyLaunchOwner> TrailReceived;
         public event Action<Vector3, Vector3, Vector3> LaunchReceived;

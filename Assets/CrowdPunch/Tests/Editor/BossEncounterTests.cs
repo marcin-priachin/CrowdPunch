@@ -1,6 +1,7 @@
 using CrowdPunch.Components;
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Levels;
+using CrowdPunch.Mono.Player;
 using CrowdPunch.Mono.UI;
 using CrowdPunch.Systems.AI;
 using CrowdPunch.Systems.Combat;
@@ -68,6 +69,10 @@ namespace CrowdPunch.Tests
         {
             var l=default(EnemyLaunchState); EnemyLaunchTransition.Begin(ref l,EnemyLaunchCause.EnemyCollision,10,EnemyLaunchOwner.Player);
             em.SetComponentData(source,l); Assert.IsTrue(Hit(head));
+            Assert.That(em.GetComponentData<BossImpactFeedback>(head).Hit, Is.EqualTo(BossHitCue.HeadDamage));
+            Launch(EnemyLaunchCause.PlayerPunch);
+            Assert.IsFalse(Hit(head, 10.1));
+            Assert.That(em.GetComponentData<BossImpactFeedback>(head).Hit, Is.EqualTo(BossHitCue.HeadDamage));
         }
         [Test] public void Boss001_ExplosiveBodyContactRequestsOrdinaryDetonationOnlyWhileLaunched()
         {
@@ -121,9 +126,76 @@ namespace CrowdPunch.Tests
         [Test] public void Boss002_StaggerInterruptsActiveStrikeAndHasRepeatProtection()
         {
             Assert.IsTrue(Hit(left)); Assert.AreEqual(BossHandPhase.Staggered,em.GetComponentData<BossHand>(left).Phase);
+            Assert.That(em.GetComponentData<BossImpactFeedback>(left).Hit, Is.EqualTo(BossHitCue.HandStun));
+            Assert.That(em.GetComponentData<BossHand>(left).Duration, Is.EqualTo(tuning.StaggerDuration));
             Assert.IsFalse(em.HasComponent<Health>(left)); Assert.IsFalse(em.HasComponent<DeathRequest>(left));
             Launch(EnemyLaunchCause.PlayerPunch); Assert.IsFalse(Hit(left,10.2));
             Launch(EnemyLaunchCause.PlayerPunch); Assert.IsTrue(Hit(left,20));
+        }
+
+        [TestCase(BossAttack.Slam)]
+        [TestCase(BossAttack.Lunge)]
+        [TestCase(BossAttack.Sweep)]
+        public void Boss002_HeavyStrikePlaysOnceAtLandingContactOrRecovery(BossAttack attack)
+        {
+            var root = new GameObject("Gatekeeper feedback test player");
+            var bridge = root.AddComponent<PlayerEcsBridge>();
+            PlayerBridgeRegistry.TryGetBridge(out var previous);
+            PlayerBridgeRegistry.Register(bridge);
+            try
+            {
+                int strikes = 0;
+                var position = new float3(2f, tuning.HandHeight + 5f, 4f);
+                var contactPosition = new float3(1f, 1f, 5f);
+                var hand = new BossHand { Attack = attack, AttackSequence = 1, Phase = BossHandPhase.Active,
+                    Direction = math.forward() };
+                em.SetComponentData(left, hand);
+                em.SetComponentData(left, LocalTransform.FromPosition(position));
+                bridge.GatekeeperStrikeReceived += (kind, point, direction, contact) =>
+                {
+                    strikes++;
+                    Assert.That(kind, Is.EqualTo(attack));
+                    Assert.That(point.y, Is.EqualTo(-.88f).Within(.0001f));
+                    Assert.That(point.x, Is.EqualTo(attack == BossAttack.Lunge ? contactPosition.x : position.x));
+                    Assert.That(contact, Is.EqualTo(attack != BossAttack.Sweep));
+                };
+                var feedback = world.GetOrCreateSystem<BossPresentationSystem>();
+                feedback.Update(world.Unmanaged);
+                Assert.That(strikes, Is.Zero);
+                if (attack == BossAttack.Slam)
+                    em.SetComponentData(left, LocalTransform.FromPosition(new float3(position.x, tuning.HandHeight, position.z)));
+                else if (attack == BossAttack.Lunge)
+                {
+                    hand.StrikeContactPosition = contactPosition;
+                    hand.StrikeContactSequence = hand.AttackSequence;
+                }
+                else hand.Phase = BossHandPhase.Recovery;
+                em.SetComponentData(left, hand);
+                feedback.Update(world.Unmanaged);
+                hand.Phase = BossHandPhase.Recovery;
+                em.SetComponentData(left, hand);
+                feedback.Update(world.Unmanaged);
+                Assert.That(strikes, Is.EqualTo(1));
+            }
+            finally
+            {
+                PlayerBridgeRegistry.Unregister(bridge);
+                if (previous != null) PlayerBridgeRegistry.Register(previous);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [TestCase(BossAttack.Slam)]
+        [TestCase(BossAttack.Lunge)]
+        [TestCase(BossAttack.Sweep)]
+        public void Boss008_AttackCurveKeepsTheAuthoredPhaseBoundaries(BossAttack attack)
+        {
+            float Pose(BossHandPhase phase, float t) => GatekeeperArmAnimationSystem.AttackPosePhase(attack, phase, t);
+            Assert.That(Pose(BossHandPhase.Anticipation, 1f), Is.EqualTo(Pose(BossHandPhase.Active, 0f)).Within(.0001f));
+            Assert.That(Pose(BossHandPhase.Active, 1f), Is.EqualTo(Pose(BossHandPhase.Recovery, 0f)).Within(.0001f));
+            Assert.That(Pose(BossHandPhase.Anticipation, .30f), Is.LessThan(.45f * .30f));
+            Assert.That(Pose(BossHandPhase.Recovery, .5f), Is.GreaterThan(.875f));
+            if (attack == BossAttack.Slam) Assert.That(Pose(BossHandPhase.Active, .5f), Is.LessThan(.6f));
         }
         [Test] public void Boss004_BurstStopsAtEachThresholdAndCancelsBothHitboxes()
         {
@@ -275,8 +347,10 @@ namespace CrowdPunch.Tests
         {
             em.CreateEntity(typeof(PlayerSnapshot));
             var explosive=em.CreateEntity(typeof(Enemy),typeof(LocalTransform),typeof(ExplosiveEnemySettings),typeof(ExplosiveEnemyState),
-                typeof(ExplosiveDetonationRequest),typeof(EnemyLaunchState),typeof(DeathRequest),typeof(DamageRequest),typeof(ExternalImpulse));
+                typeof(ExplosiveDetonationRequest),typeof(EnemyLaunchState),typeof(DeathRequest),typeof(DamageRequest),typeof(ExternalImpulse),
+                typeof(Health),typeof(EnemyDamageState));
             em.SetComponentData(explosive,LocalTransform.Identity);
+            em.SetComponentData(explosive,new Health { Current=20,Max=20 });
             em.SetComponentData(explosive,new ExplosiveEnemySettings { Radius=5,Damage=9999,NormalEnemyKnockbackForce=20 });
             world.GetOrCreateSystemManaged<ExplosionResolutionSystem>().Update();
             Assert.AreEqual(240,em.GetComponentData<Health>(head).Current);
