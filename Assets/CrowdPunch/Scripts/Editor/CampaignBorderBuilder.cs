@@ -46,7 +46,7 @@ namespace CrowdPunch.Editor
             }
         }
 
-        public static string ApplyLevel(int level)
+        public static string ApplyLevel(int level, bool forcePerimeterFit = false)
         {
             CheckReady();
             if (level < 1 || level > 81) throw new ArgumentOutOfRangeException(nameof(level));
@@ -65,7 +65,7 @@ namespace CrowdPunch.Editor
                 var navigation = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<NavigationArenaAuthoring>(true)).Single();
                 var registered = new HashSet<MeshCollider>(navigation.perimeterColliders ?? Array.Empty<MeshCollider>());
                 bool fitWideOpening = level == 4 || level == 6;
-                bool updatePerimeter = registered.Count > 0 || rim.Any(t => AssetDatabase.GetAssetPath(t.GetComponent<MeshFilter>().sharedMesh) != meshPath);
+                bool updatePerimeter = forcePerimeterFit || registered.Count > 0 || rim.Any(t => AssetDatabase.GetAssetPath(t.GetComponent<MeshFilter>().sharedMesh) != meshPath);
                 if (!updatePerimeter && !fitWideOpening)
                     return $"Level {level:00} already has {rim.Length} straight wall sections.";
 

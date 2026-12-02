@@ -18,8 +18,7 @@ Material:
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap:
-    CrowdPunchSourceMaterial: Assets/CrowdPunch/Data/ChapterFiveNecropolis/TrackCargo/Materials/Rail
-      sleepers.mat
+    CrowdPunchSourceMaterial: Assets/CrowdPunch/Data/ChapterFiveNecropolis/TrackCargo/Materials/Rail sleepers.mat
   disabledShaderPasses: []
   m_LockedProperties: 
   m_SavedProperties:
@@ -67,7 +66,7 @@ Material:
     - _WashStrength: 0.1
     - _Window: 0
     m_Colors:
-    - _BakedShadowST: {r: 0.0049823998, g: 0.0054806327, b: 0.24143562, a: 0.24631648}
+    - _BakedShadowST: {r: 0.0049823998, g: 0.0054806327, b: 0.15305671, a: 0.22971492}
     - _BaseColor: {r: 0.47, g: 0.38, b: 0.27, a: 1}
     - _Bounds: {r: 0, g: 0, b: 20, a: 20}
     - _CourtPaintBounds: {r: 0, g: 0, b: 0, a: 0}

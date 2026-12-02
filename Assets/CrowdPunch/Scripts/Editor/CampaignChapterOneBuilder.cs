@@ -32,15 +32,19 @@ namespace CrowdPunch.Editor
                 W("Gate Ammunition",8,new[]{Range(-5,-2,4,16),Range(5,-2,4,16)}) } },
             new Level { Name="Crossfire", Outline=Clipped(34,32,7), Spacing=new Vector2(24,22), Entry=new Vector2(0,-9), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("West Fire",6,new[]{Range(-8,3,5,12)},mushroom:1), W("East Fire",6,new[]{Range(8,3,5,12)},r:2,mushroom:1) } },
-            new Level { Name="Open the Lane", Outline=new[]{new Vector2(-14,-20),new Vector2(10,-20),new Vector2(14,0),new Vector2(12,20),new Vector2(-12,20),new Vector2(-14,0)}, Spacing=new Vector2(18,32), Entry=new Vector2(0,-13), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                W("Lane Ammunition",10,new[]{Range(-6,-1,4,20),Range(6,-1,4,20)}) } },
+            new Level { Name="Push the Block", Outline=Clipped(32,38,3), Spacing=new Vector2(26,32), Entry=new Vector2(0,-13), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                W("Lane Ammunition",8,new[]{Range(-9,0,5,24),Range(9,0,5,24)}) } },
             new Level { Name="Through the Opening", Outline=Clipped(34,34,5), Spacing=new Vector2(28,28), Entry=new Vector2(0,-11), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Opening Ammunition",8,new[]{Range(-10,0,4,18),Range(0,-10,16,4)}) } },
-            new Level { Name="Changing Sides", Outline=Rectangle(100,100), Spacing=new Vector2(96,96), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                W("North Crowd",28,new[]{Range(0,18,34,16)},r:8,mushroom:4), W("West Crowd",42,new[]{Range(-25,0,16,36)},r:12,mushroom:6),
-                W("East Crowd",52,new[]{Range(25,0,16,36)},r:16,mushroom:8), W("Last Crowd",64,new[]{Range(22,24,28,24)},r:20,mushroom:10) } },
-            new Level { Name="One Good Shot", Outline=new[]{new Vector2(-9,-15),new Vector2(9,-15),new Vector2(15,8),new Vector2(10,15),new Vector2(-10,15),new Vector2(-15,8)}, Spacing=new Vector2(18,24), Entry=new Vector2(0,-10), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                W("Clear Line",6,new[]{Range(-5,5,5,10),Range(5,5,5,10)},r:2), W("Distant Threat",6,new[]{Range(0,6,14,8)},r:2,mushroom:1) } }
+            new Level { Name="Changing Sides", Outline=Rectangle(88,88), Spacing=new Vector2(84,84), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                W("North Crowd",22,new[]{Range(0,15.84f,56.32f,21.12f)},r:7,mushroom:3),
+                W("West Crowd",34,new[]{Range(-22,0,21.12f,56.32f)},r:9,mushroom:5),
+                W("East Crowd",44,new[]{Range(22,0,21.12f,56.32f)},r:13,mushroom:7),
+                W("Last Crowd",50,new[]{Range(13.42f,21.12f,56.32f,21.12f)},r:15,mushroom:7) } },
+            new Level { Name="One Good Shot", Outline=new[]{new Vector2(-15,-25),new Vector2(15,-25),new Vector2(25,40f/3),new Vector2(50f/3,25),new Vector2(-50f/3,25),new Vector2(-25,40f/3)}, Spacing=new Vector2(38,44), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                W("Clear Line",16,new[]{Range(-9,6,8,12),Range(9,6,8,12)},r:6),
+                W("Distant Threat",17,new[]{Range(11,12,14,12)},r:5,mushroom:4),
+                W("Crossing Crowd",21,new[]{Range(-12,-11,7,10),Range(-13,13,9,12)},r:7,mushroom:4) } }
             };
             // LOOP-011: introductions retain a clear checkpoint; practice uses a
             // finite timed schedule and a final cumulative survivor clear.
@@ -49,11 +53,22 @@ namespace CrowdPunch.Editor
                 {
                     var wave = levels[i].Waves[w];
                     wave.Batch = i == 7 ? 8 : 4;
-                    wave.Interval = 6;
+                    wave.Interval = i == 5 ? 5 : 6;
                     if (i != 1 && i != 7 && i != 8) continue;
                     wave.Delay = w == 0 ? 3 : 0;
                     wave.NextAfter = w < levels[i].Waves.Length - 1 ? 6 : -1;
                 }
+
+            var bankWaves = levels[1].Waves;
+            bankWaves[0].Interval = bankWaves[1].Interval = 4.5f;
+            bankWaves[0].NextAfter = 0;
+
+            var crossingWaves = levels[8].Waves;
+            crossingWaves[0].Batch = 6;
+            crossingWaves[0].NextAfter = 3;
+            crossingWaves[1].Batch = crossingWaves[2].Batch = 8;
+            crossingWaves[1].NextAfter = 0;
+            foreach (var wave in crossingWaves) wave.Interval = 4.5f;
             return levels;
         }
 
@@ -104,7 +119,7 @@ namespace CrowdPunch.Editor
                 CampaignBuildRegistration.Apply();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("Campaign Chapter One authored: ten encounters, campaign-owned tuning, 270-enemy large arena, preserved legacy content.");
+            Debug.Log("Campaign Chapter One authored: ten encounters, campaign-owned tuning, 216-enemy large arena, preserved legacy content.");
         }
 
         private static void AuthorCampaignInterior(int number, Level design)
@@ -122,11 +137,16 @@ namespace CrowdPunch.Editor
                 case 2: CampaignRock(arena,new Vector2(-2,1),new Vector2Int(4,5)); break;
                 case 3: CampaignRock(arena,new Vector2(-10,-2),new Vector2Int(3,4)); CampaignRock(arena,new Vector2(10,-4),new Vector2Int(3,4)); break;
                 case 5: CampaignRock(arena,new Vector2(-4,2),new Vector2Int(3,4)); CampaignRock(arena,new Vector2(4,-3),new Vector2Int(3,4)); break;
-                case 6: CampaignRock(arena,new Vector2(0,0),new Vector2Int(3,9)); break;
-                case 8: CampaignRock(arena,new Vector2(-12,6),new Vector2Int(8,12)); CampaignRock(arena,new Vector2(12,-8),new Vector2Int(8,12)); break;
-                case 9: CampaignRock(arena,new Vector2(-8,-2),new Vector2Int(3,5)); break;
+                case 6:
+                    // A moving cart must not inherit the village arena's static baking flags.
+                    GameObjectUtility.SetStaticEditorFlags(arena.gameObject, 0);
+                    CopyCampaignObjective(sub,arena,encounter,number,true,Vector3.zero);
+                    break;
+                case 8: CampaignRock(arena,new Vector2(-10.56f,5.28f),new Vector2Int(8,12)); CampaignRock(arena,new Vector2(10.56f,-7.04f),new Vector2Int(8,12)); break;
+                case 9: CampaignRock(arena,new Vector2(-11,-2),new Vector2Int(3,5)); break;
             }
-            if(number==4 || number==6) CampaignBarricade(number,encounter);
+            if(number==4) CampaignBarricade(number,encounter);
+            if(number==6) navigation.participationAnchor=new Vector2(0,-10);
             if(number==7) CampaignCover(arena,encounter);
             EditorSceneManager.MarkSceneDirty(sub); EditorSceneManager.SaveScene(sub);
         }

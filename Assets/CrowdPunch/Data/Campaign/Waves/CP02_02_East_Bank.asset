@@ -31,7 +31,7 @@ MonoBehaviour:
   duration: 0
   spawnMode: 1
   batchSize: 4
-  batchInterval: 6
+  batchInterval: 4.5
   armoredAmmunitionProfile: {fileID: 0}
   wizardAmmunitionProfile: {fileID: 0}
   wizardAmmunitionDelay: 2

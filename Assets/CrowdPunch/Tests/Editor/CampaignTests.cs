@@ -224,7 +224,7 @@ namespace CrowdPunch.Tests
             Assert.That(catalog.levels.Count(l=>l.Available),Is.EqualTo(81));
             var waves=AssetDatabase.FindAssets("t:EnemyWaveSettings",new[]{"Assets/CrowdPunch/Data/Campaign/Waves"})
                 .Select(g=>AssetDatabase.LoadAssetAtPath<EnemyWaveSettings>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
-            Assert.That(waves.Length,Is.EqualTo(176));
+            Assert.That(waves.Length,Is.EqualTo(188));
             foreach(var wave in waves)
             {
                 Assert.That(wave.Enemies.All(e=>e.Settings!=null && e.Settings.EnemyPrefab!=null),Is.True,wave.name);
@@ -232,10 +232,10 @@ namespace CrowdPunch.Tests
                 Assert.That(wave.Enemies.All(e=>AssetDatabase.GetAssetPath(e.Settings).StartsWith("Assets/CrowdPunch/Data/Settings/Enemies/")),Is.True);
             }
             var large=waves.Where(w=>w.name.StartsWith("CP08_")).OrderBy(w=>w.name).ToArray();
-            Assert.That(large.Select(w=>w.TotalEnemyCount),Is.EqualTo(new[]{40,60,76,94}));
-            Assert.That(large.Sum(w=>w.TotalEnemyCount),Is.EqualTo(270));
+            Assert.That(large.Select(w=>w.TotalEnemyCount),Is.EqualTo(new[]{32,48,64,72}));
+            Assert.That(large.Sum(w=>w.TotalEnemyCount),Is.EqualTo(216));
             var floor=AssetDatabase.LoadAssetAtPath<Mesh>("Assets/CrowdPunch/Data/Campaign/Layouts/Campaign_08_Floor.asset");
-            Assert.That(floor.bounds.size.x,Is.EqualTo(100)); Assert.That(floor.bounds.size.z,Is.EqualTo(100));
+            Assert.That(floor.bounds.size.x,Is.EqualTo(88)); Assert.That(floor.bounds.size.z,Is.EqualTo(88));
         }
         [Test] public void Loop006_ChapterOneSceneReferencesRemainValid()
         {
@@ -256,11 +256,28 @@ namespace CrowdPunch.Tests
                     Assert.That(crowd.Waves.All(w=>w!=null),Is.True);
                     Assert.That(crowd.Waves.All(w=>AssetDatabase.GetAssetPath(w).StartsWith("Assets/CrowdPunch/Data/Campaign/")),Is.True);
                     var wall=UnityEngine.Object.FindFirstObjectByType<BarricadeAuthoring>();
-                    if(i==3 || i==5 || i==6)
+                    if(i==3 || i==6)
                     {
                         Assert.That(wall.settings.requiredHits,Is.EqualTo(3));
                         Assert.That(crowd.barricade,Is.EqualTo(wall));
                         if(i!=6) Assert.That(wall.exit.position.z,Is.GreaterThan(wall.transform.position.z));
+                    }
+                    if (i == 5)
+                    {
+                        var track = crowd.barricade.GetComponent<TrackObjectAuthoring>();
+                        CampaignTrackRouteTests.AssertProgressiveTrack(track, 6);
+                        Assert.That(crowd.Waves.Single().TotalEnemyCount, Is.EqualTo(8));
+                    }
+                    if (i == 8)
+                    {
+                        Assert.That(crowd.Waves.Select(w => w.TotalEnemyCount), Is.EqualTo(new[] { 22, 26, 32 }));
+                        Assert.That(crowd.Waves.Select(w => w.BatchSize), Is.EqualTo(new[] { 6, 8, 8 }));
+                        var floor = UnityEngine.Object.FindObjectsByType<MeshCollider>(FindObjectsSortMode.None)
+                            .Single(c => c.name == "Continuous Convex Floor");
+                        Assert.That(floor.bounds.size.x, Is.EqualTo(50).Within(.001f));
+                        Assert.That(floor.bounds.size.z, Is.EqualTo(50).Within(.001f));
+                        Assert.That(floor.GetComponent<MeshFilter>().sharedMesh.subMeshCount,
+                            Is.EqualTo(floor.GetComponent<MeshRenderer>().sharedMaterials.Length));
                     }
                 }
             }

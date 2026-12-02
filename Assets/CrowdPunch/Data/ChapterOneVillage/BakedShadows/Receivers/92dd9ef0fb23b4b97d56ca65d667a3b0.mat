@@ -18,8 +18,8 @@ Material:
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap:
-    CrowdPunchPaintedVillageSource: Assets/CrowdPunch/Data/ChapterOneVillage/BakedShadows/Receivers/92dd9ef0fb23b4b97d56ca65d667a3b0.mat
-    CrowdPunchSourceMaterial: Assets/CrowdPunch/Data/ChapterOneVillage/PaintedLook/Materials/e3c1e6ec41420fa4db380ee87bb10ed4_Solid.mat
+    CrowdPunchPaintedVillageSource: Assets/CrowdPunch/Data/ChapterOneVillage/Materials/Warm courtyard paving.mat
+    CrowdPunchSourceMaterial: Assets/CrowdPunch/Data/ChapterOneVillage/PaintedLook/Materials/ed790f6f8ba92e34db6f5d3644861dec_Solid.mat
   disabledShaderPasses: []
   m_LockedProperties: 
   m_SavedProperties:
@@ -67,10 +67,10 @@ Material:
     - _WashStrength: 0.12
     - _Window: 0
     m_Colors:
-    - _BakedShadowST: {r: 0.20006168, g: 0.19952798, b: -0.0005373503, a: -0.00053526554}
+    - _BakedShadowST: {r: 0.17641838, g: 0.17684019, b: -0.00044499367, a: -0.00044664135}
     - _BaseColor: {r: 0.6, g: 0.54999995, b: 0.39999998, a: 1}
     - _Bounds: {r: 0, g: 0, b: 20, a: 20}
-    - _CourtPaintBounds: {r: 0, g: 0, b: 14, a: 20}
+    - _CourtPaintBounds: {r: 0, g: 0, b: 16, a: 19}
     - _LightColor: {r: 1, g: 0.96, b: 0.83, a: 1}
     - _MarbleVeinColor: {r: 0.45, g: 0.53, b: 0.62, a: 1}
     - _PathColor: {r: 0.56, g: 0.42999992, b: 0.24999994, a: 1}

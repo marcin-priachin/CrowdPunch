@@ -80,11 +80,16 @@ namespace CrowdPunch.Tests
 
         [Test] public void Cover005_DestructionCompletesImmediatelyWithoutExitOrCleanup()
         {
+            var defeatingEnemy = em.CreateEntity(typeof(Enemy), typeof(RespawnRequest));
+            em.SetComponentData(defeatingEnemy, new RespawnRequest { WaitForDefeatAnimation = 1, PoolNotBefore = 2 });
+            var wall = em.GetComponentData<Barricade>(target);
+            wall.HitsRemaining = 1;
+            em.SetComponentData(target, wall);
             var system = world.GetOrCreateSystemManaged<GauntletCompletionSystem>();
             uint before = GauntletCompletionRegistry.Sequence;
             system.Update(); Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before));
-            var wall = em.GetComponentData<Barricade>(target); wall.HitsRemaining = 0; em.SetComponentData(target, wall);
-            system.Update(); Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before + 1));
+            Assert.That(BarricadeHitResolution.TryHit(em, target, body, 7, 0, default), Is.True);
+            system.Update(); Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before + 1), "Report the clear on the destruction update.");
             system.Update(); Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before + 1));
         }
 

@@ -23,8 +23,8 @@ namespace CrowdPunch.Editor
             new Level { Name="Turn the Shot", Outline=Clipped(38,36,4), Spacing=new Vector2(32,30), Entry=new Vector2(0,-13), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 new Wave {Name="West Command",B=6,Sporella=1,Batch=4,Interval=5,Ranges=new[]{Range(-14,0,4,24)}},
                 new Wave {Name="East Command",B=8,Sporella=2,Batch=4,Interval=5,Ranges=new[]{Range(14,0,4,24)}} } },
-            new Level { Name="Stop and Go", Outline=Clipped(40,36,4), Spacing=new Vector2(34,30), Entry=new Vector2(0,-13), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                W("Measured Opening",12,new[]{Range(-13,0,4,20),Range(13,0,4,20)},r:2,x:1) } },
+            new Level { Name="Blast Shelter", Outline=new[]{new Vector2(-14,-17),new Vector2(14,-17),new Vector2(18,-10),new Vector2(15,0),new Vector2(18,10),new Vector2(14,17),new Vector2(-14,17),new Vector2(-18,10),new Vector2(-15,0),new Vector2(-18,-10)}, Spacing=new Vector2(28,28), Entry=new Vector2(0,-12), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                W("Measured Opening",12,new[]{Range(-7.625f,-2.875f,11.25f,20.75f),Range(7.625f,-1.25f,11.25f,24)},x:2,batch:4,interval:5,replenishWhileBossLives:true) } },
             new Level { Name="Armor in Motion", Outline=Clipped(38,40,5), Spacing=new Vector2(32,34), Entry=new Vector2(0,-15), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 new Wave {Name="North Armor",B=8,A=2,LinkedPairs=1,Sporella=2,X=2,Batch=6,Interval=5,NextAfter=6,Ranges=new[]{Range(0,14,24,4)}},
                 new Wave {Name="East Armor",B=9,A=2,LinkedPairs=1,Sporella=2,D=3,R=2,Batch=6,Interval=5,Delay=0,NextAfter=6,Ranges=new[]{Range(14,0,4,20)}},
@@ -41,10 +41,44 @@ namespace CrowdPunch.Editor
                 new Wave {Name="East Armor",B=29,A=8,Sporella=5,X=8,D=4,R=2,E=2,LinkedPairs=3,Batch=8,Interval=6,Delay=0,Ranges=new[]{Range(30,0,16,40)}},
                 new Wave {Name="Split Casters",B=32,D=12,X=12,Sporella=6,AlienSpike=4,LinkedPairs=3,Batch=8,Interval=6,NextAfter=6,Ranges=new[]{Range(-25,30,22,16),Range(25,30,22,16)}},
                 new Wave {Name="Firebreak",B=36,R=12,Mushroom=8,X=8,Trail=4,Sporella=4,Wizard=2,LinkedPairs=3,Batch=8,Interval=6,Delay=0,Ranges=new[]{Range(-30,0,16,40),Range(30,0,16,40)}} } },
-            new Level { Name="Make Room", Outline=new[]{new Vector2(-10,-17),new Vector2(10,-17),new Vector2(17,8),new Vector2(14,17),new Vector2(-14,17),new Vector2(-17,8)}, Spacing=new Vector2(28,28), Entry=new Vector2(0,-12), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave {Name="Make Room",B=8,Wizard=1,Batch=4,Interval=5,Ranges=new[]{Range(0,9,22,8)}},
-                W("Far Shooters",10,new[]{Range(0,9,22,8)},r:2,batch:4,interval:5) } }
+            new Level { Name="Make Room", Outline=new[]{
+                new Vector2(-19.809523f,-33),new Vector2(19.809523f,-33),new Vector2(32,12),
+                new Vector2(25.904762f,33),new Vector2(-25.904762f,33),new Vector2(-32,12)},
+                Spacing=new Vector2(58,60), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                new Wave {Name="Make Room",B=18,R=9,X=8,Wizard=1,Batch=8,Interval=4,NextAfter=3,
+                    WaitForPersistentHazards=false,Ranges=new[]{Range(4,21,16,10),Range(20,5,12,16)}},
+                new Wave {Name="Far Shooters",B=22,R=8,D=10,X=8,Batch=10,Interval=4,Delay=0,NextAfter=2,
+                    Ranges=new[]{Range(-20,10,10,18),Range(18,-8,8,14)}},
+                new Wave {Name="West Flank",B=28,R=10,D=12,Mushroom=10,Batch=10,Interval=4,Delay=0,
+                    WaitForPersistentHazards=true,Ranges=new[]{Range(-16,20,14,12),Range(18,-9,8,14)}} } }
         };
+
+        private static void BuildMemorialScreen(ArenaAuthoring arena)
+        {
+            var screen = new GameObject("Angled memorial screen").AddComponent<SolidObstacleAuthoring>();
+            screen.transform.SetParent(arena.transform, false);
+            screen.transform.position = new Vector3(-2, -1, -3);
+            screen.footprint = new Vector2Int(9, 5);
+            screen.height = 2.55f;
+            var masonry = new GameObject("Angled limestone masonry").transform;
+            masonry.SetParent(screen.transform, false);
+            masonry.localRotation = Quaternion.Euler(0, 22, 0);
+            AddCourse("Slate screen footing", -.015f, new Vector3(8.15f, .25f, 1.75f), "Slate");
+            AddCourse("Limestone screen", .22f, new Vector3(7.85f, 2.1f, 1.25f), "Limestone");
+            AddCourse("Ivory screen coping", 2.3f, new Vector3(8.15f, .22f, 1.55f), "Limestone");
+
+            void AddCourse(string name, float bottom, Vector3 size, string stone)
+            {
+                var block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                block.name = name;
+                UnityEngine.Object.DestroyImmediate(block.GetComponent<Collider>());
+                block.transform.SetParent(masonry, false);
+                block.transform.localPosition = Vector3.up * (bottom + size.y * .5f);
+                block.transform.localScale = size;
+                block.GetComponent<MeshRenderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(
+                    $"Assets/CrowdPunch/Data/ChapterFiveNecropolis/Materials/{stone}.mat");
+            }
+        }
 
         [MenuItem("Crowd Punch/Campaign/Apply Chapter Five Encounter Revision")]
         public static void ApplyChapterFiveEncounterRevision()
@@ -181,10 +215,15 @@ namespace CrowdPunch.Editor
             var navigation=arena.gameObject.AddComponent<NavigationArenaAuthoring>();
             navigation.settings=AssetDatabase.LoadAssetAtPath<NavigationSettings>(Root+"Data/Settings/NavigationSettings.asset");
             navigation.overrideParticipationAnchor=true;
-            navigation.participationAnchor=number==47?new Vector2(0,-32):number==48?new Vector2(0,-16):new Vector2(0,-10);
+            navigation.participationAnchor = number switch
+            {
+                47 => new Vector2(0,-32),
+                48 or 49 => new Vector2(0,-16),
+                _ => new Vector2(0,-10)
+            };
             var encounter=UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
             var data=new SerializedObject(encounter);
-            data.FindProperty("minimumPlayerDistance").floatValue=number==48?10:3;
+            data.FindProperty("minimumPlayerDistance").floatValue = number switch { 48 => 10, 49 => 6, _ => 3 };
             data.FindProperty("placementAttemptsPerEnemy").intValue=48; data.ApplyModifiedPropertiesWithoutUndo();
             switch(number)
             {
@@ -208,13 +247,13 @@ namespace CrowdPunch.Editor
                     CampaignRock(arena,new Vector2(6,7),new Vector2Int(3,4));
                     CampaignRock(arena,new Vector2(3,-6),new Vector2Int(3,4)); break;
                 case 44:
-                    CampaignRock(arena,new Vector2(-15,14),new Vector2Int(5,3));
-                    CampaignRock(arena,new Vector2(14,-14),new Vector2Int(6,3));
-                    CampaignRock(arena,new Vector2(0,15),new Vector2Int(4,2));
-                    CampaignCover(arena,encounter,number,85,30);
-                    encounter.barricade.settings.requiredHits=4; EditorUtility.SetDirty(encounter.barricade.settings);
-                    var cover=encounter.barricade.cover.settings;
-                    cover.rotationMode=CoverRotationMode.RotateAndPause; cover.rotateSeconds=3; cover.pauseSeconds=1; EditorUtility.SetDirty(cover); break;
+                    CopyCampaignObjective(sub,arena,encounter,number,false,new Vector3(0,0,7));
+                    var wing=CampaignRock(arena,new Vector2(0,-3),new Vector2Int(9,4));
+                    wing.name="Angled relic wing";
+                    wing.transform.rotation=Quaternion.Euler(0,25,0);
+                    var shoulder=CampaignRock(arena,new Vector2(-5,11.5f),new Vector2Int(4,3));
+                    shoulder.name="Relic alcove shoulder";
+                    break;
                 case 45:
                     CampaignRock(arena,new Vector2(-6,4),new Vector2Int(3,6));
                     CampaignRock(arena,new Vector2(6,-5),new Vector2Int(3,6));
@@ -241,8 +280,8 @@ namespace CrowdPunch.Editor
                     CampaignGroundRectangle(encounter,number,"East hot outer pocket",new Vector2(43,32));
                     AuthorChapterFivePressureHazards(sub,number,encounter); break;
                 case 49:
-                    CampaignRock(arena,new Vector2(-13,-2),new Vector2Int(3,4));
-                    CampaignRock(arena,new Vector2(13,-2),new Vector2Int(3,4)); break;
+                    CampaignRock(arena,new Vector2(-18.45238f,-4.29545f),new Vector2Int(3,4));
+                    BuildMemorialScreen(arena); break;
             }
             int trackIndex = Array.IndexOf(CampaignTrackLevels, number);
             if (trackIndex > 0) AuthorProgressiveTrackRoute(sub, number, trackIndex + 1);

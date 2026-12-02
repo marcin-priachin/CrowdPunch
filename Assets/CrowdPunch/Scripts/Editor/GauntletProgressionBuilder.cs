@@ -33,6 +33,8 @@ namespace CrowdPunch.Editor
             public int B, R, X, D, E, A, Wizard, Trail, Dragon, Snake, Ninja, LinkedPairs, Mushroom, AlienSpike, Sporella;
             public float Delay = 3f, NextAfter = -1f, Interval = 3f;
             public int Batch;
+            public bool? ReplenishWhileBossLives;
+            public bool? WaitForPersistentHazards;
             public EnemyWaveSettings.SpawnRectangle[] Ranges;
         }
 
@@ -51,9 +53,10 @@ namespace CrowdPunch.Editor
 
         private static Wave W(string name, int b, EnemyWaveSettings.SpawnRectangle[] ranges,
             int r = 0, int x = 0, int d = 0, int e = 0, float delay = 3f,
-            float next = -1f, int batch = 0, float interval = 3f, int mushroom = 0, int alienSpike = 0)
+            float next = -1f, int batch = 0, float interval = 3f, int mushroom = 0, int alienSpike = 0, bool? replenishWhileBossLives = null)
             => new Wave { Name = name, B = b, R = r, X = x, D = d, E = e, Delay = delay,
-                NextAfter = next, Batch = batch, Interval = interval, Ranges = ranges, Mushroom = mushroom, AlienSpike = alienSpike };
+                NextAfter = next, Batch = batch, Interval = interval, Ranges = ranges, Mushroom = mushroom, AlienSpike = alienSpike,
+                ReplenishWhileBossLives = replenishWhileBossLives };
 
         private static Vector2[] Rectangle(float width, float depth)
             => new[] { new Vector2(-width/2, -depth/2), new Vector2(width/2, -depth/2),
@@ -338,10 +341,12 @@ namespace CrowdPunch.Editor
             int total = 0;
             foreach (int count in counts) total += count;
             data.FindProperty("totalEnemyCount").intValue = total;
+            if (recipe.ReplenishWhileBossLives.HasValue)
+                data.FindProperty("replenishWhileBossLives").boolValue = recipe.ReplenishWhileBossLives.Value;
             data.FindProperty("linkedPairCount").intValue=recipe.LinkedPairs;
             data.FindProperty("linkedPairProfile").objectReferenceValue=recipe.LinkedPairs>0?profiles[11]:null;
             data.FindProperty("wizardAmmunitionProfile").objectReferenceValue = recipe.Wizard > 0 ? profiles[0] : null;
-            data.FindProperty("waitForPersistentHazards").boolValue = recipe.Wizard > 0;
+            data.FindProperty("waitForPersistentHazards").boolValue = recipe.WaitForPersistentHazards ?? (recipe.Wizard > 0);
             data.FindProperty("armoredAmmunitionProfile").objectReferenceValue = recipe.A > 0 ? profiles[0] : null;
             var entries=data.FindProperty("enemies");
             entries.ClearArray();

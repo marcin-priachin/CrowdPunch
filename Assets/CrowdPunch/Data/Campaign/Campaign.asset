@@ -45,8 +45,8 @@ MonoBehaviour:
     objective: Clear the waves
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_05.unity
   - id: cp-006
-    title: Open the Lane
-    objective: Break through and reach the exit
+    title: Push the Block
+    objective: Knock the block into place
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_06.unity
   - id: cp-007
     title: Through the Opening
@@ -85,8 +85,8 @@ MonoBehaviour:
     objective: Clear the waves
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_15.unity
   - id: cp-016
-    title: Push the Block
-    objective: Knock the cargo into place
+    title: Fuse Lines
+    objective: Clear the waves
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_16.unity
   - id: cp-017
     title: Moving Window
@@ -162,15 +162,15 @@ MonoBehaviour:
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_34.unity
   - id: cp-035
     title: Moving Perimeter
-    objective: Destroy the target behind rotating cover
+    objective: Clear the waves
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_35.unity
   - id: cp-036
     title: Distant Defense
     objective: Defend the point until the waves end
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_36.unity
   - id: cp-037
-    title: Blast Shelter
-    objective: Destroy the shell and core
+    title: Between the Wings
+    objective: Clear the waves
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_37.unity
   - id: cp-038
     title: The Crowd Moves
@@ -197,8 +197,8 @@ MonoBehaviour:
     objective: Clear the waves
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_43.unity
   - id: cp-044
-    title: Stop and Go
-    objective: Destroy the target behind rotating cover
+    title: Blast Shelter
+    objective: Break the shell and destroy the core
     scenePath: Assets/CrowdPunch/Scenes/Campaign/Campaign_44.unity
   - id: cp-045
     title: Armor in Motion

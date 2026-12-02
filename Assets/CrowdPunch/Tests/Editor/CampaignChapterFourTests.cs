@@ -102,11 +102,13 @@ namespace CrowdPunch.Tests
                         Assert.That(marks.All(r=>r.bounds.max.y>-.99f),Is.True);
                     }
                     if(n==34) CampaignBarricadeRoomTests.AssertRooms(n);
-                    if(n==35)
+                    if (n == 35 || n == 37)
                     {
-                        Assert.That(crowd.barricade.settings.requiredHits,Is.EqualTo(4));
-                        Assert.That(crowd.barricade.cover.settings.openingDegrees,Is.EqualTo(100));
-                        Assert.That(crowd.barricade.cover.settings.degreesPerSecond,Is.EqualTo(25));
+                        Assert.That(crowd.barricade, Is.Null);
+                        Assert.That(crowd.Waves.Select(w => w.TotalEnemyCount),
+                            Is.EqualTo(n == 35 ? new[] { 30, 38, 46 } : new[] { 30, 38, 48 }));
+                        Assert.That(crowd.Waves.Last().ActivationMode,
+                            Is.EqualTo(EnemyWaveActivationMode.AllCurrentAndPreviousEnemiesDefeated));
                     }
                     if(n==36)
                     {
@@ -125,9 +127,16 @@ namespace CrowdPunch.Tests
                         Assert.That(crowd.Waves.Take(2).All(w=>w.ActivationMode==EnemyWaveActivationMode.DurationElapsed && w.Duration==6),Is.True);
                         Assert.That(crowd.Waves.Last().ActivationMode,Is.EqualTo(EnemyWaveActivationMode.AllCurrentAndPreviousEnemiesDefeated));
                     }
-                    if(n==37) Assert.That(crowd.barricade.GetComponent<ShellTargetAuthoring>().settings.requiredExplosions,Is.EqualTo(3));
+                    if (n == 39)
+                    {
+                        var enemies = crowd.Waves.Single().Enemies.ToDictionary(entry => entry.Settings.Archetype, entry => entry.MinimumCount);
+                        Assert.That(enemies.Count, Is.EqualTo(3));
+                        Assert.That(enemies[Configuration.EnemyArchetype.Baseline], Is.EqualTo(8));
+                        Assert.That(enemies[Configuration.EnemyArchetype.Explosive], Is.EqualTo(1));
+                        Assert.That(enemies[Configuration.EnemyArchetype.Ranged], Is.EqualTo(1));
+                    }
                     var patches=UnityEngine.Object.FindObjectsByType<GroundHazardAuthoring>(FindObjectsSortMode.None);
-                    int expectedPatches = n switch { 34 or 37 => 1, 35 or 36 => 2, 38 => 4, _ => 0 };
+                    int expectedPatches = n switch { 34 or 37 or 39 => 1, 35 or 36 => 2, 38 => 4, _ => 0 };
                     Assert.That(patches.Length,Is.EqualTo(expectedPatches), $"Level {n}");
                     if(n==35 || n==36 || n==38)
                     {
@@ -139,6 +148,17 @@ namespace CrowdPunch.Tests
                             var half = patch.shape==GroundHazardShape.Circle ? Vector2.one*patch.radius : new Vector2(patch.width,patch.depth)*.5f;
                             foreach(var rock in rocks)
                             {
+                                if (n == 36 && patch.name == "East shortcut warning" && rock.name == "Central approach island")
+                                {
+                                    // The timed shortcut covers the east lane from the island to the wall.
+                                    float islandEdge = rock.transform.position.x + rock.Size.x * .5f;
+                                    var floor = AssetDatabase.LoadAssetAtPath<Mesh>(Data + "Layouts/Campaign_36_Floor.asset");
+                                    Assert.That(patch.transform.position.x - half.x, Is.EqualTo(islandEdge).Within(.01f));
+                                    Assert.That(patch.transform.position.x + half.x, Is.EqualTo(floor.bounds.max.x).Within(.01f));
+                                    Assert.That(Mathf.Abs(patch.transform.position.z - rock.transform.position.z) + half.y,
+                                        Is.LessThan(rock.Size.y * .5f));
+                                    continue;
+                                }
                                 var delta = rock.transform.position-patch.transform.position;
                                 var gap = Vector2.Max(Vector2.zero,
                                     new Vector2(Mathf.Abs(delta.x),Mathf.Abs(delta.z))-half-rock.Size*.5f);

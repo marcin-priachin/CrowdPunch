@@ -53,6 +53,13 @@ namespace CrowdPunch.Tests
             var sub=EditorSceneManager.OpenScene($"Assets/CrowdPunch/Scenes/Campaign/Campaign_{stage:00}/Campaign_{stage:00} Sub Scene.unity");
             var floor=sub.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<MeshRenderer>(true))
                 .Single(r=>r.name=="Continuous Convex Floor" || r.name=="Continuous Round Floor");
+            if (stage == 8)
+            {
+                var mesh = floor.GetComponent<MeshFilter>().sharedMesh;
+                Assert.That(mesh.subMeshCount, Is.EqualTo(floor.sharedMaterials.Length).And.EqualTo(2));
+                Assert.That(mesh.GetSubMesh(0).bounds.size.y, Is.Zero, "Paving covers the flat top only.");
+                Assert.That(mesh.GetSubMesh(1).bounds.size.y, Is.GreaterThan(0), "Foundation is a separate surface.");
+            }
             foreach(var material in floor.sharedMaterials)
             {
                 Assert.That(material.GetFloat("_UseBakedShadowMask"),Is.EqualTo(1));
@@ -62,7 +69,7 @@ namespace CrowdPunch.Tests
         }
 
         [TestCase(4)] [TestCase(6)] [TestCase(7)] [TestCase(10)]
-        [TestCase(12)] [TestCase(13)] [TestCase(16)] [TestCase(17)] [TestCase(19)] [TestCase(20)]
+        [TestCase(12)] [TestCase(13)] [TestCase(17)] [TestCase(19)] [TestCase(20)]
         public void Vision004_ChangingGameplayGeometryIsExcludedFromStaticBake(int stage)
         {
             var scene=EditorSceneManager.OpenScene($"Assets/CrowdPunch/Scenes/Campaign/Campaign_{stage:00}/Campaign_{stage:00} Sub Scene.unity");
@@ -76,7 +83,7 @@ namespace CrowdPunch.Tests
                     r.GetComponentInParent<FallingPillarAuthoring>()==null) continue;
                 changing++;
                 Assert.That(GameObjectUtility.GetStaticEditorFlags(r.gameObject).HasFlag(StaticEditorFlags.ContributeGI),Is.False,r.name);
-                if(stage>10)
+                if(stage>10 || stage==6)
                     foreach(var t in r.GetComponentsInParent<Transform>(true))
                         Assert.That(GameObjectUtility.GetStaticEditorFlags(t.gameObject).HasFlag(StaticEditorFlags.ContributeGI),Is.False,"Dynamic ancestor: "+t.name);
             }

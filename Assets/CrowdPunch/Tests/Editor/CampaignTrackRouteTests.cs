@@ -11,7 +11,7 @@ namespace CrowdPunch.Tests
 {
     public sealed class CampaignTrackRouteTests
     {
-        private static readonly int[] Levels = {16,19,26,32,39,46,54,69};
+        private static readonly int[] Levels = {6,19,26,32,39,46,54,69};
 
         internal static Vector3[] Points(TrackObjectAuthoring track)
             => new[]{track.transform.position}.Concat((track.corners??Array.Empty<Transform>()).Select(t=>t.position)).Concat(new[]{track.destination.position}).ToArray();

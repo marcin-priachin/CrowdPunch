@@ -27,7 +27,6 @@ namespace CrowdPunch.Tests
             .Select(AssetDatabase.GUIDToAssetPath).OrderBy(p => p);
 
         [TestCase(4)]
-        [TestCase(6)]
         public void Barricade006_WideGateFitsTaperedBorders(int level)
         {
             var scene = EditorSceneManager.OpenPreviewScene(
@@ -154,9 +153,11 @@ namespace CrowdPunch.Tests
                 using var rock = SolidObstacleGeometry.CreateCollider(solid.transform, solid.GetComponentsInChildren<MeshFilter>());
                 using var body = Unity.Physics.CapsuleCollider.Create(new CapsuleGeometry
                     { Radius = .5f, Vertex0 = new float3(0, -.5f, 0), Vertex1 = new float3(0, .5f, 0) });
+                float3 center = solid.transform.position;
+                float2 halfSize = (float2)solid.Size * .5f;
                 using var rectangles = new Unity.Collections.NativeArray<NavigationRectangle>(new[] { new NavigationRectangle
-                    { Minimum = new float2(-16, 0), Maximum = new float2(-8, 12) } }, Unity.Collections.Allocator.Temp);
-                using var grid = NavigationGridConstruction.Build(new float2(-50), new float2(50), 1,
+                    { Minimum = center.xz - halfSize, Maximum = center.xz + halfSize } }, Unity.Collections.Allocator.Temp);
+                using var grid = NavigationGridConstruction.Build(new float2(-44), new float2(44), 1,
                     new float3(.62f, .97f, 1.62f), rectangles, Unity.Collections.Allocator.Persistent);
                 using var physicsOwner = new PhysicsWorld(1, 0, 0); var physics = physicsOwner;
                 var bodies = physics.StaticBodies;
@@ -167,7 +168,7 @@ namespace CrowdPunch.Tests
                 var enemy = world.EntityManager.CreateEntity(typeof(Enemy));
                 var system = world.GetOrCreateSystem<EnemyNavigationSystem>();
                 var enemies = world.Unmanaged.ResolveSystemStateRef(system).GetComponentLookup<Enemy>(true);
-                var pose = LocalTransform.FromPosition(new float3(-15, 0, 2));
+                var pose = LocalTransform.FromPosition(new float3(center.x - 3, 0, center.z - 4));
                 Assert.That(NavigationGeometry.Anchor(ref grid.Value, pose.Position.xz, 0), Is.LessThan(0));
                 Assert.False(NavigationGeometry.TryEscape(ref grid.Value, pose.Position.xz, .5f, 0, out _));
                 Assert.True(NavigationPhysicalEscape.TryFind(ref grid.Value, physics.CollisionWorld, enemy, pose,

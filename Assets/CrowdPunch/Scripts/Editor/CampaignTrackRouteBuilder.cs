@@ -11,7 +11,7 @@ namespace CrowdPunch.Editor
 {
     public static partial class GauntletProgressionBuilder
     {
-        public static readonly int[] CampaignTrackLevels = { 16, 19, 26, 32, 39, 46, 54, 69 };
+        public static readonly int[] CampaignTrackLevels = { 6, 19, 26, 32, 39, 46, 54, 69 };
 
         [MenuItem("Crowd Punch/Campaign/Apply Progressive Track Routes")]
         public static void ApplyProgressiveTrackRoutes()

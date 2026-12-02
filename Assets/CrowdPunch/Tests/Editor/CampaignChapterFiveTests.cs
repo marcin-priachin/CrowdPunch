@@ -58,7 +58,7 @@ namespace CrowdPunch.Tests
         [TestCase(46), TestCase(47), TestCase(48), TestCase(49), TestCase(50)]
         public void Loop002_ChapterFiveHasSafeNavigationExactWavesAndWiredObjectives(int n)
         {
-            int[][] populations={new[]{8,16},new[]{8},new[]{7,10},new[]{15},new[]{16,20,22},new[]{12},new[]{16,20,22},new[]{48,56,64,72,80},new[]{9,12},new[]{12}};
+            int[][] populations={new[]{8,16},new[]{8},new[]{7,10},new[]{14},new[]{16,20,22},new[]{12},new[]{16,20,22},new[]{48,56,64,72,80},new[]{36,48,60},new[]{12}};
             var setup=EditorSceneManager.GetSceneManagerSetup();
             try
             {
@@ -74,12 +74,13 @@ namespace CrowdPunch.Tests
                 if(n==42) CampaignBarricadeRoomTests.AssertRooms(n);
                 if(n==44)
                 {
-                    Assert.That(crowd.barricade.settings.requiredHits,Is.EqualTo(4));
-                    var cover=crowd.barricade.cover.settings;
-                    Assert.That(cover.openingDegrees,Is.EqualTo(85)); Assert.That(cover.degreesPerSecond,Is.EqualTo(30));
-                    Assert.That(cover.rotationMode,Is.EqualTo(CoverRotationMode.RotateAndPause));
-                    Assert.That(cover.rotateSeconds,Is.EqualTo(3)); Assert.That(cover.pauseSeconds,Is.EqualTo(1));
-                    Assert.That(cover.hitResponse,Is.EqualTo(CoverHitResponse.None));
+                    var shell = crowd.barricade.GetComponent<ShellTargetAuthoring>();
+                    Assert.That(shell.settings.requiredExplosions, Is.EqualTo(3));
+                    Assert.That(crowd.barricade.completeOnDestruction, Is.True);
+                    Assert.That(crowd.Waves.Single().Enemies.Single(e => e.Settings.Archetype
+                        == Configuration.EnemyArchetype.Explosive).MinimumCount, Is.EqualTo(2));
+                    Assert.That(UnityEngine.Object.FindObjectsByType<SolidObstacleAuthoring>(FindObjectsSortMode.None)
+                        .Any(o => o.name == "Angled relic wing"), Is.True);
                 }
                 if(n==45) Assert.That(crowd.Waves.All(w=>w.ArmoredAmmunitionProfile!=null),Is.True);
                 if(n==46)
@@ -103,7 +104,22 @@ namespace CrowdPunch.Tests
                     }
                     Assert.That(crowd.Waves.Skip(1).All(w=>w.DelayBeforeWave==0),Is.True);
                 }
-                if(n==49) Assert.That(crowd.Waves[0].WizardAmmunitionProfile!=null && crowd.Waves[0].WaitForPersistentHazards,Is.True);
+                if (n == 49)
+                {
+                    var floor = GameObject.Find("Continuous Convex Floor");
+                    var mesh = floor.GetComponent<MeshFilter>().sharedMesh;
+                    Assert.That(floor.GetComponent<MeshCollider>().bounds.size.x, Is.EqualTo(64).Within(.001f));
+                    Assert.That(floor.GetComponent<MeshCollider>().bounds.size.z, Is.EqualTo(66).Within(.001f));
+                    Assert.That(mesh.subMeshCount, Is.EqualTo(floor.GetComponent<MeshRenderer>().sharedMaterials.Length).And.EqualTo(2));
+                    Assert.That(mesh.GetSubMesh(0).bounds.size.y, Is.Zero, "Paving covers the flat top only.");
+                    Assert.That(crowd.barricade, Is.Null);
+                    Assert.That(crowd.Waves.All(w => w.SpawnRectangles.Count == 2), Is.True);
+                    Assert.That(crowd.Waves[0].WizardAmmunitionProfile, Is.Not.Null);
+                    var screen = UnityEngine.Object.FindObjectsByType<SolidObstacleAuthoring>(FindObjectsSortMode.None)
+                        .Single(o => o.name == "Angled memorial screen");
+                    Assert.That(screen.transform.position, Is.EqualTo(new Vector3(-2,-1,-3)));
+                    Assert.That(screen.footprint, Is.EqualTo(new Vector2Int(9,5)));
+                }
                 var patches=UnityEngine.Object.FindObjectsByType<GroundHazardAuthoring>(FindObjectsSortMode.None);
                 Assert.That(patches.Length,Is.EqualTo(n==42?3:n==48?5:n is 45 or 47 or 50?2:0));
                 foreach(var patch in patches)
