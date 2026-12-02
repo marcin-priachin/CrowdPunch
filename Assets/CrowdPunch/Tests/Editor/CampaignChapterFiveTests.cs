@@ -58,7 +58,7 @@ namespace CrowdPunch.Tests
         [TestCase(46), TestCase(47), TestCase(48), TestCase(49), TestCase(50)]
         public void Loop002_ChapterFiveHasSafeNavigationExactWavesAndWiredObjectives(int n)
         {
-            int[][] populations={new[]{8,16},new[]{8},new[]{7,10},new[]{15},new[]{16,20,22},new[]{12},new[]{16,20,22},new[]{48,56,64,72,80},new[]{9,12},new[]{12}};
+            int[][] populations={new[]{8,16},new[]{8},new[]{7,10},new[]{15},new[]{16,20,22},new[]{12},new[]{16,20,22},new[]{48,56,64,72,80},new[]{12,16,20},new[]{12}};
             var setup=EditorSceneManager.GetSceneManagerSetup();
             try
             {

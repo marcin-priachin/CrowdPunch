@@ -67,7 +67,7 @@ namespace CrowdPunch.Editor
                 AssetDatabase.SaveAssets();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("LOOP-011: Chapter One revised in place; Mushroom Shooter at 5/8/9, timed practice at 2/8/9, 270 enemies at 8.");
+            Debug.Log("LOOP-011: Chapter One revised in place; Mushroom Shooter at 5/8/9, timed practice at 2/8/9, 216 enemies at 8.");
         }
     }
 }

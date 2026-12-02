@@ -41,10 +41,38 @@ namespace CrowdPunch.Editor
                 new Wave {Name="East Armor",B=29,A=8,Sporella=5,X=8,D=4,R=2,E=2,LinkedPairs=3,Batch=8,Interval=6,Delay=0,Ranges=new[]{Range(30,0,16,40)}},
                 new Wave {Name="Split Casters",B=32,D=12,X=12,Sporella=6,AlienSpike=4,LinkedPairs=3,Batch=8,Interval=6,NextAfter=6,Ranges=new[]{Range(-25,30,22,16),Range(25,30,22,16)}},
                 new Wave {Name="Firebreak",B=36,R=12,Mushroom=8,X=8,Trail=4,Sporella=4,Wizard=2,LinkedPairs=3,Batch=8,Interval=6,Delay=0,Ranges=new[]{Range(-30,0,16,40),Range(30,0,16,40)}} } },
-            new Level { Name="Make Room", Outline=new[]{new Vector2(-10,-17),new Vector2(10,-17),new Vector2(17,8),new Vector2(14,17),new Vector2(-14,17),new Vector2(-17,8)}, Spacing=new Vector2(28,28), Entry=new Vector2(0,-12), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave {Name="Make Room",B=8,Wizard=1,Batch=4,Interval=5,Ranges=new[]{Range(0,9,22,8)}},
-                W("Far Shooters",10,new[]{Range(0,9,22,8)},r:2,batch:4,interval:5) } }
+            new Level { Name="Make Room", Outline=new[]{new Vector2(-15.47619f,-27),new Vector2(15.47619f,-27),new Vector2(25,9.818182f),new Vector2(20.2381f,27),new Vector2(-20.2381f,27),new Vector2(-25,9.818182f)}, Spacing=new Vector2(44,48), Entry=new Vector2(0,-12), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                new Wave {Name="Make Room",B=11,Wizard=1,Batch=4,Interval=5,Ranges=new[]{Range(0,12,30,12)}},
+                W("Far Shooters",13,new[]{Range(11,4,14,26)},r:3,next:6,batch:4,interval:5),
+                W("West Flank",18,new[]{Range(-11,5,14,26)},r:2,delay:0,batch:4,interval:5) } }
         };
+
+        private static void BuildMemorialScreen(ArenaAuthoring arena)
+        {
+            var screen = new GameObject("Angled memorial screen").AddComponent<SolidObstacleAuthoring>();
+            screen.transform.SetParent(arena.transform, false);
+            screen.transform.position = new Vector3(-2, -1, -3);
+            screen.footprint = new Vector2Int(9, 5);
+            screen.height = 2.55f;
+            var masonry = new GameObject("Angled limestone masonry").transform;
+            masonry.SetParent(screen.transform, false);
+            masonry.localRotation = Quaternion.Euler(0, 22, 0);
+            AddCourse("Slate screen footing", -.015f, new Vector3(8.15f, .25f, 1.75f), "Slate");
+            AddCourse("Limestone screen", .22f, new Vector3(7.85f, 2.1f, 1.25f), "Limestone");
+            AddCourse("Ivory screen coping", 2.3f, new Vector3(8.15f, .22f, 1.55f), "Limestone");
+
+            void AddCourse(string name, float bottom, Vector3 size, string stone)
+            {
+                var block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                block.name = name;
+                UnityEngine.Object.DestroyImmediate(block.GetComponent<Collider>());
+                block.transform.SetParent(masonry, false);
+                block.transform.localPosition = Vector3.up * (bottom + size.y * .5f);
+                block.transform.localScale = size;
+                block.GetComponent<MeshRenderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(
+                    $"Assets/CrowdPunch/Data/ChapterFiveNecropolis/Materials/{stone}.mat");
+            }
+        }
 
         [MenuItem("Crowd Punch/Campaign/Apply Chapter Five Encounter Revision")]
         public static void ApplyChapterFiveEncounterRevision()
@@ -241,8 +269,8 @@ namespace CrowdPunch.Editor
                     CampaignGroundRectangle(encounter,number,"East hot outer pocket",new Vector2(43,32));
                     AuthorChapterFivePressureHazards(sub,number,encounter); break;
                 case 49:
-                    CampaignRock(arena,new Vector2(-13,-2),new Vector2Int(3,4));
-                    CampaignRock(arena,new Vector2(13,-2),new Vector2Int(3,4)); break;
+                    CampaignRock(arena,new Vector2(-18.45238f,-4.29545f),new Vector2Int(3,4));
+                    BuildMemorialScreen(arena); break;
             }
             int trackIndex = Array.IndexOf(CampaignTrackLevels, number);
             if (trackIndex > 0) AuthorProgressiveTrackRoute(sub, number, trackIndex + 1);

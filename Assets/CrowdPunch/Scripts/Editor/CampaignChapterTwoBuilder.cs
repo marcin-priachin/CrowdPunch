@@ -32,11 +32,11 @@ namespace CrowdPunch.Editor
                 W("Block Ammunition",8,new[]{Range(-9,0,5,24),Range(9,0,5,24)}) } },
             new Level { Name="Moving Window", Outline=Clipped(36,32,4), Spacing=new Vector2(30,26), Entry=new Vector2(0,-11), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Window Ammunition",9,new[]{Range(0,10,18,4),Range(0,-10,18,4)},x:2,alienSpike:1) } },
-            new Level { Name="Crowd Reaction", Outline=Rectangle(100,100), Spacing=new Vector2(96,96), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                W("North Reaction",30,new[]{Range(0,23,34,16)},x:12,alienSpike:6),
-                W("West Charges",34,new[]{Range(-27,0,16,36)},r:4,d:12,mushroom:6),
-                W("East Fuses",44,new[]{Range(27,0,16,36)},x:18,alienSpike:10),
-                W("Split Reaction",52,new[]{Range(-22,28,20,20),Range(22,28,20,20)},r:12,d:14,mushroom:10) } },
+            new Level { Name="Crowd Reaction", Outline=Rectangle(94,94), Spacing=new Vector2(90,90), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                W("North Reaction",25,new[]{Range(0,21.62f,60.16f,22.56f)},x:10,alienSpike:5),
+                W("West Charges",34,new[]{Range(-25.38f,0,22.56f,60.16f)},r:4,d:12,mushroom:6),
+                W("East Fuses",39,new[]{Range(25.38f,0,22.56f,60.16f)},x:16,alienSpike:9),
+                W("Split Reaction",42,new[]{Range(-14.335f,26.32f,60.16f,22.56f),Range(14.335f,26.32f,60.16f,22.56f)},r:10,d:12,mushroom:8) } },
             new Level { Name="Push from Behind", Outline=Clipped(30,42,4), Spacing=new Vector2(24,36), Entry=new Vector2(2,-15), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Behind the Block",8,new[]{Range(-9,-2,4,24),Range(11,0,3,24)},x:2) } }
         };
@@ -112,7 +112,7 @@ namespace CrowdPunch.Editor
                 AssetDatabase.SaveAssets();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("LOOP-011: Chapter Two revised in place. Alien Spike at 15/17/18; timed reinforcements and 264 enemies at 18.");
+            Debug.Log("LOOP-011: Chapter Two revised in place. Alien Spike at 15/17/18; timed reinforcements and 232 enemies at 18.");
         }
 
         private static string ChapterTwoWaveName(int level, int phase, Wave recipe)
@@ -156,7 +156,7 @@ namespace CrowdPunch.Editor
                 CampaignBuildRegistration.Apply();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("Chapter Two authored: levels 11-20, shell/track objectives, 264-enemy large arena and preserved Rolling Blob arena.");
+            Debug.Log("Chapter Two authored: levels 11-20, shell/track objectives, 232-enemy large arena and preserved Rolling Blob arena.");
         }
 
         private static EnemySpawnSettings[] LoadCampaignProfiles() => ProfileNames.Select(n =>
@@ -191,9 +191,9 @@ namespace CrowdPunch.Editor
                     CampaignRock(arena,new Vector2(13,0),new Vector2Int(3,7));
                     CampaignCover(arena,encounter,number,90,25); break;
                 case 18:
-                    CampaignRock(arena,new Vector2(-12,9),new Vector2Int(6,8));
-                    CampaignRock(arena,new Vector2(12,-7),new Vector2Int(6,8));
-                    CampaignRock(arena,new Vector2(-10,-27),new Vector2Int(7,6)); break;
+                    CampaignRock(arena,new Vector2(-11.28f,8.46f),new Vector2Int(6,8));
+                    CampaignRock(arena,new Vector2(11.28f,-6.58f),new Vector2Int(6,8));
+                    CampaignRock(arena,new Vector2(-9.4f,-25.38f),new Vector2Int(7,6)); break;
                 case 19: CopyCampaignObjective(sub,arena,encounter,number,true,new Vector3(5,0,0)); break;
             }
             int trackIndex = Array.IndexOf(CampaignTrackLevels, number);

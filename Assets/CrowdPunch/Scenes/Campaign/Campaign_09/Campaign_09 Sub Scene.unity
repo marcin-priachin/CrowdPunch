@@ -840,6 +840,7 @@ MonoBehaviour:
   waves:
   - {fileID: 11400000, guid: 5368adf7869461c4ba691dbb83d454bd, type: 2}
   - {fileID: 11400000, guid: 915271b2bf5c83e4da61a46d696746d8, type: 2}
+  - {fileID: 11400000, guid: 4038ff52c9ed6e841b0d9c95b6f3cb98, type: 2}
   randomSeed: 8077
   minimumPlayerDistance: 3
   placementAttemptsPerEnemy: 48

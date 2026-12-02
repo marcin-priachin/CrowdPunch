@@ -224,7 +224,7 @@ namespace CrowdPunch.Tests
             Assert.That(catalog.levels.Count(l=>l.Available),Is.EqualTo(81));
             var waves=AssetDatabase.FindAssets("t:EnemyWaveSettings",new[]{"Assets/CrowdPunch/Data/Campaign/Waves"})
                 .Select(g=>AssetDatabase.LoadAssetAtPath<EnemyWaveSettings>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
-            Assert.That(waves.Length,Is.EqualTo(176));
+            Assert.That(waves.Length,Is.EqualTo(178));
             foreach(var wave in waves)
             {
                 Assert.That(wave.Enemies.All(e=>e.Settings!=null && e.Settings.EnemyPrefab!=null),Is.True,wave.name);
@@ -232,10 +232,10 @@ namespace CrowdPunch.Tests
                 Assert.That(wave.Enemies.All(e=>AssetDatabase.GetAssetPath(e.Settings).StartsWith("Assets/CrowdPunch/Data/Settings/Enemies/")),Is.True);
             }
             var large=waves.Where(w=>w.name.StartsWith("CP08_")).OrderBy(w=>w.name).ToArray();
-            Assert.That(large.Select(w=>w.TotalEnemyCount),Is.EqualTo(new[]{40,60,76,94}));
-            Assert.That(large.Sum(w=>w.TotalEnemyCount),Is.EqualTo(270));
+            Assert.That(large.Select(w=>w.TotalEnemyCount),Is.EqualTo(new[]{32,48,64,72}));
+            Assert.That(large.Sum(w=>w.TotalEnemyCount),Is.EqualTo(216));
             var floor=AssetDatabase.LoadAssetAtPath<Mesh>("Assets/CrowdPunch/Data/Campaign/Layouts/Campaign_08_Floor.asset");
-            Assert.That(floor.bounds.size.x,Is.EqualTo(100)); Assert.That(floor.bounds.size.z,Is.EqualTo(100));
+            Assert.That(floor.bounds.size.x,Is.EqualTo(88)); Assert.That(floor.bounds.size.z,Is.EqualTo(88));
         }
         [Test] public void Loop006_ChapterOneSceneReferencesRemainValid()
         {

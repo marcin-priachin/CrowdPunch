@@ -179,7 +179,7 @@ Display offers VSync Off or On, plus Render Scale, Anti-Aliasing and Effects Qua
 
 Status: Must
 
-Each of Chapters 1-8 contains one 100 x 100 metre level with a larger enemy crowd and wave clearing as its only objective. Target longer than three minutes through sustained combat. The approved placement is levels 8, 18, 28, 38, 48, 58, 68 and 78, followed by shorter breathers before the bosses. Initial targets are 3.5-4.5 minutes in Chapters 1-4 and 4-5 minutes in Chapters 5-8. Counts and cadence are playtest tuning; no survival timer or forced delay is required.
+Each of Chapters 1-8 contains one large court with a larger enemy crowd and wave clearing as its only objective. The first two wave courts measure 88 x 88m and 94 x 94m. Chapters 3-8 use 100 x 100m courts. The approved placement is levels 8, 18, 28, 38, 48, 58, 68 and 78, followed by shorter breathers before the bosses. Initial targets are 3.5-4.5 minutes in Chapters 3-4 and 4-5 minutes in Chapters 5-8. Counts and cadence are playtest tuning; no survival timer or forced delay is required.
 
 Difficulty grows through composition, positioning, geometry, spawn directions, cadence and hazards, with relief between peaks and after bosses. Ordinary enemy health, damage and speed remain consistent. Larger counts in these eight arenas complement this encounter design rather than becoming the sole difficulty mechanism.
 
@@ -243,20 +243,24 @@ pre-boss encounters. Chapter targets and affected encounters are recorded in
 specialists through substitutions within its existing 37/50/66 physical-body budgets,
 preserving anchor ammunition and without added blanket ground danger.
 
-Chapter 1's approved implementation: level 5 has 6B+1M, then 6B+2R+1M after clearance;
-level 8 has 28B+8R+4M, 42B+12R+6M, 52B+16R+8M and 64B+20R+10M (270 total);
-level 9 has 6B+2R followed by 6B+2R+1M. B/R/M denote Baseline/Ranged/Mushroom Shooter.
+Level 5 has 6B+1M, then 6B+2R+1M after clearance. Level 8 has 22B+7R+3M,
+34B+9R+5M, 44B+13R+7M and 50B+15R+7M (216 total). Level 9 has 6B+2R,
+7B+2R+1M and 10B+2R on the original court. B/R/M denote Baseline/Ranged/Mushroom Shooter.
 Levels 2/8/9 use timed advancement and final cumulative clearance. Levels 1/3/5 retain
-introductory clear checkpoints. Initial batches are 4 every 6s, or 8 every 6s at level 8;
-timed phases advance 6s after their final batch with no additional next-phase delay.
+introductory clear checkpoints. Batches default to 4 every 6s, or 8 every 6s at level 8.
+Level 2 keeps its 8B/12B groups in batches of 4 every 4.5s, with the east bank following
+the final west batch immediately. Level 9 keeps the opening cadence, then uses 5 every
+3s for the northeast group and 4 every 4.5s for the west group. The west group
+follows the final northeast batch immediately. Other timed handoffs wait 6s after
+the previous final batch.
 The first phase starts after 3s; clear-gated next phases retain their 3s pause. Objectives
 4/6/7 and boss 10 retain their support counts and 4s replenishment delay, with initial
 support delivered in batches of 4 every 6s. No Chapter 1 static hazards are added.
 
 Chapter 2 introduces Alien Spike at 15 with 6B+1AS, then 6B+2X+2AS after clearance.
 Level 17 holds 9B+2X+1AS for the rotating-cover target. Level 18 alternates
-Spike/Exploder and Mushroom Shooter/Dasher mixtures across 48/56/72/88 allocations
-with 160 Baselines out of 264 enemies. It uses 8 enemies every 6s and cumulative
+Spike/Exploder and Mushroom Shooter/Dasher mixtures across 40/56/64/72 allocations
+with 140 Baselines out of 232 enemies. It uses 8 enemies every 6s and cumulative
 final clearance. Timed phases advance 6s after their last successful batch.
 Alien Spike shots from earlier phases continue through timed transitions in the
 same run. Clear checkpoints and encounter boundaries expire them. Other Chapter 2

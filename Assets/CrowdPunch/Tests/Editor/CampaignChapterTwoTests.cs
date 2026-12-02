@@ -51,8 +51,8 @@ namespace CrowdPunch.Tests
             var waves = AssetDatabase.FindAssets("t:EnemyWaveSettings",new[]{Data+"Waves"})
                 .Select(g=>AssetDatabase.LoadAssetAtPath<EnemyWaveSettings>(AssetDatabase.GUIDToAssetPath(g)))
                 .Where(w=>w.name.StartsWith("CP18_")).OrderBy(w=>w.name).ToArray();
-            Assert.That(waves.Select(w=>w.TotalEnemyCount),Is.EqualTo(new[]{48,56,72,88}));
-            Assert.That(waves.Sum(w=>w.TotalEnemyCount),Is.EqualTo(264));
+            Assert.That(waves.Select(w=>w.TotalEnemyCount),Is.EqualTo(new[]{40,56,64,72}));
+            Assert.That(waves.Sum(w=>w.TotalEnemyCount),Is.EqualTo(232));
             Assert.That(waves.All(w=>w.SpawnMode==EnemyWaveSpawnMode.Batched && w.BatchSize==8 && w.BatchInterval==6),Is.True);
             Assert.That(waves.Select(w=>w.DelayBeforeWave),Is.EqualTo(new[]{3f,0f,0f,0f}));
             Assert.That(waves.Take(3).All(w=>w.ActivationMode==EnemyWaveActivationMode.DurationElapsed && w.Duration==6),Is.True);
@@ -60,8 +60,8 @@ namespace CrowdPunch.Tests
             Assert.That(waves.All(w=>w.Enemies.All(e=>e.Settings!=null && e.Weight==0)
                 && w.Enemies.Sum(e=>e.MinimumCount)==w.TotalEnemyCount),Is.True);
             var floor = AssetDatabase.LoadAssetAtPath<Mesh>(Data+"Layouts/Campaign_18_Floor.asset");
-            Assert.That(floor.bounds.size.x,Is.EqualTo(100));
-            Assert.That(floor.bounds.size.z,Is.EqualTo(100));
+            Assert.That(floor.bounds.size.x,Is.EqualTo(94));
+            Assert.That(floor.bounds.size.z,Is.EqualTo(94));
         }
 
         [Test]
