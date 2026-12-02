@@ -12,29 +12,38 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 546cfe8f6f5d9ee48a226933feb5a880, type: 3}
   m_Name: CP49_02_Far_Shooters
   m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Configuration.EnemyWaveSettings
-  totalEnemyCount: 16
+  totalEnemyCount: 48
   linkedPairProfile: {fileID: 0}
   linkedPairCount: 0
   enemies:
   - Settings: {fileID: 11400000, guid: a12c749ec1ba4b17aac7000000000023, type: 2}
-    MinimumCount: 13
+    MinimumCount: 22
     Weight: 0
   - Settings: {fileID: 11400000, guid: 127af3c7b4eb4f7ab21cb03ec6ed37ae, type: 2}
-    MinimumCount: 3
+    MinimumCount: 8
+    Weight: 0
+  - Settings: {fileID: 11400000, guid: d13d9e7c36234eb5a6b1e91f04546f31, type: 2}
+    MinimumCount: 8
+    Weight: 0
+  - Settings: {fileID: 11400000, guid: 7904f6ffb4b7dab4f9cd584321cb1cb3, type: 2}
+    MinimumCount: 10
     Weight: 0
   eliteEnemies: []
   spawnRectangles:
-  - Center: {x: 11, y: 2, z: 4}
-    Width: 14
-    Depth: 26
+  - Center: {x: -20, y: 2, z: 10}
+    Width: 10
+    Depth: 18
+  - Center: {x: 18, y: 2, z: -8}
+    Width: 8
+    Depth: 14
   replenishWhileBossLives: 0
   bossReplenishDelay: 4
-  delayBeforeWave: 3
+  delayBeforeWave: 0
   activationMode: 1
-  duration: 6
+  duration: 2
   spawnMode: 1
-  batchSize: 4
-  batchInterval: 5
+  batchSize: 10
+  batchInterval: 4
   armoredAmmunitionProfile: {fileID: 0}
   wizardAmmunitionProfile: {fileID: 0}
   wizardAmmunitionDelay: 2

@@ -34,6 +34,7 @@ namespace CrowdPunch.Editor
             public float Delay = 3f, NextAfter = -1f, Interval = 3f;
             public int Batch;
             public bool? ReplenishWhileBossLives;
+            public bool? WaitForPersistentHazards;
             public EnemyWaveSettings.SpawnRectangle[] Ranges;
         }
 
@@ -345,7 +346,7 @@ namespace CrowdPunch.Editor
             data.FindProperty("linkedPairCount").intValue=recipe.LinkedPairs;
             data.FindProperty("linkedPairProfile").objectReferenceValue=recipe.LinkedPairs>0?profiles[11]:null;
             data.FindProperty("wizardAmmunitionProfile").objectReferenceValue = recipe.Wizard > 0 ? profiles[0] : null;
-            data.FindProperty("waitForPersistentHazards").boolValue = recipe.Wizard > 0;
+            data.FindProperty("waitForPersistentHazards").boolValue = recipe.WaitForPersistentHazards ?? (recipe.Wizard > 0);
             data.FindProperty("armoredAmmunitionProfile").objectReferenceValue = recipe.A > 0 ? profiles[0] : null;
             var entries=data.FindProperty("enemies");
             entries.ClearArray();

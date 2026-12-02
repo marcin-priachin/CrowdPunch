@@ -193,9 +193,13 @@ three periodic 3 x 8m strips leave routes between the side basins. The periodic
 strips use offsets of 0s, 2.67s and 5.33s. All new Chapter 5 strips have at least
 four metres of clearance from the nearest authored solid island.
 
-Level 49 uses a 50 x 54m fan court with an angled stone screen. Clear the northern
-Wizard group, then meet Ranged enemies from the east and the final wave from the west.
-The three groups contain 12, 16 and 20 enemies, delivered four every five seconds. Levels 42, 44, 46 and 50 retain their
+Level 49 uses a 64 x 66m fan court with the angled stone screen. An opening Wizard
+and eastern Ranged pressure give way to a west and southeast advance. The last phase
+brings Mushroom Shooters across the northwest-to-southeast diagonal. LOOP-008/011
+schedule 36, 48 and 60 enemies in batches of 8, 10 and 10 every four seconds.
+The next phase starts three seconds after the last opening batch and two seconds
+after the last middle batch. The final clear includes survivors and Wizard zones
+from earlier phases. Levels 42, 44, 46 and 50 retain their
 bounded objective support. Level 41 retains the original isolated LinkedPair
 introduction. The existing level 42 asset uses three hits per gate, while the
 BARRICADE-009 design default and the level's opening hint specify four.
@@ -492,7 +496,7 @@ Gatekeeper's campaign-owned introduction in Chapter 4 retains 300 health, existi
 | 46 | Measured Push / knock into place | 52 x 52 court, six 10m rail legs wrap around a low tomb before returning south toward the dock | Hold 10B+2X; 30 net forward hits | None | Set up a southbound push from the north bay, then move around the last turn to dock | 75-105s |
 | 47 | Divided Approach / protect point through finite waves | 32 x 96 lane, open upper approach, late split around an island and clear apron at the protected zone | 10B+4R+2X ~> 12B+5D+3X ~> 13B+4R+3D+2X; batch 4/4s | Two staggered 3 x 6m strips upstream of the split | Intercept early or fall back to cover both late approaches | 90-120s |
 | 48 | Firebreak / clear waves | 100 x 100 court with two broad side basins linked through a wide centre; north, west, east, split north, side banks | 22B+14X+6AS+2D+2LP ~> 25B+12R+8M+5D+3LP ~> 29B+8A+5SP+8X+4D+2R+2E+3LP > 32B+12D+12X+6SP+4AS+3LP ~> 36B+12R+8M+8X+4T+4SP+2W+3LP; batch 8/6s | G2 outer pockets and P3 staggered strips | Alternate Spike, Mushroom Shooter and Sporella pressure by bank, then clear the Elite checkpoint and reposition through the warning gaps | 4-5min |
-| 49 | Make Room / clear waves | 50 x 54 fan with an angled stone screen and north, east and west banks | 11B+1W > 13B+3R ~> 18B+2R; batch 4/5s, Wizard safeguards | None | Flank the Wizard and use the screen for cover as the firing angle shifts east to west | Playtest revised cadence |
+| 49 | Make Room / clear waves | 64 x 66 fan with an angled stone screen and two separated banks per phase | 18B+9R+8X+1W ~> 22B+8R+10D+8X ~> 28B+10R+12D+10M; batches 8/10/10 every 4s, Wizard safeguards | None | Use the screen against opening Wizard and east pressure, then take the diagonal shot across the final Shooter banks | Playtest |
 | 50 | Giants Fall Again / defeat Dino with pillars | Exact Dino arena and three pillar positions | Hold 10B+1R+1D general support plus 2B per unconsumed pillar | P2 between outer approaches; pillar setup areas remain safe | Three successful pillars; existing chase intervals 6/4.5/3.5s, 1s warning; toward-boss fall | 3-5min |
 
 ## Chapter 6: Deliberate Reactions

@@ -68,23 +68,31 @@ namespace CrowdPunch.Tests
                 Assert.That(wave.SpawnMode, Is.EqualTo(batched ? EnemyWaveSpawnMode.Batched : EnemyWaveSpawnMode.AllAtOnce));
                 Assert.That(wave.ActivationMode, Is.EqualTo(timed ? EnemyWaveActivationMode.DurationElapsed : EnemyWaveActivationMode.AllCurrentAndPreviousEnemiesDefeated));
                 Assert.That(wave.DelayBeforeWave, Is.EqualTo(followsTimed ? 0 : 3));
-                Assert.That(wave.Duration, Is.EqualTo(timed ? (level is 16 or 35 or 37 ? 4 : 6) : 0));
+                int handoff = level switch
+                {
+                    49 => i == 0 ? 3 : 2,
+                    16 or 35 or 37 => 4,
+                    _ => 6
+                };
+                Assert.That(wave.Duration, Is.EqualTo(timed ? handoff : 0));
                 if (batched)
                 {
                     int batchSize = level switch
                     {
                         16 => new[] { 6, 7, 8 }[i],
                         35 or 37 => i == 0 ? 7 : 8,
+                        49 => i == 0 ? 8 : 10,
                         48 or 58 or 68 or 78 => 8,
                         45 or 55 or 63 or 65 or 67 or 73 => 6,
                         _ => 4
                     };
                     Assert.That(wave.BatchSize, Is.EqualTo(batchSize));
-                    Assert.That(wave.BatchInterval, Is.EqualTo(level is 48 or 58 or 68 or 78 ? 6 : level is 47 or 57 or 75 or 77 ? 4 : 5));
+                    Assert.That(wave.BatchInterval, Is.EqualTo(level is 48 or 58 or 68 or 78 ? 6 : level is 47 or 49 or 57 or 75 or 77 ? 4 : 5));
                 }
                 Assert.That(wave.ReplenishWhileBossLives, Is.EqualTo(level == 44));
                 bool defense = level is 75 or 77;
-                Assert.That(wave.WaitForPersistentHazards, Is.EqualTo(!defense && counts.ContainsKey(ProfileNames["W"])));
+                bool waitsForZones = level == 49 ? i == waves.Length - 1 : !defense && counts.ContainsKey(ProfileNames["W"]);
+                Assert.That(wave.WaitForPersistentHazards, Is.EqualTo(waitsForZones));
                 bool armorSafeguard = counts.ContainsKey(ProfileNames["A"]) || level == 75 && i >= 1 || level == 77;
                 Assert.That(wave.ArmoredAmmunitionProfile != null, Is.EqualTo(armorSafeguard));
             }

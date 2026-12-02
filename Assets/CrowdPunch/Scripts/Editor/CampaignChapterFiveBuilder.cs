@@ -41,10 +41,16 @@ namespace CrowdPunch.Editor
                 new Wave {Name="East Armor",B=29,A=8,Sporella=5,X=8,D=4,R=2,E=2,LinkedPairs=3,Batch=8,Interval=6,Delay=0,Ranges=new[]{Range(30,0,16,40)}},
                 new Wave {Name="Split Casters",B=32,D=12,X=12,Sporella=6,AlienSpike=4,LinkedPairs=3,Batch=8,Interval=6,NextAfter=6,Ranges=new[]{Range(-25,30,22,16),Range(25,30,22,16)}},
                 new Wave {Name="Firebreak",B=36,R=12,Mushroom=8,X=8,Trail=4,Sporella=4,Wizard=2,LinkedPairs=3,Batch=8,Interval=6,Delay=0,Ranges=new[]{Range(-30,0,16,40),Range(30,0,16,40)}} } },
-            new Level { Name="Make Room", Outline=new[]{new Vector2(-15.47619f,-27),new Vector2(15.47619f,-27),new Vector2(25,9.818182f),new Vector2(20.2381f,27),new Vector2(-20.2381f,27),new Vector2(-25,9.818182f)}, Spacing=new Vector2(44,48), Entry=new Vector2(0,-12), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave {Name="Make Room",B=11,Wizard=1,Batch=4,Interval=5,Ranges=new[]{Range(0,12,30,12)}},
-                W("Far Shooters",13,new[]{Range(11,4,14,26)},r:3,next:6,batch:4,interval:5),
-                W("West Flank",18,new[]{Range(-11,5,14,26)},r:2,delay:0,batch:4,interval:5) } }
+            new Level { Name="Make Room", Outline=new[]{
+                new Vector2(-19.809523f,-33),new Vector2(19.809523f,-33),new Vector2(32,12),
+                new Vector2(25.904762f,33),new Vector2(-25.904762f,33),new Vector2(-32,12)},
+                Spacing=new Vector2(58,60), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                new Wave {Name="Make Room",B=18,R=9,X=8,Wizard=1,Batch=8,Interval=4,NextAfter=3,
+                    WaitForPersistentHazards=false,Ranges=new[]{Range(4,21,16,10),Range(20,5,12,16)}},
+                new Wave {Name="Far Shooters",B=22,R=8,D=10,X=8,Batch=10,Interval=4,Delay=0,NextAfter=2,
+                    Ranges=new[]{Range(-20,10,10,18),Range(18,-8,8,14)}},
+                new Wave {Name="West Flank",B=28,R=10,D=12,Mushroom=10,Batch=10,Interval=4,Delay=0,
+                    WaitForPersistentHazards=true,Ranges=new[]{Range(-16,20,14,12),Range(18,-9,8,14)}} } }
         };
 
         private static void BuildMemorialScreen(ArenaAuthoring arena)
@@ -209,10 +215,15 @@ namespace CrowdPunch.Editor
             var navigation=arena.gameObject.AddComponent<NavigationArenaAuthoring>();
             navigation.settings=AssetDatabase.LoadAssetAtPath<NavigationSettings>(Root+"Data/Settings/NavigationSettings.asset");
             navigation.overrideParticipationAnchor=true;
-            navigation.participationAnchor=number==47?new Vector2(0,-32):number==48?new Vector2(0,-16):new Vector2(0,-10);
+            navigation.participationAnchor = number switch
+            {
+                47 => new Vector2(0,-32),
+                48 or 49 => new Vector2(0,-16),
+                _ => new Vector2(0,-10)
+            };
             var encounter=UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
             var data=new SerializedObject(encounter);
-            data.FindProperty("minimumPlayerDistance").floatValue=number==48?10:3;
+            data.FindProperty("minimumPlayerDistance").floatValue = number switch { 48 => 10, 49 => 6, _ => 3 };
             data.FindProperty("placementAttemptsPerEnemy").intValue=48; data.ApplyModifiedPropertiesWithoutUndo();
             switch(number)
             {

@@ -192,7 +192,7 @@ Transform:
   m_GameObject: {fileID: 40128337}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -23.341803, y: -1, z: 18.609402}
+  m_LocalPosition: {x: -29.672655, y: -1, z: 22.709059}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -390,7 +390,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 44851693}
-  m_Mesh: {fileID: 4300000, guid: f812dd881052bfa40a014d49ba736772, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 04e93f0116da4f443bcc1632444c239c, type: 2}
 --- !u!1 &86356805
 GameObject:
   m_ObjectHideFlags: 0
@@ -419,7 +419,7 @@ Transform:
   m_GameObject: {fileID: 86356805}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 20.964195, y: -1, z: -8.77873}
+  m_LocalPosition: {x: 26.62867, y: -1, z: -10.696106}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -532,7 +532,7 @@ Transform:
   m_GameObject: {fileID: 495524997}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 23.341803, y: -1, z: 18.609402}
+  m_LocalPosition: {x: 29.672655, y: -1, z: 22.709059}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -645,7 +645,7 @@ Transform:
   m_GameObject: {fileID: 574050409}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -20.964195, y: -1, z: -8.77873}
+  m_LocalPosition: {x: -26.62867, y: -1, z: -10.696106}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -758,7 +758,7 @@ Transform:
   m_GameObject: {fileID: 622553719}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -1, z: -27.75}
+  m_LocalPosition: {x: 0, y: -1, z: -33.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -820,7 +820,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 622553719}
-  m_Mesh: {fileID: 4300000, guid: 702ebe180d37bab49a3bcdc54e19c601, type: 2}
+  m_Mesh: {fileID: 5117684840866197497, guid: 702ebe180d37bab49a3bcdc54e19c601, type: 2}
 --- !u!64 &622553724
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -1176,7 +1176,7 @@ Transform:
   m_GameObject: {fileID: 1257090982}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -1, z: 27.75}
+  m_LocalPosition: {x: 0, y: -1, z: 33.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1382,9 +1382,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Authoring.ArenaAuthoring
   spacingCenterOffset: {x: 0, y: 0, z: 0}
-  spacingSize: {x: 44, y: 16, z: 48}
+  spacingSize: {x: 58, y: 16, z: 60}
   defeatCenterOffset: {x: 0, y: 0, z: 0}
-  defeatSize: {x: 58, y: 18, z: 62}
+  defeatSize: {x: 72, y: 18, z: 74}
   overrideGroundSurfaceHeight: 0
   groundSurfaceHeight: -1
 --- !u!4 &1618426292
@@ -1419,7 +1419,7 @@ MonoBehaviour:
   settings: {fileID: 11400000, guid: 2d814e5f0d4a6da41988897dbfdc9d1e, type: 2}
   perimeterColliders: []
   overrideParticipationAnchor: 1
-  participationAnchor: {x: 0, y: -10}
+  participationAnchor: {x: 0, y: -16}
 --- !u!1 &1720507570
 GameObject:
   m_ObjectHideFlags: 0
@@ -1473,7 +1473,7 @@ MeshRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
+  m_ForceMeshLod: 0
   m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
@@ -1563,7 +1563,7 @@ MeshRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
+  m_ForceMeshLod: 0
   m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
@@ -1701,7 +1701,7 @@ MeshRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
+  m_ForceMeshLod: 0
   m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
@@ -1778,7 +1778,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3a6d02a95743dcc4490943a25add7c0b, type: 2}
   - {fileID: 11400000, guid: 0a2289aef1378da44af20e782606f27d, type: 2}
   randomSeed: 47957
-  minimumPlayerDistance: 3
+  minimumPlayerDistance: 6
   placementAttemptsPerEnemy: 48
 --- !u!4 &2130908711
 Transform:
