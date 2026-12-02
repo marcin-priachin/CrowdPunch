@@ -4963,10 +4963,11 @@ tints. Spike can play two twelve-shot volleys of contact splashes together. Mush
 publishes one burst per player or enemy hit and one whenever contact with a new cover body begins.
 Both Sporella ownership kinds share its splash budget. Burst prefab references live in
 `CombatVfxLibrary.asset`.
-Ranged comets, boss orbs, Alien Spike shots and Sporella seeds use painted ribbons with a
-bright inner stripe and a feathered, fading edge. The boss orb ribbon has a narrower, rounded
-shoulder and a distance-scaled opacity and color blend just behind the core. Ribbons taper
-toward their tails through flight and redirection.
+Ranged comets, Alien Spike shots and Sporella seeds use painted ribbons with a bright inner
+stripe and a feathered, fading edge. The boss orb uses a softer plume. Its shader measures the
+view ray against the live sphere and fades the plume into the rim before adding its center
+highlight farther back. A soft halo uses the same tint at the junction. Ribbons taper toward
+their tails through flight and redirection.
 Pooled LineRenderers draw a bounded, time-limited history of the same position samples used
 by the core. Each ribbon starts at the latest sample and clears its history on redirect or release.
 Their depth-tested head halos share
@@ -4976,7 +4977,8 @@ Sporella seeds fit within the shot diameter and use a short ribbon and a close-f
 Feel's `MMTween` eases the launch and return stretch on Spike visual meshes (SPIKE-004,
 VISION-005/006). Launch age comes from existing simulation state, so a shot that enters
 the pool late starts at the correct point in the accent. Reduced Effects keeps the steady
-streaks and contact particles and omits head halos, the transient stretch and the decorative return burst.
+streaks, contact particles and a lighter orb halo. It omits other head halos, the transient stretch
+and the decorative return burst.
 Despawn, reuse, disable, restart and suspension clear flight trails and particles.
 
 Punch/player hits use short directional flashes and splinters, with smaller crowd-hit accents.

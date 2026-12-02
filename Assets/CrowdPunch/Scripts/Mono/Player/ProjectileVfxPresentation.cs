@@ -306,9 +306,10 @@ namespace CrowdPunch.Mono.Player
                 Color color = flightTint;
                 color.a = .94f;
                 slot.Trail.Show(sample.Position, trailTime, projectileDiameter, color, newLaunch);
-                if (!reducedEffects)
+                bool bossOrb = sample.Kind == ProjectileVisualKind.Boss;
+                if (!reducedEffects || bossOrb)
                 {
-                    color.a = sample.Kind == ProjectileVisualKind.Boss ? .52f : .43f;
+                    color.a = bossOrb ? (reducedEffects ? .32f : .52f) : .43f;
                     float haloRadius = slot.Core != null ? sample.Radius * 1.18f : diameter * (spike ? 1.26f : 1.12f);
                     projectileHalos?.Add(sample.Position, haloRadius * (1f + .4f * accent), color);
                 }

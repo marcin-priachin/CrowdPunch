@@ -3,7 +3,7 @@ Shader "CrowdPunch/VFX/Projectile Glow"
     Properties
     {
         [Toggle] _Halo ("Projectile head halo", Float) = 0
-        [HideInInspector] _OrbBlendLength ("Orb attachment blend", Float) = 0
+        [HideInInspector] _OrbCore ("Orb centre and radius", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -20,16 +20,24 @@ Shader "CrowdPunch/VFX/Projectile Glow"
 
             CBUFFER_START(UnityPerMaterial)
                 float _Halo;
-                float _OrbBlendLength;
+                float4 _OrbCore;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; half4 color : COLOR; };
-            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; half4 color : COLOR; };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                half4 color : COLOR;
+                float3 positionWS : TEXCOORD1;
+            };
 
             Varyings Vert(Attributes input)
             {
                 Varyings output;
-                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                VertexPositionInputs position = GetVertexPositionInputs(input.positionOS.xyz);
+                output.positionCS = position.positionCS;
+                output.positionWS = position.positionWS;
                 output.uv = input.uv;
                 output.color = input.color;
                 return output;
@@ -48,21 +56,34 @@ Shader "CrowdPunch/VFX/Projectile Glow"
                     return half4(lerp(hue * 1.35, light * 1.55, inner) * alpha, alpha);
                 }
 
-                // Across the ribbon, a crisp paint band sits inside a feathered edge.
                 float crossTrail = input.uv.y * 2 - 1;
+                half fade = 1 - smoothstep(.41, 1, input.uv.x);
+                if (_OrbCore.w > 0)
+                {
+                    // Measure from the view ray to the sphere. The join follows the visible rim
+                    // even when a bounce or a shallow camera angle foreshortens the ribbon.
+                    float3 toCore = _OrbCore.xyz - input.positionWS;
+                    float3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
+                    float radial = length(toCore - view * dot(toCore, view)) / _OrbCore.w;
+                    half emerge = smoothstep(.99, 1.57, radial);
+                    half highlight = smoothstep(1.27, 2.45, radial);
+                    half plume = saturate(1 - crossTrail * crossTrail);
+                    half spine = exp2(-9 * crossTrail * crossTrail);
+                    half alpha = plume * plume * emerge * fade * input.color.a * lerp(.62, .83, highlight);
+                    half3 paint = lerp(hue * 1.35, light * 1.48, spine * lerp(.31, .70, highlight));
+                    return half4(paint * alpha, alpha);
+                }
+
+                // Across the narrower projectile ribbons, a crisp paint band sits inside a feathered edge.
                 float aa = clamp(fwidth(crossTrail) * .65, .015, .22);
                 float distance = abs(crossTrail);
                 half band = 1 - smoothstep(.53 - aa, .53 + aa, distance);
                 half feather = 1 - smoothstep(.35, 1, distance);
                 half stripe = 1 - smoothstep(.14 - aa, .23 + aa, abs(crossTrail + .10));
-                // The head is at U=0, inside the sphere. Orb opacity rises through the join.
-                half emerge = _OrbBlendLength > 0 ? smoothstep(0, _OrbBlendLength, input.uv.x) : 1;
-                half fade = 1 - smoothstep(.41, 1, input.uv.x);
-                half opacity = input.color.a * fade * emerge;
+                half opacity = input.color.a * fade;
                 half edgeAlpha = feather * .36 * opacity;
                 half bandAlpha = band * .94 * opacity;
                 half3 paint = lerp(hue * 1.28, light * 1.8, stripe * (.9 - .35 * input.uv.x));
-                paint = lerp(hue * 1.7, paint, emerge);
                 return half4(paint * bandAlpha + hue * 1.3 * edgeAlpha * (1 - bandAlpha),
                     bandAlpha + edgeAlpha * (1 - bandAlpha));
             }

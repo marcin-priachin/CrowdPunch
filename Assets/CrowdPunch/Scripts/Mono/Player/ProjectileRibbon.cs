@@ -10,8 +10,8 @@ namespace CrowdPunch.Mono.Player
         private static readonly AnimationCurve Width = new AnimationCurve(
             new Keyframe(0, 1f), new Keyframe(.32f, .92f), new Keyframe(.72f, .57f), new Keyframe(1f, .14f));
         private static readonly AnimationCurve OrbWidth = new AnimationCurve(
-            new Keyframe(0, .66f), new Keyframe(.16f, .76f), new Keyframe(.48f, .58f), new Keyframe(1f, .06f));
-        private static readonly int OrbBlendLength = Shader.PropertyToID("_OrbBlendLength");
+            new Keyframe(0, .88f), new Keyframe(.18f, .86f), new Keyframe(.52f, .62f), new Keyframe(1f, .06f));
+        private static readonly int OrbCore = Shader.PropertyToID("_OrbCore");
 
         private readonly LineRenderer renderer;
         private readonly float lifetime;
@@ -65,11 +65,7 @@ namespace CrowdPunch.Mono.Player
             renderer.endColor = color;
             if (orbProperties != null && count > 1)
             {
-                float length = 0f;
-                for (int i = 1; i < count; i++) length += Vector3.Distance(positions[i - 1], positions[i]);
-                // U is stretched along the whole trail. Keep the blend about one orb radius
-                // long as the flight history grows or the shot changes speed on return.
-                orbProperties.SetFloat(OrbBlendLength, diameter * .675f / Mathf.Max(.001f, length));
+                orbProperties.SetVector(OrbCore, new Vector4(position.x, position.y, position.z, diameter * .5f));
                 renderer.SetPropertyBlock(orbProperties);
             }
             renderer.enabled = true;

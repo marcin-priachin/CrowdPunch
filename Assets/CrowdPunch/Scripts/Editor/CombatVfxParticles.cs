@@ -144,6 +144,8 @@ namespace CrowdPunch.Editor
                     var rotation=halo.rotationOverLifetime;rotation.enabled=true;rotation.z=1.7f;
                     if(boss)
                     {
+                        // The live orb uses a soft halo that shares the plume's tint.
+                        halo.gameObject.SetActive(false);
                         var orbit=Child(root,"Gold orbit",ring,new Color(1,.7f,.25f,.7f),0,.55f,1.95f,0);
                         var orbitSize=orbit.sizeOverLifetime;orbitSize.size=new ParticleSystem.MinMaxCurve(1,AnimationCurve.EaseInOut(0,1,1,1.15f));
                         m=orbit.main;m.loop=true;m.duration=1;m.simulationSpace=ParticleSystemSimulationSpace.Local;m.useUnscaledTime=false;
