@@ -13,7 +13,7 @@ namespace CrowdPunch.Editor
             float y=court.max.y-.12f;
             float left=court.min.x,right=court.max.x,front=court.min.z,back=court.max.z;
             GroundPlane(root,new Vector3(court.center.x,y,court.center.z),new Vector3(court.size.x+484,1,court.size.z+484));
-            float frontageSetback = stage is >= 15 and <= 18 ? 3f : 0f;
+            float frontageSetback = stage is 11 or (>= 15 and <= 18) ? 3f : 0f;
             float frontage = back + frontageSetback;
             ServiceAprons(root,court,y,frontageSetback);
 
@@ -53,7 +53,7 @@ namespace CrowdPunch.Editor
                 case 11:
                     Fuel(root,new Vector3(left-5.5f,y,front+5),2);
                     LoadingBay(root,new Vector3(right+6,y,front+6),5,false);
-                    Pipe(root,.65f,new Vector3(left-6,y+1.1f,front+10),new Vector3(left-6,y+1.1f,back+2),new Vector3(left-6,y+4.3f,back+3));
+                    Pipe(root,.65f,new Vector3(left-6,y+1.1f,front+10),new Vector3(left-6,y+1.1f,frontage+2),new Vector3(left-6,y+4.3f,frontage+3));
                     break;
                 case 12:
                     Tank(root,new Vector3(left-6,y,court.center.z-4),6,4.2f);

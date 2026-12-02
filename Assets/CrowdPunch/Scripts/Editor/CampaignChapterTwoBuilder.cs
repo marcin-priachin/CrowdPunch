@@ -15,9 +15,11 @@ namespace CrowdPunch.Editor
     {
         private static Level[] ChapterTwoLayoutRecipes() => new[]
         {
-            new Level { Name="First Fuse", Outline=OvalCourt(28,30), Spacing=new Vector2(22,24), Entry=new Vector2(0,-10), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                W("First Fuse",6,new[]{Range(-4,5,6,8),Range(4,5,6,8)},x:1),
-                W("Fuse Chains",10,new[]{Range(0,6,16,8)},x:2) } },
+            new Level { Name="First Fuse", Outline=OvalCourt(50,52), Spacing=new Vector2(44,46), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                W("First Fuse",7,new[]{Range(0,-3,14,10)},x:1,batch:4,interval:5,replenishWhileBossLives:false),
+                W("Fuse Chains",13,new[]{Range(-11,6,9,10),Range(11,6,9,10)},x:7,delay:2,next:3,batch:5,interval:4,replenishWhileBossLives:false),
+                W("Loading Crossfire",15,new[]{Range(1,15,16,9),Range(-14,-2,8,12)},r:4,x:5,delay:0,next:3,batch:6,interval:4,replenishWhileBossLives:false),
+                W("Final Ignition",16,new[]{Range(-12,10,10,10),Range(13,-5,9,13)},r:4,x:8,delay:0,batch:7,interval:4,replenishWhileBossLives:false) } },
             new Level { Name="Crack the Shell", Outline=Clipped(32,32,4), Spacing=new Vector2(26,26), Entry=new Vector2(0,-11), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Shell Ammunition",8,new[]{Range(-9,0,4,20),Range(9,0,4,20)},x:2) } },
             new Level { Name="Blast the Gate", Outline=Clipped(30,42,3), Spacing=new Vector2(24,36), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
@@ -57,7 +59,7 @@ namespace CrowdPunch.Editor
                 for (int phase = 0; phase < waves.Length; phase++)
                 {
                     var wave = waves[phase];
-                    if (index + 11 is 15 or 16) continue;
+                    if (index + 11 is 11 or 15 or 16) continue;
                     wave.Batch = largeArena ? 8 : 4;
                     wave.Interval = largeArena ? 6 : 5;
                     if (!largeArena) continue;
@@ -180,7 +182,7 @@ namespace CrowdPunch.Editor
             navigation.participationAnchor = ChapterTwoNavigationAnchor(number);
             var encounter = UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
             var data = new SerializedObject(encounter);
-            data.FindProperty("minimumPlayerDistance").floatValue = number switch { 15 or 16 => 6, 18 => 10, _ => 3 };
+            data.FindProperty("minimumPlayerDistance").floatValue = number switch { 11 or 15 or 16 => 6, 18 => 10, _ => 3 };
             data.FindProperty("placementAttemptsPerEnemy").intValue = 48;
             data.ApplyModifiedPropertiesWithoutUndo();
             switch (number)
@@ -225,7 +227,7 @@ namespace CrowdPunch.Editor
         {
             13 => new Vector2(-7,-10),
             14 => new Vector2(0,-11),
-            15 or 16 or 18 => new Vector2(0,-16),
+            11 or 15 or 16 or 18 => new Vector2(0,-16),
             19 => new Vector2(2,-12),
             _ => new Vector2(0,-9)
         };

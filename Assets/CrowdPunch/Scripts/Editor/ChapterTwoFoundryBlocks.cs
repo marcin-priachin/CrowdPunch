@@ -25,7 +25,7 @@ namespace CrowdPunch.Editor
                 Workshop(root,new Vector3(x,y,court.min.z-8),new Vector3(12,2.8f,9),false,false,180,entranceBase:.16f);
                 Shape(root,"Delivery loading apron",new Vector3(x,y,court.min.z-10),new Vector3(13.5f,.16f,14),Ground);
             }
-            float deliveryPavingExtension = stage is >= 15 and <= 18 ? 5.8f : 0f;
+            float deliveryPavingExtension = stage is 11 or (>= 15 and <= 18) ? 5.8f : 0f;
             Shape(root,"Delivery street paving",new Vector3(court.center.x,y-.04f,court.min.z-13+deliveryPavingExtension*.5f),
                 new Vector3(court.size.x+4,.16f,10+deliveryPavingExtension),Ground);
 
