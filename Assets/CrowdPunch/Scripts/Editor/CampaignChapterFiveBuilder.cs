@@ -23,8 +23,8 @@ namespace CrowdPunch.Editor
             new Level { Name="Turn the Shot", Outline=Clipped(38,36,4), Spacing=new Vector2(32,30), Entry=new Vector2(0,-13), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 new Wave {Name="West Command",B=6,Sporella=1,Batch=4,Interval=5,Ranges=new[]{Range(-14,0,4,24)}},
                 new Wave {Name="East Command",B=8,Sporella=2,Batch=4,Interval=5,Ranges=new[]{Range(14,0,4,24)}} } },
-            new Level { Name="Stop and Go", Outline=Clipped(40,36,4), Spacing=new Vector2(34,30), Entry=new Vector2(0,-13), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                W("Measured Opening",12,new[]{Range(-13,0,4,20),Range(13,0,4,20)},r:2,x:1) } },
+            new Level { Name="Blast Shelter", Outline=new[]{new Vector2(-14,-17),new Vector2(14,-17),new Vector2(18,-10),new Vector2(15,0),new Vector2(18,10),new Vector2(14,17),new Vector2(-14,17),new Vector2(-18,10),new Vector2(-15,0),new Vector2(-18,-10)}, Spacing=new Vector2(28,28), Entry=new Vector2(0,-12), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                W("Measured Opening",12,new[]{Range(-7.625f,-2.875f,11.25f,20.75f),Range(7.625f,-1.25f,11.25f,24)},x:2,batch:4,interval:5,replenishWhileBossLives:true) } },
             new Level { Name="Armor in Motion", Outline=Clipped(38,40,5), Spacing=new Vector2(32,34), Entry=new Vector2(0,-15), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 new Wave {Name="North Armor",B=8,A=2,LinkedPairs=1,Sporella=2,X=2,Batch=6,Interval=5,NextAfter=6,Ranges=new[]{Range(0,14,24,4)}},
                 new Wave {Name="East Armor",B=9,A=2,LinkedPairs=1,Sporella=2,D=3,R=2,Batch=6,Interval=5,Delay=0,NextAfter=6,Ranges=new[]{Range(14,0,4,20)}},
@@ -236,13 +236,13 @@ namespace CrowdPunch.Editor
                     CampaignRock(arena,new Vector2(6,7),new Vector2Int(3,4));
                     CampaignRock(arena,new Vector2(3,-6),new Vector2Int(3,4)); break;
                 case 44:
-                    CampaignRock(arena,new Vector2(-15,14),new Vector2Int(5,3));
-                    CampaignRock(arena,new Vector2(14,-14),new Vector2Int(6,3));
-                    CampaignRock(arena,new Vector2(0,15),new Vector2Int(4,2));
-                    CampaignCover(arena,encounter,number,85,30);
-                    encounter.barricade.settings.requiredHits=4; EditorUtility.SetDirty(encounter.barricade.settings);
-                    var cover=encounter.barricade.cover.settings;
-                    cover.rotationMode=CoverRotationMode.RotateAndPause; cover.rotateSeconds=3; cover.pauseSeconds=1; EditorUtility.SetDirty(cover); break;
+                    CopyCampaignObjective(sub,arena,encounter,number,false,new Vector3(0,0,7));
+                    var wing=CampaignRock(arena,new Vector2(0,-3),new Vector2Int(9,4));
+                    wing.name="Angled relic wing";
+                    wing.transform.rotation=Quaternion.Euler(0,25,0);
+                    var shoulder=CampaignRock(arena,new Vector2(-5,11.5f),new Vector2Int(4,3));
+                    shoulder.name="Relic alcove shoulder";
+                    break;
                 case 45:
                     CampaignRock(arena,new Vector2(-6,4),new Vector2Int(3,6));
                     CampaignRock(arena,new Vector2(6,-5),new Vector2Int(3,6));

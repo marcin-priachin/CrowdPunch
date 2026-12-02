@@ -23,7 +23,7 @@ namespace CrowdPunch.Editor
             var setup=EditorSceneManager.GetSceneManagerSetup();
             try
             {
-                foreach(int stage in new[]{4,6})
+                foreach(int stage in new[]{4})
                 {
                     var scene=EditorSceneManager.OpenScene($"Assets/CrowdPunch/Scenes/Campaign/Campaign_{stage:00}/Campaign_{stage:00} Sub Scene.unity");
                     foreach(var gate in scene.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<BarricadeAuthoring>(true))) Build(gate);

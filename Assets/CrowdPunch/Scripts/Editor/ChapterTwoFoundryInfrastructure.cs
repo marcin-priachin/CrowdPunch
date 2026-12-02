@@ -68,7 +68,7 @@ namespace CrowdPunch.Editor
             go.transform.localPosition=center;go.transform.localRotation=Quaternion.FromToRotation(Vector3.up,direction);
         }
 
-        internal static void ServiceAprons(Transform root,Bounds court,float y)
+        internal static void ServiceAprons(Transform root,Bounds court,float y,float rearExtension)
         {
             foreach(int side in new[]{-1,1})
             {
@@ -79,7 +79,7 @@ namespace CrowdPunch.Editor
                 for(float z=court.min.z;z<court.max.z+5;z+=5)
                     Shape(root,"Drainage channel",new Vector3(x+side*2.8f,y+.21f,z),new Vector3(.25f,.05f,4.4f),Coal);
             }
-            Shape(root,"Rear loading concourse",new Vector3(court.center.x,y,court.max.z+5.5f),new Vector3(court.size.x+18,.20f,7),Ground);
+            Shape(root,"Rear loading concourse",new Vector3(court.center.x,y,court.max.z+5.5f+rearExtension*.5f),new Vector3(court.size.x+18,.20f,7+rearExtension),Ground);
         }
 
         internal static void LoadingBay(Transform root,Vector3 p,int count,bool machine)

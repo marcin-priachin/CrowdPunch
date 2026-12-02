@@ -244,23 +244,25 @@ specialists through substitutions within its existing 37/50/66 physical-body bud
 preserving anchor ammunition and without added blanket ground danger.
 
 Level 5 has 6B+1M, then 6B+2R+1M after clearance. Level 8 has 22B+7R+3M,
-34B+9R+5M, 44B+13R+7M and 50B+15R+7M (216 total). Level 9 has 6B+2R,
-7B+2R+1M and 10B+2R on the original court. B/R/M denote Baseline/Ranged/Mushroom Shooter.
+34B+9R+5M, 44B+13R+7M and 50B+15R+7M (216 total). Level 9 has 16B+6R,
+17B+5R+4M and 21B+7R+4M on a 50 x 50m court. B/R/M denote Baseline/Ranged/Mushroom Shooter.
 Levels 2/8/9 use timed advancement and final cumulative clearance. Levels 1/3/5 retain
 introductory clear checkpoints. Batches default to 4 every 6s, or 8 every 6s at level 8.
 Level 2 keeps its 8B/12B groups in batches of 4 every 4.5s, with the east bank following
-the final west batch immediately. Level 9 keeps the opening cadence, then uses 5 every
-3s for the northeast group and 4 every 4.5s for the west group. The west group
-follows the final northeast batch immediately. Other timed handoffs wait 6s after
-the previous final batch.
-The first phase starts after 3s; clear-gated next phases retain their 3s pause. Objectives
-4/6/7 and boss 10 retain their support counts and 4s replenishment delay, with initial
-support delivered in batches of 4 every 6s. No Chapter 1 static hazards are added.
+the final west batch immediately. Level 9 uses six in the split opening batches, then eight in the northeast and west
+batches. Batches are 4.5s apart within a phase. The northeast follows the final
+opening batch by 3s and the west follows the final northeast batch immediately.
+Level 8 reinforcements wait 6s after the previous final batch.
+The first phase starts after 3s. Clear-gated next phases retain their 3s pause.
+Objectives 4, 6, 7 and boss 10 use a 4s replenishment delay. Level 6 introduces
+the bidirectional cart with a straight 10m track, five net forward hits and
+eight Baselines in batches of four every five seconds. Physical docking
+completes the level immediately. Chapter 1 has no static hazards.
 
 Chapter 2 introduces Alien Spike at 15 with 6B+1AS, then 6B+2X+2AS after clearance.
 Level 17 holds 9B+2X+1AS for the rotating-cover target. Level 18 alternates
-Spike/Exploder and Mushroom Shooter/Dasher mixtures across 40/56/64/72 allocations
-with 140 Baselines out of 232 enemies. It uses 8 enemies every 6s and cumulative
+Spike/Exploder and Mushroom Shooter/Dasher mixtures across 32/40/48/56 allocations
+with 97 Baselines out of 176 enemies. It uses 8 enemies every 6s and cumulative
 final clearance. Timed phases advance 6s after their last successful batch.
 Alien Spike shots from earlier phases continue through timed transitions in the
 same run. Clear checkpoints and encounter boundaries expire them. Other Chapter 2
@@ -1028,7 +1030,7 @@ numerical tolerance and edge-case eligibility. Provisional implementation option
 Status: Must
 
 Each successive campaign level with the knock-into-place objective adds one original
-10m rail length. Levels 16/19/26/32/39/46/54/69 therefore use 10/20/30/40/50/60/70/80m
+10m rail length. Levels 6/19/26/32/39/46/54/69 therefore use 10/20/30/40/50/60/70/80m
 routes. The introduction remains straight; later routes contain left or right turns.
 Adjust each arena layout, entry, support spawn banks and hazards to leave clear shooting
 and return space around every segment and corner. Preserve TRACK-001..005's bidirectional

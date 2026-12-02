@@ -25,7 +25,9 @@ namespace CrowdPunch.Editor
                 Workshop(root,new Vector3(x,y,court.min.z-8),new Vector3(12,2.8f,9),false,false,180,entranceBase:.16f);
                 Shape(root,"Delivery loading apron",new Vector3(x,y,court.min.z-10),new Vector3(13.5f,.16f,14),Ground);
             }
-            Shape(root,"Delivery street paving",new Vector3(court.center.x,y-.04f,court.min.z-13),new Vector3(court.size.x+4,.16f,10),Ground);
+            float deliveryPavingExtension = stage is 16 or 17 or 18 ? 5.8f : 0f;
+            Shape(root,"Delivery street paving",new Vector3(court.center.x,y-.04f,court.min.z-13+deliveryPavingExtension*.5f),
+                new Vector3(court.size.x+4,.16f,10+deliveryPavingExtension),Ground);
 
             // A second, solid perimeter hides the ground beyond the first street from
             // elevated and diagonal views, including the 100 m great yard.

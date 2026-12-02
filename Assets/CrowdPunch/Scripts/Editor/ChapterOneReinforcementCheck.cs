@@ -83,7 +83,7 @@ namespace CrowdPunch.Editor
                 if (++level > 10)
                 {
                     int first = SessionState.GetInt(Key + ".FirstLevel", 1);
-                    int expected = new[] { 3, 2, 2, 1, 2, 1, 1, 4, 2, 1 }.Skip(first - 1).Sum() + (first <= 5 ? 1 : 0);
+                    int expected = new[] { 3, 2, 2, 1, 2, 1, 1, 4, 3, 1 }.Skip(first - 1).Sum() + (first <= 5 ? 1 : 0);
                     Require(observedWaves == expected, "Unexpected observed phase count: " + observedWaves);
                     Record($"PASS levels {first}-10, {observedWaves} observed phases including retry when applicable. COMPLETE.");
                     Stop(); flow.ReturnToMenu(); return;
@@ -197,7 +197,16 @@ namespace CrowdPunch.Editor
                 if (Time.frameCount <= screenshotFrame + 3) return;
             }
             if (now - awaitingAt < 1) return;
-            if (level == 4 || level == 6 || level == 7)
+            if (level == 6)
+            {
+                var socket = em.GetComponentData<BarricadeCrowdSequence>(owner).Barricade;
+                var track = em.GetComponentData<TrackObject>(socket);
+                var motion = em.GetComponentData<TrackObjectState>(socket);
+                CrowdPunch.Systems.Physics.TrackObjectMotion.Retarget(track, ref motion, track.RequiredNetHits);
+                em.SetComponentData(socket, motion);
+                return;
+            }
+            if (level == 4 || level == 7)
             {
                 var target = em.GetComponentData<BarricadeCrowdSequence>(owner).Barricade;
                 var wall = em.GetComponentData<Barricade>(target); wall.HitsRemaining = 0; em.SetComponentData(target, wall);

@@ -102,11 +102,13 @@ namespace CrowdPunch.Tests
                         Assert.That(marks.All(r=>r.bounds.max.y>-.99f),Is.True);
                     }
                     if(n==34) CampaignBarricadeRoomTests.AssertRooms(n);
-                    if(n==35)
+                    if (n == 35 || n == 37)
                     {
-                        Assert.That(crowd.barricade.settings.requiredHits,Is.EqualTo(4));
-                        Assert.That(crowd.barricade.cover.settings.openingDegrees,Is.EqualTo(100));
-                        Assert.That(crowd.barricade.cover.settings.degreesPerSecond,Is.EqualTo(25));
+                        Assert.That(crowd.barricade, Is.Null);
+                        Assert.That(crowd.Waves.Select(w => w.TotalEnemyCount),
+                            Is.EqualTo(n == 35 ? new[] { 30, 38, 46 } : new[] { 30, 38, 48 }));
+                        Assert.That(crowd.Waves.Last().ActivationMode,
+                            Is.EqualTo(EnemyWaveActivationMode.AllCurrentAndPreviousEnemiesDefeated));
                     }
                     if(n==36)
                     {
@@ -125,7 +127,6 @@ namespace CrowdPunch.Tests
                         Assert.That(crowd.Waves.Take(2).All(w=>w.ActivationMode==EnemyWaveActivationMode.DurationElapsed && w.Duration==6),Is.True);
                         Assert.That(crowd.Waves.Last().ActivationMode,Is.EqualTo(EnemyWaveActivationMode.AllCurrentAndPreviousEnemiesDefeated));
                     }
-                    if(n==37) Assert.That(crowd.barricade.GetComponent<ShellTargetAuthoring>().settings.requiredExplosions,Is.EqualTo(3));
                     if (n == 39)
                     {
                         var enemies = crowd.Waves.Single().Enemies.ToDictionary(entry => entry.Settings.Archetype, entry => entry.MinimumCount);

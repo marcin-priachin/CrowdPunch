@@ -27,7 +27,6 @@ namespace CrowdPunch.Tests
             .Select(AssetDatabase.GUIDToAssetPath).OrderBy(p => p);
 
         [TestCase(4)]
-        [TestCase(6)]
         public void Barricade006_WideGateFitsTaperedBorders(int level)
         {
             var scene = EditorSceneManager.OpenPreviewScene(

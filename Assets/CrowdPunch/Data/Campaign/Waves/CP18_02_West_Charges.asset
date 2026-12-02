@@ -12,21 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 546cfe8f6f5d9ee48a226933feb5a880, type: 3}
   m_Name: CP18_02_West_Charges
   m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Configuration.EnemyWaveSettings
-  totalEnemyCount: 56
+  totalEnemyCount: 40
   linkedPairProfile: {fileID: 0}
   linkedPairCount: 0
   enemies:
   - Settings: {fileID: 11400000, guid: a12c749ec1ba4b17aac7000000000023, type: 2}
-    MinimumCount: 34
+    MinimumCount: 22
     Weight: 0
   - Settings: {fileID: 11400000, guid: 127af3c7b4eb4f7ab21cb03ec6ed37ae, type: 2}
     MinimumCount: 4
     Weight: 0
   - Settings: {fileID: 11400000, guid: 7904f6ffb4b7dab4f9cd584321cb1cb3, type: 2}
-    MinimumCount: 12
+    MinimumCount: 9
     Weight: 0
   - Settings: {fileID: 11400000, guid: 4c36948c00432f34596d78189eec9970, type: 2}
-    MinimumCount: 6
+    MinimumCount: 5
     Weight: 0
   eliteEnemies: []
   spawnRectangles:

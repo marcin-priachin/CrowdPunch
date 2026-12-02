@@ -39,6 +39,14 @@ namespace CrowdPunch.Tests
                 Assert.That(buildings.Any(b=>b.IntersectRay(ray,out float distance) && distance<200),Is.True,
                     $"Exposed backdrop from {origin}, orbit {angle}");
             }
+            if (stage is 16 or 17 or 18)
+            {
+                float nearestNorthStep = renderers.Where(r => r.name == "Dock access step" && r.bounds.center.z > floor.max.z)
+                    .Min(r => r.bounds.min.z);
+                float southPaving = renderers.Single(r => r.name == "Delivery street paving").bounds.max.z;
+                Assert.That(nearestNorthStep - floor.max.z, Is.GreaterThan(3f), "Loading steps clear the court perimeter.");
+                Assert.That(floor.min.z - southPaving, Is.InRange(2f, 2.5f));
+            }
             var paving=renderers.Where(r=>r.name.Contains("paving") || r.name=="Rear loading concourse" || r.name=="Delivery loading apron").ToArray();
             for(int i=0;i<paving.Length;i++)for(int j=i+1;j<paving.Length;j++)
             {

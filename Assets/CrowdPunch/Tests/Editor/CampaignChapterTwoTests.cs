@@ -51,8 +51,8 @@ namespace CrowdPunch.Tests
             var waves = AssetDatabase.FindAssets("t:EnemyWaveSettings",new[]{Data+"Waves"})
                 .Select(g=>AssetDatabase.LoadAssetAtPath<EnemyWaveSettings>(AssetDatabase.GUIDToAssetPath(g)))
                 .Where(w=>w.name.StartsWith("CP18_")).OrderBy(w=>w.name).ToArray();
-            Assert.That(waves.Select(w=>w.TotalEnemyCount),Is.EqualTo(new[]{40,56,64,72}));
-            Assert.That(waves.Sum(w=>w.TotalEnemyCount),Is.EqualTo(232));
+            Assert.That(waves.Select(w=>w.TotalEnemyCount),Is.EqualTo(new[]{32,40,48,56}));
+            Assert.That(waves.Sum(w=>w.TotalEnemyCount),Is.EqualTo(176));
             Assert.That(waves.All(w=>w.SpawnMode==EnemyWaveSpawnMode.Batched && w.BatchSize==8 && w.BatchInterval==6),Is.True);
             Assert.That(waves.Select(w=>w.DelayBeforeWave),Is.EqualTo(new[]{3f,0f,0f,0f}));
             Assert.That(waves.Take(3).All(w=>w.ActivationMode==EnemyWaveActivationMode.DurationElapsed && w.Duration==6),Is.True);
@@ -123,7 +123,12 @@ namespace CrowdPunch.Tests
                         Assert.That(shell.settings.exploderReplacementDelay,Is.EqualTo(4));
                         Assert.That(crowd.Waves.Single().TotalEnemyCount,Is.EqualTo(10));
                     }
-                    if (n==16 || n==19)
+                    if (n==16)
+                    {
+                        Assert.That(crowd.barricade, Is.Null);
+                        Assert.That(crowd.Waves.Select(w => w.TotalEnemyCount), Is.EqualTo(new[] { 24, 30, 36 }));
+                    }
+                    if (n==19)
                     {
                         var track = wall.GetComponent<TrackObjectAuthoring>();
                         CampaignTrackRouteTests.AssertProgressiveTrack(track,n);
@@ -133,15 +138,18 @@ namespace CrowdPunch.Tests
                         Assert.That(socket.All(v=>v.trackObject==track),Is.True);
                         var markings=UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)
                             .Where(r=>r.name=="Track rail" || r.name=="Direction arrow").ToArray();
-                        Assert.That(markings.Length,Is.EqualTo(n==16?22:36));
+                        Assert.That(markings.Length,Is.EqualTo(36));
                         Assert.That(markings.All(r=>r.bounds.max.y>-.99f),Is.True,"Track markings must remain above the floor after copying.");
-                        Assert.That(crowd.Waves.Single().TotalEnemyCount,Is.EqualTo(n==19?10:8));
+                        Assert.That(crowd.Waves.Single().TotalEnemyCount,Is.EqualTo(10));
                     }
                     if (n==17)
                     {
                         Assert.That(wall.cover.target,Is.EqualTo(wall));
                         Assert.That(wall.cover.settings.openingDegrees,Is.EqualTo(90));
                         Assert.That(wall.cover.settings.degreesPerSecond,Is.EqualTo(25));
+                        Assert.That(wall.cover.settings.rotationMode, Is.EqualTo(Components.CoverRotationMode.RotateAndPause));
+                        Assert.That(wall.cover.settings.rotateSeconds, Is.EqualTo(3));
+                        Assert.That(wall.cover.settings.pauseSeconds, Is.EqualTo(1));
                         Assert.That(wall.settings.requiredHits,Is.EqualTo(3));
                         var spike = crowd.Waves.Single().Enemies.Single(e => e.Settings.Archetype == EnemyArchetype.AlienSpike);
                         Assert.That(spike.MinimumCount, Is.EqualTo(1));

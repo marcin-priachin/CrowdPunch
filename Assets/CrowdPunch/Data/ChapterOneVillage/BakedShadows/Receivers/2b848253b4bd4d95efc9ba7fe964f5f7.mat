@@ -18,8 +18,8 @@ Material:
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap:
-    CrowdPunchPaintedVillageSource: Assets/CrowdPunch/Data/ChapterOneVillage/BakedShadows/Receivers/2b848253b4bd4d95efc9ba7fe964f5f7.mat
-    CrowdPunchSourceMaterial: Assets/CrowdPunch/Data/ChapterOneVillage/PaintedLook/Materials/9217b74d8e864974580b49e2fe4545c1_Solid.mat
+    CrowdPunchPaintedVillageSource: Assets/CrowdPunch/Data/ChapterOneVillage/Materials/Limestone.mat
+    CrowdPunchSourceMaterial: Assets/CrowdPunch/Data/ChapterOneVillage/PaintedLook/Materials/951297dc1e21a1041ac6a80836a31fac_Solid.mat
   disabledShaderPasses: []
   m_LockedProperties: 
   m_SavedProperties:
@@ -67,7 +67,7 @@ Material:
     - _WashStrength: 0.28
     - _Window: 0
     m_Colors:
-    - _BakedShadowST: {r: 0.06739759, g: 0.067496784, b: 0.13084024, a: 0.010234388}
+    - _BakedShadowST: {r: 0.022443203, g: 0.022916265, b: 0.13589866, a: 0.030916343}
     - _BaseColor: {r: 0.6399999, g: 0.59, b: 0.42999998, a: 1}
     - _Bounds: {r: 0, g: 0, b: 20, a: 20}
     - _CourtPaintBounds: {r: 0, g: 0, b: 0, a: 0}

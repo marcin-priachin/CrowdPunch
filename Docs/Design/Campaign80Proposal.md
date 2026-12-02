@@ -88,10 +88,12 @@ Level 8 uses an 88 x 88m court with 32/48/64/72 enemies (216 total, including
 150 Baselines, 44 Ranged and 22 Mushroom Shooters). At eight enemies every six
 seconds, the 27th and final batch can arrive around 159s. Actual clear time
 depends on placement and surviving enemies.
-Level 9 uses 8/10/12 enemies. The opening uses batches of 4 every 6s, then the
-northeast group brings one Mushroom Shooter in batches of 5 every 3s. The
-final west group follows immediately after the northeast group finishes spawning,
-in batches of 4 every 4.5s. Surviving enemies from any wave count toward the clear.
+Level 9 uses a 50 x 50m court and 22/26/32 enemies. The opening draws from two
+banks in batches of six. The northeast then brings four Mushroom Shooters in
+batches of eight, starting three seconds after the last opening batch. The west
+begins immediately after the northeast finishes spawning, in batches of eight
+across two pockets beside the rock. Batches within a phase are 4.5s apart.
+Surviving enemies from any wave count toward the clear.
 
 ### Chapter 2 authored cadence
 
@@ -99,15 +101,17 @@ Levels 11, 14 and 15 keep a full-clear checkpoint between their introduction and
 practice groups. Their first group starts after 3s and the next starts 3s after
 clearance. Batches are 4 every 5s. Initial objective and boss support uses the
 same 4/5s cadence and the existing 4s replacement rules, including the paired
-Exploders at 12. Level 17 replaces one Baseline with one Alien Spike and retains
-two Exploders. Level 19 retains its bounded 8B+2X supply.
+Exploders at 12. Level 16 delivers 24/30/36 enemies in 6/7/8-body batches
+five seconds apart. The follow-up phases start four seconds after a phase's last batch.
+Level 17 keeps its bounded Spike and Exploder support and the cover now pauses for
+one second after every three seconds of rotation. Level 19 retains its 8B+2X supply.
 
-Level 18 delivers 232 enemies on a 94 x 94m court in 40/56/64/72 allocations: 140 Baselines,
-26 Exploders, 14 Alien Spikes, 14 Ranged, 24 Dashers and 14 Mushroom Shooters.
+Level 18 delivers 176 enemies on a 94 x 94m court in 32/40/48/56 allocations: 97 Baselines,
+25 Exploders, 11 Alien Spikes, 12 Ranged, 19 Dashers and 12 Mushroom Shooters.
 The first batch starts after 3s, with up to 8 enemies every 6s. The next phase
 starts 6s after the previous phase's last successful batch, even if it has
 survivors. Final clearance includes every surviving attacker. With clear spawn
-regions, the 29th batch arrives around 171s plus fixed-step overhead. Clear time depends
+regions, the 22nd batch arrives around 129s plus fixed-step overhead. Clear time depends
 on overlap and surviving attackers.
 
 ### Chapter 3 authored cadence
@@ -135,9 +139,11 @@ wave boundary under GROUND-001.
 ### Chapter 4 authored cadence
 
 Levels 31 and 33 teach Wizard zones and Trails in clear-gated groups. The Wizard
-introduction retains its ammunition and persistent-zone checks. Level 35 holds
-11 Baselines, one Trail and one Mushroom Shooter around the moving target, with
-two 1.5m radius periodic pockets. Level 36's 14/18/20 finite groups arrive in
+introduction retains its ammunition and persistent-zone checks. Level 35 uses
+30/38/46 enemies across three connected bays, with two periodic warning pockets.
+Level 37 uses 30/38/48 enemies around two offset wings and a permanent corner patch.
+Both use 7/8/8-body batches with five seconds between batches and four seconds
+between phases after the last batch. Level 36's 14/18/20 finite groups arrive in
 batches of four every four seconds. The second and third groups each start six
 seconds after the preceding final batch. A single active breach fails the
 attempt and victory resolves all remaining attackers. The central island splits the
@@ -357,7 +363,7 @@ controlled Editor checks.
 
 Accepted gate-width amendment (2026-10-10, BARRICADE-006, revised by the user): keep Chapter 1's introductory barricades wide; every break-and-exit barricade from level 13 onward is 2m wide, with solid terrain sealing both sides to the perimeter so the exit is accessible only through the gate. The later BARRICADE-007 amendment below extends the affected arenas into room chains.
 
-There are exactly 80 proposed levels: eight bosses, 36 wave-clear levels and 36 specific-objective levels. Chapters 1-4 introduce the original eight archetypes, every objective, static hazard activation mode and boss. Chapters 5-8 each introduce one newly implemented enemy while remixing familiar rules and retaining earlier introductions. Each chapter has one large arena with a substantially larger enemy crowd and wave clearing as its only objective, at levels 8, 18, 28, 38, 48, 58, 68 and 78. The first two use shorter encounters. Later targets are 3.5-4.5 minutes in Chapters 3-4 and 4-5 minutes in Chapters 5-8. This replaces the earlier proposal for only three long non-boss encounters. Other non-boss levels mostly target 1-2 minutes, with shorter introductions and a breather immediately before each boss. Boss introductions target 2-3 minutes; rematches 3-5 minutes.
+There are exactly 80 proposed levels: eight bosses, 39 wave-clear levels and 33 specific-objective levels. Chapters 1-4 introduce the original eight archetypes, every objective, static hazard activation mode and boss. Chapters 5-8 each introduce one newly implemented enemy while remixing familiar rules and retaining earlier introductions. Each chapter has one large arena with a substantially larger enemy crowd and wave clearing as its only objective, at levels 8, 18, 28, 38, 48, 58, 68 and 78. The first two use shorter encounters. Later targets are 3.5-4.5 minutes in Chapters 3-4 and 4-5 minutes in Chapters 5-8. This replaces the earlier proposal for only three long non-boss encounters. Other non-boss levels mostly target 1-2 minutes, with shorter introductions and a breather immediately before each boss. Boss introductions target 2-3 minutes; rematches 3-5 minutes.
 
 Accepted amendment (2026-10-10): every chapter contains one large wave-clear level. The December 1 tuning trial shortens the first two, with the original 100 x 100m footprint and duration targets applying from Chapter 3. Exact placement, compositions, wave counts and target ranges below are proposed tuning. These arenas are explicit exceptions to the compact-level default in LOOP-002. Their duration must come from sustained crowd combat, not forced survival timers, long spawn delays or walking across empty space. Spawn concentrated groups from safely inset banks around broad connected combat areas; preserve room for chains and repositioning. Finite waves clear before the next begins. Large waves spawn together unless the table says otherwise, so these are larger simultaneous crowds as well as larger total encounters. Ordinary enemy stats remain unchanged. Profile the highest concurrent population and navigation over the full footprint; OQ-001 hardware/FPS targets remain unresolved.
 
@@ -365,7 +371,7 @@ Protected-zone levels exclude Elites (PROTECT-001, user clarification 2026-10-10
 
 The boss order moves from baiting Dino into falling pillars, to reading Rolling Blob's protected movement cycles, to returning Chicken's projectiles, to choosing exposed body-shot angles against the Gatekeeper. Each introduction and rematch preserves its corresponding legacy arena geometry: Gatekeeper from Gauntlet_11, Chicken from _20, Rolling Blob from _21, Dino from _22. Rematches use their existing settings, support and hazard placement. Both encounters use their destination chapter's surfaces, scenery and lighting.
 
-Introduction order: fundamentals (1-2), Ranged (3), barricade (4), Mushroom Shooter (5), rotating cover (7), Dino/pillars (10); Exploder (11), shell (12), Dasher (14), Alien Spike (15), track (16), Rolling Blob (20); Armored (21), Elite (23), defense (24), always-active ground (25), periodic ground (27), Chicken (30); Wizard (31), Trail (33), the Gatekeeper (40); LinkedPair (41), Sporella (43), Dragon (52, after the familiar shell breather at 51), Snake (61), Ninja (71). New shooter introductions follow the exact recipes above; the original four later introductions retain Baseline-only support. Wave-clear peaks alternate with smaller precision objectives and recovery encounters.
+Introduction order: fundamentals (1-2), Ranged (3), barricade (4), Mushroom Shooter (5), track (6), rotating cover (7), Dino/pillars (10); Exploder (11), shell (12), Dasher (14), Alien Spike (15), Rolling Blob (20); Armored (21), Elite (23), defense (24), always-active ground (25), periodic ground (27), Chicken (30); Wizard (31), Trail (33), the Gatekeeper (40); LinkedPair (41), Sporella (43), Dragon (52, after the familiar shell breather at 51), Snake (61), Ninja (71). New shooter introductions follow the exact recipes above; the original four later introductions retain Baseline-only support. Wave-clear peaks alternate with smaller precision objectives and recovery encounters.
 
 ## Four-enemy campaign revision (2026-10-14)
 
@@ -406,10 +412,10 @@ Verification for implementation: check no early appearances and every recurrence
 | 03 | Across the Court / clear waves | 30 x 36 elongated hexagon; two small side rocks; north then east bank | 6B+1R > 10B+2R | None | Introduce ranged pressure with nearby launch ammunition | 75-105s |
 | 04 | Break Through / break barricade and reach exit | 24 x 38 funnel with broad rear court; north exit; lateral support rectangles | Hold 8B; 3 barricade hits | None | Low-pressure deliberate shots at a solid target; cross the exposed exit | 60-90s |
 | 05 | Crossfire / clear waves | 34 x 32 offset diamond; two separated cover islands; west then east bank | 6B+1M > 6B+2R+1M; batch 4/6s | None | Mushroom Shooter introduction: dodge the locked beam and launch a piercing counterattack | 75-105s |
-| 06 | Open the Lane / break barricade and reach exit | 28 x 40 bent perimeter, short central divider with broad side access; side-bank support | Hold 10B; 3 hits | None | Easier precision encounter; find a useful shot around an obstacle | 60-90s |
+| 06 | Push the Block / knock into place | 32 x 38 open village court with the original straight 10m rail | Hold 8B; five net forward hits | None | Move the block to the socket by launching bodies along the rail | 75-105s |
 | 07 | Through the Opening / destroy rotating-cover target | 34 x 34 octagon; open ring around enclosure; south/west support | Hold 8B; 3 hits; 100-degree opening, continuous 20 degrees/s | None | Introduce opening timing and dangerous returned bodies | 75-105s |
 | 08 | Changing Sides / clear waves | 88 x 88 broad court; two offset rock islands, connected open combat areas; north, west, east, north-east banks | 22B+7R+3M ~> 34B+9R+5M ~> 44B+13R+7M ~> 50B+15R+7M; batch 8/6s | None | Sustained mixed reinforcement; launch Shooters through crowds and change firing angles | Playtest shortened cadence |
-| 09 | One Good Shot / clear waves | 30 x 30 fan-shaped court with a side alcove; split opening, then northeast and west banks | 6B+2R ~> 7B+2R+1M ~> 10B+2R; batches 4/6s, 5/3s, 4/4.5s | None | Use the Mushroom Shooter's launch beam on the crowd arriving from the west | 60-90s |
+| 09 | One Good Shot / clear waves | 50 x 50 fan-shaped court with a west rock and room to circle it | 16B+6R ~> 17B+5R+4M ~> 21B+7R+4M; batches 6/8/8 every 4.5s | None | Turn the northeast Mushroom Shooters' beams onto the groups arriving from west | Playtest |
 | 10 | Falling Giants / defeat Dino with pillars | Preserve Gauntlet_22 arena and all three pillar positions | Hold 8B general support plus 2B per unconsumed pillar | None | Bait pursuit and topple pillars with player-owned bodies; 3 successful hits | 2-3min |
 
 Chapter 1 opening hints, shown briefly without stopping play:
@@ -436,9 +442,9 @@ Level 7 cover keeps reflection multiplier 1.0, no hit response, and existing enc
 | 13 | Blast the Gate / break barricade and reach exit | 30 x 42 split approach merging before north exit; side support | Hold 10B+2X; 3 hits | None | Reuse explosions against a familiar objective | 75-105s |
 | 14 | Committed Charge / clear waves | 30 x 40 runway with wide side pockets; far end waves | 8B+1D > 12B+2D | None | Introduce committed Dasher direction in open space | 75-105s |
 | 15 | Crossed Threats / clear waves | 36 x 34 kite shape, diagonal island; alternating side banks | 6B+1AS > 6B+2X+2AS, batch 4/5s | None | Read radial volleys, redirect spikes and launch a Spike into an Exploder group | 75-105s |
-| 16 | Push the Block / knock into place | 32 x 38 open court, longitudinal rail, ample end access; side support | Hold 8B; 5 net forward hits | None | Breather: direction determines forward or backward progress | 75-105s |
-| 17 | Moving Window / destroy rotating-cover target | 36 x 32 broad ring with two outside rock shelves; north/south support | Hold 9B+2X+1AS, 3 hits, 90-degree opening at continuous 25 degrees/s | None | Use Spike bursts on the crowd and send Exploders through the opening | 90-120s |
-| 18 | Crowd Reaction / clear waves | 94 x 94 court with three widely separated rock clusters and long diagonal lanes; north, west, east, split north banks | 25B+10X+5AS ~> 34B+4R+12D+6M ~> 39B+16X+9AS ~> 42B+10R+12D+8M, batch 8/6s | None | Alternate explosive reaction groups with Mushroom Shooter lanes and Dasher pressure | Playtest shortened cadence |
+| 16 | Fuse Lines / clear waves | 53 x 54 clipped foundry court, two offset islands with an open central diagonal | 15B+6X+3AS ~> 17B+4R+5X+4AS ~> 19B+8X+4D+5AS; batches 6/7/8 every 5s | None | Start with Spike and Exploder chains, then line up shots against reinforcements on the flanks | Playtest |
+| 17 | Moving Window / destroy rotating-cover target | 36 x 32 broad ring with two outside rock shelves; north/south support | Hold 9B+2X+1AS; three hits; 90-degree opening at 25 degrees/s with 3s rotation and 1s pause | None | Land deliberate Exploder and Spike shots as the cover pauses | Playtest |
+| 18 | Crowd Reaction / clear waves | 94 x 94 court with three widely separated rock clusters and long diagonal lanes; north, west, east, split north banks | 18B+10X+4AS ~> 22B+4R+9D+5M ~> 26B+15X+7AS ~> 31B+8R+10D+7M, batch 8/6s | None | Alternate explosive reaction groups with Mushroom Shooter lanes and Dasher pressure | Playtest shortened cadence |
 | 19 | Push from Behind / knock into place | 34 x 40 left-turn court; two 10m legs; clear corners and endpoints; outer side support | Hold 8B+2X; 10 net forward hits | None | Pre-boss breather: place explosions on the useful side of the block | 60-90s |
 | 20 | Rolling Blob / defeat boss | Preserve Gauntlet_21 arena and open rolling lanes | Hold 6B; existing protected roll/vulnerable pause cycle | None | Read committed rolls, reclaim launched bodies and use pauses | 2-3min |
 
@@ -465,9 +471,9 @@ Level 7 cover keeps reflection multiplier 1.0, no hit response, and existing enc
 | 32 | Quiet Delivery / knock into place | 42 x 42 left-turn stair court; four 10m legs; clear corners and endpoints; outer side support | Hold 10B; 20 net forward hits | None | Familiar precision breather before next introduction | 60-90s |
 | 33 | Leave a Trail / clear waves | 36 x 36 open rounded diamond; far-bank waves | 6B+1T > 12B+2T | None | Trail introduction; redirect its path, avoid lingering sections | 75-105s |
 | 34 | Break the Detour / break barricade and reach exit | 3 distinct ascending sectors, 32 x 132m total; final original detour; sealed 2m gates | Hold 8 > 11 > 14; final 9B+1R+2X+1D+1A; saved gate setting is 3 hits | Final original P1 only | Build pressure before the final warning shortcut | Fresh pacing playtest |
-| 35 | Moving Perimeter / destroy rotating-cover target | 40 x 38 open ring, three outer pockets; alternating safe support regions | Hold 11B+1T+1M; 4 hits; 100-degree opening, continuous 25 degrees/s | Two small periodic pockets | Read the opening while the Trail and Mushroom Shooter change safe angles | 90-120s |
+| 35 | Moving Perimeter / clear waves | 60 x 60 clipped observatory court with two offset long islands and three connected bays | 17B+8R+5T ~> 20B+7R+6M+5D ~> 24B+8D+8T+6M; batches 7/8/8 every 5s | Two periodic pockets with cool routes around them | Change bays as Trails, Shooters and Dashers occupy different approaches | Playtest |
 | 36 | Distant Defense / protect point through finite waves | 32 x 96 court with a central island dividing the north approach and a merge ahead of the defended zone | 10B+3R+1X ~> 11B+4D+3X ~> 12B+4R+3D+1W, batch 4/4s | 11 x 6m east shortcut crossing and 3 x 6m east strip; west detour stays clear | Intercept a lane early or catch both approaches at the merge | 90-120s |
-| 37 | Blast Shelter / destroy shell and core target | 36 x 34 side-notched court; relic in a shallow northern alcove behind an angled stone wing | Hold 12B plus specialized pair of 2X; 3 shell explosions | G1 far outer corner | Set up a diagonal Exploder shot, then flank to reach the exposed core | 75-105s |
+| 37 | Between the Wings / clear waves | 60 x 62 side-notched court with offset stone wings, a clear center and wide outer lanes | 18B+8X+4R ~> 22B+8D+8R ~> 26B+10D+8R+4W; batches 7/8/8 every 5s | Permanent outer corner patch | Shift angles as Dashers press from one side and Wizard zones arrive from the other | Playtest |
 | 38 | The Crowd Moves / clear waves | 100 x 100 court with four shallow perimeter bays and open diagonal lanes; west, east, north, split side banks | 24B+12R+6A+6M ~> 28B+12D+6A+8M+2E > 36B+18X+12D+6AS ~> 44B+16R+10X+10D+3W+5T, batch 8/6s | Four staggered 3 x 8m periodic strips | Break armor, shut down Elite supply, then redirect Spike bursts and living hazards | 3.5-4.5min |
 | 39 | Last Alignment / knock into place | 42 x 52 court with five 10m legs running north, east, north, west, then north; east approach rock; outer side support | Hold 8B+1X+1R; 25 net forward hits | 6 x 7m periodic east crossing | Break the Ranged enemy's sightline at the rock, then time the direct approach for a westbound body or Exploder shot. A path around the crossing stays cool. | 60-90s |
 | 40 | The Gatekeeper / defeat boss | Preserve Gauntlet_11 round court and boss route; safe interior crowd rectangle | Hold 10B; three existing boss stages | None | Body shots into exposed head, dodge committed hands; campaign warning tune in the encounter notes | 2-3min |
@@ -481,7 +487,7 @@ Gatekeeper's campaign-owned introduction in Chapter 4 retains 300 health, existi
 | 41 | Back to Bodies / clear waves | 34 x 32 open pentagon, one side rock crescent; far banks with room for both endpoints and broad flanking space | 6B+1LP > 12B+2LP | None | LinkedPair introduction. Launch enemies independently and use cover against the tether. | 75-105s |
 | 42 | Outer Route / break barricade and reach exit | 4 distinct ascending sectors, 34 x 176m total; final original central island; sealed 2m gates | Hold 8 > 10 > 13 > 16; final 11B+1R+2X+1D+1A; 4 gates x 4 hits | One reduced periodic fore-sector patch; final original G2 | Grow into the final pressured outer route | Fresh pacing playtest |
 | 43 | Turn the Shot / clear waves | 38 x 36 court with three widely spaced islands; west/east banks | 6B+1SP > 8B+2SP; batch 4/5s | None | Read Sporella's windup from cover, redirect a shot and launch Sporella to sweep shots through the crowd | 90-120s |
-| 44 | Stop and Go / destroy rotating-cover target | 40 x 36 unequal outer bays around enclosure; side support | Hold 12B+2R+1X; 4 hits; 85-degree opening, rotate 3s at 30 degrees/s / pause 1s | None | Existing cover pause mode rewards planning a shot | 90-120s |
+| 44 | Blast Shelter / destroy shell and core target | 36 x 34 side-notched tomb court with a shallow alcove behind an angled stone wing | Hold 12B+2X; three shell explosions, then break the exposed core | None | Find the diagonal shot into the shell and flank to reach the core | Playtest |
 | 45 | Armor in Motion / clear waves | 38 x 40 clipped corridor with cross lanes; north/east/west banks | 8B+2A+1LP+2SP+2X ~> 9B+2A+1LP+2SP+3D+2R ~> 10B+2A+1LP+2SP+5R+1E; batch 6/5s, armor safeguard | Two staggered 3m-wide warning strips, 8m west and 6m southeast | Launch bodies to crack armor and turn Sporella's fire against the crowd | 90-120s |
 | 46 | Measured Push / knock into place | 52 x 52 court, six 10m rail legs wrap around a low tomb before returning south toward the dock | Hold 10B+2X; 30 net forward hits | None | Set up a southbound push from the north bay, then move around the last turn to dock | 75-105s |
 | 47 | Divided Approach / protect point through finite waves | 32 x 96 lane, open upper approach, late split around an island and clear apron at the protected zone | 10B+4R+2X ~> 12B+5D+3X ~> 13B+4R+3D+2X; batch 4/4s | Two staggered 3 x 6m strips upstream of the split | Intercept early or fall back to cover both late approaches | 90-120s |

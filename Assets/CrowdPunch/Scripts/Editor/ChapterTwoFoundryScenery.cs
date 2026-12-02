@@ -13,7 +13,9 @@ namespace CrowdPunch.Editor
             float y=court.max.y-.12f;
             float left=court.min.x,right=court.max.x,front=court.min.z,back=court.max.z;
             GroundPlane(root,new Vector3(court.center.x,y,court.center.z),new Vector3(court.size.x+484,1,court.size.z+484));
-            ServiceAprons(root,court,y);
+            float frontageSetback = stage is 16 or 17 or 18 ? 3f : 0f;
+            float frontage = back + frontageSetback;
+            ServiceAprons(root,court,y,frontageSetback);
 
             // Touching structural bays form one factory frontage, not separate exhibit pieces.
             int bays=Mathf.Max(3,Mathf.CeilToInt((court.size.x+16)/15));
@@ -27,10 +29,10 @@ namespace CrowdPunch.Editor
                 bool furnace=stage==11 && i==bays/2 || stage==20 || stage==18 && i%3==1;
                 bool dock=i%2==0 && stage!=13;
                 float workshopWidth=bayWidth-.10f;
-                Workshop(root,new Vector3(x,y,back+11),new Vector3(workshopWidth,h,14),furnace,joined:true,
+                Workshop(root,new Vector3(x,y,frontage+11),new Vector3(workshopWidth,h,14),furnace,joined:true,
                     entranceBase:dock ? .45f : .20f,loadingDock:dock);
-                if(dock) WorkshopDock(root,new Vector3(x,y,back+4),stage==12);
-                Shape(root,"Header cantilever bracket",new Vector3(x-workshopWidth*.43f,y+3.81f,back+3.5f),
+                if(dock) WorkshopDock(root,new Vector3(x,y,frontage+4),stage==12);
+                Shape(root,"Header cantilever bracket",new Vector3(x-workshopWidth*.43f,y+3.81f,frontage+3.5f),
                     new Vector3(.28f,.24f,1),Steel);
             }
 
@@ -38,13 +40,13 @@ namespace CrowdPunch.Editor
             int wingSide=stage%2==0?-1:1;
             float wingLength=Mathf.Clamp(court.size.z*.36f,9,30);
             float wingX=wingSide<0?left-13.5f:right+13.5f;
-            Workshop(root,new Vector3(wingX,y,back+3.9f-wingLength*.5f),new Vector3(wingLength,4.4f,8),false,
+            Workshop(root,new Vector3(wingX,y,frontage+3.9f-wingLength*.5f),new Vector3(wingLength,4.4f,8),false,
                 yaw:wingSide*90);
 
             // A continuous pipe header links the process bays. Curved knees and round flanges
             // keep diameter independent of run length. Return into the end bays below the windows.
-            Pipe(root,.52f,new Vector3(left-6.5f,y+3.48f,back+4.02f),new Vector3(left-6.5f,y+4.3f,back+3),
-                new Vector3(right+6.5f,y+4.3f,back+3),new Vector3(right+6.5f,y+3.48f,back+4.02f));
+            Pipe(root,.52f,new Vector3(left-6.5f,y+3.48f,frontage+4.02f),new Vector3(left-6.5f,y+4.3f,frontage+3),
+                new Vector3(right+6.5f,y+4.3f,frontage+3),new Vector3(right+6.5f,y+3.48f,frontage+4.02f));
 
             switch(stage)
             {
@@ -94,16 +96,16 @@ namespace CrowdPunch.Editor
                 case 17:
                     Tank(root,new Vector3(left-6,y,court.center.z-3),6.5f,4.4f);
                     Tank(root,new Vector3(right+6,y,court.center.z-3),6.5f,4.4f);
-                    BoilerConnections(root,court,y,court.center.z-3,court.center.z-3);
-                    Model(root,"cog-e",new Vector3(court.center.x,y+8,back+3.8f),new Vector3(3.5f,3.5f,1),Brass);
+                    BoilerConnections(root,court,y,court.center.z-3,court.center.z-3,frontageSetback);
+                    Model(root,"cog-e",new Vector3(court.center.x,y+8,frontage+3.8f),new Vector3(3.5f,3.5f,1),Brass);
                     break;
                 case 18:
                     Tank(root,new Vector3(right+6,y,court.center.z+10),9,6);
                     LoadingBay(root,new Vector3(left-6,y,court.center.z),6,true);
                     LoadingBay(root,new Vector3(right+6,y,front+8),6,false);
                     Fuel(root,new Vector3(left-5.5f,y,front+7),2);
-                    Pipe(root,.7f,new Vector3(right+6,y+3,court.center.z+10),new Vector3(right+6,y+3,back+3),
-                        new Vector3(right+6,y+4.3f,back+3));
+                    Pipe(root,.7f,new Vector3(right+6,y+3,court.center.z+10),new Vector3(right+6,y+3,frontage+3),
+                        new Vector3(right+6,y+4.3f,frontage+3));
                     break;
                 case 19:
                 {
@@ -126,13 +128,14 @@ namespace CrowdPunch.Editor
             SeparateDrainEnds(root);
         }
 
-        private static void BoilerConnections(Transform root,Bounds court,float y,float leftTankZ,float rightTankZ)
+        private static void BoilerConnections(Transform root,Bounds court,float y,float leftTankZ,float rightTankZ,float frontageSetback=0)
         {
             foreach(int side in new[]{-1,1})
             {
                 float x=side<0?court.min.x-6:court.max.x+6;
                 float tankZ=side<0?leftTankZ:rightTankZ;
-                Pipe(root,.6f,new Vector3(x,y+2.5f,tankZ),new Vector3(x,y+2.5f,court.max.z+3),new Vector3(x,y+4.3f,court.max.z+3));
+                float header = court.max.z + frontageSetback + 3;
+                Pipe(root,.6f,new Vector3(x,y+2.5f,tankZ),new Vector3(x,y+2.5f,header),new Vector3(x,y+4.3f,header));
             }
         }
 

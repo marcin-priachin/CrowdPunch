@@ -17,7 +17,7 @@ MonoBehaviour:
   height: 4
   thickness: 0.45
   initialOpeningDegrees: 180
-  rotationMode: 0
+  rotationMode: 1
   degreesPerSecond: 25
   rotateSeconds: 3
   pauseSeconds: 1

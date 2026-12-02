@@ -58,7 +58,7 @@ namespace CrowdPunch.Tests
         [TestCase(46), TestCase(47), TestCase(48), TestCase(49), TestCase(50)]
         public void Loop002_ChapterFiveHasSafeNavigationExactWavesAndWiredObjectives(int n)
         {
-            int[][] populations={new[]{8,16},new[]{8},new[]{7,10},new[]{15},new[]{16,20,22},new[]{12},new[]{16,20,22},new[]{48,56,64,72,80},new[]{12,16,20},new[]{12}};
+            int[][] populations={new[]{8,16},new[]{8},new[]{7,10},new[]{14},new[]{16,20,22},new[]{12},new[]{16,20,22},new[]{48,56,64,72,80},new[]{12,16,20},new[]{12}};
             var setup=EditorSceneManager.GetSceneManagerSetup();
             try
             {
@@ -74,12 +74,13 @@ namespace CrowdPunch.Tests
                 if(n==42) CampaignBarricadeRoomTests.AssertRooms(n);
                 if(n==44)
                 {
-                    Assert.That(crowd.barricade.settings.requiredHits,Is.EqualTo(4));
-                    var cover=crowd.barricade.cover.settings;
-                    Assert.That(cover.openingDegrees,Is.EqualTo(85)); Assert.That(cover.degreesPerSecond,Is.EqualTo(30));
-                    Assert.That(cover.rotationMode,Is.EqualTo(CoverRotationMode.RotateAndPause));
-                    Assert.That(cover.rotateSeconds,Is.EqualTo(3)); Assert.That(cover.pauseSeconds,Is.EqualTo(1));
-                    Assert.That(cover.hitResponse,Is.EqualTo(CoverHitResponse.None));
+                    var shell = crowd.barricade.GetComponent<ShellTargetAuthoring>();
+                    Assert.That(shell.settings.requiredExplosions, Is.EqualTo(3));
+                    Assert.That(crowd.barricade.completeOnDestruction, Is.True);
+                    Assert.That(crowd.Waves.Single().Enemies.Single(e => e.Settings.Archetype
+                        == Configuration.EnemyArchetype.Explosive).MinimumCount, Is.EqualTo(2));
+                    Assert.That(UnityEngine.Object.FindObjectsByType<SolidObstacleAuthoring>(FindObjectsSortMode.None)
+                        .Any(o => o.name == "Angled relic wing"), Is.True);
                 }
                 if(n==45) Assert.That(crowd.Waves.All(w=>w.ArmoredAmmunitionProfile!=null),Is.True);
                 if(n==46)

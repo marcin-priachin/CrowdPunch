@@ -18,8 +18,7 @@ Material:
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap:
-    CrowdPunchSourceMaterial: Assets/CrowdPunch/Data/ChapterTwoFoundry/PaintedLook/Materials/Painted
-      Paving_Near_0_35a2090a51fa8a9d086ad874aaf984c4.mat
+    CrowdPunchSourceMaterial: Assets/CrowdPunch/Data/ChapterTwoFoundry/PaintedLook/Materials/Painted Paving_Near_0.mat
   disabledShaderPasses: []
   m_LockedProperties: 
   m_SavedProperties:
@@ -67,10 +66,10 @@ Material:
     - _WashStrength: 0.12
     - _Window: 0
     m_Colors:
-    - _BakedShadowST: {r: 0.17641841, g: 0.17684016, b: -0.00044499378, a: -0.00044664124}
+    - _BakedShadowST: {r: 0.26720732, g: 0.26686645, b: -0.000799638, a: -0.0007983064}
     - _BaseColor: {r: 0.51, g: 0.56, b: 0.59, a: 1}
     - _Bounds: {r: 0, g: 0, b: 20, a: 20}
-    - _CourtPaintBounds: {r: 0, g: 0, b: 16, a: 19}
+    - _CourtPaintBounds: {r: 0, g: 0, b: 26.5, a: 27}
     - _LightColor: {r: 1, g: 0.94, b: 0.83, a: 1}
     - _MarbleVeinColor: {r: 0.45, g: 0.53, b: 0.62, a: 1}
     - _PathColor: {r: 0.56, g: 0.42999998, b: 0.24999997, a: 1}
