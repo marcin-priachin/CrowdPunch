@@ -48,7 +48,7 @@ namespace CrowdPunch.Systems.AI
                 if (SystemAPI.GetComponent<EnemyLaunchState>(entity).Phase != EnemyLaunchPhase.Active) continue;
                 if (BarricadeRoomMovement.TryGetRoom(entity, owners, rooms, out var room)
                     && !BarricadeRoomMovement.Contains(room, player.Position)) continue;
-                if (attack.ValueRO.Phase == RangedAttackPhase.WindUp)
+                if (attack.ValueRO.Phase is RangedAttackPhase.WindUp or RangedAttackPhase.FiringInPlace)
                 {
                     movement.ValueRW = default;
                     intent.ValueRW = default;

@@ -67,6 +67,13 @@ namespace CrowdPunch.Systems.Combat
                 || (state.Phase == EnemyLaunchPhase.Launched && punch.AffectLaunched != 0);
         }
 
+        internal static float3 UnassistedDirection(in PunchSpecification punch, float3 position)
+        {
+            float3 forward = math.normalizesafe(punch.Direction);
+            float3 outward = math.normalizesafe(position - punch.Origin, forward);
+            return math.normalizesafe(math.lerp(forward, outward, math.saturate(punch.PositionWeight)), outward);
+        }
+
         public static bool TryApply(EntityManager manager, Entity target, in PunchSpecification punch)
         {
             if (!manager.Exists(target) || manager.HasComponent<BossPart>(target) || !manager.HasComponent<Enemy>(target)
@@ -85,19 +92,20 @@ namespace CrowdPunch.Systems.Combat
             if (ArmorHitResolution.IsProtected(manager, target)) return false;
             if (punch.Cause == EnemyLaunchCause.PlayerPunch && !SnakePunchOcclusion.CanReach(manager, target, punch.Origin)) return false;
             bool elite = tier.Value == EnemyCombatTier.Elite;
-            if (!elite && punch.Cause == EnemyLaunchCause.PlayerPunch && manager.HasComponent<EnemyGroundConstraint>(target))
+            bool firesInPlace = punch.Cause == EnemyLaunchCause.PlayerPunch && manager.HasBuffer<MushroomBeamImpact>(target)
+                && EnemyLaunchTransition.MushroomFiresInPlace(manager, target);
+            if (!elite && !firesInPlace && punch.Cause == EnemyLaunchCause.PlayerPunch && manager.HasComponent<EnemyGroundConstraint>(target))
             {
                 EnemyGroundConstraint ground = manager.GetComponentData<EnemyGroundConstraint>(target);
                 ground.SnapRequested = 1;
                 manager.SetComponentData(target, ground);
             }
-            float3 forward = math.normalizesafe(punch.Direction);
-            float3 positionDirection = math.normalizesafe(position - punch.Origin, forward);
-            float3 impulseDirection = punch.HasAssistedLaunchDirection != 0
-                ? math.normalizesafe(punch.AssistedLaunchDirection, positionDirection)
-                : math.normalizesafe(math.lerp(forward, positionDirection, math.saturate(punch.PositionWeight)), positionDirection);
+            float3 impulseDirection = !firesInPlace && punch.HasAssistedLaunchDirection != 0
+                ? math.normalizesafe(punch.AssistedLaunchDirection,
+                    math.normalizesafe(position - punch.Origin, math.normalizesafe(punch.Direction)))
+                : UnassistedDirection(punch, position);
             // PLAYER-004: normal launches follow the preview even when the body is moving.
-            if (EnemyLaunchTransition.IsLaunchable(tier) && manager.HasComponent<PhysicsVelocity>(target))
+            if (!firesInPlace && EnemyLaunchTransition.IsLaunchable(tier) && manager.HasComponent<PhysicsVelocity>(target))
             {
                 PhysicsVelocity replacementVelocity = manager.GetComponentData<PhysicsVelocity>(target);
                 EnemyLaunchVelocity.ResetForPlayerPunchReplacement(
@@ -118,12 +126,26 @@ namespace CrowdPunch.Systems.Combat
                     manager.SetComponentData(target, velocity);
                 }
             }
-            if (!elite)
+            if (!elite && !firesInPlace)
             {
                 manager.SetComponentData(target, new ExternalImpulse { Value = impulseDirection * math.max(0f, punch.Strength) });
                 manager.SetComponentEnabled<ExternalImpulse>(target, true);
             }
-            if (EnemyLaunchTransition.IsLaunchable(tier))
+            if (firesInPlace)
+            {
+                manager.GetBuffer<MushroomBeamImpact>(target).Add(new MushroomBeamImpact
+                {
+                    Position = position, Direction = impulseDirection, PunchSequence = punch.PunchSequence,
+                    InPlace = true, ChainDepth = 1
+                });
+                if (launch.Phase != EnemyLaunchPhase.Launched && manager.HasComponent<PhysicsVelocity>(target))
+                {
+                    var velocity = manager.GetComponentData<PhysicsVelocity>(target);
+                    velocity.Linear.xz = float2.zero;
+                    manager.SetComponentData(target, velocity);
+                }
+            }
+            else if (EnemyLaunchTransition.IsLaunchable(tier))
             {
                 EnemyLaunchTransition.Begin(ref launch, punch.Cause, punch.Damage,
                     EnemyLaunchOwnership.FromCause(punch.Cause), punch.PunchSequence);

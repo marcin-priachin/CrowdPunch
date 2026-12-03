@@ -3679,6 +3679,21 @@ the baked muzzle on the live transform while its launch identity matches. When t
 Shooter recovers, is relaunched, or is pooled, the beam detaches and finishes from
 the last tracked muzzle position. The original launch direction centers the sweep.
 
+Fire In Place On Hit is off by default. When enabled, punch resolution and
+launched-body contacts queue a fixed-origin impact beam instead of launching
+the Shooter. Ordinary solver contacts use `MushroomBodyHit` to record one
+reaction per incoming launch. Swept Dasher contacts use their existing hit
+history. The ranged attack state holds movement during the sweep, cancels
+hostile firing, and starts cooldown when the sweep finishes. The beam resolves
+its muzzle around the planted pivot and sends its direction to Enemy Facing.
+Damage resolution defers a lethal hit until the planted Shooter finishes turning.
+The contact Jacobian shields the planted Shooter against launch impulse. Solver
+contacts, authoritative path contacts, and Dasher sweeps use the same planar
+reflection and player avoidance rule.
+The punch preview draws the planted shot's centerline through the crowd to the
+physical floor edge, with the baked arena bounds as the fallback. It uses the same
+unassisted punch direction as the emitted beam and does not commit a body path.
+
 `MushroomBeamSystem` clips each beam against solid cover before testing damage along
 its length. Hostile beams hit only the player and end early when their emitter is
 launched or removed. Player-owned beams pierce eligible enemies and use the shared

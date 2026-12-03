@@ -52,6 +52,7 @@ namespace CrowdPunch.Systems.Initialization
             EntityQuery oldProjectiles = SystemAPI.QueryBuilder().WithAll<RangedProjectile>().Build();
             EntityManager.DestroyEntity(SystemAPI.QueryBuilder().WithAll<MushroomBeam>().Build());
             foreach (var impacts in SystemAPI.Query<DynamicBuffer<MushroomBeamImpact>>()) impacts.Clear();
+            foreach (var history in SystemAPI.Query<DynamicBuffer<MushroomBodyHit>>()) history.Clear();
             EntityManager.DestroyEntity(SystemAPI.QueryBuilder().WithAll<SporellaProjectile>().Build());
             foreach (var burst in SystemAPI.Query<RefRW<SporellaImpactBurst>>()) burst.ValueRW = default;
             foreach (var history in SystemAPI.Query<DynamicBuffer<SporellaImpactHistory>>()) history.Clear();

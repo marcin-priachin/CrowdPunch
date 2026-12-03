@@ -12,6 +12,8 @@ namespace CrowdPunch.Components
         [Range(0f, 90f), Tooltip("Degrees to each side of the launch direction. Zero fires a straight beam.")]
         public float LaunchSweepHalfAngle;
         [Min(0f)] public float EnemyDamage;
+        [Tooltip("Punches and launched-enemy hits trigger the impact laser without launching the Shooter.")]
+        public bool FireInPlaceOnHit;
 
         public static MushroomShooterSettings Default => new MushroomShooterSettings
         {

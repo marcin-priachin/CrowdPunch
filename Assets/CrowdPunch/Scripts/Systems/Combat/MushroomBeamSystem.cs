@@ -14,6 +14,7 @@ namespace CrowdPunch.Systems.Combat
     [UpdateInGroup(typeof(GamePostPhysicsGroup))]
     [UpdateAfter(typeof(MushroomShooterAttackSystem))]
     [UpdateBefore(typeof(EnemyRecoverySystem))]
+    [UpdateBefore(typeof(EnemyFacingSystem))]
     [UpdateBefore(typeof(PlayerContactDamageSystem))]
     public partial struct MushroomBeamSystem : ISystem
     {
@@ -53,6 +54,15 @@ namespace CrowdPunch.Systems.Combat
                     var history = em.GetBuffer<BodyProjectileHit>(entity);
                     float3 muzzle = TrackMuzzle(em, ref beam);
                     ResolveLaunchBeam(ref beam, muzzle, entity, world, enemies, bounds, ground, em, history, bridge, now, ref hits);
+                    if (beam.InPlace && em.HasComponent<MushroomWarningLane>(beam.Emitter))
+                    {
+                        var lane = em.GetComponentData<MushroomWarningLane>(beam.Emitter);
+                        if (lane.FacingBeam == entity)
+                        {
+                            lane.Direction = beam.Direction;
+                            em.SetComponentData(beam.Emitter, lane);
+                        }
+                    }
                     continue;
                 }
 
@@ -125,7 +135,8 @@ namespace CrowdPunch.Systems.Combat
             float2 extent = math.max(math.abs(bounds.Min.xz - previousMuzzle.xz), math.abs(bounds.Max.xz - previousMuzzle.xz));
             extent = math.max(extent, math.max(math.abs(bounds.Min.xz - muzzle.xz), math.abs(bounds.Max.xz - muzzle.xz)));
             float reach = math.min(beam.Range, math.length(extent));
-            float arcLength = (progress - previous) * 2f * beam.SweepHalfAngle * reach;
+            float arcRadius = reach + (beam.InPlace ? math.length(beam.StationaryMuzzleOffset.xz) : 0f);
+            float arcLength = (progress - previous) * 2f * beam.SweepHalfAngle * arcRadius;
             float travel = math.distance(muzzle, previousMuzzle);
             int steps = math.max(1, (int)math.ceil((arcLength + travel) / beam.Radius));
             int first = beam.SweepProgress < 0f && (progress > 0f || travel > 0f) ? 0 : 1;
@@ -133,9 +144,10 @@ namespace CrowdPunch.Systems.Combat
             {
                 float fraction = (float)i / steps;
                 float t = math.lerp(previous, progress, fraction);
-                beam.Origin = math.lerp(previousMuzzle, muzzle, fraction);
                 float angle = math.lerp(-beam.SweepHalfAngle, beam.SweepHalfAngle, t);
                 beam.Direction = math.mul(quaternion.RotateY(angle), beam.LaunchDirection);
+                beam.Origin = beam.InPlace ? MushroomShotGeometry.StationaryMuzzle(beam, beam.Direction)
+                    : math.lerp(previousMuzzle, muzzle, fraction);
                 ResolvePlayerRay(ref beam, entity, world, enemies, ground, em, history, bridge, now, ref hits);
             }
             beam.SweepProgress = progress;
@@ -177,6 +189,8 @@ namespace CrowdPunch.Systems.Combat
         private static bool CanContinueFiring(EntityManager em, Entity emitter)
             => em.HasComponent<EnemyLaunchState>(emitter)
                 && em.GetComponentData<EnemyLaunchState>(emitter).Phase == EnemyLaunchPhase.Active
+                && (!em.HasComponent<RangedAttackState>(emitter)
+                    || em.GetComponentData<RangedAttackState>(emitter).Phase != RangedAttackPhase.FiringInPlace)
                 && (!em.HasComponent<RespawnRequest>(emitter) || !em.IsComponentEnabled<RespawnRequest>(emitter));
 
         private struct ContactOrder : IComparer<ColliderCastHit>

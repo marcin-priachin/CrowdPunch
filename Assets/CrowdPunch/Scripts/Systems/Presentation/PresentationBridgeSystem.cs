@@ -118,10 +118,16 @@ namespace CrowdPunch.Systems.Presentation
                 Direction = punchDirection,
                 Radius = bridge.PunchPreviewRadius,
                 Range = bridge.PunchPreviewRange,
+                PositionWeight = bridge.PunchPreviewPositionWeight,
                 Cause = EnemyLaunchCause.PlayerPunch
             };
             float positionWeight = math.saturate(bridge.PunchPreviewPositionWeight);
             using var sources = new NativeList<LaunchPreviewSource>(Allocator.Temp);
+            var em = state.EntityManager;
+            bool hasArena = SystemAPI.TryGetSingleton<ArenaBounds>(out var arena);
+            float groundHeight = bridge.TrajectoryGroundHeight;
+            bool hasWorld = SystemAPI.TryGetSingleton<PhysicsWorldSingleton>(out var previewPhysics);
+            var enemies = SystemAPI.GetComponentLookup<Enemy>(true);
 
             foreach ((RefRO<LocalTransform> transform, RefRO<EnemyLaunchState> launchState, RefRO<Health> health,
                          RefRO<EnemyTier> tier, Entity enemy) in
@@ -143,6 +149,18 @@ namespace CrowdPunch.Systems.Presentation
                 float3 toEnemy = enemyPosition - origin;
                 if (!SnakePunchOcclusion.CanReach(state.EntityManager, enemy, volume.Origin))
                 {
+                    continue;
+                }
+
+                if (EnemyLaunchTransition.MushroomFiresInPlace(em, enemy))
+                {
+                    if (!hasArena || (!bridge.UseDottedTrajectory && bridge.PunchPreviewLength <= 0f)) continue;
+                    float3 direction = MushroomShotGeometry.Horizontal(PunchResolution.UnassistedDirection(volume, enemyPosition),
+                        MushroomShotGeometry.Horizontal(math.forward(transform.ValueRO.Rotation), math.forward()));
+                    float3 end = MushroomAimBoundary.EndPoint(enemyPosition, direction, arena, groundHeight,
+                        hasWorld ? previewPhysics.CollisionWorld : default, enemies);
+                    if (bridge.UseDottedTrajectory) bridge.AddDottedTrajectory(enemyPosition, end, startsPath: true);
+                    else bridge.AddTrajectoryPreview(enemyPosition, end);
                     continue;
                 }
 
@@ -220,7 +238,6 @@ namespace CrowdPunch.Systems.Presentation
                 && !SystemAPI.QueryBuilder().WithAll<AlienSpikeProjectile>().Build().IsEmpty
                 && SystemAPI.TryGetSingleton<PhysicsWorldSingleton>(out var spikePhysics))
             {
-                var em = state.EntityManager;
                 var collector = AlienSpikeProjectileSystem.Contacts(ref state);
                 var world = spikePhysics.CollisionWorld;
                 var player = SystemAPI.GetComponent<PlayerSnapshot>(playerEntity);

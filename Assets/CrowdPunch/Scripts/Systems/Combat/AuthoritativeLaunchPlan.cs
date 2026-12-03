@@ -55,7 +55,13 @@ namespace CrowdPunch.Systems.Combat
                 && !em.HasComponent<BossEncounter>(body) && !em.HasComponent<ChickenBoss>(body)
                 && !em.HasComponent<RollingBoss>(body) && !em.HasComponent<DinoBoss>(body)
                 && !em.HasComponent<FallingPillar>(body) && em.HasComponent<EnemyTier>(body)
-                && EnemyLaunchTransition.IsLaunchable(em.GetComponentData<EnemyTier>(body));
+                && EnemyLaunchTransition.IsLaunchable(em.GetComponentData<EnemyTier>(body))
+                && !MushroomWall(em, body);
+
+        public static bool MushroomWall(EntityManager em, Entity body)
+            => em.HasBuffer<MushroomBodyHit>(body) && em.HasComponent<EnemyLaunchState>(body)
+                && em.GetComponentData<EnemyLaunchState>(body).Phase is EnemyLaunchPhase.Active or EnemyLaunchPhase.Recovering
+                && (!em.HasComponent<RespawnRequest>(body) || !em.IsComponentEnabled<RespawnRequest>(body));
 
         public static float3 ExitVelocity(in LaunchPathPoint point, in LaunchPathPoint next)
             // Geometry contains a small contact-separation offset. It must not turn a saved

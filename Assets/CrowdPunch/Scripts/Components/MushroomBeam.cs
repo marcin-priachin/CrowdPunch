@@ -12,13 +12,14 @@ namespace CrowdPunch.Components
         public double ExpiresAt;
         public double StartedAt;
         public float3 LaunchDirection;
+        public float3 StationaryPivot, StationaryMuzzleOffset;
         public float SweepHalfAngle, SweepProgress;
         public uint LaunchSequence, ContinuousFlight;
         public float FallbackMuzzleHeight;
         public uint PlayerLayers, PunchSequence;
         public int ChainDepth;
         public EnemyLaunchOwner Owner;
-        public bool HitPlayer, FollowEmitter;
+        public bool HitPlayer, FollowEmitter, InPlace;
     }
 
     [InternalBufferCapacity(1)]
@@ -27,5 +28,13 @@ namespace CrowdPunch.Components
         public float3 Position, Direction;
         public uint PunchSequence, LaunchSequence, ContinuousFlight;
         public int ChainDepth;
+        public bool InPlace;
+    }
+
+    [InternalBufferCapacity(2)]
+    public struct MushroomBodyHit : IBufferElementData
+    {
+        public Entity Source;
+        public uint LaunchSequence, ContinuousFlight;
     }
 }

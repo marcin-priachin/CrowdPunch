@@ -215,6 +215,33 @@ namespace CrowdPunch.Tests
             PhysicsStep(); world.GetOrCreateSystem<PresentationBridgeSystem>().Update(world.Unmanaged);
         }
 
+        [Test]
+        public void Mushroom003_CommittedLaunchReboundsFromAPlantedShooterWithoutPushingIt()
+        {
+            var position = new float3(0f, 0f, 3f);
+            Entity mushroom = Body(position, colliders[0], true);
+            em.AddComponentData(mushroom, new MushroomShooterSettings { FireInPlaceOnHit = true });
+            em.AddBuffer<MushroomBodyHit>(mushroom);
+            em.AddBuffer<MushroomBeamImpact>(mushroom);
+            using var players = em.CreateEntityQuery(typeof(PlayerSnapshot));
+            var player = new PlayerSnapshot { IsAvailable = true, Position = new float3(0f, 0f, -5f) };
+            em.SetComponentData(players.GetSingletonEntity(), player);
+
+            Preview();
+            Punch();
+            em.SetComponentData(players.GetSingletonEntity(), player);
+            for (int i = 0; i < 30 && em.IsComponentEnabled<AuthoritativeLaunchPath>(source); i++) Step();
+
+            Assert.That(em.IsComponentEnabled<AuthoritativeLaunchPath>(source), Is.False);
+            Assert.That(em.GetComponentData<PhysicsMassOverride>(source).IsKinematic, Is.Zero);
+            Assert.That(em.GetComponentData<LocalTransform>(mushroom).Position, Is.EqualTo(position));
+            Assert.That(em.GetComponentData<EnemyLaunchState>(mushroom).Phase, Is.EqualTo(EnemyLaunchPhase.Active));
+            Assert.That(em.GetBuffer<MushroomBeamImpact>(mushroom).Length, Is.EqualTo(1));
+            var velocity = em.GetComponentData<PhysicsVelocity>(source).Linear;
+            Assert.That(math.abs(velocity.x), Is.GreaterThan(8f));
+            Assert.That(velocity.z, Is.LessThan(0f));
+        }
+
         private void Punch(float strength = 12, bool expectsAuthoritativePath = true)
         {
             Assert.That(PunchAimAssist.TryGetCommittedDirection(em, source, bridge.TrajectoryPreviewRevision, out _, out _), Is.True,

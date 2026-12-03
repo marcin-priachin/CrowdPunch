@@ -7,7 +7,8 @@ namespace CrowdPunch.Components
         InitialDelay,
         Ready,
         WindUp,
-        Cooldown
+        Cooldown,
+        FiringInPlace
     }
 
     /// <summary>ECS-owned ranged attack lifecycle, retained for development inspection.</summary>

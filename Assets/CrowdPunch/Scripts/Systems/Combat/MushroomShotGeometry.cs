@@ -60,6 +60,10 @@ namespace CrowdPunch.Systems.Combat
             return math.normalizesafe(direction, fallback);
         }
 
+        internal static float3 StationaryMuzzle(in MushroomBeam beam, float3 direction)
+            => beam.StationaryPivot
+                + math.mul(quaternion.LookRotationSafe(direction, math.up()), beam.StationaryMuzzleOffset);
+
         internal static bool SweepPlayer(float3 start, float3 displacement, float3 center, float radius, out float fraction)
         {
             float3 offset = start - center;

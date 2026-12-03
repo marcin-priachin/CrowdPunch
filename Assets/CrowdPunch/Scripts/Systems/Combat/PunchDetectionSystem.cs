@@ -84,7 +84,8 @@ namespace CrowdPunch.Systems.Combat
                     continue;
                 }
                 PunchSpecification targetPunch = punch;
-                if (PunchResolution.IsEligible(launchState.ValueRO, health.ValueRO, punch)
+                if (!EnemyLaunchTransition.MushroomFiresInPlace(state.EntityManager, enemy)
+                    && PunchResolution.IsEligible(launchState.ValueRO, health.ValueRO, punch)
                     && PunchResolution.Contains(state.EntityManager, enemy, transform.ValueRO.Position, punch))
                 {
                     bool committed = PunchAimAssist.TryGetCommittedDirection(state.EntityManager, enemy,

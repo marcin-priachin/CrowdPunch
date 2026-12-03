@@ -248,7 +248,8 @@ namespace CrowdPunch.Systems.Presentation
                     bool enemy = em.HasComponent<Enemy>(closest.Entity);
                     bool elite = em.HasComponent<EnemyTier>(closest.Entity)
                         && em.GetComponentData<EnemyTier>(closest.Entity).Value == EnemyCombatTier.Elite;
-                    bool resistsImpact = elite || em.HasComponent<DinoBoss>(closest.Entity);
+                    bool mushroomWall = AuthoritativeLaunchPlan.MushroomWall(em, closest.Entity);
+                    bool resistsImpact = elite || mushroomWall || em.HasComponent<DinoBoss>(closest.Entity);
                     float otherInverseMass = !resistsImpact && em.HasComponent<PhysicsMass>(closest.Entity)
                         ? em.GetComponentData<PhysicsMass>(closest.Entity).InverseMass : 0f;
                     var material = SourceMaterial(collider);
@@ -264,7 +265,7 @@ namespace CrowdPunch.Systems.Presentation
                         continue;
                     }
                     bool forced = math.abs(closest.SurfaceNormal.y) <= .7f
-                        && (em.HasComponent<RotatingCover>(closest.Entity) || em.HasComponent<Barricade>(closest.Entity));
+                        && (em.HasComponent<RotatingCover>(closest.Entity) || em.HasComponent<Barricade>(closest.Entity) || mushroomWall);
                     bool meaningful = LaunchContactResponse.Meaningful(closest.SurfaceNormal, impulse, settings.MinimumPropagationImpulse);
                     if (enemy && meaningful) canCommitRebounds = false;
                     if (meaningful && contactEntity != closest.Entity) canCommitRebounds = false;
@@ -272,14 +273,14 @@ namespace CrowdPunch.Systems.Presentation
                     {
                         homing = Entity.Null;
                         remainingHoming = 0f;
-                        if (!enemy)
+                        if (!enemy || mushroomWall)
                         {
                             pendingSurface = closest.Entity; pendingNormal = closest.SurfaceNormal;
                             pendingIncoming = velocity; contactCenter = impact; authoredRebound = forced;
                         }
                     }
                     // Dashers sweep ordinary enemies for damage without solving their contacts.
-                    bool passThrough = dasher && enemy && (!em.HasComponent<KnockbackResponse>(closest.Entity)
+                    bool passThrough = dasher && enemy && !mushroomWall && (!em.HasComponent<KnockbackResponse>(closest.Entity)
                         || em.GetComponentData<KnockbackResponse>(closest.Entity).Tier != KnockbackResponseTier.Boss);
                     if (!passThrough)
                     {
@@ -315,6 +316,11 @@ namespace CrowdPunch.Systems.Presentation
                                 PlayerPosition = player.IsAvailable ? player.Position : contactCenter - pendingIncoming },
                                 em.GetComponentData<RotatingCover>(pendingSurface).ReflectionMultiplier);
                         }
+                        else if (em.HasBuffer<MushroomBodyHit>(pendingSurface))
+                        {
+                            velocity = LaunchContactResponse.MushroomRebound(velocity, pendingIncoming,
+                                pose.Position, pendingNormal, player);
+                        }
                         else
                         {
                             velocity = LaunchContactResponse.BarricadeVelocity(velocity, pendingIncoming, pendingNormal,
@@ -325,7 +331,8 @@ namespace CrowdPunch.Systems.Presentation
                                     em.GetComponentData<FinaleTuning>(pendingSurface).ReboundSafetyDegrees);
                         }
                     }
-                    if (!dasher && canCommitRebounds && RicochetAimCorrection.TryCorrect(em, world, source.Entity, pendingSurface, pose.Position,
+                    if (!dasher && canCommitRebounds && !em.HasBuffer<MushroomBodyHit>(pendingSurface)
+                        && RicochetAimCorrection.TryCorrect(em, world, source.Entity, pendingSurface, pose.Position,
                         pendingNormal, ref velocity, settings, ref nearby, ref rays, out Entity reboundTarget,
                         out frozenPoint, elapsed, assistExcluded))
                     {

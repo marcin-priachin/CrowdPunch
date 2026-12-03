@@ -64,6 +64,7 @@ namespace CrowdPunch.Systems.Combat
                 {
                     Arena = arena, Emitter = entity, Radius = radius, Range = range, StartedAt = now, ExpiresAt = now + duration
                 };
+                bool firedInPlace = false;
                 foreach (var impact in impacts)
                 {
                     float3 impactDirection = MushroomShotGeometry.Horizontal(impact.Direction,
@@ -78,17 +79,61 @@ namespace CrowdPunch.Systems.Combat
                     beam.LaunchSequence = impact.LaunchSequence;
                     beam.ContinuousFlight = impact.ContinuousFlight;
                     beam.FallbackMuzzleHeight = height - impact.Position.y;
-                    beam.FollowEmitter = true;
+                    beam.FollowEmitter = !impact.InPlace;
+                    beam.InPlace = impact.InPlace;
                     beam.SweepHalfAngle = math.radians(math.clamp(tuning.LaunchSweepHalfAngle, 0f, 90f));
                     beam.SweepProgress = -1f;
                     beam.Direction = math.mul(quaternion.RotateY(-beam.SweepHalfAngle), impactDirection);
+                    if (impact.InPlace)
+                    {
+                        beam.StationaryPivot = impact.Position;
+                        beam.StationaryMuzzleOffset = hasSource
+                            ? source.LocalPosition * pose.ValueRO.Scale : math.up() * beam.FallbackMuzzleHeight;
+                        beam.Origin = MushroomShotGeometry.StationaryMuzzle(beam, beam.Direction);
+                    }
                     beam.Owner = EnemyLaunchOwner.Player;
                     beam.Damage = tuning.EnemyDamage;
                     beam.PunchSequence = impact.PunchSequence;
                     beam.ChainDepth = impact.ChainDepth;
-                    Emit(commands, beam, audio);
+                    Entity beamEntity = Emit(commands, beam, audio);
+                    if (impact.InPlace)
+                    {
+                        firedInPlace = true;
+                        commands.SetComponent(entity, new MushroomWarningLane
+                        {
+                            Direction = beam.Direction, FacingBeam = beamEntity
+                        });
+                    }
                 }
                 impacts.Clear();
+
+                if (firedInPlace)
+                {
+                    if (attack.Phase == RangedAttackPhase.WindUp) attack.CancelledWindUps++;
+                    attack.Phase = RangedAttackPhase.FiringInPlace;
+                    attack.SecondsRemaining = duration;
+                    attack.IsAttackEligible = 0;
+                    continue;
+                }
+                if (attack.Phase == RangedAttackPhase.FiringInPlace)
+                {
+                    attack.SecondsRemaining -= dt;
+                    if (attack.SecondsRemaining <= .00001f && !SystemAPI.HasComponent<MushroomBeam>(lane.FacingBeam))
+                    {
+                        SetCooldown(entity, ranged, ref attack);
+                        lane = default;
+                        if (launch.ValueRO.Phase != EnemyLaunchPhase.Launched
+                            && SystemAPI.GetComponent<Health>(entity).Current <= 0f)
+                        {
+                            var defeated = launch.ValueRO;
+                            var damage = SystemAPI.GetComponentRW<EnemyDamageState>(entity);
+                            EnemyRecoverySystem.MarkDefeated(ref defeated, ref damage.ValueRW);
+                            SystemAPI.SetComponent(entity, defeated);
+                            SystemAPI.SetComponentEnabled<DeathRequest>(entity, true);
+                        }
+                    }
+                    continue;
+                }
 
                 if (despawning || launch.ValueRO.Phase != EnemyLaunchPhase.Active || !player.IsAvailable)
                 {
@@ -152,12 +197,45 @@ namespace CrowdPunch.Systems.Combat
             commands.Playback(state.EntityManager);
         }
 
-        private static void Emit(EntityCommandBuffer commands, in MushroomBeam beam, DynamicBuffer<EnemyAttackAudioEvent> audio)
+        internal static void RecordStationaryBodyHit(DynamicBuffer<MushroomBeamImpact> impacts,
+            float3 position, float3 direction, in EnemyLaunchState source)
+        {
+            impacts.Add(new MushroomBeamImpact
+            {
+                Position = position, Direction = direction, InPlace = true,
+                PunchSequence = source.OriginatingPunchSequence,
+                ChainDepth = math.min(64, source.FeedbackChainDepth + 1)
+            });
+        }
+
+        internal static void RecordStationaryBodyHitOnce(DynamicBuffer<MushroomBeamImpact> impacts,
+            DynamicBuffer<MushroomBodyHit> history, Entity source, float3 position, float3 direction,
+            in EnemyLaunchState launch)
+        {
+            var hit = new MushroomBodyHit
+            {
+                Source = source, LaunchSequence = launch.LaunchSequence, ContinuousFlight = launch.ContinuousFlight
+            };
+            for (int i = 0; i < history.Length; i++)
+            {
+                if (history[i].Source != source) continue;
+                if (history[i].LaunchSequence == hit.LaunchSequence && history[i].ContinuousFlight == hit.ContinuousFlight)
+                    return;
+                history[i] = hit;
+                RecordStationaryBodyHit(impacts, position, direction, launch);
+                return;
+            }
+            history.Add(hit);
+            RecordStationaryBodyHit(impacts, position, direction, launch);
+        }
+
+        private static Entity Emit(EntityCommandBuffer commands, in MushroomBeam beam, DynamicBuffer<EnemyAttackAudioEvent> audio)
         {
             var entity = commands.CreateEntity();
             commands.AddComponent(entity, beam);
             if (beam.Owner == EnemyLaunchOwner.Player) commands.AddBuffer<BodyProjectileHit>(entity);
             audio.Record(EnemyAttackAudioKind.MushroomFire, beam.Origin);
+            return entity;
         }
 
         private static void SetCooldown(Entity shooter, in RangedEnemySettings settings, ref RangedAttackState attack)

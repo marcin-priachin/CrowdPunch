@@ -19,6 +19,10 @@ namespace CrowdPunch.Systems.Combat
             return tier.Value == EnemyCombatTier.Normal;
         }
 
+        public static bool MushroomFiresInPlace(EntityManager em, Entity entity)
+            => em.HasComponent<MushroomShooterSettings>(entity)
+                && em.GetComponentData<MushroomShooterSettings>(entity).FireInPlaceOnHit;
+
         public static LaunchChainOrigin GetFallbackChain(Entity source, uint lifetime, in EnemyLaunchState launch)
             => launch.Owner != EnemyLaunchOwner.Player || launch.OriginatingPunchSequence != 0 ? default
                 : launch.FallbackChain.Source != Entity.Null ? launch.FallbackChain

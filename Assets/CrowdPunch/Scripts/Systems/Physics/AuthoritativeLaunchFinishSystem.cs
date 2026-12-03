@@ -31,6 +31,31 @@ namespace CrowdPunch.Systems.Physics
                 var point = points[path.ValueRO.NextPoint].Value;
                 float3 desired = path.ValueRO.ExitVelocity;
                 Entity surface = path.ValueRO.Contact;
+                if (em.HasBuffer<MushroomBodyHit>(surface) && LaunchContactResponse.Meaningful(
+                    path.ValueRO.ContactNormal, path.ValueRO.ContactImpulse, .01f))
+                {
+                    SystemAPI.TryGetSingleton<PlayerSnapshot>(out var snapshot);
+                    velocity.ValueRW.Linear = LaunchContactResponse.MushroomRebound(velocity.ValueRO.Linear,
+                        path.ValueRO.IncomingVelocity, pose.ValueRO.Position, path.ValueRO.ContactNormal, snapshot);
+                    if (em.HasComponent<DasherState>(source))
+                    {
+                        var dash = em.GetComponentData<DasherState>(source);
+                        dash.PreservedLaunchedVelocity = velocity.ValueRO.Linear;
+                        if (math.lengthsq(velocity.ValueRO.Linear.xz) > .0001f)
+                            CrowdPunch.Systems.Movement.DasherMovementSystem.LockDirection(ref dash,
+                                MushroomShotGeometry.Horizontal(velocity.ValueRO.Linear, dash.LockedDirection));
+                        em.SetComponentData(source, dash);
+                    }
+                    if (em.HasComponent<CommittedLaunchFlight>(source) && em.IsComponentEnabled<CommittedLaunchFlight>(source))
+                    {
+                        var flight = em.GetComponentData<CommittedLaunchFlight>(source);
+                        CommittedLaunchPlan.Cancel(ref flight, ref launch.ValueRW);
+                        em.SetComponentData(source, flight);
+                    }
+                    LaunchAimPrediction.StopHoming(ref launch.ValueRW);
+                    AuthoritativeLaunchPlan.Release(em, source);
+                    continue;
+                }
                 // COVER-003 samples the player at impact. A changed return direction takes
                 // precedence over the old preview; the existing reflection already set velocity.
                 if (path.ValueRO.ExpectedContact != 0 && em.HasComponent<RotatingCover>(surface)

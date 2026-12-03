@@ -1,4 +1,5 @@
 using Unity.Mathematics;
+using CrowdPunch.Components;
 
 namespace CrowdPunch.Systems.Combat
 {
@@ -24,6 +25,15 @@ namespace CrowdPunch.Systems.Combat
                 velocity.xz = math.normalizesafe(side + normal.xz * .2f) * math.length(velocity.xz);
             }
             return velocity;
+        }
+
+        public static float3 MushroomRebound(float3 solved, float3 incoming, float3 position, float3 normal,
+            in PlayerSnapshot player)
+        {
+            normal = MushroomShotGeometry.Horizontal(normal, -math.normalizesafe(incoming));
+            if (math.dot(incoming.xz, normal.xz) < 0f)
+                solved = BarricadeVelocity(solved, incoming, normal, 1f);
+            return player.IsAvailable ? FinaleSafety(solved, position, player.Position, normal, 15f) : solved;
         }
 
         public static float3 OutsideSurface(float3 position, float3 center, float3 normal)

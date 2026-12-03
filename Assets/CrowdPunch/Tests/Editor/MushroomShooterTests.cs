@@ -426,13 +426,19 @@ namespace CrowdPunch.Tests
             Assert.That(em.Exists(beam), Is.False);
         }
 
-        [TestCase(EnemyLaunchOwner.Player, 1)]
-        [TestCase(EnemyLaunchOwner.Enemy, 0)]
-        public void PhysicsImpactEmitsBeamForPlayerOwnedLaunches(EnemyLaunchOwner owner, int expectedBeams)
+        [TestCase(EnemyLaunchOwner.Player, false, 1, false)]
+        [TestCase(EnemyLaunchOwner.Enemy, false, 0, false)]
+        [TestCase(EnemyLaunchOwner.Player, true, 1, true)]
+        [TestCase(EnemyLaunchOwner.Enemy, true, 1, true)]
+        [TestCase(EnemyLaunchOwner.Player, true, 1, false)]
+        public void PhysicsImpactEmitsBeamForPlayerOwnedLaunchesOrInPlaceMode(
+            EnemyLaunchOwner owner, bool fireInPlace, int expectedBeams, bool playerBehindSource)
         {
             em.DestroyEntity(physicsEntity); // The live physics group owns this singleton in this test.
             var shooter = Shooter(new float3(0, .95f, 1.04f));
+            if (fireInPlace) EnableInPlaceFire(shooter);
             var source = Body(new float3(0, .95f, 0), true);
+            MovePlayer(playerBehindSource ? new float3(0, .95f, -10) : new float3(10, .95f, 0));
             var material = Unity.Physics.Material.Default;
             material.CollisionResponse = CollisionResponsePolicy.CollideRaiseCollisionEvents;
             using var sphere = Unity.Physics.SphereCollider.Create(new SphereGeometry { Radius = .5f },
@@ -451,6 +457,7 @@ namespace CrowdPunch.Tests
                 Phase = EnemyLaunchPhase.Launched, Owner = owner, OriginatingPunchSequence = 13u, FeedbackChainDepth = 1
             });
             em.SetComponentData(source, new PhysicsVelocity { Linear = math.forward() * 10f });
+            em.AddComponent<EnemyImpactFeedback>(source);
             em.CreateSingleton(new EnemyLaunchSettings { MinimumPropagationImpulse = .1f });
             var step = PhysicsStep.Default;
             step.Gravity = float3.zero;
@@ -461,16 +468,34 @@ namespace CrowdPunch.Tests
             var systems = new List<System.Type>();
             foreach (var type in DefaultWorldInitialization.GetAllSystems(WorldSystemFilterFlags.Default))
                 if (type.Namespace == "Unity.Physics.Systems") systems.Add(type);
+            systems.Add(typeof(LaunchImpactResistanceContactSystem));
+            systems.Add(typeof(LaunchImpactResistanceJacobianSystem));
             DefaultWorldInitialization.AddSystemsToRootLevelSystemGroups(world, systems);
             var simulation = world.GetOrCreateSystemManaged<PhysicsSystemGroup>();
-            for (int i = 0; i < 8 && em.GetComponentData<EnemyLaunchState>(shooter).Phase == EnemyLaunchPhase.Active; i++)
+            for (int i = 0; i < 8; i++)
             {
                 world.SetTime(new TimeData(now += .02, .02f));
+                world.GetOrCreateSystem<ImpactVelocityCaptureSystem>().Update(world.Unmanaged);
                 simulation.Update();
                 world.GetOrCreateSystem<EnemyLaunchCollisionSystem>().Update(world.Unmanaged);
                 em.CompleteAllTrackedJobs();
+                if (!em.GetBuffer<MushroomBeamImpact>(shooter).IsEmpty
+                    || em.GetComponentData<EnemyLaunchState>(shooter).Phase == EnemyLaunchPhase.Launched) break;
             }
-            Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase, Is.EqualTo(EnemyLaunchPhase.Launched));
+            Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase,
+                Is.EqualTo(fireInPlace ? EnemyLaunchPhase.Active : EnemyLaunchPhase.Launched));
+            if (fireInPlace)
+            {
+                Assert.That(math.lengthsq(em.GetComponentData<PhysicsVelocity>(shooter).Linear.xz), Is.Zero);
+                Assert.That(em.GetComponentData<LocalTransform>(shooter).Position.z, Is.EqualTo(1.04f).Within(.0001f));
+                var reflected = em.GetComponentData<PhysicsVelocity>(source).Linear;
+                Assert.That(math.length(reflected.xz), Is.EqualTo(10f).Within(.05f));
+                Assert.That(reflected.z, Is.LessThan(0f));
+                Assert.That(math.abs(reflected.x), playerBehindSource ? Is.GreaterThan(8f) : Is.LessThan(.05f));
+                world.GetOrCreateSystem<EnemyLaunchCollisionSystem>().Update(world.Unmanaged);
+                em.CompleteAllTrackedJobs();
+                Assert.That(em.GetBuffer<MushroomBeamImpact>(shooter).Length, Is.EqualTo(1));
+            }
             world.GetOrCreateSystem<MushroomShooterAttackSystem>().Update(world.Unmanaged);
             using var beams = em.CreateEntityQuery(typeof(MushroomBeam));
             Assert.That(beams.CalculateEntityCount(), Is.EqualTo(expectedBeams));
@@ -481,7 +506,182 @@ namespace CrowdPunch.Tests
                 Assert.That(beam.LaunchDirection.z, Is.GreaterThan(.99f));
                 Assert.That(beam.LaunchSequence, Is.EqualTo(em.GetComponentData<EnemyLaunchState>(shooter).LaunchSequence));
                 Assert.That(beam.PunchSequence, Is.EqualTo(13u));
+                Assert.That(beam.FollowEmitter, Is.EqualTo(!fireInPlace));
             }
+        }
+
+        [TestCase(1f, EnemyLaunchPhase.Active)]
+        [TestCase(5f, EnemyLaunchPhase.Defeated)]
+        public void Mushroom003_InPlacePunchDealsDamageAndSweepsWithoutALaunch(float damage, EnemyLaunchPhase phase)
+        {
+            var shooter = Shooter(new float3(0f, .95f, 2f));
+            EnableInPlaceFire(shooter);
+            em.AddComponentData(shooter, new PhysicsVelocity { Linear = math.right() });
+            var hostile = HostileBeam(shooter, new float3(0f, .95f, 2f), -math.forward());
+            RebuildCollision();
+            Attack(.01f);
+            Assert.That(AttackOf(shooter).Phase, Is.EqualTo(RangedAttackPhase.WindUp));
+
+            em.SetComponentData(player, new PunchRequest
+            {
+                Origin = new float3(0f, .95f, 0f), Direction = math.forward(),
+                Range = 3f, Radius = 1f, Strength = 12f, Damage = damage, Sequence = 7u
+            });
+            em.SetComponentEnabled<PunchRequest>(player, true);
+            world.GetOrCreateSystem<PunchDetectionSystem>().Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<PunchRequest>(player).HitEnemy, Is.True);
+            Assert.That(em.IsComponentEnabled<ExternalImpulse>(shooter), Is.False);
+            Assert.That(em.GetComponentData<PhysicsVelocity>(shooter).Linear, Is.EqualTo(float3.zero));
+            EnemyDamageResolution.ApplyPending(em, shooter, now);
+            Assert.That(em.GetComponentData<Health>(shooter).Current, Is.EqualTo(5f - damage));
+            Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase, Is.EqualTo(EnemyLaunchPhase.Active));
+
+            Attack(.01f);
+            Assert.That(AttackOf(shooter).Phase, Is.EqualTo(RangedAttackPhase.FiringInPlace));
+            Assert.That(AttackOf(shooter).CancelledWindUps, Is.EqualTo(1));
+            Assert.That(Lane(shooter).Length, Is.Zero);
+            Beam(0f);
+            Assert.That(em.Exists(hostile), Is.False);
+            using var beams = em.CreateEntityQuery(typeof(MushroomBeam));
+            var initial = beams.GetSingleton<MushroomBeam>();
+            Assert.That(initial.FollowEmitter, Is.False);
+            Assert.That(initial.Origin, Is.EqualTo(new float3(0f, .95f, 2f)));
+
+            Move(shooter, new float3(10f, .95f, 2f));
+            Attack(.25f);
+            Beam(.01f);
+            var finished = beams.GetSingleton<MushroomBeam>();
+            Assert.That(finished.Origin, Is.EqualTo(initial.Origin));
+            Assert.That(finished.Direction.x, Is.EqualTo(math.sin(math.radians(15f))).Within(.0001f));
+            Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase, Is.EqualTo(EnemyLaunchPhase.Active));
+            Beam(.02f);
+            Attack(.02f);
+            Assert.That(AttackOf(shooter).Phase, Is.EqualTo(RangedAttackPhase.Cooldown));
+            Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase, Is.EqualTo(phase));
+        }
+
+        [Test]
+        public void Mushroom003_SweptDasherHitDamagesInPlaceShooterOnceWithoutKnockback()
+        {
+            var shooter = Shooter(new float3(0f, .95f, 2f));
+            EnableInPlaceFire(shooter);
+            em.AddComponentData(shooter, new PhysicsVelocity { Linear = math.right() });
+            em.AddComponent<KnockbackResponse>(shooter);
+            em.AddComponentData(shooter, new EnemyContactDamageSettings { ContactRadius = .5f });
+            var dasher = Body(new float3(0f, .95f, 4f), true);
+            em.AddComponentData(dasher, new PhysicsVelocity { Linear = math.forward() * 18f });
+            MovePlayer(new float3(0f, .95f, -5f));
+            em.AddComponentData(dasher, new EnemyContactDamageSettings { ContactRadius = .5f });
+            em.AddComponentData(dasher, new DasherSettings { LaunchedEnemyDamage = 2f, LaunchedEnemyKnockback = 12f });
+            em.AddComponentData(dasher, new DasherState
+            {
+                Phase = DasherPhase.Dashing, NormalizedLaunchSequence = 1,
+                PreviousPosition = new float3(0f, .95f, 0f), PreservedLaunchedVelocity = math.forward() * 18f
+            });
+            em.AddBuffer<DasherHitHistory>(dasher);
+            em.SetComponentData(dasher, new EnemyLaunchState
+            {
+                Phase = EnemyLaunchPhase.Launched, Owner = EnemyLaunchOwner.Player, LaunchSequence = 1
+            });
+            var impact = world.GetOrCreateSystem<DasherEnemyImpactSystem>();
+            impact.Update(world.Unmanaged);
+            impact.Update(world.Unmanaged);
+            EnemyDamageResolution.ApplyPending(em, shooter, now);
+            Assert.That(em.GetComponentData<Health>(shooter).Current, Is.EqualTo(3f));
+            Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase, Is.EqualTo(EnemyLaunchPhase.Active));
+            Assert.That(em.IsComponentEnabled<ExternalImpulse>(shooter), Is.False);
+            Assert.That(em.GetComponentData<PhysicsVelocity>(shooter).Linear, Is.EqualTo(float3.zero));
+            Assert.That(em.GetBuffer<MushroomBeamImpact>(shooter).Length, Is.EqualTo(1));
+            Assert.That(em.GetComponentData<LocalTransform>(dasher).Position.z, Is.EqualTo(.998f).Within(.001f));
+            var rebound = em.GetComponentData<PhysicsVelocity>(dasher).Linear;
+            Assert.That(math.abs(rebound.x), Is.GreaterThan(15f));
+            Assert.That(em.GetComponentData<DasherState>(dasher).PreservedLaunchedVelocity, Is.EqualTo(rebound));
+            Attack(.01f);
+            using var beams = em.CreateEntityQuery(typeof(MushroomBeam));
+            Assert.That(beams.GetSingleton<MushroomBeam>().FollowEmitter, Is.False);
+        }
+
+        [Test]
+        public void Mushroom003_PlantedShooterTurnsWithItsMuzzleDuringTheSweep()
+        {
+            var pivot = new float3(2f, 1f, 4f);
+            var shooter = Shooter(pivot);
+            EnableInPlaceFire(shooter);
+            var muzzle = new float3(.1f, -.468f, .637f);
+            em.AddComponentData(shooter, new MushroomShotSource { LocalPosition = muzzle });
+            em.AddComponent<PhysicsVelocity>(shooter);
+            em.GetBuffer<MushroomBeamImpact>(shooter).Add(new MushroomBeamImpact
+            {
+                Position = pivot, Direction = math.right(), InPlace = true
+            });
+            Attack(.01f);
+            using var beams = em.CreateEntityQuery(typeof(MushroomBeam));
+            foreach (float step in new[] { 0f, .125f, .125f })
+            {
+                Beam(step);
+                world.GetOrCreateSystem<EnemyFacingSystem>().Update(world.Unmanaged);
+                var pose = em.GetComponentData<LocalTransform>(shooter);
+                var beam = beams.GetSingleton<MushroomBeam>();
+                Assert.That(pose.Position, Is.EqualTo(pivot));
+                Assert.That(math.distance(math.forward(pose.Rotation), beam.Direction), Is.LessThan(.0001f));
+                Assert.That(math.distance(pose.TransformPoint(muzzle), beam.Origin), Is.LessThan(.0001f));
+            }
+        }
+
+        [TestCase(true, true)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        public void Mushroom003_InPlaceAimReachesTheArenaEdgeWithoutEnemyAssist(bool dotted, bool hasFloor)
+        {
+            var shooter = Shooter(new float3(0f, .95f, 0f));
+            EnableInPlaceFire(shooter);
+            var temptingTarget = Body(new float3(1f, .95f, 3f), true);
+            var staleAim = new PunchAimAssistTarget
+            {
+                Target = temptingTarget, PreviewTarget = temptingTarget, PreviewDirection = math.right(),
+                PreviewRevision = 12, Facing = math.forward(), DirectionLimitDegrees = 90f
+            };
+            em.AddComponentData(shooter, staleAim);
+            Body(new float3(0f, .95f, 2f), true);
+            Body(new float3(0f, .95f, 4f), false);
+            em.AddComponentData(arena, new ArenaBounds { Extents = new float3(10f, 5f, 10f) });
+            using var floorShape = Unity.Physics.BoxCollider.Create(new BoxGeometry
+            {
+                Size = new float3(8f, 1f, 8f), Orientation = quaternion.RotateY(math.PI / 4f)
+            });
+            var floor = hasFloor ? Body(new float3(0f, -.5f, 0f), false) : Entity.Null;
+            RebuildCollision(floor, floorShape);
+            bridge.PublishPunchPreview(new Vector3(0f, .95f, -1f), Vector3.forward,
+                1f, 2f, .5f, 0f, 10f, 35f, useDottedTrajectory: dotted, trajectoryRenderToFirstContact: true);
+            world.GetOrCreateSystem<PunchAimAssistSystem>().Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<PunchAimAssistTarget>(shooter).Target, Is.EqualTo(Entity.Null));
+            world.GetOrCreateSystem<PresentationBridgeSystem>().Update(world.Unmanaged);
+
+            Assert.That(bridge.TrajectoryPreviewSegments.Count, Is.EqualTo(1));
+            var segment = bridge.TrajectoryPreviewSegments[0];
+            Assert.That(segment.IsDotted, Is.EqualTo(dotted));
+            Assert.That(segment.Start, Is.EqualTo(new float3(0f, .95f, 0f)));
+            Assert.That(segment.End.x, Is.Zero.Within(.0001f));
+            Assert.That(segment.End.z, Is.EqualTo(hasFloor ? 4f * math.sqrt(2f) : 10f).Within(.0001f));
+            Assert.That(bridge.TrajectoryPreviewImpacts, Is.Empty);
+
+            em.SetComponentData(shooter, staleAim);
+            em.SetComponentData(player, new PunchRequest
+            {
+                Origin = segment.Start - math.forward(), Direction = math.forward(),
+                Range = 2f, Radius = 1f, Strength = 12f, AimRevision = 12
+            });
+            em.SetComponentEnabled<PunchRequest>(player, true);
+            world.GetOrCreateSystem<PunchDetectionSystem>().Update(world.Unmanaged);
+            Assert.That(em.GetBuffer<MushroomBeamImpact>(shooter)[0].Direction, Is.EqualTo(math.forward()));
+        }
+
+        private void EnableInPlaceFire(Entity shooter)
+        {
+            var tuning = em.GetComponentData<MushroomShooterSettings>(shooter);
+            tuning.FireInPlaceOnHit = true;
+            em.SetComponentData(shooter, tuning);
+            em.AddBuffer<MushroomBodyHit>(shooter);
         }
 
         [Test]

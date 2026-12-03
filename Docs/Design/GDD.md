@@ -2353,6 +2353,14 @@ right around the launch direction over the beam duration.
 The half-angle is tunable (15 degrees by default, zero for a straight beam).
 The beam follows the muzzle during that launch. If the launch ends or is
 interrupted, finish the sweep from the last tracked muzzle position.
+The optional Fire In Place On Hit setting plants the Shooter for the impact
+sweep when punched by the player or struck by a launched enemy. The Shooter turns
+to follow the beam. A launched enemy reflects off the planted Shooter like a wall,
+and a rebound aimed directly toward the player turns aside. The impact still deals
+its normal damage, and the sweep keeps its enemy-only damage rules.
+If the hit is lethal, the planted Shooter finishes turning before entering defeat.
+While lining up a punch on a planted Shooter, show the sweep centerline to
+the arena edge. Enemies neither steer this aim nor end the indicator.
 Use the same width, range, and cover rules. It pierces eligible enemies other than the emitter, dealing
 player-owned damage (default 5) once per enemy. Only enemies can take damage
 from this beam. Preserve movement and flight when applying its damage, along

@@ -24,7 +24,9 @@ namespace CrowdPunch.Systems.Physics
             movingSolids = new EntityQueryBuilder(Allocator.Temp).WithAll<PhysicsCollider, LocalTransform>()
                 .WithAny<RotatingCover, TrackObject>().AddAdditionalQuery().WithAll<PhysicsCollider, LocalTransform>()
                 .WithAny<BossPart, ChickenBoss, RollingBoss, DinoBoss, FinaleBoss>()
-                .AddAdditionalQuery().WithAll<PhysicsCollider, LocalTransform, ElitePunchState>().Build(ref state);
+                .AddAdditionalQuery().WithAll<PhysicsCollider, LocalTransform, ElitePunchState>()
+                .AddAdditionalQuery().WithAll<PhysicsCollider, LocalTransform, MushroomBodyHit>()
+                    .WithNone<RespawnRequest>().Build(ref state);
         }
 
         public void OnUpdate(ref SystemState state)
@@ -73,6 +75,7 @@ namespace CrowdPunch.Systems.Physics
                         hits.RemoveAtSwapBack(i);
                 foreach (Entity solid in moving)
                 {
+                    if (!UsesCurrentPose(em, solid)) continue;
                     var solidPose = em.GetComponentData<LocalTransform>(solid);
                     var solidCollider = em.GetComponentData<PhysicsCollider>(solid).Value;
                     if (!solidCollider.IsCreated) continue;
@@ -131,7 +134,8 @@ namespace CrowdPunch.Systems.Physics
                 path.ValueRW.ExpectedContact = expected ? (byte)1 : (byte)0;
                 // The Elite can leave the saved contact point during the shot. Release along
                 // the incoming direction instead of playing a rebound with no live surface.
-                path.ValueRW.ReleaseAfterStep = blocked || reached && !expected && IsElite(em, end.Surface) ? (byte)1 : (byte)0;
+                path.ValueRW.ReleaseAfterStep = blocked || reached && !expected
+                    && (IsElite(em, end.Surface) || em.HasBuffer<MushroomBodyHit>(end.Surface)) ? (byte)1 : (byte)0;
                 path.ValueRW.ExitVelocity = reached
                     ? index + 1 < points.Length ? AuthoritativeLaunchPlan.ExitVelocity(end, points[index + 1].Value) : end.Velocity
                     : (end.Position - start.Position) / math.max(.000001f, end.Seconds - start.Seconds);
@@ -152,7 +156,8 @@ namespace CrowdPunch.Systems.Physics
                     float3 otherVelocity = em.HasComponent<PhysicsVelocity>(contact.Entity)
                         ? em.GetComponentData<PhysicsVelocity>(contact.Entity).Linear : float3.zero;
                     float inverseMass = em.GetComponentData<PhysicsMass>(source).InverseMass
-                        + (em.HasComponent<PhysicsMass>(contact.Entity) ? em.GetComponentData<PhysicsMass>(contact.Entity).InverseMass : 0f);
+                        + (!AuthoritativeLaunchPlan.MushroomWall(em, contact.Entity) && em.HasComponent<PhysicsMass>(contact.Entity)
+                            ? em.GetComponentData<PhysicsMass>(contact.Entity).InverseMass : 0f);
                     path.ValueRW.ContactImpulse = math.max(0f, -math.dot(flightVelocity - otherVelocity, contact.SurfaceNormal))
                         / math.max(.0001f, inverseMass);
                 }
@@ -169,7 +174,8 @@ namespace CrowdPunch.Systems.Physics
             => em.HasComponent<RotatingCover>(entity) || em.HasComponent<TrackObject>(entity)
                 || em.HasComponent<BossPart>(entity) || em.HasComponent<ChickenBoss>(entity)
                 || em.HasComponent<RollingBoss>(entity) || em.HasComponent<DinoBoss>(entity)
-                || em.HasComponent<FinaleBoss>(entity) || em.HasComponent<ElitePunchState>(entity);
+                || em.HasComponent<FinaleBoss>(entity) || em.HasComponent<ElitePunchState>(entity)
+                || AuthoritativeLaunchPlan.MushroomWall(em, entity);
 
         private static bool IsElite(EntityManager em, Entity entity)
             => em.HasComponent<EnemyTier>(entity) && em.GetComponentData<EnemyTier>(entity).Value == EnemyCombatTier.Elite;

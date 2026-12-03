@@ -207,6 +207,8 @@ namespace CrowdPunch.Systems.Initialization
                     commandBuffer.AddComponent(enemy, profile.MushroomShooter);
                     commandBuffer.AddComponent<MushroomWarningLane>(enemy);
                     commandBuffer.AddBuffer<MushroomBeamImpact>(enemy);
+                    if (profile.MushroomShooter.FireInPlaceOnHit)
+                        commandBuffer.AddBuffer<MushroomBodyHit>(enemy);
                 }
                 else if (profile.Archetype == EnemyArchetypeKind.Sporella)
                 {

@@ -51,11 +51,21 @@ namespace CrowdPunch.Systems.Combat
             em.SetComponentEnabled<DamageRequest>(target, false);
             if (health.Current <= 0)
             {
-                damage.IsDefeatDeferred = launch.Phase == EnemyLaunchPhase.Launched ? (byte)1 : (byte)0;
-                if (launch.Phase != EnemyLaunchPhase.Launched)
+                bool deferred = launch.Phase == EnemyLaunchPhase.Launched || FinishingStationaryBeam(em, target);
+                damage.IsDefeatDeferred = deferred ? (byte)1 : (byte)0;
+                if (!deferred)
                 { launch.Phase = EnemyLaunchPhase.Defeated; em.SetComponentEnabled<DeathRequest>(target, true); }
             }
             em.SetComponentData(target, health); em.SetComponentData(target, damage); em.SetComponentData(target, launch);
+        }
+
+        private static bool FinishingStationaryBeam(EntityManager em, Entity target)
+        {
+            if (!em.HasBuffer<MushroomBodyHit>(target) || !em.HasComponent<RangedAttackState>(target)) return false;
+            if (em.GetComponentData<RangedAttackState>(target).Phase == RangedAttackPhase.FiringInPlace) return true;
+            foreach (var impact in em.GetBuffer<MushroomBeamImpact>(target, true))
+                if (impact.InPlace) return true;
+            return false;
         }
     }
 }

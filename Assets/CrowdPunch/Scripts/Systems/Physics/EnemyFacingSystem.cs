@@ -66,6 +66,14 @@ namespace CrowdPunch.Systems.Physics
                 in EnemyLaunchState launch)
             {
                 bool launched = launch.Phase == EnemyLaunchPhase.Launched;
+                bool hasMushroomLane = MushroomLanes.TryGetComponent(entity, out var lane);
+                if (hasMushroomLane && lane.FacingBeam != Entity.Null
+                    && launch.Phase is EnemyLaunchPhase.Active or EnemyLaunchPhase.Recovering)
+                {
+                    transform.Rotation = quaternion.LookRotationSafe(lane.Direction, math.up());
+                    velocity.Angular.y = 0f;
+                    return;
+                }
                 if (!launched && Spikes.HasComponent(entity) && Spikes[entity].Phase != AlienSpikeVolleyPhase.Moving)
                 {
                     velocity.Angular.y = 0;
@@ -96,7 +104,7 @@ namespace CrowdPunch.Systems.Physics
                 }
                 if (Defending && !launched && !committedDash && !charging && Movements.HasComponent(entity) && Movements[entity].Speed > 0)
                     toward = Movements[entity].Direction;
-                if (launch.Phase == EnemyLaunchPhase.Active && MushroomLanes.TryGetComponent(entity, out var lane)
+                if (launch.Phase == EnemyLaunchPhase.Active && hasMushroomLane
                     && math.lengthsq(lane.Direction) > .001f)
                     toward = lane.Direction;
                 if (launch.Phase == EnemyLaunchPhase.Active && SporellaBursts.TryGetComponent(entity, out var burst)
