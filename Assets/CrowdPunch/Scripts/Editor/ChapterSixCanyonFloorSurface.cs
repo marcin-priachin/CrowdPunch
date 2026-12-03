@@ -65,6 +65,10 @@ namespace CrowdPunch.Editor
             mesh.SetVertices(vertices);mesh.SetUVs(0,texcoords);mesh.SetTriangles(indices,0);mesh.RecalculateNormals();mesh.RecalculateBounds();
             if(created)AssetDatabase.CreateAsset(mesh,MeshPath);else EditorUtility.SetDirty(mesh);
             filter.sharedMesh=mesh;EditorUtility.SetDirty(filter);
+            // Unity redraws the last submesh for extra slots. Keep only the court material.
+            var renderer=filter.GetComponent<MeshRenderer>();
+            renderer.sharedMaterials=new[]{renderer.sharedMaterial};
+            EditorUtility.SetDirty(renderer);
             if(filter.GetComponent<MeshCollider>().sharedMesh!=source)throw new InvalidOperationException("Floor collider changed.");
         }
     }

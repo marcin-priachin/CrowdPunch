@@ -38,10 +38,13 @@ namespace CrowdPunch.Editor
                     Ranges=new[]{Range(20,-10,12,16),Range(-13,18,16,14)}} } },
             new Level { Name="Blast Shelter", Outline=new[]{new Vector2(-14,-17),new Vector2(14,-17),new Vector2(18,-10),new Vector2(15,0),new Vector2(18,10),new Vector2(14,17),new Vector2(-14,17),new Vector2(-18,10),new Vector2(-15,0),new Vector2(-18,-10)}, Spacing=new Vector2(28,28), Entry=new Vector2(0,-12), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Measured Opening",12,new[]{Range(-7.625f,-2.875f,11.25f,20.75f),Range(7.625f,-1.25f,11.25f,24)},x:2,batch:4,interval:5,replenishWhileBossLives:true) } },
-            new Level { Name="Armor in Motion", Outline=Clipped(38,40,5), Spacing=new Vector2(32,34), Entry=new Vector2(0,-15), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave {Name="North Armor",B=8,A=2,LinkedPairs=1,Sporella=2,X=2,Batch=6,Interval=5,NextAfter=6,Ranges=new[]{Range(0,14,24,4)}},
-                new Wave {Name="East Armor",B=9,A=2,LinkedPairs=1,Sporella=2,D=3,R=2,Batch=6,Interval=5,Delay=0,NextAfter=6,Ranges=new[]{Range(14,0,4,20)}},
-                new Wave {Name="West Command",B=10,A=2,LinkedPairs=1,Sporella=2,R=5,E=1,Batch=6,Interval=5,Delay=0,Ranges=new[]{Range(-14,0,4,20)}} } },
+            new Level { Name="Armor in Motion", Outline=Clipped(62,64,6), Spacing=new Vector2(56,58), Entry=new Vector2(0,-19), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                new Wave {Name="North Armor",B=14,A=5,X=4,R=3,LinkedPairs=1,Sporella=2,Batch=8,Interval=4,NextAfter=4,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(-5,21,24,10),Range(19,15,12,10)}},
+                new Wave {Name="East Armor",B=20,A=3,D=5,R=5,LinkedPairs=2,Sporella=7,Batch=9,Interval=4,Delay=0,NextAfter=4,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(21,3,12,18),Range(-20,10,10,14)}},
+                new Wave {Name="West Command",B=26,A=7,R=6,D=6,X=4,E=1,LinkedPairs=2,Sporella=4,Batch=10,Interval=4,Delay=0,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(-16,21,16,12),Range(21,-15,12,16)}} } },
             new Level { Name="Measured Push", Outline=Clipped(36,40,4), Spacing=new Vector2(30,34), Entry=new Vector2(0,-15), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Measured Push",10,new[]{Range(-12,0,4,24),Range(12,0,4,24)},x:2) } },
             new Level { Name="Divided Approach", Outline=Rectangle(32,96), Spacing=new Vector2(30,94), Entry=new Vector2(0,-36), Lanes=Array.Empty<Vector4>(), Waves=new[]{
@@ -173,8 +176,8 @@ namespace CrowdPunch.Editor
             switch (level)
             {
                 case 45:
-                    Strip("Side warning crossing", -8, -8, 8, 0);
-                    Strip("Southeast warning crossing", 6, -16, 6, 4);
+                    Strip("Side warning crossing", -18, -7, 8, 0);
+                    Strip("Southeast warning crossing", 8, -16, 6, 4);
                     break;
                 case 47:
                     Strip("East approach warning", 7, -13, 6, 0);
@@ -231,13 +234,14 @@ namespace CrowdPunch.Editor
             navigation.participationAnchor = number switch
             {
                 41 or 43 => new Vector2(0,-18),
+                45 => new Vector2(0,-19),
                 47 => new Vector2(0,-32),
                 48 or 49 => new Vector2(0,-16),
                 _ => new Vector2(0,-10)
             };
             var encounter=UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
             var data=new SerializedObject(encounter);
-            data.FindProperty("minimumPlayerDistance").floatValue = number switch { 48 => 10, 41 or 43 or 49 => 6, _ => 3 };
+            data.FindProperty("minimumPlayerDistance").floatValue = number switch { 48 => 10, 41 or 43 or 45 or 49 => 6, _ => 3 };
             data.FindProperty("placementAttemptsPerEnemy").intValue=48; data.ApplyModifiedPropertiesWithoutUndo();
             switch(number)
             {
@@ -269,8 +273,8 @@ namespace CrowdPunch.Editor
                     shoulder.name="Relic alcove shoulder";
                     break;
                 case 45:
-                    CampaignRock(arena,new Vector2(-6,4),new Vector2Int(3,6));
-                    CampaignRock(arena,new Vector2(6,-5),new Vector2Int(3,6));
+                    CampaignRock(arena,new Vector2(-11,8),new Vector2Int(3,6));
+                    CampaignRock(arena,new Vector2(11,-5),new Vector2Int(3,6));
                     AuthorChapterFivePressureHazards(sub,number,encounter); break;
                 case 46:
                     CopyCampaignObjective(sub,arena,encounter,number,true,Vector3.zero);

@@ -58,7 +58,7 @@ namespace CrowdPunch.Tests
         [TestCase(56), TestCase(57), TestCase(58), TestCase(59), TestCase(60)]
         public void Loop002_ChapterSixWiresSafeLayoutsExactWavesAndObjectiveSettings(int n)
         {
-            int[][] populations={new[]{12},new[]{7,14},new[]{16},new[]{16},new[]{20,22,24},new[]{8},new[]{16,20,22},new[]{48,56,64,72,88},new[]{10,10},new[]{10}};
+            int[][] populations={new[]{12},new[]{8,32,44,60},new[]{16},new[]{16},new[]{20,22,24},new[]{8},new[]{16,20,22},new[]{48,56,64,72,88},new[]{10,10},new[]{10}};
             var setup=EditorSceneManager.GetSceneManagerSetup();
             try
             {
@@ -89,7 +89,14 @@ namespace CrowdPunch.Tests
                     Assert.That(shell.requiredExplosions,Is.EqualTo(3)); Assert.That(shell.exploderReplacementDelay,Is.EqualTo(4));
                     Assert.That(shell.coreMaxHealth,Is.GreaterThan(0));
                 }
-                if(n==52) Assert.That(crowd.Waves.All(w=>!w.WaitForPersistentHazards && w.WizardAmmunitionProfile==null),Is.True);
+                if(n==52)
+                {
+                    var floor=AssetDatabase.LoadAssetAtPath<Mesh>(Data+"Layouts/Campaign_52_Floor.asset");
+                    Assert.That(floor.bounds.size.x,Is.EqualTo(64));
+                    Assert.That(floor.bounds.size.z,Is.EqualTo(66));
+                    Assert.That(UnityEngine.Object.FindObjectsByType<SolidObstacleAuthoring>(FindObjectsSortMode.None).Length,Is.EqualTo(2));
+                    Assert.That(crowd.Waves.All(w=>!w.WaitForPersistentHazards && w.WizardAmmunitionProfile==null),Is.True);
+                }
                 if(n==53)
                 {
                     Assert.That(crowd.barricade.settings.requiredHits,Is.EqualTo(4));

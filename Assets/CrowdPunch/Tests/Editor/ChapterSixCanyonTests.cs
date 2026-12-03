@@ -171,6 +171,14 @@ namespace CrowdPunch.Tests
             var collider=floor.GetComponent<MeshCollider>();
             Assert.That(AssetDatabase.GetAssetPath(collider.sharedMesh),Is.EqualTo("Assets/CrowdPunch/Data/Campaign/Layouts/Campaign_52_Floor.asset"));
             Assert.That(floor.sharedMesh,Is.Not.SameAs(collider.sharedMesh));
+            var paving=floor.GetComponent<MeshRenderer>().sharedMaterials;
+            Assert.That(paving.Length,Is.EqualTo(floor.sharedMesh.subMeshCount));
+            const string courtPath="Assets/CrowdPunch/Data/ChapterSixCanyon/Materials/Court.mat";
+            Assert.That(paving.Single().GetTag("CrowdPunchSourceMaterial",false),Is.EqualTo(courtPath));
+            var court=AssetDatabase.LoadAssetAtPath<Material>(courtPath);
+            Assert.That(court.GetTexture("_BaseMap"),Is.Not.Null);
+            Assert.That(paving[0].GetTexture("_BaseMap"),Is.SameAs(court.GetTexture("_BaseMap")));
+            Assert.That(paving[0].GetTexture("_BakedShadowMask"),Is.Not.Null);
             var source=collider.sharedMesh.vertices;int count=source.Length/2;float top=source[0].y;
             var outline=source.Take(count).Select(p=>new Vector2(p.x,p.z)).ToArray();
             var vertices=floor.sharedMesh.vertices;var indices=floor.sharedMesh.triangles;
@@ -194,7 +202,9 @@ namespace CrowdPunch.Tests
                     p.x<(outline[j].x-outline[i].x)*(p.y-outline[i].y)/(outline[j].y-outline[i].y)+outline[i].x)inside=!inside;
                 return inside;
             }
-            for(float x=-19.73f;x<20;x+=.5f)for(float z=-20.19f;z<20;z+=.5f)
+            var bounds=collider.sharedMesh.bounds;
+            for(float x=bounds.min.x-.73f;x<bounds.max.x+1;x+=.5f)
+            for(float z=bounds.min.z-.19f;z<bounds.max.z+1;z+=.5f)
             {
                 var p=new Vector2(x,z);int coverage=0;bool onEdge=false;
                 foreach(var triangle in surface)

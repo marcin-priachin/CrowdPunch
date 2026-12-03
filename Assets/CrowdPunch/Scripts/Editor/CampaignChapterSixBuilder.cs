@@ -125,10 +125,16 @@ namespace CrowdPunch.Editor
         {
             new Level { Name="Fresh Fuse", Outline=OvalCourt(34,36), Spacing=new Vector2(28,30), Entry=new Vector2(0,-13), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Fresh Fuse",10,new[]{Range(-11,0,4,18),Range(11,0,4,18)},x:2) } },
-            new Level { Name="Crossing Paths", Outline=new[]{new Vector2(-15,-20),new Vector2(15,-20),new Vector2(19,-12),new Vector2(15,0),new Vector2(19,12),new Vector2(15,20),new Vector2(-15,20),new Vector2(-19,12),new Vector2(-15,0),new Vector2(-19,-12)},
-                Spacing=new Vector2(32,34), Entry=new Vector2(0,-15), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave {Name="West Crossing",B=6,Dragon=1,Ranges=new[]{Range(-13,0,3,20)}},
-                new Wave {Name="East Crossing",B=12,Dragon=2,Ranges=new[]{Range(13,0,3,20)}} } },
+            new Level { Name="Crossing Paths", Outline=new[]{new Vector2(-25,-33),new Vector2(25,-33),new Vector2(32,-20),new Vector2(25,0),new Vector2(32,20),new Vector2(25,33),new Vector2(-25,33),new Vector2(-32,20),new Vector2(-25,0),new Vector2(-32,-20)},
+                Spacing=new Vector2(58,60), Entry=new Vector2(0,-19), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                new Wave {Name="West Crossing",B=7,Dragon=1,Batch=4,Interval=5,ReplenishWhileBossLives=false,
+                    Ranges=new[]{Range(-19,3,8,14)}},
+                new Wave {Name="East Crossing",B=17,Dragon=3,R=7,D=5,Batch=7,Interval=4,NextAfter=4,ReplenishWhileBossLives=false,
+                    Ranges=new[]{Range(19,-1,8,20),Range(-13,20,16,12)}},
+                new Wave {Name="Back Around",B=22,Dragon=4,X=7,R=7,Sporella=4,Batch=9,Interval=4,Delay=0,NextAfter=4,ReplenishWhileBossLives=false,
+                    Ranges=new[]{Range(-17,-18,14,12),Range(17,19,14,14)}},
+                new Wave {Name="Crosscourt Flame",B=27,Dragon=5,D=8,X=8,R=7,Mushroom=5,Batch=10,Interval=4,Delay=0,ReplenishWhileBossLives=false,
+                    Ranges=new[]{Range(-18.5f,10,9,16),Range(19,-14,12,16)}} } },
             new Level { Name="Reverse the Window", Outline=new[]{new Vector2(-14,-20),new Vector2(15,-20),new Vector2(20,-13),new Vector2(20,14),new Vector2(12,20),new Vector2(-16,20),new Vector2(-20,11),new Vector2(-20,-14)},
                 Spacing=new Vector2(34,34), Entry=new Vector2(0,-15), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Reversing Window",13,new[]{Range(-13,0,4,22),Range(13,0,4,22)},x:2,mushroom:1,batch:4,interval:1.5f) } },
@@ -196,17 +202,23 @@ namespace CrowdPunch.Editor
             var navigation=arena.gameObject.AddComponent<NavigationArenaAuthoring>();
             navigation.settings=AssetDatabase.LoadAssetAtPath<NavigationSettings>(Root+"Data/Settings/NavigationSettings.asset");
             navigation.overrideParticipationAnchor=true;
-            navigation.participationAnchor=number==57?new Vector2(0,-32):number==58?new Vector2(0,-16):new Vector2(0,-10);
+            navigation.participationAnchor=number switch
+            {
+                52 => new Vector2(0,-19),
+                57 => new Vector2(0,-32),
+                58 => new Vector2(0,-16),
+                _ => new Vector2(0,-10)
+            };
             var encounter=UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
             var data=new SerializedObject(encounter);
-            data.FindProperty("minimumPlayerDistance").floatValue=number==58?10:3;
+            data.FindProperty("minimumPlayerDistance").floatValue=number switch { 58 => 10, 52 => 6, _ => 3 };
             data.FindProperty("placementAttemptsPerEnemy").intValue=48; data.ApplyModifiedPropertiesWithoutUndo();
             switch(number)
             {
                 case 51: CopyCampaignObjective(sub,arena,encounter,number,false,Vector3.zero); break;
                 case 52:
-                    CampaignRock(arena,new Vector2(-5,6),new Vector2Int(3,7));
-                    CampaignRock(arena,new Vector2(5,-6),new Vector2Int(3,7)); break;
+                    CampaignRock(arena,new Vector2(-10,6),new Vector2Int(3,7));
+                    CampaignRock(arena,new Vector2(10,-7),new Vector2Int(3,7)); break;
                 case 53:
                     CampaignRock(arena,new Vector2(0,16),new Vector2Int(10,3));
                     CampaignCover(arena,encounter,number,90,30);

@@ -326,6 +326,14 @@ enemies after the opening clear, with room to redirect a sweep from a different
 angle. Both levels vary their spawn banks during practice and advance between
 practice phases four seconds after the last batch. The last phase clears cumulatively.
 
+Level 45 uses a 62 x 64m court and 30/44/58 allocations. A central launch lane
+and two offset islands support alternating Armor and Sporella pressure. Keep
+the two staggered side warnings and the armor ammunition safeguard. Level 52
+introduces one Dragon and seven Baselines beside solid cover in a 64 x 66m
+court. After the opening clear it schedules 32/44/60 practice enemies around
+two islands. Both levels hand off timed phases four seconds after the final
+batch and finish once all survivors are cleared.
+
 Campaign revisions continue in chapter batches.
 Hardware and performance acceptance remains OQ-001.
 
