@@ -6,7 +6,9 @@ namespace CrowdPunch.Components
     public enum CombatImpactKind : byte
     {
         Punch, EnemyCollision, Environment, PlayerDamage, DashStart, DashMove, DashEnd, Obstacle,
-        EnemyDefeat, Landing, DashReady, BossHit, PillarDust, InteractiveObject, DefeatDust,
+        EnemyDefeat, Landing,
+        // Keep the existing impact IDs after retiring the dash recharge cue.
+        BossHit = 11, PillarDust, InteractiveObject, DefeatDust,
         OrbBlinkDeparture, OrbBlinkArrival, OrbReturnHit, GatekeeperSlam, GatekeeperWake, GatekeeperHandStun
     }
 

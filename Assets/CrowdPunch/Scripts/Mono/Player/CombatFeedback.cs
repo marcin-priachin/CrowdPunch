@@ -95,7 +95,6 @@ namespace CrowdPunch.Mono.Player
             {
                 controller.DashStarted += OnDashStart;
                 controller.DashEnded += OnDashEnd;
-                controller.DashRecharged += OnDashRecharged;
             }
             if (punch != null) punch.PunchStateReset += ResetFeedback;
             observedPunch = bridge.PunchSequence;
@@ -281,11 +280,6 @@ namespace CrowdPunch.Mono.Player
             }
             particles.Show(CombatImpactKind.DashStart, bridge.transform.position, -dashDirection, DashTakeoffIntensity);
         }
-        private void OnDashRecharged()
-        {
-            if (isActiveAndEnabled && !FeedbackTimeController.IsSuspended)
-                comicImpacts?.Show(CombatImpactKind.DashReady, bridge.transform.position + Vector3.up * .18f, Vector3.zero, 1f);
-        }
         private void OnDashEnd()
         {
             if (!isActiveAndEnabled) return;
@@ -426,7 +420,6 @@ namespace CrowdPunch.Mono.Player
             {
                 controller.DashStarted -= OnDashStart;
                 controller.DashEnded -= OnDashEnd;
-                controller.DashRecharged -= OnDashRecharged;
             }
             if (punch != null) punch.PunchStateReset -= ResetFeedback;
             if (particleMaterial != null) Destroy(particleMaterial);
