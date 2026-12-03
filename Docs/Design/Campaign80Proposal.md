@@ -242,12 +242,13 @@ Levels 51, 56 and 60 retain their objective and boss support. Level 56's saved
 gate asset requires three hits per gate. BARRICADE-009 specifies four as the
 design default.
 
-Level 55 sends 66 allocated enemies across three banks, including 30 Baselines
-(45.5%) and four LinkedPair endpoints. Batches of six arrive every five seconds.
-The first two phases advance six seconds after their last successful batch.
-Armor ammunition, Wizard ammunition and persistent Wizard-zone clearance apply
-to the final phase. Three 3 x 6m warning strips leave routes on either side of
-the central strip.
+Level 55 sends 152 allocated enemies across a 66 x 68m court. Dragon and
+Sporella pressure starts in the north. Spikes and Exploders then approach from
+opposite sides, followed by mixed casters on the northwest and southeast
+diagonal. Batches of eight, ten and eleven arrive every four seconds, with a
+four-second handoff after the last batch. Armor ammunition, Wizard ammunition
+and persistent Wizard-zone clearance apply to the final phase. The three
+3 x 6m warning strips leave routes through and around the rock triangle.
 
 Level 57 releases finite groups of 16/20/22 in batches of four every four
 seconds. A single breach fails the attempt, and victory requires clearing every
@@ -263,9 +264,11 @@ Wizard zones. Five staggered 3 x 8m strips use offsets of 0/1.6/3.2/4.8/6.4s and
 leave connected cross-court routes. The new Chapter 6 strips have at least four
 metres of clearance from solid islands and stay clear of the rail and its corners.
 
-Level 59 keeps a familiar, hazard-free breather with 20 enemies across two
-phases and batches of four every five seconds. At 57, 58 and 59, timed phases
-advance six seconds after the last successful batch with zero next-phase delay.
+Level 59 keeps the pre-boss breather hazard-free. Its 68 x 68m court and
+40/52/68 allocations use open launch lanes against Baselines, Exploders,
+Ranged enemies and Dashers. Batches of eight, ten and eleven arrive every
+five seconds, with a five-second handoff after the last batch. Timed phases
+at 57 and 58 retain their six-second handoffs and zero next-phase delay.
 
 ### Chapter 7 authored cadence
 
@@ -532,11 +535,11 @@ Gatekeeper's campaign-owned introduction in Chapter 4 retains 300 health, existi
 | 52 | Crossing Paths / clear waves | 64 x 66 indented court with two offset stone islands and broad flanking routes | 7B+1F > 17B+3F+7R+5D ~> 22B+4F+7X+7R+4SP ~> 27B+5F+8D+8X+7R+5M; batches 4/5s, then 7/9/10 every 4s; 144 enemies | None | Read one Dragon from solid cover, then redirect continuous flame through groups on opposite banks | Playtest |
 | 53 | Reverse the Window / destroy rotating-cover target | 40 x 40 unequal octagon, north rock shelf; east/west support | Hold 13B+2X+1M; 4 hits; 90-degree opening, 30 degrees/s, reversal every 5s | None | Read the cover reversal while avoiding the Mushroom Shooter's firing lane | 90-120s |
 | 54 | Push Under Pressure / knock into place | 52 x 62 right-turn stair court; seven 10m legs; clear corners and endpoints; outer side support | Hold 13B+2X+1SP; 35 net forward hits | Three staggered 3 x 4m strips behind turns 2, 3 and 6 | Time body-shot setups through the warnings or approach from the side while reading Sporella sweeps | 90-120s |
-| 55 | Disrupt the Casters / clear waves | 40 x 40 triangular-island court; north/east/west waves | 9B+1F+2SP+3R+3D+1LP ~> 10B+3AS+6X+3D ~> 11B+2A+1F+1LP+2M+2W+4R; batch 6/5s | Three staggered 3 x 6m warning strips | Redirect Dragon flames and Sporella shots, then use Spike bursts and Exploders as firing angles change | 90-120s |
+| 55 | Disrupt the Casters / clear waves | 66 x 68 clipped court with a rock triangle; north, side and diagonal banks | 16B+2F+5SP+6R+5D+1LP ~> 24B+5AS+10X+7D+6R ~> 29B+6A+4F+4M+3W+8R+6D+2LP; batches 8/10/11 every 4s; 152 enemies | Three staggered 3 x 6m warning strips | Break up the casters from a new firing angle as the banks shift around the rocks | Playtest |
 | 56 | Clean Break / break barricade and reach exit | 5 distinct ascending sectors, 32 x 210m total; final original offset island; sealed 2m gates | Hold 8 > 9 > 11 > 12 > 14; final 9B+1R+2X+1D+1A; 5 gates x 3 hits in saved asset | None | Straightforward shots build into mixed final pressure | Fresh pacing playtest |
 | 57 | Long Watch / protect point through finite waves | 32 x 96 three staggered approach islands, broad recovery area before zone | 10B+4R+2D ~> 12B+5D+3X ~> 12B+4R+4X+2T; batch 4/4s | Three staggered 3 x 6m side strips | Intercept timed groups and clear every attacker. First breach fails | 90-120s |
 | 58 | Moving Batteries / clear waves | 100 x 100 court, three offset islands and wide cross-court shooting lanes; north, west, east, split sides, north banks | 21B+2F+6SP+9R+6D+2LP ~> 25B+8AS+14X+3D+3LP ~> 29B+8A+6M+8X+5R+2E+3LP > 32B+3F+5SP+11D+7X+8R+3LP ~> 39B+2F+4AS+8M+12X+10R+5D+2W+3LP; batch 8/6s | Five staggered 3 x 8m strips, including two outer crossings | Alternate flame and projectile pressure by bank. Clear the Elite group midway | 4-5min |
-| 59 | Open Air / clear waves | 36 x 32 wide shallow court with boundary alcoves; far banks | 8B+2X ~> 8B+2R; batch 4/5s | None | Deliberate relief after endurance and before boss | 60-90s |
+| 59 | Open Air / clear waves | 68 x 68 court with boundary alcoves, outer cover and broad launch lanes | 26B+8X+6D ~> 34B+11R+7D ~> 44B+12R+5X+7D; batches 8/10/11 every 5s; 160 enemies | None | Familiar enemies approach across open lanes before the boss | Playtest |
 | 60 | Rolling Pressure / defeat boss | Exact Rolling Blob arena and open rolling lanes | Hold 8B+2X; existing three stages | P2 in outer pockets, all broad boss lanes retained | Existing physical-reflection mode; 600 health; pause 2.5/1.8/1.2s, same roll speeds | 3-4min |
 
 ## Chapter 7: Control the Ground

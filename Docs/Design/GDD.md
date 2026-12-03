@@ -334,6 +334,13 @@ court. After the opening clear it schedules 32/44/60 practice enemies around
 two islands. Both levels hand off timed phases four seconds after the final
 batch and finish once all survivors are cleared.
 
+Level 55 uses a 66 x 68m court and 36/52/64 allocations. The rock triangle
+and three staggered warning strips change the safe approach to the caster banks.
+Timed groups hand off after four seconds and the last clear includes lingering
+Wizard zones. Level 59 uses a 68 x 68m hazard-free court and 40/52/68 allocations
+of familiar enemies, with open launch lanes and five-second batch intervals and
+handoffs before the boss. Both levels finish after all surviving enemies clear.
+
 Campaign revisions continue in chapter batches.
 Hardware and performance acceptance remains OQ-001.
 
