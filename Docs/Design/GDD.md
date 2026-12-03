@@ -302,7 +302,13 @@ Phases 1 and 3 advance after a 6s timer. Phase 2 requires cumulative clearance
 before phase 3, so its Elite's replenishing crowd drains. Phase 4 clears
 cumulatively. The existing three level 28 hazard patches follow GROUND-001.
 
-Chapter 4 keeps the Wizard and Trail introductions at 31/33. The rotating-cover
+Chapter 4 introduces one Wizard and seven Baselines on 31, with 24/34/42
+practice enemies after the opening clear. Its 58 x 60m court leaves the central
+bay open. Wizards return in the final crossfire, and both Wizard phases keep their
+ammunition and persistent-zone checks. Level 33 introduces one Trail and seven
+Baselines in a 60 x 60m clipped diamond, with 26/34/44 practice enemies and side
+banks that let players redirect Trails across the court. Both levels time the
+handoffs between practice phases and clear survivors cumulatively. The rotating-cover
 target at 35 has 11B+1T+1M support and two periodic pockets. Level 36 defends
 against timed finite groups of 14/18/20 in batches of four every four seconds.
 It retains first-breach failure and resolves all attackers for victory. Level 38

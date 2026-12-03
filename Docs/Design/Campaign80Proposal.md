@@ -152,8 +152,12 @@ wave boundary under GROUND-001.
 
 ### Chapter 4 authored cadence
 
-Levels 31 and 33 teach Wizard zones and Trails in clear-gated groups. The Wizard
-introduction retains its ammunition and persistent-zone checks. Level 35 uses
+Levels 31 and 33 open with seven Baselines and one Wizard or Trail, respectively.
+Each introduction must clear before three practice phases. These use batches of
+6/8/9 every four seconds, with a four-second handoff after the last batch of
+each intermediate phase. The Wizard opening and finale use ammunition and
+persistent-zone checks. Trails expire independently while reinforcements are
+active and clear with the encounter. Level 35 uses
 30/38/46 enemies across three connected bays, with two periodic warning pockets.
 Level 37 uses 30/38/48 enemies around two offset wings and a permanent corner patch.
 Both use 7/8/8-body batches with five seconds between batches and four seconds
@@ -485,9 +489,9 @@ Level 7 cover keeps reflection multiplier 1.0, no hit response, and existing enc
 
 | Level | Name / one main objective | Layout and spawn directions | Composition and waves | Static hazards | Teaching purpose / pacing | Target |
 |---|---|---|---|---|---|---|
-| 31 | Purple Warning / clear waves | 34 x 34 open clipped court; far bank | 6B+1W > 12B+2W; Wizard safeguards | None | Gentle Wizard introduction; move out of zones, launch into casters | 75-105s |
+| 31 | Purple Warning / clear waves | 58 x 60 open clipped court; central opening and shifting side banks | 7B+1W > 15B+5R+4X ~> 19B+6X+5D+4M ~> 21B+8R+5X+4D+4W; batches 4/5s then 6/8/9 every 4s, Wizard safeguards | None | Read one Wizard in an open bay, then switch angles when casters return in the final crossfire | Playtest |
 | 32 | Quiet Delivery / knock into place | 42 x 42 left-turn stair court; four 10m legs; clear corners and endpoints; outer side support | Hold 10B; 20 net forward hits | None | Familiar precision breather before next introduction | 60-90s |
-| 33 | Leave a Trail / clear waves | 36 x 36 open rounded diamond; far-bank waves | 6B+1T > 12B+2T | None | Trail introduction; redirect its path, avoid lingering sections | 75-105s |
+| 33 | Leave a Trail / clear waves | 60 x 60 open clipped diamond; central opening and opposite side banks | 7B+1T > 16B+5R+5T ~> 18B+4X+6D+6T ~> 22B+7R+4D+8T+3M; batches 4/5s then 6/8/9 every 4s | None | Read one Trail's path, then launch Trails across groups arriving from the sides | Playtest |
 | 34 | Break the Detour / break barricade and reach exit | 3 distinct ascending sectors, 32 x 132m total; final original detour; sealed 2m gates | Hold 8 > 11 > 14; final 9B+1R+2X+1D+1A; saved gate setting is 3 hits | Final original P1 only | Build pressure before the final warning shortcut | Fresh pacing playtest |
 | 35 | Moving Perimeter / clear waves | 60 x 60 clipped observatory court with two offset long islands and three connected bays | 17B+8R+5T ~> 20B+7R+6M+5D ~> 24B+8D+8T+6M; batches 7/8/8 every 5s | Two periodic pockets with cool routes around them | Change bays as Trails, Shooters and Dashers occupy different approaches | Playtest |
 | 36 | Distant Defense / protect point through finite waves | 32 x 96 court with a central island dividing the north approach and a merge ahead of the defended zone | 10B+3R+1X ~> 11B+4D+3X ~> 12B+4R+3D+1W, batch 4/4s | 11 x 6m east shortcut crossing and 3 x 6m east strip; west detour stays clear | Intercept a lane early or catch both approaches at the merge | 90-120s |
