@@ -264,6 +264,11 @@ opening must clear before three practice phases of 20, 24 and 28 enemies. Their
 alternating banks leave an open cross-court shot for detonations. The timed
 handoffs let survivors carry forward into the final cumulative clear.
 
+Chapter 2 introduces the Dasher at 14 with 7B+1D in a 52 x 52m clipped runway.
+Clear the opening before three practice phases of 22, 24 and 30 enemies. The side
+banks give the player space to aim a launched Dasher across a group. Timed
+handoffs carry survivors forward into the final cumulative clear.
+
 Chapter 2 introduces Alien Spike at 15 with 7B+1AS in a 52 x 54m court. Clear that
 phase before Exploders arrive. The three follow-up phases contain 22, 26 and 32
 scheduled enemies, with an open diagonal for Spike–Exploder chains. The first

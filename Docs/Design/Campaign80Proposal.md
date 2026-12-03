@@ -101,10 +101,12 @@ Levels 11, 14 and 15 keep a full-clear checkpoint after the introduction.
 Their first batches arrive after three seconds in groups of four every five
 seconds. Level 11 opens with seven Baselines and one Exploder in a 50 x 52m oval.
 The 20/24/28 follow-up phases use 5/6/7-body batches every four seconds and split
-the arrivals across the open court. Level 15 schedules 22/26/32 follow-up enemies
-for Spike–Exploder practice. On 11 and 15, the first follow-up starts two seconds
-after the checkpoint, then timed handoffs follow the last successful batch by
-three seconds. Level 14 starts practice three seconds after its checkpoint.
+the arrivals across the open court. Levels 14 and 15 use 6/7/8-body follow-up
+batches every four seconds. Level 14 schedules 22/24/30 with alternating side
+banks for Dasher practice, and 15 schedules 22/26/32 for Spike–Exploder practice.
+The first follow-up starts two seconds after the checkpoint on 11 and 15, and
+three seconds after it on 14. Timed handoffs follow the last successful batch by
+three seconds on all three levels.
 Initial objective and boss support uses the existing 4/5s cadence and 4s
 replacement rules, including the paired
 Exploders at 12. Level 16 delivers 24/30/36 enemies in 6/7/8-body batches
@@ -450,7 +452,7 @@ Level 7 cover keeps reflection multiplier 1.0, no hit response, and existing enc
 | 11 | First Fuse / clear waves | 50 x 52 oval with open cross-court lanes | 7B+1X > 13B+7X ~> 15B+5X+4R ~> 16B+8X+4R; batches 4/5s then 5/6/7 every 4s | None | Teach a single Exploder, then aim it into groups as the arrival banks shift | Playtest |
 | 12 | Crack the Shell / destroy shell and core target | 32 x 32 clipped square, open central target; west/east support | Hold 8B plus specialized pair of 2X; 3 shell explosions; ordinary core health | None | Explosion-only shell, then a fresh attack on the exposed core | 75-120s |
 | 13 | Blast the Gate / break barricade and reach exit | 30 x 42 split approach merging before north exit; side support | Hold 10B+2X; 3 hits | None | Reuse explosions against a familiar objective | 75-105s |
-| 14 | Committed Charge / clear waves | 30 x 40 runway with wide side pockets; far end waves | 8B+1D > 12B+2D | None | Introduce committed Dasher direction in open space | 75-105s |
+| 14 | Committed Charge / clear waves | 52 x 52 clipped runway with a clear central run and alternating side banks | 7B+1D > 17B+5D ~> 17B+3X+4D ~> 20B+4R+6D; batches 4/5s then 6/7/8 every 4s | None | Read one Dasher's committed line, then launch Dashers into groups arriving from the sides | Playtest |
 | 15 | Crossed Threats / clear waves | 52 x 54 kite with two central rocks and an open diagonal north of them | 7B+1AS > 13B+7X+2AS ~> 14B+6X+3D+3AS ~> 19B+9X+4AS; batches 4/5s then 6/7/8 every 4s | None | Clear the first Spike and Baselines, then line up Spike–Exploder chains as the arrival banks shift | Playtest |
 | 16 | Fuse Lines / clear waves | 53 x 54 clipped foundry court, two offset islands with an open central diagonal | 15B+6X+3AS ~> 17B+4R+5X+4AS ~> 19B+8X+4D+5AS; batches 6/7/8 every 5s | None | Start with Spike and Exploder chains, then line up shots against reinforcements on the flanks | Playtest |
 | 17 | Moving Window / destroy rotating-cover target | 36 x 32 broad ring with two outside rock shelves; north/south support | Hold 9B+2X+1AS; three hits; 90-degree opening at 25 degrees/s with 3s rotation and 1s pause | None | Land deliberate Exploder and Spike shots as the cover pauses | Playtest |

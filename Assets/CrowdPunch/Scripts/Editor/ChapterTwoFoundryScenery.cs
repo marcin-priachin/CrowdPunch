@@ -13,7 +13,7 @@ namespace CrowdPunch.Editor
             float y=court.max.y-.12f;
             float left=court.min.x,right=court.max.x,front=court.min.z,back=court.max.z;
             GroundPlane(root,new Vector3(court.center.x,y,court.center.z),new Vector3(court.size.x+484,1,court.size.z+484));
-            float frontageSetback = stage is 11 or (>= 15 and <= 18) ? 3f : 0f;
+            float frontageSetback = stage is 11 or (>= 14 and <= 18) ? 3f : 0f;
             float frontage = back + frontageSetback;
             ServiceAprons(root,court,y,frontageSetback);
 
@@ -73,7 +73,7 @@ namespace CrowdPunch.Editor
                         for(int line=0;line<2;line++)
                         {
                             float px=x+side*line*1.25f;
-                            Pipe(root,.65f,new Vector3(px,y+.9f,front+3),new Vector3(px,y+.9f,back+1),new Vector3(px,y+3,back+3),new Vector3(px,y+3,back+4.02f));
+                            Pipe(root,.65f,new Vector3(px,y+.9f,front+3),new Vector3(px,y+.9f,frontage+1),new Vector3(px,y+3,frontage+3),new Vector3(px,y+3,frontage+4.02f));
                         }
                         for(float z=front+4;z<back;z+=6)Shape(root,"Pump pipe saddle",new Vector3(x+side*.65f,y,z),new Vector3(2.7f,.58f,.6f),Steel);
                         Model(root,"machine-fortified",new Vector3(x+side*.6f,y,front+1),new Vector3(3,3,3),Teal);
