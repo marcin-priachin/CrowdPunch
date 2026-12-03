@@ -3417,9 +3417,7 @@ No audio, HUD, decals, bloom or third-party dependencies were added.
   into recovery and its first rendered defeat phase, including a defeat that already has a respawn
   request. Both share the incidental contact budget. The comic impact mesh draws low landing
   puffs and rising knockout stars. The score tally receives its points independently through
-  `LevelScoreBridgeSystem` (SCORE-001). The player controller publishes one dash recharge
-  event when its cooldown expires. The presentation places two cyan glints at the player's
-  feet, visually distinct from the gold punch-ready stars on the fist (PLAYER-008).
+  `LevelScoreBridgeSystem` (SCORE-001).
 
 - `EnemyBaker` adds `EnemyImpactFeedback`, a fixed-size strongest-pending mailbox per enemy.
   `PunchResolution` records only successful applications. `EnemyLaunchCollisionSystem`

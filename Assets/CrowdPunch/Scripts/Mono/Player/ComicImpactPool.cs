@@ -104,7 +104,7 @@ namespace CrowdPunch.Mono.Player
             if (settings.ComicImpactScale <= 0f ||
                 kind is not (CombatImpactKind.Punch or CombatImpactKind.EnemyCollision
                     or CombatImpactKind.PlayerDamage or CombatImpactKind.Environment or CombatImpactKind.Obstacle
-                    or CombatImpactKind.EnemyDefeat or CombatImpactKind.Landing or CombatImpactKind.DashReady
+                    or CombatImpactKind.EnemyDefeat or CombatImpactKind.Landing
                     or CombatImpactKind.BossHit or CombatImpactKind.PillarDust or CombatImpactKind.DefeatDust
                     or CombatImpactKind.OrbBlinkDeparture or CombatImpactKind.OrbBlinkArrival or CombatImpactKind.OrbReturnHit
                     or CombatImpactKind.GatekeeperSlam or CombatImpactKind.GatekeeperWake or CombatImpactKind.GatekeeperHandStun)) return;
@@ -193,8 +193,6 @@ namespace CrowdPunch.Mono.Player
                     DrawGatekeeperHandStun(impact, camera, reducedEffects);
                 else if (impact.Kind == CombatImpactKind.PillarDust)
                     DrawPillarDust(impact, camera);
-                else if (impact.Kind == CombatImpactKind.DashReady)
-                    DrawDashReady(impact, camera, reducedEffects);
                 else if (impact.Kind == CombatImpactKind.Landing)
                 {
                     if (!reducedEffects) DrawLanding(impact, camera);
@@ -524,20 +522,6 @@ namespace CrowdPunch.Mono.Player
             Ray view = camera.ViewportPointToRay(camera.WorldToViewportPoint(position));
             float depth = Vector3.Dot(position - view.origin, view.direction);
             return position - view.direction * Mathf.Clamp(depth - .1f, 0f, clearance);
-        }
-
-        private void DrawDashReady(Impact impact, UnityEngine.Camera camera, bool reducedEffects)
-        {
-            float t = impact.Age / impact.Lifetime;
-            float fade = 1f - t;
-            SetBillboard(impact.Position, Vector3.zero, camera.transform, .12f);
-            for (int side = -1; side <= 1; side += 2)
-            {
-                var point = new Vector2(side * (.46f + .33f * MMTween.EaseOutCubic(t)), .22f * t) * settings.ComicImpactScale;
-                float radius = (reducedEffects ? .16f : .25f) * fade * settings.ComicImpactScale;
-                Burst(point, radius, WithAlpha(Ink, fade), StarOutline, .2f * side);
-                Burst(point, radius * .7f, WithAlpha(CollisionAccent, fade), StarOutline, .2f * side);
-            }
         }
 
         private void DrawLanding(Impact impact, UnityEngine.Camera camera)
