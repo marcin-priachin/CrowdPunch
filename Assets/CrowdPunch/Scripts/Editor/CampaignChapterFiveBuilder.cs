@@ -16,13 +16,26 @@ namespace CrowdPunch.Editor
     {
         private static Level[] ChapterFiveDesigns() => new[]
         {
-            new Level { Name="Back to Bodies", Outline=new[]{new Vector2(-17,-16),new Vector2(17,-16),new Vector2(17,9),new Vector2(0,16),new Vector2(-17,9)}, Spacing=new Vector2(28,26), Entry=new Vector2(0,-12), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave {Name="Distant Shooters",B=6,LinkedPairs=1,Ranges=new[]{Range(0,7,20,7)}}, new Wave {Name="Explosive Return",B=12,LinkedPairs=2,Ranges=new[]{Range(0,7,20,7)}} } },
+            new Level { Name="Back to Bodies", Outline=new[]{new Vector2(-30,-31),new Vector2(30,-31),new Vector2(30,17),new Vector2(0,31),new Vector2(-30,17)}, Spacing=new Vector2(54,56), Entry=new Vector2(0,-18), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                new Wave {Name="First Tether",B=6,LinkedPairs=1,Batch=4,Interval=5,ReplenishWhileBossLives=false,
+                    Ranges=new[]{Range(-6.5f,-1,12,12)}},
+                new Wave {Name="Explosive Return",B=14,R=2,X=4,LinkedPairs=2,Batch=6,Interval=4,NextAfter=4,ReplenishWhileBossLives=false,
+                    Ranges=new[]{Range(15,1,16,16),Range(-14,12,14,14)}},
+                new Wave {Name="Around the Crescent",B=18,R=5,D=2,X=5,LinkedPairs=3,Batch=8,Interval=4,Delay=0,NextAfter=4,ReplenishWhileBossLives=false,
+                    Ranges=new[]{Range(-13,-16,16,12),Range(14,10,16,14)}},
+                new Wave {Name="Crossed Lines",B=24,R=8,D=5,X=3,LinkedPairs=4,Batch=9,Interval=4,Delay=0,ReplenishWhileBossLives=false,
+                    Ranges=new[]{Range(-12,12,16,14),Range(16,-8,16,16)}} } },
             new Level { Name="Outer Route", Outline=new[]{new Vector2(-17,-22),new Vector2(17,-22),new Vector2(17,-5),new Vector2(13,10),new Vector2(11,22),new Vector2(-11,22),new Vector2(-13,10),new Vector2(-17,-5)}, Spacing=new Vector2(28,38), Entry=new Vector2(0,-17), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Outer Ammunition",14,new[]{Range(-12,-4,3,20),Range(12,-4,3,20)},x:2) } },
-            new Level { Name="Turn the Shot", Outline=Clipped(38,36,4), Spacing=new Vector2(32,30), Entry=new Vector2(0,-13), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave {Name="West Command",B=6,Sporella=1,Batch=4,Interval=5,Ranges=new[]{Range(-14,0,4,24)}},
-                new Wave {Name="East Command",B=8,Sporella=2,Batch=4,Interval=5,Ranges=new[]{Range(14,0,4,24)}} } },
+            new Level { Name="Turn the Shot", Outline=Clipped(62,62,5), Spacing=new Vector2(56,56), Entry=new Vector2(0,-18), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                new Wave {Name="West Command",B=7,Sporella=1,Batch=4,Interval=5,ReplenishWhileBossLives=false,
+                    Ranges=new[]{Range(-20.5f,-3,9,14)}},
+                new Wave {Name="East Command",B=13,R=9,Sporella=4,Batch=6,Interval=4,NextAfter=4,ReplenishWhileBossLives=false,
+                    Ranges=new[]{Range(21,1,10,18),Range(-13,19,16,12)}},
+                new Wave {Name="Return Sweep",B=19,D=6,X=7,Sporella=6,Batch=8,Interval=4,Delay=0,NextAfter=4,ReplenishWhileBossLives=false,
+                    Ranges=new[]{Range(-21,-2,10,16),Range(12,21,16,10)}},
+                new Wave {Name="Through the Islands",B=23,R=8,D=6,Mushroom=5,Sporella=6,Batch=9,Interval=4,Delay=0,ReplenishWhileBossLives=false,
+                    Ranges=new[]{Range(20,-10,12,16),Range(-13,18,16,14)}} } },
             new Level { Name="Blast Shelter", Outline=new[]{new Vector2(-14,-17),new Vector2(14,-17),new Vector2(18,-10),new Vector2(15,0),new Vector2(18,10),new Vector2(14,17),new Vector2(-14,17),new Vector2(-18,10),new Vector2(-15,0),new Vector2(-18,-10)}, Spacing=new Vector2(28,28), Entry=new Vector2(0,-12), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Measured Opening",12,new[]{Range(-7.625f,-2.875f,11.25f,20.75f),Range(7.625f,-1.25f,11.25f,24)},x:2,batch:4,interval:5,replenishWhileBossLives:true) } },
             new Level { Name="Armor in Motion", Outline=Clipped(38,40,5), Spacing=new Vector2(32,34), Entry=new Vector2(0,-15), Lanes=Array.Empty<Vector4>(), Waves=new[]{
@@ -217,13 +230,14 @@ namespace CrowdPunch.Editor
             navigation.overrideParticipationAnchor=true;
             navigation.participationAnchor = number switch
             {
+                41 or 43 => new Vector2(0,-18),
                 47 => new Vector2(0,-32),
                 48 or 49 => new Vector2(0,-16),
                 _ => new Vector2(0,-10)
             };
             var encounter=UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
             var data=new SerializedObject(encounter);
-            data.FindProperty("minimumPlayerDistance").floatValue = number switch { 48 => 10, 49 => 6, _ => 3 };
+            data.FindProperty("minimumPlayerDistance").floatValue = number switch { 48 => 10, 41 or 43 or 49 => 6, _ => 3 };
             data.FindProperty("placementAttemptsPerEnemy").intValue=48; data.ApplyModifiedPropertiesWithoutUndo();
             switch(number)
             {
@@ -234,8 +248,8 @@ namespace CrowdPunch.Editor
                         layout.Find("Perimeter 03").GetComponent<MeshCollider>(),
                         layout.Find("Perimeter 04").GetComponent<MeshCollider>()
                     };
-                    CampaignRock(arena,new Vector2(-12,-2),new Vector2Int(3,7));
-                    CampaignRock(arena,new Vector2(-10,-7),new Vector2Int(5,3)); break;
+                    CampaignRock(arena,new Vector2(-19,-1),new Vector2Int(3,7));
+                    CampaignRock(arena,new Vector2(-17,-6),new Vector2Int(5,3)); break;
                 case 42:
                     CampaignRock(arena,new Vector2(0,-2),new Vector2Int(7,12));
                     CampaignBarricade(number,encounter);
@@ -243,9 +257,9 @@ namespace CrowdPunch.Editor
                     CampaignGroundRectangle(encounter,number,"West hot inner pocket",new Vector2(-6,-1));
                     CampaignGroundRectangle(encounter,number,"East hot inner pocket",new Vector2(6,3)); break;
                 case 43:
-                    CampaignRock(arena,new Vector2(-6,5),new Vector2Int(3,4));
-                    CampaignRock(arena,new Vector2(6,7),new Vector2Int(3,4));
-                    CampaignRock(arena,new Vector2(3,-6),new Vector2Int(3,4)); break;
+                    CampaignRock(arena,new Vector2(-12,-7),new Vector2Int(3,4));
+                    CampaignRock(arena,new Vector2(11,10),new Vector2Int(3,4));
+                    CampaignRock(arena,new Vector2(8,-8),new Vector2Int(3,4)); break;
                 case 44:
                     CopyCampaignObjective(sub,arena,encounter,number,false,new Vector3(0,0,7));
                     var wing=CampaignRock(arena,new Vector2(0,-3),new Vector2Int(9,4));

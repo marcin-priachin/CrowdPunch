@@ -63,7 +63,7 @@ namespace CrowdPunch.Tests
                 Assert.That(actual, Is.EquivalentTo(counts), $"Level {level}, wave {i + 1}");
                 Assert.That(wave.Enemies.Sum(e => e.MinimumCount), Is.EqualTo(wave.TotalEnemyCount));
                 Assert.That(wave.Enemies.All(e => e.Weight == 0 && e.Settings.EnemyPrefab != null), Is.True);
-                bool batched = level is 11 or 14 or 15 or 16 or 21 or 23 or 25 or 27 or 31 or 33 or 35 or 37 or 44 or 43 or 45 or 47 or 48 or 49 or 55 or 57 or 58 or 59 or 63 or 65 or 67 or 68 or 73 or 75 or 77 or 78 or 79;
+                bool batched = level is 11 or 14 or 15 or 16 or 21 or 23 or 25 or 27 or 31 or 33 or 35 or 37 or 41 or 43 or 44 or 45 or 47 or 48 or 49 or 55 or 57 or 58 or 59 or 63 or 65 or 67 or 68 or 73 or 75 or 77 or 78 or 79;
                 bool timed = expected[i].TrimEnd().EndsWith("~");
                 bool followsTimed = i > 0 && expected[i - 1].TrimEnd().EndsWith("~");
                 Assert.That(wave.SpawnMode, Is.EqualTo(batched ? EnemyWaveSpawnMode.Batched : EnemyWaveSpawnMode.AllAtOnce));
@@ -73,7 +73,7 @@ namespace CrowdPunch.Tests
                 {
                     11 or 14 or 15 => 3,
                     49 => i == 0 ? 3 : 2,
-                    16 or 21 or 23 or 25 or 27 or 31 or 33 or 35 or 37 => 4,
+                    16 or 21 or 23 or 25 or 27 or 31 or 33 or 35 or 37 or 41 or 43 => 4,
                     _ => 6
                 };
                 Assert.That(wave.Duration, Is.EqualTo(timed ? handoff : 0));
@@ -85,7 +85,7 @@ namespace CrowdPunch.Tests
                         14 or 15 or 21 => new[] { 4, 6, 7, 8 }[i],
                         23 => new[] { 5, 6, 7, 8 }[i],
                         25 or 27 => new[] { 6, 8, 9 }[i],
-                        31 or 33 => new[] { 4, 6, 8, 9 }[i],
+                        31 or 33 or 41 or 43 => new[] { 4, 6, 8, 9 }[i],
                         16 => new[] { 6, 7, 8 }[i],
                         35 or 37 => i == 0 ? 7 : 8,
                         49 => i == 0 ? 8 : 10,
@@ -96,7 +96,7 @@ namespace CrowdPunch.Tests
                     Assert.That(wave.BatchSize, Is.EqualTo(batchSize));
                     int batchInterval = level switch
                     {
-                        11 or 14 or 15 or 21 or 23 or 25 or 27 or 31 or 33 => i == 0 ? 5 : 4,
+                        11 or 14 or 15 or 21 or 23 or 25 or 27 or 31 or 33 or 41 or 43 => i == 0 ? 5 : 4,
                         47 or 49 or 57 or 75 or 77 => 4,
                         48 or 58 or 68 or 78 => 6,
                         _ => 5

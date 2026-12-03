@@ -318,7 +318,15 @@ phase uses cumulative clearance with the Wizard safeguard. Levels 36/38 have
 two/four periodic patches away from rocks and spawn banks. Level 39 remains
 the quieter track encounter before the Gatekeeper.
 
-Chapters 1–4 are implemented. Chapters 5–9 follow in their respective batches.
+Level 41 introduces one LinkedPair and six Baselines beside the west crescent
+in a 60 x 62m court. It schedules 24/36/48 enemies after the opening clear,
+counting both endpoints of each pair. Level 43 introduces one Sporella and seven
+Baselines at the west cover island in a 62 x 62m court. It schedules 26/38/48
+enemies after the opening clear, with room to redirect a sweep from a different
+angle. Both levels vary their spawn banks during practice and advance between
+practice phases four seconds after the last batch. The last phase clears cumulatively.
+
+Campaign revisions continue in chapter batches.
 Hardware and performance acceptance remains OQ-001.
 
 ### SCORE-001 - Punch Efficiency

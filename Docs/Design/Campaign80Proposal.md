@@ -36,7 +36,7 @@ First encounters retain one clear-to-advance checkpoint and no static hazards:
 
 - Mushroom Shooter, 5: **6B+1M > 6B+2R+1M**. Read committed warning, cover clipping and the player-owned piercing launch beam.
 - Alien Spike, 15: **7B+1AS** as a clear checkpoint. Read radial volleys before later phases introduce Spike–Exploder chains across the diagonal.
-- Sporella, 43: **6B+1SP > 8B+2SP**. Read fixed sweeps, redirect shots and discover launch emission.
+- Sporella, 43: **7B+1SP** as a clear checkpoint. Read the sweep from west cover before the mixed practice phases.
 
 M = Mushroom Shooter, AS = Alien Spike, SP = Sporella. Existing later introductions
 41/52/61/71 and their chapter recurrence remain; Sporella at 43 replaces that one
@@ -185,9 +185,14 @@ level 39 breather and the Dino pillar-only victory.
 
 ### Chapter 5 authored cadence
 
-Level 43 introduces Sporella with Baselines and existing cover. Both phases
-arrive in batches of four every five seconds. Clear the first phase to get a
-three-second pause before the second. Level 45 has 58 allocated enemies,
+Level 41 starts with one LinkedPair and six Baselines beside the west crescent.
+Level 43 starts with one Sporella and seven Baselines by the west cover island.
+Each opening arrives in batches of four every five seconds. Clearing it opens
+mixed groups on alternating banks after a three-second pause. Four seconds
+after the last spawn of each middle phase, the next group starts. The final
+clear includes every surviving enemy.
+
+Level 45 has 58 allocated enemies,
 including six LinkedPair endpoints and one Elite, with 27 Baselines (46.6%).
 It releases batches of six every five seconds. Each reinforcement phase starts
 six seconds after the preceding phase's last successful batch. Every phase
@@ -217,9 +222,8 @@ brings Mushroom Shooters across the northwest-to-southeast diagonal. LOOP-008/01
 schedule 36, 48 and 60 enemies in batches of 8, 10 and 10 every four seconds.
 The next phase starts three seconds after the last opening batch and two seconds
 after the last middle batch. The final clear includes survivors and Wizard zones
-from earlier phases. Levels 42, 44, 46 and 50 retain their
-bounded objective support. Level 41 retains the original isolated LinkedPair
-introduction. The existing level 42 asset uses three hits per gate, while the
+from earlier phases. Levels 42, 44, 46 and 50 retain their bounded objective
+support. The existing level 42 asset uses three hits per gate, while the
 BARRICADE-009 design default and the level's opening hint specify four.
 
 ### Chapter 6 authored cadence
@@ -506,9 +510,9 @@ Gatekeeper's campaign-owned introduction in Chapter 4 retains 300 health, existi
 
 | Level | Name / one main objective | Layout and spawn directions | Composition and waves | Static hazards | Teaching purpose / pacing | Target |
 |---|---|---|---|---|---|---|
-| 41 | Back to Bodies / clear waves | 34 x 32 open pentagon, one side rock crescent; far banks with room for both endpoints and broad flanking space | 6B+1LP > 12B+2LP | None | LinkedPair introduction. Launch enemies independently and use cover against the tether. | 75-105s |
+| 41 | Back to Bodies / clear waves | 60 x 62 pentagon with a west rock crescent and broad flanks | 6B+1LP > 14B+2R+4X+2LP ~> 18B+5R+2D+5X+3LP ~> 24B+8R+5D+3X+4LP; batches 4/5s, then 6/8/9 every 4s; 116 bodies | None | Meet one pair beside cover, then launch endpoints through crowds entering from different angles. | 100-140s |
 | 42 | Outer Route / break barricade and reach exit | 4 distinct ascending sectors, 34 x 176m total; final original central island; sealed 2m gates | Hold 8 > 10 > 13 > 16; final 11B+1R+2X+1D+1A; 4 gates x 4 hits | One reduced periodic fore-sector patch; final original G2 | Grow into the final pressured outer route | Fresh pacing playtest |
-| 43 | Turn the Shot / clear waves | 38 x 36 court with three widely spaced islands; west/east banks | 6B+1SP > 8B+2SP; batch 4/5s | None | Read Sporella's windup from cover, redirect a shot and launch Sporella to sweep shots through the crowd | 90-120s |
+| 43 | Turn the Shot / clear waves | 62 x 62 court with three cover islands and alternating west/east banks | 7B+1SP > 13B+9R+4SP ~> 19B+6D+7X+6SP ~> 23B+8R+6D+5M+6SP; batches 4/5s, then 6/8/9 every 4s; 120 enemies | None | Read one Sporella's sweep from cover, then turn shots through the crowd from another angle. | 100-140s |
 | 44 | Blast Shelter / destroy shell and core target | 36 x 34 side-notched tomb court with a shallow alcove behind an angled stone wing | Hold 12B+2X; three shell explosions, then break the exposed core | None | Find the diagonal shot into the shell and flank to reach the core | Playtest |
 | 45 | Armor in Motion / clear waves | 38 x 40 clipped corridor with cross lanes; north/east/west banks | 8B+2A+1LP+2SP+2X ~> 9B+2A+1LP+2SP+3D+2R ~> 10B+2A+1LP+2SP+5R+1E; batch 6/5s, armor safeguard | Two staggered 3m-wide warning strips, 8m west and 6m southeast | Launch bodies to crack armor and turn Sporella's fire against the crowd | 90-120s |
 | 46 | Measured Push / knock into place | 52 x 52 court, six 10m rail legs wrap around a low tomb before returning south toward the dock | Hold 10B+2X; 30 net forward hits | None | Set up a southbound push from the north bay, then move around the last turn to dock | 75-105s |
