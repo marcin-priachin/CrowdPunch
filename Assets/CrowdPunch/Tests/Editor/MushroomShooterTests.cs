@@ -165,6 +165,9 @@ namespace CrowdPunch.Tests
         {
             MovePlayer(new float3(0, 1, 0));
             var shooter = Shooter(new float3(0, .95f, 2));
+            var tuning = MushroomShooterSettings.Default;
+            tuning.LaunchSweepHalfAngle = 0f;
+            em.SetComponentData(shooter, tuning);
             var first = Body(new float3(0, .95f, 4), true);
             var second = Body(new float3(0, .95f, 5), true);
             em.SetComponentData(second, new Health { Current = 10, Max = 10 });
@@ -205,7 +208,7 @@ namespace CrowdPunch.Tests
             var returned = beams.GetSingleton<MushroomBeam>();
 
             Assert.That(returned.Owner, Is.EqualTo(EnemyLaunchOwner.Player));
-            Assert.That(returned.Origin.z, Is.EqualTo(2f));
+            Assert.That(returned.Origin.z, Is.EqualTo(3f));
             Assert.That(returned.Direction, Is.EqualTo(math.forward()));
             Assert.That(returned.Length, Is.LessThan(6f));
             Assert.That(em.GetComponentData<Health>(first).Current, Is.Zero);
@@ -221,6 +224,110 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<Health>(second).Current, Is.EqualTo(5f));
             Assert.That(em.GetComponentData<EnemyLaunchState>(second).Phase, Is.EqualTo(EnemyLaunchPhase.Active));
             Assert.That(playerHits, Is.Zero);
+        }
+
+        [TestCase(EnemyLaunchPhase.Recovering, false)]
+        [TestCase(EnemyLaunchPhase.Defeated, false)]
+        [TestCase(EnemyLaunchPhase.Launched, true)]
+        public void Mushroom003_LaserTracksMuzzleThenFinishesFromLastTrackedPosition(
+            EnemyLaunchPhase interruption, bool replacementLaunch)
+        {
+            var shooter = Shooter(new float3(0f, 1f, 0f));
+            var source = new float3(0f, -.468f, .637f);
+            em.AddComponentData(shooter, new MushroomShotSource { LocalPosition = source });
+            var launch = new EnemyLaunchState { Phase = EnemyLaunchPhase.Launched, LaunchSequence = 1, ContinuousFlight = 1 };
+            em.SetComponentData(shooter, launch);
+            em.GetBuffer<MushroomBeamImpact>(shooter).Add(new MushroomBeamImpact
+            {
+                Position = new float3(0f, 1f, 0f), Direction = math.forward(), LaunchSequence = 1, ContinuousFlight = 1
+            });
+            var moved = LocalTransform.FromPositionRotationScale(new float3(8f, 2f, 1f), quaternion.RotateY(math.PI / 2f), 1f);
+            float3 muzzle = moved.TransformPoint(source);
+            var middleTarget = Body(muzzle + math.forward() * 8f, true);
+            float3 endDirection = math.mul(quaternion.RotateY(math.radians(15f)), math.forward());
+            var endTarget = Body(muzzle + endDirection * 12f, true);
+            RebuildCollision();
+            Attack(.01f);
+            using var beams = em.CreateEntityQuery(typeof(MushroomBeam));
+            Beam(0f);
+            Assert.That(beams.GetSingleton<MushroomBeam>().Origin, Is.EqualTo(new float3(0f, 1f, 0f) + source));
+
+            em.SetComponentData(shooter, moved);
+            Beam(.125f);
+            var center = beams.GetSingleton<MushroomBeam>();
+            Assert.That(center.Origin, Is.EqualTo(muzzle));
+            Assert.That(math.distance(center.Direction, math.forward()), Is.LessThan(.0001f));
+            Assert.That(em.GetComponentData<Health>(middleTarget).Current, Is.Zero);
+            Assert.That(em.GetComponentData<Health>(endTarget).Current, Is.EqualTo(5f));
+
+            launch.Phase = interruption;
+            if (replacementLaunch) launch.LaunchSequence++;
+            em.SetComponentData(shooter, launch);
+            Move(shooter, new float3(-10f, 1f, 0f));
+            Beam(.05f);
+            Assert.That(beams.GetSingleton<MushroomBeam>().Origin, Is.EqualTo(muzzle));
+            Assert.That(beams.GetSingleton<MushroomBeam>().FollowEmitter, Is.False);
+
+            launch.Phase = EnemyLaunchPhase.Launched;
+            launch.LaunchSequence++;
+            em.SetComponentData(shooter, launch);
+            Beam(.075f);
+            var end = beams.GetSingleton<MushroomBeam>();
+            Assert.That(end.Origin, Is.EqualTo(muzzle));
+            Assert.That(math.distance(end.Direction, endDirection), Is.LessThan(.0001f));
+            Assert.That(em.GetComponentData<Health>(endTarget).Current, Is.Zero);
+        }
+
+        [TestCase(15f)]
+        [TestCase(30f)]
+        public void Mushroom003_LaunchSweepFinishesAfterEmitterRemovalBeforeWaveClear(float halfAngle)
+        {
+            var shooter = Shooter();
+            var tuning = MushroomShooterSettings.Default;
+            tuning.LaunchSweepHalfAngle = halfAngle;
+            em.SetComponentData(shooter, tuning);
+            float3 origin = new float3(0f, .95f, 0f);
+            float3 Ray(float degrees) => math.mul(quaternion.RotateY(math.radians(degrees)), math.right());
+            Entity Target(float degrees) => Body(origin + 25f * Ray(degrees), true);
+            var left = Target(-halfAngle);
+            var betweenTicks = Target(-halfAngle * .5f);
+            var behindCover = Target(0f);
+            Body(origin + 12f * Ray(0f), false);
+            var right = Target(halfAngle);
+            var outside = Target(halfAngle + 6f);
+            RebuildCollision();
+            em.GetBuffer<MushroomBeamImpact>(shooter).Add(new MushroomBeamImpact { Direction = math.right() });
+            Phase(shooter, EnemyLaunchPhase.Launched);
+            Attack(.01f);
+            using var beams = em.CreateEntityQuery(typeof(MushroomBeam));
+            Beam(0f);
+            Assert.That(math.distance(beams.GetSingleton<MushroomBeam>().Direction, Ray(-halfAngle)), Is.LessThan(.0001f));
+            Assert.That(em.GetComponentData<Health>(left).Current, Is.Zero);
+            Assert.That(em.GetComponentData<Health>(betweenTicks).Current, Is.EqualTo(5f));
+
+            em.DestroyEntity(shooter);
+            em.CreateEntity(typeof(EnemyWaveSequence), typeof(EnemyWaveEncounterComplete));
+            var completion = world.GetOrCreateSystemManaged<GauntletCompletionSystem>();
+            uint before = GauntletCompletionRegistry.Sequence;
+            Beam(.125f);
+            var center = beams.GetSingleton<MushroomBeam>();
+            Assert.That(math.distance(center.Direction, math.right()), Is.LessThan(.0001f));
+            Assert.That(center.Length, Is.InRange(10f, 12f));
+            Assert.That(em.GetComponentData<Health>(betweenTicks).Current, Is.Zero);
+            Assert.That(em.GetComponentData<Health>(behindCover).Current, Is.EqualTo(5f));
+            Assert.That(em.GetComponentData<Health>(right).Current, Is.EqualTo(5f));
+            world.SetTime(new TimeData(now + .13d, .016f));
+            completion.Update();
+            Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before));
+
+            Beam(.14f); // Cross expiry between physics steps.
+            Assert.That(math.distance(beams.GetSingleton<MushroomBeam>().Direction, Ray(halfAngle)), Is.LessThan(.0001f));
+            Assert.That(em.GetComponentData<Health>(right).Current, Is.Zero);
+            Assert.That(em.GetComponentData<Health>(outside).Current, Is.EqualTo(5f));
+            Beam(.02f);
+            Assert.That(beams.IsEmpty, Is.True);
+            completion.Update();
+            Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before + 1));
         }
 
         [TestCase(false)]
@@ -371,7 +478,8 @@ namespace CrowdPunch.Tests
             {
                 var beam = beams.GetSingleton<MushroomBeam>();
                 Assert.That(beam.Owner, Is.EqualTo(EnemyLaunchOwner.Player));
-                Assert.That(beam.Direction.z, Is.GreaterThan(.99f));
+                Assert.That(beam.LaunchDirection.z, Is.GreaterThan(.99f));
+                Assert.That(beam.LaunchSequence, Is.EqualTo(em.GetComponentData<EnemyLaunchState>(shooter).LaunchSequence));
                 Assert.That(beam.PunchSequence, Is.EqualTo(13u));
             }
         }

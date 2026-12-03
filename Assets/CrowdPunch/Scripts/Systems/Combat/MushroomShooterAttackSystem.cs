@@ -46,8 +46,11 @@ namespace CrowdPunch.Systems.Combat
             foreach (var (attackRef, laneRef, tuningRef, rangedRef, launch, pose, impacts, entity) in
                 SystemAPI.Query<RefRW<RangedAttackState>, RefRW<MushroomWarningLane>, RefRO<MushroomShooterSettings>,
                     RefRO<RangedEnemySettings>, RefRO<EnemyLaunchState>, RefRO<LocalTransform>, DynamicBuffer<MushroomBeamImpact>>()
-                    .WithNone<RespawnRequest>().WithEntityAccess())
+                    .WithEntityAccess())
             {
+                bool despawning = SystemAPI.HasComponent<RespawnRequest>(entity)
+                    && SystemAPI.IsComponentEnabled<RespawnRequest>(entity);
+                if (despawning && impacts.IsEmpty) continue;
                 ref var attack = ref attackRef.ValueRW;
                 ref var lane = ref laneRef.ValueRW;
                 var tuning = tuningRef.ValueRO;
@@ -59,7 +62,7 @@ namespace CrowdPunch.Systems.Combat
                 float duration = tuning.BeamDuration > 0f ? tuning.BeamDuration : MushroomShooterSettings.Default.BeamDuration;
                 var beam = new MushroomBeam
                 {
-                    Arena = arena, Emitter = entity, Radius = radius, Range = range, ExpiresAt = now + duration
+                    Arena = arena, Emitter = entity, Radius = radius, Range = range, StartedAt = now, ExpiresAt = now + duration
                 };
                 foreach (var impact in impacts)
                 {
@@ -71,7 +74,14 @@ namespace CrowdPunch.Systems.Combat
                         impactOrigin = impact.Position + math.mul(quaternion.LookRotationSafe(impactDirection, math.up()),
                             source.LocalPosition * pose.ValueRO.Scale);
                     beam.Origin = impactOrigin;
-                    beam.Direction = impactDirection;
+                    beam.LaunchDirection = impactDirection;
+                    beam.LaunchSequence = impact.LaunchSequence;
+                    beam.ContinuousFlight = impact.ContinuousFlight;
+                    beam.FallbackMuzzleHeight = height - impact.Position.y;
+                    beam.FollowEmitter = true;
+                    beam.SweepHalfAngle = math.radians(math.clamp(tuning.LaunchSweepHalfAngle, 0f, 90f));
+                    beam.SweepProgress = -1f;
+                    beam.Direction = math.mul(quaternion.RotateY(-beam.SweepHalfAngle), impactDirection);
                     beam.Owner = EnemyLaunchOwner.Player;
                     beam.Damage = tuning.EnemyDamage;
                     beam.PunchSequence = impact.PunchSequence;
@@ -80,7 +90,7 @@ namespace CrowdPunch.Systems.Combat
                 }
                 impacts.Clear();
 
-                if (launch.ValueRO.Phase != EnemyLaunchPhase.Active || !player.IsAvailable)
+                if (despawning || launch.ValueRO.Phase != EnemyLaunchPhase.Active || !player.IsAvailable)
                 {
                     if (attack.Phase == RangedAttackPhase.WindUp)
                     {

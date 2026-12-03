@@ -3672,15 +3672,20 @@ release animation. A sphere sweep updates the warning length against moving
 cover. The normal beam begins at the committed origin on the authored release frame.
 
 `PunchResolution` and `EnemyLaunchCollisionSystem` write launch origin, direction, and
-punch credit into the Shooter's `MushroomBeamImpact` buffer on accepted player launches.
+punch credit and launch identity into the Shooter's `MushroomBeamImpact` buffer on accepted player launches.
 `MushroomShooterAttackSystem` drains those events into player-owned beam entities, using
-the muzzle offset oriented along the launch direction. This also works when the launch
-interrupts the windup or defeats the Shooter.
+the muzzle offset oriented along the launch direction at impact. Each beam follows
+the baked muzzle on the live transform while its launch identity matches. When the
+Shooter recovers, is relaunched, or is pooled, the beam detaches and finishes from
+the last tracked muzzle position. The original launch direction centers the sweep.
 
 `MushroomBeamSystem` clips each beam against solid cover before testing damage along
 its length. Hostile beams hit only the player and end early when their emitter is
 launched or removed. Player-owned beams pierce eligible enemies and use the shared
-projectile hit history to deduplicate damage per enemy lifetime. Both resolve in
+projectile hit history to deduplicate damage per enemy lifetime. The player beam
+samples the arc and muzzle movement between physics steps, clips each sample at cover, and publishes
+the current ray for presentation. Wave-clear results wait for outstanding launch beams.
+Both resolve in
 post-physics, expire after the configured hold, and clean up on restart or arena
 unload. `ProjectileVisualBridgeSystem` copies the resolved endpoints and ownership to the
 Mushroom presentation mesh. It draws the warning as one translucent violet strip.

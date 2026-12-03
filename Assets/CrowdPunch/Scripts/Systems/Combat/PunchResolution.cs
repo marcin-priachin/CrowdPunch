@@ -138,6 +138,7 @@ namespace CrowdPunch.Systems.Combat
                     manager.GetBuffer<MushroomBeamImpact>(target).Add(new MushroomBeamImpact
                     {
                         Position = position, Direction = impulseDirection, PunchSequence = punch.PunchSequence,
+                        LaunchSequence = launch.LaunchSequence, ContinuousFlight = launch.ContinuousFlight,
                         ChainDepth = launch.FeedbackChainDepth
                     });
                 }

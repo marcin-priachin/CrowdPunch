@@ -383,6 +383,7 @@ namespace CrowdPunch.Systems.Combat
                     impacts.Add(new MushroomBeamImpact
                     {
                         Position = position, Direction = direction, PunchSequence = targetState.OriginatingPunchSequence,
+                        LaunchSequence = targetState.LaunchSequence, ContinuousFlight = targetState.ContinuousFlight,
                         ChainDepth = targetState.FeedbackChainDepth
                     });
                 }

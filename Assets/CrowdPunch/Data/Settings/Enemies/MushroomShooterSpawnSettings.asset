@@ -75,6 +75,7 @@ MonoBehaviour:
     TravelRange: 999
     Height: 0.95
     BeamDuration: 0.25
+    LaunchSweepHalfAngle: 30
     EnemyDamage: 5
   sporella:
     OwnershipInteractions: 0

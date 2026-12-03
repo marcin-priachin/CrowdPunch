@@ -106,6 +106,15 @@ namespace CrowdPunch.Systems.Presentation
             if (isComplete && !completionReported && !trackDocked && !targetDestroyed)
             {
                 double now = SystemAPI.Time.ElapsedTime;
+                // MUSHROOM-003: a last-enemy launch can still be projecting after its emitter is pooled.
+                foreach (var beam in SystemAPI.Query<RefRO<MushroomBeam>>())
+                {
+                    if (beam.ValueRO.Owner != EnemyLaunchOwner.Player) continue;
+                    // The presentation clock can pass expiry before physics publishes the last ray.
+                    if (beam.ValueRO.SweepHalfAngle <= 0f && beam.ValueRO.ExpiresAt <= now) continue;
+                    isComplete = false;
+                    break;
+                }
                 foreach (var (respawn, entity) in SystemAPI.Query<RefRO<RespawnRequest>>().WithEntityAccess())
                 {
                     if (respawn.ValueRO.IsPooled != 0) continue;

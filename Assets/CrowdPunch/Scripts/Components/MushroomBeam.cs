@@ -10,17 +10,22 @@ namespace CrowdPunch.Components
         public float Radius, Range, Length;
         public float Damage, PlayerInvincibility;
         public double ExpiresAt;
+        public double StartedAt;
+        public float3 LaunchDirection;
+        public float SweepHalfAngle, SweepProgress;
+        public uint LaunchSequence, ContinuousFlight;
+        public float FallbackMuzzleHeight;
         public uint PlayerLayers, PunchSequence;
         public int ChainDepth;
         public EnemyLaunchOwner Owner;
-        public bool HitPlayer;
+        public bool HitPlayer, FollowEmitter;
     }
 
     [InternalBufferCapacity(1)]
     public struct MushroomBeamImpact : IBufferElementData
     {
         public float3 Position, Direction;
-        public uint PunchSequence;
+        public uint PunchSequence, LaunchSequence, ContinuousFlight;
         public int ChainDepth;
     }
 }

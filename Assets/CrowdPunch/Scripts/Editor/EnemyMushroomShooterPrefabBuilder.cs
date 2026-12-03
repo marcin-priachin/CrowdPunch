@@ -117,6 +117,7 @@ namespace CrowdPunch.Editor
                 tuning.FindPropertyRelative("TravelRange").floatValue = defaults.TravelRange;
                 tuning.FindPropertyRelative("Height").floatValue = defaults.Height;
                 tuning.FindPropertyRelative("BeamDuration").floatValue = defaults.BeamDuration;
+                tuning.FindPropertyRelative("LaunchSweepHalfAngle").floatValue = defaults.LaunchSweepHalfAngle;
                 tuning.FindPropertyRelative("EnemyDamage").floatValue = defaults.EnemyDamage;
                 data.FindProperty("projectileLaunchFrame").intValue = Mathf.Clamp(ReleaseFrame(attack), 1, last);
             }

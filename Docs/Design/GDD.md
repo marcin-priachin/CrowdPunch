@@ -2348,9 +2348,12 @@ its hostile beam.
 Status: Must
 
 A player punch or a body launched by the player sends an amber beam from the
-Shooter's muzzle when the hit launches it. The beam holds the horizontal launch
-direction from the impact position and uses the same duration, width, range, and
-cover rules. It pierces eligible enemies other than the emitter, dealing
+Shooter's muzzle when the hit launches it. Sweep once horizontally from left to
+right around the launch direction over the beam duration.
+The half-angle is tunable (15 degrees by default, zero for a straight beam).
+The beam follows the muzzle during that launch. If the launch ends or is
+interrupted, finish the sweep from the last tracked muzzle position.
+Use the same width, range, and cover rules. It pierces eligible enemies other than the emitter, dealing
 player-owned damage (default 5) once per enemy. Only enemies can take damage
 from this beam. Preserve movement and flight when applying its damage, along
 with armor, boss, and objective gates that require a launched-body hit. Lethal

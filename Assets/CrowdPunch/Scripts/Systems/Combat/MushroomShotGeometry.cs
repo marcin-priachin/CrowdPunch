@@ -17,6 +17,11 @@ namespace CrowdPunch.Systems.Combat
             => hit.Material.CollisionResponse != CollisionResponsePolicy.None
                && hit.Material.CollisionResponse != CollisionResponsePolicy.RaiseTriggerEvents;
 
+        internal static bool IsCover(in ColliderCastHit hit, ComponentLookup<Enemy> enemies, float ground)
+            // The low muzzle can overlap the floor. Only the floor-facing surface is exempt.
+            => !enemies.HasComponent(hit.Entity) && IsSolid(hit)
+                && !(hit.SurfaceNormal.y > .7f && hit.Position.y <= ground + .015f);
+
         internal static bool FindCover(in CollisionWorld world, ComponentLookup<Enemy> enemies,
             float3 origin, float3 direction, float distance, float radius, float ground, out ColliderCastHit hit)
         {
@@ -79,9 +84,7 @@ namespace CrowdPunch.Systems.Combat
 
             public bool AddHit(ColliderCastHit hit)
             {
-                // The low muzzle can overlap the floor. Only the floor-facing surface is exempt.
-                if (Enemies.HasComponent(hit.Entity) || !IsSolid(hit)
-                    || hit.SurfaceNormal.y > .7f && hit.Position.y <= Ground + .015f) return false;
+                if (!IsCover(hit, Enemies, Ground)) return false;
                 Hit = hit;
                 MaxFraction = hit.Fraction;
                 NumHits = 1;
