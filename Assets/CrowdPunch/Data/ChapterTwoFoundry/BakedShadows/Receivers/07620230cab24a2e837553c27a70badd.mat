@@ -18,8 +18,7 @@ Material:
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap:
-    CrowdPunchSourceMaterial: Assets/CrowdPunch/Data/ChapterTwoFoundry/PaintedLook/Materials/Painted
-      Earth_Near_0_edcacf5e0030544fb3c2f56e650a841b.mat
+    CrowdPunchSourceMaterial: Assets/CrowdPunch/Data/ChapterTwoFoundry/PaintedLook/Materials/Painted Earth_Near_0.mat
   disabledShaderPasses: []
   m_LockedProperties: 
   m_SavedProperties:
@@ -67,7 +66,7 @@ Material:
     - _WashStrength: 0.3
     - _Window: 0
     m_Colors:
-    - _BakedShadowST: {r: 0.039367676, g: 0.03936774, b: 0.13925052, a: 0.119230986}
+    - _BakedShadowST: {r: 0.039367676, g: 0.03936774, b: 0.18563724, a: 0.10800052}
     - _BaseColor: {r: 0.57, g: 0.45, b: 0.32, a: 1}
     - _Bounds: {r: 0, g: 0, b: 20, a: 20}
     - _CourtPaintBounds: {r: 0, g: 0, b: 0, a: 0}

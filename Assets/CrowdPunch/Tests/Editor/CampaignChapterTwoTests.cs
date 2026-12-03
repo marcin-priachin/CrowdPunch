@@ -90,22 +90,24 @@ namespace CrowdPunch.Tests
                         foreach (var visual in UnityEngine.Object.FindObjectsByType<BarricadeVisualAuthoring>(FindObjectsSortMode.None))
                             Assert.That(visual.barricade,Is.EqualTo(wall));
                     }
-                    if (n == 11)
+                    if (n is 11 or 14)
                     {
                         var floor = GameObject.Find("Continuous Convex Floor");
                         var collider = floor.GetComponent<MeshCollider>();
-                        Assert.That(collider.bounds.size.x, Is.EqualTo(50).Within(.001f));
+                        Assert.That(collider.bounds.size.x, Is.EqualTo(n == 11 ? 50 : 52).Within(.001f));
                         Assert.That(collider.bounds.size.z, Is.EqualTo(52).Within(.001f));
                         var surface = floor.GetComponent<MeshFilter>().sharedMesh;
                         Assert.That(surface.subMeshCount, Is.EqualTo(2));
                         Assert.That(surface.GetSubMesh(0).bounds.size.y, Is.Zero, "Paving covers the flat top only.");
                         Assert.That(wall, Is.Null);
-                        Assert.That(crowd.Waves.Select(w => w.TotalEnemyCount), Is.EqualTo(new[] { 8, 20, 24, 28 }));
+                        var counts = n == 11 ? new[] { 8, 20, 24, 28 } : new[] { 8, 22, 24, 30 };
+                        Assert.That(crowd.Waves.Select(w => w.TotalEnemyCount), Is.EqualTo(counts));
                         var introduction = crowd.Waves[0];
+                        var specialist = n == 11 ? EnemyArchetype.Explosive : EnemyArchetype.Dasher;
                         Assert.That(introduction.ActivationMode, Is.EqualTo(EnemyWaveActivationMode.AllCurrentAndPreviousEnemiesDefeated));
-                        Assert.That(introduction.Enemies.Single(e => e.Settings.Archetype == EnemyArchetype.Explosive).MinimumCount, Is.EqualTo(1));
+                        Assert.That(introduction.Enemies.Single(e => e.Settings.Archetype == specialist).MinimumCount, Is.EqualTo(1));
                         Assert.That(introduction.Enemies.Select(e => e.Settings.Archetype),
-                            Is.EquivalentTo(new[] { EnemyArchetype.Baseline, EnemyArchetype.Explosive }));
+                            Is.EquivalentTo(new[] { EnemyArchetype.Baseline, specialist }));
                     }
                     if (n==13)
                     {

@@ -18,8 +18,7 @@ Material:
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap:
-    CrowdPunchSourceMaterial: Assets/CrowdPunch/Data/ChapterTwoFoundry/PaintedLook/Materials/Painted
-      Stone_Near_0.mat
+    CrowdPunchSourceMaterial: Assets/CrowdPunch/Data/ChapterTwoFoundry/PaintedLook/Materials/Painted Stone_Near_0.mat
   disabledShaderPasses: []
   m_LockedProperties: 
   m_SavedProperties:
@@ -67,7 +66,7 @@ Material:
     - _WashStrength: 0.3
     - _Window: 0
     m_Colors:
-    - _BakedShadowST: {r: 0.085624695, g: 0.086726785, b: 0.0013745129, a: 0.20596005}
+    - _BakedShadowST: {r: 0.117118835, g: 0.117386684, b: 0.13211086, a: 0.18240279}
     - _BaseColor: {r: 0.4, g: 0.46, b: 0.51, a: 1}
     - _Bounds: {r: 0, g: 0, b: 20, a: 20}
     - _CourtPaintBounds: {r: 0, g: 0, b: 0, a: 0}

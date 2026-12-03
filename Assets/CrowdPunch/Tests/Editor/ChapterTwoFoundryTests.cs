@@ -39,7 +39,7 @@ namespace CrowdPunch.Tests
                 Assert.That(buildings.Any(b=>b.IntersectRay(ray,out float distance) && distance<200),Is.True,
                     $"Exposed backdrop from {origin}, orbit {angle}");
             }
-            if (stage is 11 or (>= 15 and <= 18))
+            if (stage is 11 or (>= 14 and <= 18))
             {
                 float nearestNorthStep = renderers.Where(r => r.name == "Dock access step" && r.bounds.center.z > floor.max.z)
                     .Min(r => r.bounds.min.z);
