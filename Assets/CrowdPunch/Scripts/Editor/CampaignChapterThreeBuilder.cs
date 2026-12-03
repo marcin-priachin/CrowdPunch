@@ -16,15 +16,19 @@ namespace CrowdPunch.Editor
     {
         private static Level[] ChapterThreeDesigns() => new[]
         {
-            new Level { Name="Peel the Armor", Outline=Clipped(32,34,3), Spacing=new Vector2(26,28), Entry=new Vector2(0,-12), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave { Name="First Shields",B=8,A=1,Batch=4,Interval=5,Ranges=new[]{Range(-5,6,6,8),Range(5,6,6,8)} },
-                new Wave { Name="Paired Shields",B=12,A=2,Batch=4,Interval=5,Ranges=new[]{Range(-7,6,6,10),Range(7,6,6,10)} } } },
+            new Level { Name="Peel the Armor", Outline=Clipped(54,54,4), Spacing=new Vector2(48,48), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                new Wave { Name="First Shields",B=7,A=1,Batch=4,Interval=5,ReplenishWhileBossLives=false,Ranges=new[]{Range(0,-3,16,12)} },
+                new Wave { Name="Paired Shields",B=17,A=5,Batch=6,Interval=4,NextAfter=4,ReplenishWhileBossLives=false,Ranges=new[]{Range(-14,6,14,16),Range(14,6,14,16)} },
+                new Wave { Name="Quarry Fuses",B=18,A=6,X=4,Batch=7,Interval=4,Delay=0,NextAfter=4,ReplenishWhileBossLives=false,Ranges=new[]{Range(-15,-5,14,16),Range(13,12,14,16)} },
+                new Wave { Name="Shield Crossfire",B=20,A=8,R=6,Batch=8,Interval=4,Delay=0,ReplenishWhileBossLives=false,Ranges=new[]{Range(15,-6,14,18),Range(-14,13,14,16)} } } },
             new Level { Name="Heavy Traffic", Outline=new[]{new Vector2(-13,-20),new Vector2(15,-20),new Vector2(15,15),new Vector2(10,20),new Vector2(-10,20),new Vector2(-15,12)},
                 Spacing=new Vector2(24,34),Entry=new Vector2(0,-15),Lanes=Array.Empty<Vector4>(),Waves=new[]{
                 W("Gate Traffic",12,new[]{Range(-11,-3,4,18),Range(11,-3,4,18)},x:2) } },
-            new Level { Name="Borrowed Fist",Outline=Clipped(36,36,4),Spacing=new Vector2(30,30),Entry=new Vector2(0,-13),Lanes=Array.Empty<Vector4>(),Waves=new[]{
-                W("Borrowed Fist",10,new[]{Range(0,8,24,8)},e:1,batch:4,interval:5),
-                W("Supported Fist",14,new[]{Range(-7,7,9,10),Range(7,7,9,10)},r:2,e:1,batch:4,interval:5) } },
+            new Level { Name="Borrowed Fist",Outline=Clipped(54,56,4),Spacing=new Vector2(48,50),Entry=new Vector2(0,-17),Lanes=Array.Empty<Vector4>(),Waves=new[]{
+                W("Borrowed Fist",9,new[]{Range(0,-1,20,14)},e:1,batch:5,interval:5,replenishWhileBossLives:false),
+                W("Supported Fist",19,new[]{Range(15,-1,14,18),Range(-11,13,14,16)},r:5,next:4,batch:6,interval:4,replenishWhileBossLives:false),
+                W("Broken Line",19,new[]{Range(-15,-6,14,18),Range(13,12,14,16)},x:5,d:4,delay:0,next:4,batch:7,interval:4,replenishWhileBossLives:false),
+                W("Second Command",24,new[]{Range(-13,10,16,18),Range(15,-6,14,18)},r:5,x:4,e:1,delay:0,batch:8,interval:4,replenishWhileBossLives:false) } },
             new Level { Name="Hold the Line",Outline=Rectangle(32,96),Spacing=new Vector2(30,94),Entry=new Vector2(0,-36),Lanes=Array.Empty<Vector4>(),Waves=new[]{
                 W("First Advance",12,new[]{Range(0,41,24,8)},batch:4,interval:4),
                 W("Second Advance",16,new[]{Range(0,41,24,8)},delay:5,batch:4,interval:4),
@@ -172,14 +176,20 @@ namespace CrowdPunch.Editor
             var navigation=arena.gameObject.AddComponent<NavigationArenaAuthoring>();
             navigation.settings=AssetDatabase.LoadAssetAtPath<NavigationSettings>(Root+"Data/Settings/NavigationSettings.asset");
             navigation.overrideParticipationAnchor=true;
-            navigation.participationAnchor=number==24?new Vector2(0,-32):number==28?new Vector2(0,-16):new Vector2(0,-10);
+            navigation.participationAnchor=number switch
+            {
+                21 or 28 => new Vector2(0,-16),
+                23 => new Vector2(0,-17),
+                24 => new Vector2(0,-32),
+                _ => new Vector2(0,-10)
+            };
             var encounter=UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
             var data=new SerializedObject(encounter);
-            data.FindProperty("minimumPlayerDistance").floatValue=number==28?10:3;
+            data.FindProperty("minimumPlayerDistance").floatValue=number switch { 21 or 23 => 6, 28 => 10, _ => 3 };
             data.FindProperty("placementAttemptsPerEnemy").intValue=48; data.ApplyModifiedPropertiesWithoutUndo();
             switch(number)
             {
-                case 21: CampaignRock(arena,new Vector2(0,13),new Vector2Int(8,2)); break;
+                case 21: CampaignRock(arena,new Vector2(0,21),new Vector2Int(8,2)); break;
                 case 22:
                     CampaignRock(arena,new Vector2(-7,-3),new Vector2Int(3,5));
                     CampaignRock(arena,new Vector2(7,2),new Vector2Int(3,5)); CampaignBarricade(number,encounter); break;

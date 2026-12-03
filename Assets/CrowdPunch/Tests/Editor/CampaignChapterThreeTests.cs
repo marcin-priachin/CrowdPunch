@@ -73,7 +73,26 @@ namespace CrowdPunch.Tests
                     var crowd=CampaignBarricadeRoomTests.FirstCrowd();
                     Assert.That(crowd.Waves.All(w=>AssetDatabase.GetAssetPath(w).StartsWith(Data)),Is.True);
                     CampaignChapterTwoTests.AssertNavigationClearance(UnityEngine.Object.FindFirstObjectByType<NavigationArenaAuthoring>(),n);
-                    if(n==21) Assert.That(crowd.Waves.All(w=>w.ArmoredAmmunitionProfile!=null),Is.True);
+                    if (n is 21 or 23)
+                    {
+                        var floor = GameObject.Find("Continuous Convex Floor").GetComponent<MeshCollider>();
+                        Assert.That(floor.bounds.size.x, Is.EqualTo(54).Within(.001f));
+                        Assert.That(floor.bounds.size.z, Is.EqualTo(n == 21 ? 54 : 56).Within(.001f));
+                        Assert.That(crowd.barricade, Is.Null);
+                        var totals = crowd.Waves.Select(w => w.TotalEnemyCount + w.EliteEnemies.Sum(e => e.Count));
+                        Assert.That(totals, Is.EqualTo(n == 21 ? new[] { 8, 22, 28, 34 } : new[] { 10, 24, 28, 34 }));
+                        var rocks = UnityEngine.Object.FindObjectsByType<SolidObstacleAuthoring>(FindObjectsSortMode.None);
+                        if (n == 21)
+                        {
+                            Assert.That(crowd.Waves.All(w => w.ArmoredAmmunitionProfile != null), Is.True);
+                            Assert.That(rocks.Single().transform.position.z, Is.EqualTo(21).Within(.001f));
+                        }
+                        else
+                        {
+                            Assert.That(rocks, Is.Empty, "The Elite introduction needs an open diagonal.");
+                            Assert.That(crowd.Waves.Select(w => w.EliteEnemies.Sum(e => e.Count)), Is.EqualTo(new[] { 1, 0, 0, 1 }));
+                        }
+                    }
                     if(n==22) CampaignBarricadeRoomTests.AssertRooms(n);
                     if(n==24)
                     {

@@ -124,8 +124,13 @@ on overlap and surviving attackers.
 
 ### Chapter 3 authored cadence
 
-Levels 21 and 23 retain the Armor and Elite introduction checkpoints. Level 24
-retains its three clear-gated defense waves, four enemies every four seconds, and
+Level 21 opens with one Armored enemy and seven Baselines, and level 23 opens
+with one Elite and nine Baselines. Clear the introduction, then the first
+practice phase starts after three seconds. The next two phases begin four
+seconds after the last successful batch. Practice batches are 6/7/8 every four
+seconds. Level 21 keeps its armor ammunition safeguard through all four phases.
+On 23, only the opening and final phases contain an Elite and its existing
+replenishing crowd. Level 24 retains its three clear-gated defense waves, four enemies every four seconds, and
 first-breach failure. Levels 25 and 27 keep familiar rosters and a single patch
 each. The second phase begins eight seconds after the last successful batch of
 the first phase and final clearance counts all survivors. Other compact levels
@@ -464,9 +469,9 @@ Level 7 cover keeps reflection multiplier 1.0, no hit response, and existing enc
 
 | Level | Name / one main objective | Layout and spawn directions | Composition and waves | Static hazards | Teaching purpose / pacing | Target |
 |---|---|---|---|---|---|---|
-| 21 | Peel the Armor / clear waves | 32 x 34 broad shooting court, one rear rock shelf; north banks | 8B+1A > 12B+2A; armor ammunition safeguard | None | Gentle post-boss armor introduction; body hits before direct launch | 75-105s |
+| 21 | Peel the Armor / clear waves | 54 x 54 broad shooting court, one rear rock shelf; side banks after the opening | 7B+1A > 17B+5A ~> 18B+6A+4X ~> 20B+8A+6R; batches 4/5s then 6/7/8 every 4s, armor ammunition safeguard | None | Set up body hits on one shielded enemy, then change launch angles as armor arrives from the sides | Playtest |
 | 22 | Heavy Traffic / break barricade and reach exit | 2 distinct ascending sectors, 30 x 80m total; final original paired islands; sealed 2m gates | Hold 7B+1X then 7B+1R+2X+1D+1A+1M+1AS on room entry; 2 gates x 3 hits | None | Open first approach builds into a mixed final crowd with both familiar shooters | Fresh pacing playtest |
-| 23 | Borrowed Fist / clear waves | 36 x 36 wide court with unobstructed diagonal; far-bank support | 10B+1E > 14B+2R+1E | None | Elite introduction: read and disrupt an enemy-owned body shot | 90-120s |
+| 23 | Borrowed Fist / clear waves | 54 x 56 wide court with an unobstructed diagonal; alternating side banks after the opening | 9B+1E > 19B+5R ~> 19B+5X+4D ~> 24B+5R+4X+1E; batches 5/5s then 6/7/8 every 4s | None | Read one Elite's body shot, then use the open diagonal as pressure shifts sides and a final Elite arrives | Playtest |
 | 24 | Hold the Line / protect point through finite waves | 32 x 96 lane, broad open middle, zone at south end; north spawns | 12B > 16B > 20B; batch 4/4s; first breach fails | None | Defense introduction; hit approaching bodies away from the zone | 90-120s |
 | 25 | Hot Ground / clear waves | 34 x 34 rounded rectangle, off-centre hot island; north/east banks | 10B ~> 14B+2R, batch 4/5s | G1 centre-left | Read permanent ground danger, then change angles on timed ranged support | 75-105s |
 | 26 | Safe Side / knock into place | 34 x 42 stair court; three 10m legs; quarry island inside the first bend; west and northeast banks | Hold 10B+2X; 15 net forward hits | G1 lower outer pocket | Move around the island to line up the eastbound shot after the first bend | 90-120s |
