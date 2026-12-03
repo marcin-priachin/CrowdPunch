@@ -284,6 +284,12 @@ initial batches are 4 every 5s, with the clear checkpoints at 11/14/15 and exist
 objective support replacement rules. Chapter 2 has no static hazards.
 
 Chapter 3 keeps the Armor, Elite and defense introduction gates at 21/23/24.
+Level 21 opens with 7B+1A in a 54 x 54m quarry and schedules 22, 28 and 34
+enemies after the first clear. The rear shelf leaves room for body shots, and
+the armor ammunition safeguard stays available in every phase. Level 23 opens
+with 9B+1E in a 54 x 56m court and schedules 24, 28 and 34 enemies after the
+first clear, with another Elite in the final phase. Its diagonal stays open
+for body shots. Both levels finish after all surviving enemies are defeated.
 Level 22 retains bounded populations of 8 and 14 and adds one Mushroom Shooter
 and one Alien Spike to the final room. At 25/27, familiar timed reinforcements
 arrive 8s after the previous last batch, with each level retaining its original
