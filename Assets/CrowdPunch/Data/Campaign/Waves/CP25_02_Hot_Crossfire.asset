@@ -12,29 +12,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 546cfe8f6f5d9ee48a226933feb5a880, type: 3}
   m_Name: CP25_02_Hot_Crossfire
   m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Configuration.EnemyWaveSettings
-  totalEnemyCount: 16
+  totalEnemyCount: 32
   linkedPairProfile: {fileID: 0}
   linkedPairCount: 0
   enemies:
   - Settings: {fileID: 11400000, guid: a12c749ec1ba4b17aac7000000000023, type: 2}
-    MinimumCount: 14
+    MinimumCount: 20
     Weight: 0
   - Settings: {fileID: 11400000, guid: 127af3c7b4eb4f7ab21cb03ec6ed37ae, type: 2}
-    MinimumCount: 2
+    MinimumCount: 7
+    Weight: 0
+  - Settings: {fileID: 11400000, guid: 7904f6ffb4b7dab4f9cd584321cb1cb3, type: 2}
+    MinimumCount: 5
     Weight: 0
   eliteEnemies: []
   spawnRectangles:
-  - Center: {x: 7.625, y: 2, z: -1.25}
-    Width: 11.25
-    Depth: 24
-  replenishWhileBossLives: 1
+  - Center: {x: 16, y: 2, z: 2}
+    Width: 14
+    Depth: 20
+  - Center: {x: -13, y: 2, z: 15}
+    Width: 14
+    Depth: 10
+  replenishWhileBossLives: 0
   bossReplenishDelay: 4
   delayBeforeWave: 0
-  activationMode: 2
-  duration: 0
+  activationMode: 1
+  duration: 4
   spawnMode: 1
-  batchSize: 4
-  batchInterval: 5
+  batchSize: 8
+  batchInterval: 4
   armoredAmmunitionProfile: {fileID: 0}
   wizardAmmunitionProfile: {fileID: 0}
   wizardAmmunitionDelay: 2

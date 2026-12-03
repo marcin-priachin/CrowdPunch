@@ -25,7 +25,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BakedShadowMask:
-        m_Texture: {fileID: 2800000, guid: 34a8ce879da59af4f83acb98a6105e51, type: 3}
+        m_Texture: {fileID: 2800000, guid: b6ee71df8b47f064c9d3b115a2c1ad7d, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BaseMap:
@@ -66,10 +66,10 @@ Material:
     - _WashStrength: 0.06
     - _Window: 0
     m_Colors:
-    - _BakedShadowST: {r: 0.26478937, g: 0.2643489, b: -0.00079019286, a: -0.00078847224}
+    - _BakedShadowST: {r: 0.29004043, g: 0.29036984, b: -0.0008888298, a: -0.00089011656}
     - _BaseColor: {r: 0.65, g: 0.65, b: 0.58, a: 1}
     - _Bounds: {r: 0, g: 0, b: 20, a: 20}
-    - _CourtPaintBounds: {r: 0, g: 0, b: 25, a: 27.5}
+    - _CourtPaintBounds: {r: 0, g: 0, b: 28, a: 30}
     - _LightColor: {r: 1, g: 0.97, b: 0.86, a: 1}
     - _MarbleVeinColor: {r: 0.45, g: 0.53, b: 0.62, a: 1}
     - _PathColor: {r: 0.56, g: 0.42999998, b: 0.24999997, a: 1}

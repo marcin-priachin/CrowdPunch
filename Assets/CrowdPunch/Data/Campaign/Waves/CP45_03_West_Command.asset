@@ -12,37 +12,46 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 546cfe8f6f5d9ee48a226933feb5a880, type: 3}
   m_Name: CP45_03_West_Command
   m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Configuration.EnemyWaveSettings
-  totalEnemyCount: 19
+  totalEnemyCount: 53
   linkedPairProfile: {fileID: 11400000, guid: f3bcb5bec215bcc4a959c7f89a788377, type: 2}
-  linkedPairCount: 1
+  linkedPairCount: 2
   enemies:
   - Settings: {fileID: 11400000, guid: a12c749ec1ba4b17aac7000000000023, type: 2}
-    MinimumCount: 10
+    MinimumCount: 26
     Weight: 0
   - Settings: {fileID: 11400000, guid: 127af3c7b4eb4f7ab21cb03ec6ed37ae, type: 2}
-    MinimumCount: 5
+    MinimumCount: 6
+    Weight: 0
+  - Settings: {fileID: 11400000, guid: d13d9e7c36234eb5a6b1e91f04546f31, type: 2}
+    MinimumCount: 4
+    Weight: 0
+  - Settings: {fileID: 11400000, guid: 7904f6ffb4b7dab4f9cd584321cb1cb3, type: 2}
+    MinimumCount: 6
     Weight: 0
   - Settings: {fileID: 11400000, guid: 95d24fce27ef5144ca7ae5b439bbe692, type: 2}
-    MinimumCount: 2
+    MinimumCount: 7
     Weight: 0
   - Settings: {fileID: 11400000, guid: 042aec9e32837e642b7ae579124c5103, type: 2}
-    MinimumCount: 2
+    MinimumCount: 4
     Weight: 0
   eliteEnemies:
   - Settings: {fileID: 11400000, guid: 4dd009e167a817e4d8e7746bdc822f1f, type: 2}
     Count: 1
   spawnRectangles:
-  - Center: {x: -14, y: 2, z: 0}
-    Width: 4
-    Depth: 20
+  - Center: {x: -16, y: 2, z: 21}
+    Width: 16
+    Depth: 12
+  - Center: {x: 21, y: 2, z: -15}
+    Width: 12
+    Depth: 16
   replenishWhileBossLives: 0
   bossReplenishDelay: 4
   delayBeforeWave: 0
   activationMode: 2
   duration: 0
   spawnMode: 1
-  batchSize: 6
-  batchInterval: 5
+  batchSize: 10
+  batchInterval: 4
   armoredAmmunitionProfile: {fileID: 11400000, guid: a12c749ec1ba4b17aac7000000000023, type: 2}
   wizardAmmunitionProfile: {fileID: 0}
   wizardAmmunitionDelay: 2

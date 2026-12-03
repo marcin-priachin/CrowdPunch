@@ -16,14 +16,22 @@ namespace CrowdPunch.Editor
     {
         private static Level[] ChapterFourDesigns() => new[]
         {
-            new Level { Name="Purple Warning", Outline=Clipped(34,34,4), Spacing=new Vector2(28,28), Entry=new Vector2(0,-12), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave {Name="Purple Warning",B=6,Wizard=1,Batch=4,Interval=5,Ranges=new[]{Range(0,8,22,8)}},
-                new Wave {Name="Paired Casters",B=12,Wizard=2,Batch=4,Interval=5,Ranges=new[]{Range(0,8,22,8)}} } },
+            new Level { Name="Purple Warning", Outline=Clipped(58,60,5), Spacing=new Vector2(52,54), Entry=new Vector2(0,-18), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                new Wave {Name="Purple Warning",B=7,Wizard=1,Batch=4,Interval=5,ReplenishWhileBossLives=false,Ranges=new[]{Range(0,-2,18,14)}},
+                W("Garden Crossfire",15,new[]{Range(-15,8,16,18),Range(14,12,16,18)},r:5,x:4,next:4,batch:6,interval:4,replenishWhileBossLives:false),
+                W("Changing Lines",19,new[]{Range(-16,-4,16,18),Range(13,13,16,16)},x:6,d:5,mushroom:4,delay:0,next:4,batch:8,interval:4,replenishWhileBossLives:false),
+                new Wave {Name="Garden of Warnings",B=21,R=8,X=5,D=4,Wizard=4,Delay=0,Batch=9,Interval=4,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(16,-8,16,18),Range(-13,15,16,16)}} } },
             new Level { Name="Quiet Delivery", Outline=Clipped(34,38,3), Spacing=new Vector2(28,32), Entry=new Vector2(0,-14), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Quiet Delivery",10,new[]{Range(-10,0,4,22),Range(10,0,4,22)},batch:4,interval:5) } },
-            new Level { Name="Leave a Trail", Outline=Clipped(36,36,12), Spacing=new Vector2(28,28), Entry=new Vector2(0,-12), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave {Name="First Trail",B=6,Trail=1,Batch=4,Interval=5,Ranges=new[]{Range(0,8,18,6)}},
-                new Wave {Name="Crossing Trails",B=12,Trail=2,Batch=4,Interval=5,Ranges=new[]{Range(0,8,18,6)}} } },
+            new Level { Name="Leave a Trail", Outline=Clipped(60,60,18), Spacing=new Vector2(54,54), Entry=new Vector2(0,-18), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                new Wave {Name="First Trail",B=7,Trail=1,Batch=4,Interval=5,ReplenishWhileBossLives=false,Ranges=new[]{Range(0,-2,18,14)}},
+                new Wave {Name="Crossing Trails",B=16,R=5,Trail=5,Batch=6,Interval=4,NextAfter=4,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(-15,4,16,16),Range(13,12,16,14)}},
+                new Wave {Name="Trailmakers",B=18,X=4,D=6,Trail=6,Delay=0,Batch=8,Interval=4,NextAfter=4,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(-14,-9,16,14),Range(9,15,16,14)}},
+                new Wave {Name="Across the Gallery",B=22,R=7,D=4,Trail=8,Mushroom=3,Delay=0,Batch=9,Interval=4,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(15,-9,16,14),Range(-10,14,16,16)}} } },
             new Level { Name="Break the Detour", Outline=Clipped(32,44,4), Spacing=new Vector2(26,38), Entry=new Vector2(0,-17), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Detour Traffic",12,new[]{Range(-11,-4,3,22),Range(11,-4,3,22)},x:2,batch:4,interval:5) } },
             new Level { Name="Moving Perimeter", Outline=Clipped(60,60,7), Spacing=new Vector2(54,54), Entry=new Vector2(0,-18), Lanes=Array.Empty<Vector4>(), Waves=new[]{
@@ -214,10 +222,17 @@ namespace CrowdPunch.Editor
             var navigation=arena.gameObject.AddComponent<NavigationArenaAuthoring>();
             navigation.settings=AssetDatabase.LoadAssetAtPath<NavigationSettings>(Root+"Data/Settings/NavigationSettings.asset");
             navigation.overrideParticipationAnchor=true;
-            navigation.participationAnchor=number==34?new Vector2(3,-12):number==36?new Vector2(0,-32):number==38?new Vector2(0,-16):new Vector2(0,-10);
+            navigation.participationAnchor=number switch
+            {
+                31 or 33 => new Vector2(0,-18),
+                34 => new Vector2(3,-12),
+                36 => new Vector2(0,-32),
+                38 => new Vector2(0,-16),
+                _ => new Vector2(0,-10)
+            };
             var encounter=UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
             var data=new SerializedObject(encounter);
-            data.FindProperty("minimumPlayerDistance").floatValue = number switch { 35 or 37 => 6, 38 => 10, _ => 3 };
+            data.FindProperty("minimumPlayerDistance").floatValue = number switch { 31 or 33 or 35 or 37 => 6, 38 => 10, _ => 3 };
             data.FindProperty("placementAttemptsPerEnemy").intValue=48; data.ApplyModifiedPropertiesWithoutUndo();
             switch(number)
             {

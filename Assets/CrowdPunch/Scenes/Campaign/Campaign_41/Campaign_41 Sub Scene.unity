@@ -281,8 +281,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 371841972}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0.55643964, z: -0, w: 0.83088803}
-  m_LocalPosition: {x: 8.7855625, y: -1, z: 13.193508}
+  m_LocalRotation: {x: -0, y: -0.53717524, z: -0, w: 0.8434707}
+  m_LocalPosition: {x: 15.317164, y: -1, z: 24.679638}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -393,7 +393,7 @@ Transform:
   m_GameObject: {fileID: 597703788}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -12, y: -2, z: -2}
+  m_LocalPosition: {x: -19, y: -2, z: -1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -485,9 +485,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Authoring.ArenaAuthoring
   spacingCenterOffset: {x: 0, y: 0, z: 0}
-  spacingSize: {x: 28, y: 16, z: 26}
+  spacingSize: {x: 54, y: 16, z: 56}
   defeatCenterOffset: {x: 0, y: 0, z: 0}
-  defeatSize: {x: 42, y: 18, z: 40}
+  defeatSize: {x: 68, y: 18, z: 70}
   overrideGroundSurfaceHeight: 0
   groundSurfaceHeight: -1
 --- !u!4 &795553530
@@ -524,7 +524,7 @@ MonoBehaviour:
   - {fileID: 371841977}
   - {fileID: 2061722020}
   overrideParticipationAnchor: 1
-  participationAnchor: {x: 0, y: -10}
+  participationAnchor: {x: 0, y: -18}
 --- !u!1 &931845791
 GameObject:
   m_ObjectHideFlags: 0
@@ -644,7 +644,7 @@ Transform:
   m_GameObject: {fileID: 985768942}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -1, z: -16.75}
+  m_LocalPosition: {x: 0, y: -1, z: -31.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -767,8 +767,10 @@ MonoBehaviour:
   waves:
   - {fileID: 11400000, guid: 77435684a19c74f4c888605e516ea1fb, type: 2}
   - {fileID: 11400000, guid: 06f6174aad2c3da4595a99c4f7e0a0d0, type: 2}
+  - {fileID: 11400000, guid: 9b3daac74aaae3c42b92bbff3e3495c3, type: 2}
+  - {fileID: 11400000, guid: 540a6027dec5cdd46b4975ab4f725a60, type: 2}
   randomSeed: 39981
-  minimumPlayerDistance: 3
+  minimumPlayerDistance: 6
   placementAttemptsPerEnemy: 48
 --- !u!4 &1040035292
 Transform:
@@ -905,7 +907,7 @@ Transform:
   m_GameObject: {fileID: 1111462907}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 17.75, y: -1, z: -3.5}
+  m_LocalPosition: {x: 30.75, y: -1, z: -7}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1107,7 +1109,7 @@ Transform:
   m_GameObject: {fileID: 1319830778}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -10, y: -2, z: -7}
+  m_LocalPosition: {x: -17, y: -2, z: -6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1242,7 +1244,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1540342448}
-  m_Mesh: {fileID: 4300000, guid: b9ef5424aff7ce54eb1ba3bafd019466, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 6a8f3eba1066e814badf25a27f5f56b8, type: 2}
 --- !u!1 &1928417020
 GameObject:
   m_ObjectHideFlags: 0
@@ -1271,7 +1273,7 @@ Transform:
   m_GameObject: {fileID: 1928417020}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -17.75, y: -1, z: -3.5}
+  m_LocalPosition: {x: -30.75, y: -1, z: -7}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1383,8 +1385,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2061722015}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0.83088803, z: -0, w: 0.55643964}
-  m_LocalPosition: {x: -8.7855625, y: -1, z: 13.193508}
+  m_LocalRotation: {x: -0, y: -0.84347063, z: -0, w: 0.5371753}
+  m_LocalPosition: {x: -15.317164, y: -1, z: 24.679638}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

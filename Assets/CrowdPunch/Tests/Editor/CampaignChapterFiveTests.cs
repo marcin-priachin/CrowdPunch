@@ -58,7 +58,7 @@ namespace CrowdPunch.Tests
         [TestCase(46), TestCase(47), TestCase(48), TestCase(49), TestCase(50)]
         public void Loop002_ChapterFiveHasSafeNavigationExactWavesAndWiredObjectives(int n)
         {
-            int[][] populations={new[]{8,16},new[]{8},new[]{7,10},new[]{14},new[]{16,20,22},new[]{12},new[]{16,20,22},new[]{48,56,64,72,80},new[]{36,48,60},new[]{12}};
+            int[][] populations={new[]{8,24,36,48},new[]{8},new[]{8,26,38,48},new[]{14},new[]{30,44,58},new[]{12},new[]{16,20,22},new[]{48,56,64,72,80},new[]{36,48,60},new[]{12}};
             var setup=EditorSceneManager.GetSceneManagerSetup();
             try
             {
@@ -70,7 +70,20 @@ namespace CrowdPunch.Tests
                 Assert.That(crowd.Waves.All(w=>AssetDatabase.GetAssetPath(w).StartsWith(Data)),Is.True);
                 Assert.That(crowd.Waves.Select(CampaignEnemyRevisionTests.PhysicalPopulation),Is.EqualTo(populations[n-41]),$"Level {n}");
                 Assert.That(crowd.Waves.All(w=>w.Enemies.Sum(e=>e.MinimumCount)==w.TotalEnemyCount && w.Enemies.All(e=>e.Weight==0)),Is.True);
-                CampaignChapterTwoTests.AssertNavigationClearance(UnityEngine.Object.FindFirstObjectByType<NavigationArenaAuthoring>(),n);
+                var navigation=UnityEngine.Object.FindFirstObjectByType<NavigationArenaAuthoring>();
+                CampaignChapterTwoTests.AssertNavigationClearance(navigation,n);
+                if(n is 41 or 43)
+                {
+                    var floor=AssetDatabase.LoadAssetAtPath<Mesh>(Data+$"Layouts/Campaign_{n:00}_Floor.asset");
+                    Assert.That(floor.bounds.size.x,Is.EqualTo(n==41?60:62));
+                    Assert.That(floor.bounds.size.z,Is.EqualTo(62));
+                    Assert.That(navigation.participationAnchor,Is.EqualTo(new Vector2(0,-18)));
+                    Assert.That(UnityEngine.Object.FindObjectsByType<SolidObstacleAuthoring>(FindObjectsSortMode.None).Length,
+                        Is.EqualTo(n==41?2:3));
+                    if(n==41) Assert.That(navigation.perimeterColliders.Length,Is.EqualTo(2));
+                    Assert.That(crowd.barricade,Is.Null);
+                    Assert.That(UnityEngine.Object.FindObjectsByType<GroundHazardAuthoring>(FindObjectsSortMode.None),Is.Empty);
+                }
                 if(n==42) CampaignBarricadeRoomTests.AssertRooms(n);
                 if(n==44)
                 {
@@ -82,7 +95,14 @@ namespace CrowdPunch.Tests
                     Assert.That(UnityEngine.Object.FindObjectsByType<SolidObstacleAuthoring>(FindObjectsSortMode.None)
                         .Any(o => o.name == "Angled relic wing"), Is.True);
                 }
-                if(n==45) Assert.That(crowd.Waves.All(w=>w.ArmoredAmmunitionProfile!=null),Is.True);
+                if(n==45)
+                {
+                    var floor=AssetDatabase.LoadAssetAtPath<Mesh>(Data+"Layouts/Campaign_45_Floor.asset");
+                    Assert.That(floor.bounds.size.x,Is.EqualTo(62));
+                    Assert.That(floor.bounds.size.z,Is.EqualTo(64));
+                    Assert.That(navigation.participationAnchor,Is.EqualTo(new Vector2(0,-19)));
+                    Assert.That(crowd.Waves.All(w=>w.ArmoredAmmunitionProfile!=null),Is.True);
+                }
                 if(n==46)
                 {
                     var track=crowd.barricade.GetComponent<TrackObjectAuthoring>();

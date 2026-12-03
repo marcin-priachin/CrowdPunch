@@ -971,10 +971,10 @@ assemblies from architecture, yard walls and each other, retaining 0.2 m of
 clearance and excluding the expanded combat bounds. Straps translate with their
 chest. The deterministic Editor-only pass runs during dressing and can refresh
 existing scenery; it adds no runtime components or colliders.
-Level 52 has a chapter-owned ear-clipped visible floor mesh with separated cap/side
-normals. Its indented outline previously overlapped under convex-fan triangulation.
-The renderer uses the corrected mesh while its MeshCollider retains the original
-campaign mesh; footprint, height, navigation and physics authoring are unchanged.
+Level 52 uses a chapter-owned ear-clipped visible floor mesh with separated cap/side
+normals. The campaign floor collider supplies the resized indented outline to the
+visible surface. Both meshes are triangulated from that outline, preserving the
+same walkable area and floor height.
 `CampaignShadowBake` writes chapter-owned UV2 meshes, masks and probes, with
 reduced chart density for the exterior ground and mesa rim. Surface refreshes
 preserve receiver source, mask and chart bindings without rebuilding scenery.

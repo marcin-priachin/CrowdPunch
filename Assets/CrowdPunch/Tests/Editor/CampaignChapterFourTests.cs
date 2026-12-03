@@ -90,8 +90,20 @@ namespace CrowdPunch.Tests
                         Assert.That(tuning.OpeningDuration,Is.EqualTo(1.5f));
                         Assert.That(crowd.Waves.Single().TotalEnemyCount,Is.EqualTo(10));
                     }
-                    if(n==31) Assert.That(crowd.Waves.All(w=>w.WizardAmmunitionProfile!=null && w.WaitForPersistentHazards),Is.True);
-                    if(n==33) Assert.That(crowd.Waves.All(w=>w.WizardAmmunitionProfile==null && !w.WaitForPersistentHazards),Is.True);
+                    if (n is 31 or 33)
+                    {
+                        var floor = GameObject.Find("Continuous Convex Floor").GetComponent<MeshCollider>();
+                        Assert.That(floor.bounds.size.x, Is.EqualTo(n == 31 ? 58 : 60).Within(.001f));
+                        Assert.That(floor.bounds.size.z, Is.EqualTo(60).Within(.001f));
+                        Assert.That(crowd.barricade, Is.Null);
+                        var counts = n == 31 ? new[] { 8, 24, 34, 42 } : new[] { 8, 26, 34, 44 };
+                        Assert.That(crowd.Waves.Select(w => w.TotalEnemyCount), Is.EqualTo(counts));
+                        var wizardPhases = n == 31 ? new[] { true, false, false, true } : new[] { false, false, false, false };
+                        Assert.That(crowd.Waves.Select(w => w.WizardAmmunitionProfile != null), Is.EqualTo(wizardPhases));
+                        Assert.That(crowd.Waves.Select(w => w.WaitForPersistentHazards), Is.EqualTo(wizardPhases));
+                        Assert.That(crowd.Waves[0].ActivationMode, Is.EqualTo(EnemyWaveActivationMode.AllCurrentAndPreviousEnemiesDefeated));
+                        Assert.That(crowd.Waves[3].ActivationMode, Is.EqualTo(EnemyWaveActivationMode.AllCurrentAndPreviousEnemiesDefeated));
+                    }
                     if(n==32 || n==39)
                     {
                         var track=crowd.barricade.GetComponent<TrackObjectAuthoring>();

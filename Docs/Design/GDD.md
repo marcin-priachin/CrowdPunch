@@ -291,15 +291,24 @@ with 9B+1E in a 54 x 56m court and schedules 24, 28 and 34 enemies after the
 first clear, with another Elite in the final phase. Its diagonal stays open
 for body shots. Both levels finish after all surviving enemies are defeated.
 Level 22 retains bounded populations of 8 and 14 and adds one Mushroom Shooter
-and one Alien Spike to the final room. At 25/27, familiar timed reinforcements
-arrive 8s after the previous last batch, with each level retaining its original
-hazard lesson. Level 28 uses four allocations of 48/56/72/88, including three
+and one Alien Spike to the final room. Level 25 uses a 56 x 56m court and
+24/32/44 allocations around a permanent 12m hot island. Level 27 uses a 56 x 60m
+court and 24/34/46 allocations with a periodic crossing from the stone island
+to the east wall and a cool route around the west side. Both levels start later
+phases four seconds after the previous phase's last batch and finish after all
+survivors are defeated. Level 28 uses four allocations of 48/56/72/88, including three
 Elites overall and 144 Baselines out of 264 enemies. Batches are 8 every 6s.
 Phases 1 and 3 advance after a 6s timer. Phase 2 requires cumulative clearance
 before phase 3, so its Elite's replenishing crowd drains. Phase 4 clears
 cumulatively. The existing three level 28 hazard patches follow GROUND-001.
 
-Chapter 4 keeps the Wizard and Trail introductions at 31/33. The rotating-cover
+Chapter 4 introduces one Wizard and seven Baselines on 31, with 24/34/42
+practice enemies after the opening clear. Its 58 x 60m court leaves the central
+bay open. Wizards return in the final crossfire, and both Wizard phases keep their
+ammunition and persistent-zone checks. Level 33 introduces one Trail and seven
+Baselines in a 60 x 60m clipped diamond, with 26/34/44 practice enemies and side
+banks that let players redirect Trails across the court. Both levels time the
+handoffs between practice phases and clear survivors cumulatively. The rotating-cover
 target at 35 has 11B+1T+1M support and two periodic pockets. Level 36 defends
 against timed finite groups of 14/18/20 in batches of four every four seconds.
 It retains first-breach failure and resolves all attackers for victory. Level 38
@@ -309,7 +318,23 @@ phase uses cumulative clearance with the Wizard safeguard. Levels 36/38 have
 two/four periodic patches away from rocks and spawn banks. Level 39 remains
 the quieter track encounter before the Gatekeeper.
 
-Chapters 1–4 are implemented. Chapters 5–9 follow in their respective batches.
+Level 41 introduces one LinkedPair and six Baselines beside the west crescent
+in a 60 x 62m court. It schedules 24/36/48 enemies after the opening clear,
+counting both endpoints of each pair. Level 43 introduces one Sporella and seven
+Baselines at the west cover island in a 62 x 62m court. It schedules 26/38/48
+enemies after the opening clear, with room to redirect a sweep from a different
+angle. Both levels vary their spawn banks during practice and advance between
+practice phases four seconds after the last batch. The last phase clears cumulatively.
+
+Level 45 uses a 62 x 64m court and 30/44/58 allocations. A central launch lane
+and two offset islands support alternating Armor and Sporella pressure. Keep
+the two staggered side warnings and the armor ammunition safeguard. Level 52
+introduces one Dragon and seven Baselines beside solid cover in a 64 x 66m
+court. After the opening clear it schedules 32/44/60 practice enemies around
+two islands. Both levels hand off timed phases four seconds after the final
+batch and finish once all survivors are cleared.
+
+Campaign revisions continue in chapter batches.
 Hardware and performance acceptance remains OQ-001.
 
 ### SCORE-001 - Punch Efficiency

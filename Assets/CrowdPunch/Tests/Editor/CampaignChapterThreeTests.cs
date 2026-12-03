@@ -116,6 +116,33 @@ namespace CrowdPunch.Tests
                     }
                     var patches=UnityEngine.Object.FindObjectsByType<GroundHazardAuthoring>(FindObjectsSortMode.None);
                     Assert.That(patches.Length,Is.EqualTo(n==28?3:n==25||n==26||n==27?1:0));
+                    if (n is 25 or 27)
+                    {
+                        var floor = GameObject.Find("Continuous Convex Floor").GetComponent<MeshCollider>();
+                        var patch = patches.Single();
+                        Assert.That(floor.bounds.size.x, Is.EqualTo(56).Within(.001f));
+                        Assert.That(floor.bounds.size.z, Is.EqualTo(n == 25 ? 56 : 60).Within(.001f));
+                        var counts = n == 25 ? new[] { 24, 32, 44 } : new[] { 24, 34, 46 };
+                        Assert.That(crowd.Waves.Select(w => w.TotalEnemyCount), Is.EqualTo(counts));
+                        Assert.That(crowd.barricade, Is.Null);
+                        if (n == 25)
+                        {
+                            Assert.That(patch.operation, Is.EqualTo(GroundHazardOperation.AlwaysActive));
+                            Assert.That(patch.shape, Is.EqualTo(GroundHazardShape.Circle));
+                            Assert.That(patch.radius, Is.EqualTo(6));
+                            Assert.That(patch.transform.position.x + patch.radius, Is.LessThan(0));
+                        }
+                        else
+                        {
+                            var island = UnityEngine.Object.FindObjectsByType<SolidObstacleAuthoring>(FindObjectsSortMode.None).Single();
+                            Assert.That(island.Size, Is.EqualTo(new Vector2(6,20)));
+                            Assert.That(patch.operation, Is.EqualTo(GroundHazardOperation.Periodic));
+                            Assert.That(patch.shape, Is.EqualTo(GroundHazardShape.Rectangle));
+                            Assert.That(patch.depth, Is.EqualTo(6));
+                            Assert.That(patch.transform.position.x - patch.width * .5f, Is.LessThan(island.transform.position.x + island.Size.x * .5f));
+                            Assert.That(patch.transform.position.x + patch.width * .5f, Is.EqualTo(floor.bounds.max.x).Within(.001f));
+                        }
+                    }
                     foreach(var patch in patches)
                     {
                         Assert.That(patch.sequence,Is.EqualTo(crowd)); Assert.That(patch.firstWave,Is.Zero);
