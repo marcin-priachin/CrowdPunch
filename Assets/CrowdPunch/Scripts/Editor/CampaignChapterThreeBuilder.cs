@@ -33,14 +33,16 @@ namespace CrowdPunch.Editor
                 W("First Advance",12,new[]{Range(0,41,24,8)},batch:4,interval:4),
                 W("Second Advance",16,new[]{Range(0,41,24,8)},delay:5,batch:4,interval:4),
                 W("Final Advance",20,new[]{Range(0,41,24,8)},delay:5,batch:4,interval:4) } },
-            new Level { Name="Hot Ground",Outline=Clipped(34,34,5),Spacing=new Vector2(28,28),Entry=new Vector2(0,-12),Lanes=Array.Empty<Vector4>(),Waves=new[]{
-                W("Hot Ground",10,new[]{Range(0,9,22,8)},next:8,batch:4,interval:5),
-                W("Hot Crossfire",14,new[]{Range(10,-2,5,16)},r:2,delay:0,batch:4,interval:5) } },
+            new Level { Name="Hot Ground",Outline=Clipped(56,56,5),Spacing=new Vector2(50,50),Entry=new Vector2(0,-17),Lanes=Array.Empty<Vector4>(),Waves=new[]{
+                W("Hot Ground",19,new[]{Range(-11,14,16,12),Range(13,11,14,14)},r:5,next:4,batch:6,interval:5,replenishWhileBossLives:false),
+                W("Hot Crossfire",20,new[]{Range(16,2,14,20),Range(-13,15,14,10)},r:7,d:5,delay:0,next:4,batch:8,interval:4,replenishWhileBossLives:false),
+                W("Across the Heat",25,new[]{Range(-19,7,10,18),Range(13,-12,16,16)},r:9,d:6,mushroom:4,delay:0,batch:9,interval:4,replenishWhileBossLives:false) } },
             new Level { Name="Safe Side",Outline=Clipped(34,40,3),Spacing=new Vector2(28,34),Entry=new Vector2(-3,-14),Lanes=Array.Empty<Vector4>(),Waves=new[]{
                 W("Safe Delivery",10,new[]{Range(-8,6,4,12),Range(8,-8,5,8)},x:2,batch:4,interval:5) } },
-            new Level { Name="Wait for the Warning",Outline=Clipped(36,38,4),Spacing=new Vector2(30,32),Entry=new Vector2(4,-14),Lanes=Array.Empty<Vector4>(),Waves=new[]{
-                W("First Warning",10,new[]{Range(0,11,24,6)},d:1,next:8,batch:4,interval:5),
-                W("Cross the Warning",14,new[]{Range(-12,10,4,4),Range(12,-3,4,12)},r:2,d:2,delay:0,batch:4,interval:5) } },
+            new Level { Name="Wait for the Warning",Outline=Clipped(56,60,5),Spacing=new Vector2(50,54),Entry=new Vector2(4,-16),Lanes=Array.Empty<Vector4>(),Waves=new[]{
+                W("First Warning",18,new[]{Range(-15,-4,14,24),Range(-9,17,14,10)},d:6,next:4,batch:6,interval:5,replenishWhileBossLives:false),
+                W("Cross the Warning",18,new[]{Range(15,12,16,13),Range(-13,18,14,12)},r:9,d:7,delay:0,next:4,batch:8,interval:4,replenishWhileBossLives:false),
+                W("On Both Sides",25,new[]{Range(15,-13,16,14),Range(-13,13,16,15)},r:10,d:7,mushroom:4,delay:0,batch:9,interval:4,replenishWhileBossLives:false) } },
             new Level { Name="Crowd Channels",Outline=Rectangle(100,100),Spacing=new Vector2(96,96),Entry=new Vector2(0,-16),Lanes=Array.Empty<Vector4>(),Waves=new[]{
                 new Wave { Name="North Shields",B=26,R=10,A=6,Mushroom=6,Batch=8,Interval=6,NextAfter=6,
                     Ranges=new[]{Range(0,32,50,12)} },
@@ -179,13 +181,14 @@ namespace CrowdPunch.Editor
             navigation.participationAnchor=number switch
             {
                 21 or 28 => new Vector2(0,-16),
-                23 => new Vector2(0,-17),
+                23 or 25 => new Vector2(0,-17),
                 24 => new Vector2(0,-32),
+                27 => new Vector2(4,-16),
                 _ => new Vector2(0,-10)
             };
             var encounter=UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
             var data=new SerializedObject(encounter);
-            data.FindProperty("minimumPlayerDistance").floatValue=number switch { 21 or 23 => 6, 28 => 10, _ => 3 };
+            data.FindProperty("minimumPlayerDistance").floatValue=number switch { 21 or 23 or 25 or 27 => 6, 28 => 10, _ => 3 };
             data.FindProperty("placementAttemptsPerEnemy").intValue=48; data.ApplyModifiedPropertiesWithoutUndo();
             switch(number)
             {
@@ -207,13 +210,18 @@ namespace CrowdPunch.Editor
                         finite.ApplyModifiedPropertiesWithoutUndo();
                     }
                     Box("Protected Zone 8 x 4",encounter.transform,new Vector3(0,-.97f,-46),new Vector3(8,.035f,4),MaterialAsset("ProtectedPointZone",new Color(.15f,.75f,.68f)),false); break;
-                case 25: CampaignGround(encounter,number,"Hot island",new Vector2(-5,0)); break;
+                case 25:
+                    CampaignGround(encounter,number,"Hot island",new Vector2(-7,0)).radius=6;
+                    break;
                 case 26:
                     CopyCampaignObjective(sub,arena,encounter,number,true,new Vector3(5,0,0));
                     CampaignGround(encounter,number,"Outer hot pocket",new Vector2(-11,-8)); break;
                 case 27:
-                    CampaignRock(arena,new Vector2(0,0),new Vector2Int(3,8));
-                    CampaignGround(encounter,number,"West warning crossing",new Vector2(-9,0),true); break;
+                    CampaignRock(arena,Vector2.zero,new Vector2Int(6,20));
+                    var crossing=CampaignGround(encounter,number,"East warning crossing",new Vector2(14.5f,0),true);
+                    crossing.width=27;
+                    crossing.depth=6;
+                    break;
                 case 28:
                     CampaignRock(arena,new Vector2(-12,4),new Vector2Int(6,30));
                     CampaignRock(arena,new Vector2(12,-6),new Vector2Int(6,30));

@@ -131,9 +131,10 @@ seconds after the last successful batch. Practice batches are 6/7/8 every four
 seconds. Level 21 keeps its armor ammunition safeguard through all four phases.
 On 23, only the opening and final phases contain an Elite and its existing
 replenishing crowd. Level 24 retains its three clear-gated defense waves, four enemies every four seconds, and
-first-breach failure. Levels 25 and 27 keep familiar rosters and a single patch
-each. The second phase begins eight seconds after the last successful batch of
-the first phase and final clearance counts all survivors. Other compact levels
+first-breach failure. Levels 25 and 27 use three phases with one patch each.
+Both start with batches of six every five seconds, then batches of eight and
+nine every four seconds. The two handoffs follow the last successful batch by
+four seconds, and final clearance counts all survivors. Other compact levels
 use initial batches of four every five seconds. Level 22's two rooms hold
 7B+1X and 7B+1R+2X+1D+1A+1M+1AS, respectively. Each begins its own supply on
 entry and follows the existing bounded replenishment rules.
@@ -473,9 +474,9 @@ Level 7 cover keeps reflection multiplier 1.0, no hit response, and existing enc
 | 22 | Heavy Traffic / break barricade and reach exit | 2 distinct ascending sectors, 30 x 80m total; final original paired islands; sealed 2m gates | Hold 7B+1X then 7B+1R+2X+1D+1A+1M+1AS on room entry; 2 gates x 3 hits | None | Open first approach builds into a mixed final crowd with both familiar shooters | Fresh pacing playtest |
 | 23 | Borrowed Fist / clear waves | 54 x 56 wide court with an unobstructed diagonal; alternating side banks after the opening | 9B+1E > 19B+5R ~> 19B+5X+4D ~> 24B+5R+4X+1E; batches 5/5s then 6/7/8 every 4s | None | Read one Elite's body shot, then use the open diagonal as pressure shifts sides and a final Elite arrives | Playtest |
 | 24 | Hold the Line / protect point through finite waves | 32 x 96 lane, broad open middle, zone at south end; north spawns | 12B > 16B > 20B; batch 4/4s; first breach fails | None | Defense introduction; hit approaching bodies away from the zone | 90-120s |
-| 25 | Hot Ground / clear waves | 34 x 34 rounded rectangle, off-centre hot island; north/east banks | 10B ~> 14B+2R, batch 4/5s | G1 centre-left | Read permanent ground danger, then change angles on timed ranged support | 75-105s |
+| 25 | Hot Ground / clear waves | 56 x 56 clipped court, off-centre hot island; north/east opening banks, then opposing banks | 19B+5R ~> 20B+7R+5D ~> 25B+9R+6D+4M; batches 6/5s then 8/9 every 4s | 12m diameter permanent hot island | Change shooting angles between timed groups, with cool routes around the hot island | Playtest |
 | 26 | Safe Side / knock into place | 34 x 42 stair court; three 10m legs; quarry island inside the first bend; west and northeast banks | Hold 10B+2X; 15 net forward hits | G1 lower outer pocket | Move around the island to line up the eastbound shot after the first bend | 90-120s |
-| 27 | Wait for the Warning / clear waves | 50 x 55 two-lane court around a long island; west opening bank, then northeast reinforcements | 10B+1D ~> 14B+2R+2D, batch 4/5s | 24 x 6m periodic crossing from the island to the east wall | Time the direct east crossing to reach the shooters or take the longer safe route around the island | 75-105s |
+| 27 | Wait for the Warning / clear waves | 56 x 60 two-lane court around a long island; west opening, northeast reinforcements, then opposing banks | 18B+6D ~> 18B+9R+7D ~> 25B+10R+7D+4M; batches 6/5s then 8/9 every 4s | 27 x 6m periodic crossing from the island to the east wall | Time the direct east crossing to reach the shooters or take the cool west route around the island | Playtest |
 | 28 | Crowd Channels / clear waves | 100 x 100 court, two staggered long islands with broad end gaps; north, west, east, split side banks | 26B+10R+6A+6M ~> 30B+15R+4A+6M+1E > 40B+14X+12D+6AS ~> 48B+12R+10D+6A+10M+2E, batch 8/6s | G1 outer pocket and P2 southwest and north crossings at 0s/4s offsets | Break armor with bodies, stop the first Elite's replacements, then use Spike bursts on explosive groups | 3.5-4.5min |
 | 29 | Window of Safety / destroy rotating-cover target | 38 x 36 ring court; south and east outcrops frame two firing lanes; southwest and northeast support | Hold 10B; 3 hits; 100-degree opening, continuous 20 degrees/s | None | Switch between the southwest and northeast lanes as the opening turns | 60-90s |
 | 30 | Chicken Run / defeat boss | Preserve Gauntlet_20 open arena and solid perimeter | Hold 6B; existing single/paired shot stages | None | Return punchable shots while respecting dangerous rebounds | 2-3min |

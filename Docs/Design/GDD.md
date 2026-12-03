@@ -291,9 +291,12 @@ with 9B+1E in a 54 x 56m court and schedules 24, 28 and 34 enemies after the
 first clear, with another Elite in the final phase. Its diagonal stays open
 for body shots. Both levels finish after all surviving enemies are defeated.
 Level 22 retains bounded populations of 8 and 14 and adds one Mushroom Shooter
-and one Alien Spike to the final room. At 25/27, familiar timed reinforcements
-arrive 8s after the previous last batch, with each level retaining its original
-hazard lesson. Level 28 uses four allocations of 48/56/72/88, including three
+and one Alien Spike to the final room. Level 25 uses a 56 x 56m court and
+24/32/44 allocations around a permanent 12m hot island. Level 27 uses a 56 x 60m
+court and 24/34/46 allocations with a periodic crossing from the stone island
+to the east wall and a cool route around the west side. Both levels start later
+phases four seconds after the previous phase's last batch and finish after all
+survivors are defeated. Level 28 uses four allocations of 48/56/72/88, including three
 Elites overall and 144 Baselines out of 264 enemies. Batches are 8 every 6s.
 Phases 1 and 3 advance after a 6s timer. Phase 2 requires cumulative clearance
 before phase 3, so its Elite's replenishing crowd drains. Phase 4 clears

@@ -12,25 +12,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 546cfe8f6f5d9ee48a226933feb5a880, type: 3}
   m_Name: CP25_01_Hot_Ground
   m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Configuration.EnemyWaveSettings
-  totalEnemyCount: 10
+  totalEnemyCount: 24
   linkedPairProfile: {fileID: 0}
   linkedPairCount: 0
   enemies:
   - Settings: {fileID: 11400000, guid: a12c749ec1ba4b17aac7000000000023, type: 2}
-    MinimumCount: 10
+    MinimumCount: 19
+    Weight: 0
+  - Settings: {fileID: 11400000, guid: 127af3c7b4eb4f7ab21cb03ec6ed37ae, type: 2}
+    MinimumCount: 5
     Weight: 0
   eliteEnemies: []
   spawnRectangles:
-  - Center: {x: 0, y: 2, z: 8.375}
-    Width: 26.5
-    Depth: 9.75
-  replenishWhileBossLives: 1
+  - Center: {x: -11, y: 2, z: 14}
+    Width: 16
+    Depth: 12
+  - Center: {x: 13, y: 2, z: 11}
+    Width: 14
+    Depth: 14
+  replenishWhileBossLives: 0
   bossReplenishDelay: 4
   delayBeforeWave: 3
   activationMode: 1
-  duration: 8
+  duration: 4
   spawnMode: 1
-  batchSize: 4
+  batchSize: 6
   batchInterval: 5
   armoredAmmunitionProfile: {fileID: 0}
   wizardAmmunitionProfile: {fileID: 0}
