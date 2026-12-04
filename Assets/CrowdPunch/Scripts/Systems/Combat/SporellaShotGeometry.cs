@@ -25,6 +25,16 @@ namespace CrowdPunch.Systems.Combat
             => Aim(position, position + MushroomShotGeometry.Horizontal(direction, fallback) * ImpactAimDistance,
                 fallback, shotHeight, settings);
 
+        internal static SporellaSweep AimInPlace(float3 position, float3 direction, float3 fallback, float shotHeight,
+            in SporellaSettings settings)
+        {
+            position.y = shotHeight;
+            var sweep = CreateSweep(position, MushroomShotGeometry.Horizontal(direction, fallback), ImpactAimDistance, settings);
+            sweep.Rotates = true;
+            sweep.HalfAngleRadians = math.radians(math.clamp(settings.InPlaceSweepHalfAngle, 0f, 90f));
+            return sweep;
+        }
+
         private static SporellaSweep CreateSweep(float3 origin, float3 forward, float distance, in SporellaSettings settings)
             => new SporellaSweep
             {
@@ -38,6 +48,11 @@ namespace CrowdPunch.Systems.Combat
 
         internal static float3 ShotDirection(in SporellaSweep sweep, int shotIndex, out float distance)
         {
+            if (sweep.Rotates)
+            {
+                distance = sweep.AimDistance;
+                return RotationDirection(sweep, shotIndex);
+            }
             int lane = shotIndex % sweep.ShotsPerPass;
             float lateral = sweep.ShotsPerPass == 1 ? 0f
                 : math.lerp(-sweep.HalfWidth, sweep.HalfWidth, (float)lane / (sweep.ShotsPerPass - 1));
@@ -45,6 +60,16 @@ namespace CrowdPunch.Systems.Combat
             distance = math.length(target);
             return target / distance;
         }
+
+        internal static float3 RotationDirection(in SporellaSweep sweep, float shotIndex)
+        {
+            float progress = sweep.ShotCount > 1 ? math.saturate(shotIndex / (sweep.ShotCount - 1)) : .5f;
+            float angle = math.lerp(-sweep.HalfAngleRadians, sweep.HalfAngleRadians, progress);
+            return math.mul(quaternion.RotateY(angle), sweep.Forward);
+        }
+
+        internal static float3 ShotOrigin(in SporellaSweep sweep, float3 direction)
+            => sweep.Rotates ? sweep.Origin + MuzzleForward * direction : sweep.Origin;
 
         internal static float Height(float ground, float radius, in SporellaSettings settings)
             => ground + math.max(radius + .02f, settings.Height);

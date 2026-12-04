@@ -63,7 +63,9 @@ namespace CrowdPunch.Systems.Combat
                     burst.Shot.Arena = arena;
                     if (!stationary && !SporellaImpactRecording.TryRecord(history, emitter, generation, launch)) continue;
                     float height = SporellaShotGeometry.Height(floor.SurfaceHeight, ranged.ValueRO.ProjectileRadius, tuning);
-                    burst.Sweep = SporellaShotGeometry.AimAlongImpact(pose.ValueRO.Position, direction, facing, height, tuning);
+                    burst.Sweep = stationary
+                        ? SporellaShotGeometry.AimInPlace(pose.ValueRO.Position, direction, facing, height, tuning)
+                        : SporellaShotGeometry.AimAlongImpact(pose.ValueRO.Position, direction, facing, height, tuning);
                     burst.ShotsRemaining = burst.Sweep.ShotCount;
                     burst.Shot = SporellaShotEmission.Create(arena, emitter, generation,
                         SporellaShotKind.ImpactShot, tuning, ranged.ValueRO);
@@ -88,11 +90,18 @@ namespace CrowdPunch.Systems.Combat
                     continue;
                 }
 
-                if (burst.ShotsRemaining == 0 || burst.Wait > .00001f) continue;
-                int fired = SporellaShotEmission.FireDueShots(commands, burst.Shot, burst.Sweep, SporellaShotEmission.Interval(tuning),
+                float interval = SporellaShotEmission.Interval(tuning);
+                if (stationary && tuning.InPlaceSweepSpeedMultiplier > 0f)
+                    interval = math.max(.01f, interval / tuning.InPlaceSweepSpeedMultiplier);
+                int fired = SporellaShotEmission.FireDueShots(commands, burst.Shot, burst.Sweep, interval,
                     audio, ref burst.ShotsRemaining, ref burst.Wait);
                 if (stationary)
-                    SystemAPI.GetComponentRW<RangedAttackState>(emitter).ValueRW.ProjectilesSpawned += (uint)fired;
+                {
+                    // The next shot's timer also tracks the turn between emission ticks.
+                    float shotIndex = burst.Sweep.ShotCount - burst.ShotsRemaining - burst.Wait / interval;
+                    burst.FacingDirection = SporellaShotGeometry.RotationDirection(burst.Sweep, shotIndex);
+                    if (fired > 0) SystemAPI.GetComponentRW<RangedAttackState>(emitter).ValueRW.ProjectilesSpawned += (uint)fired;
+                }
             }
             commands.Playback(state.EntityManager);
         }

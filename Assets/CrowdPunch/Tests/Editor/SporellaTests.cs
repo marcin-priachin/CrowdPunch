@@ -311,12 +311,22 @@ namespace CrowdPunch.Tests
             Assert.That(CountShots(), Is.EqualTo(afterPunch + (canFireOnPropagation ? 1 : 0)));
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void Sporella002_PlayerCounterattackMatchesEnemySweep(bool fireInPlace)
+        [TestCase(false, 3, 2, 15f, 2f, .18f)]
+        [TestCase(true, 3, 2, 15f, 1f, .18f)]
+        [TestCase(true, 2, 4, 30f, 2f, .09f)]
+        [TestCase(true, 2, 2, 0f, .5f, .36f)]
+        [TestCase(true, 1, 1, 30f, 1f, .18f)]
+        [TestCase(true, 3, 2, 15f, 0f, .18f)]
+        public void Sporella002_CounterattackKeepsNormalShotCountAndPlantedBurstTurnsOnce(
+            bool fireInPlace, int shotsPerPass, int passes, float halfAngle, float sweepSpeed, float expectedInterval)
         {
             var settings = SporellaSettings.Default;
             settings.FireInPlaceOnHit = fireInPlace;
+            settings.InPlaceSweepHalfAngle = halfAngle;
+            settings.InPlaceSweepSpeedMultiplier = sweepSpeed;
+            settings.ShotsPerPass = shotsPerPass;
+            settings.SweepPasses = passes;
+            int shotCount = shotsPerPass * passes;
             var shooter = Shooter(settings);
             float3 position = new float3(0f, .94f, 1.5f);
             Move(shooter, position);
@@ -328,18 +338,20 @@ namespace CrowdPunch.Tests
             var normalDirections = new List<float3>();
             var normalOrigins = new List<float3>();
             var seen = new HashSet<Entity>();
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < shotCount; i++)
             {
                 if (i > 0) Tick<SporellaAttackSystem>(settings.ShotInterval);
                 using var shots = query.ToEntityArray(Allocator.Temp);
                 foreach (var shot in shots)
                 {
                     if (!seen.Add(shot)) continue;
-                    normalDirections.Add(em.GetComponentData<SporellaProjectile>(shot).Direction);
+                    var projectile = em.GetComponentData<SporellaProjectile>(shot);
+                    Assert.That(projectile.Speed, Is.EqualTo(settings.ForwardSpeed));
+                    normalDirections.Add(projectile.Direction);
                     normalOrigins.Add(PositionOf(shot));
                 }
+                Assert.That(normalDirections.Count, Is.EqualTo(i + 1));
             }
-            Assert.That(normalDirections.Count, Is.EqualTo(6));
             em.DestroyEntity(query);
             seen.Clear();
 
@@ -367,12 +379,20 @@ namespace CrowdPunch.Tests
             }
 
             Tick<SporellaImpactBurstSystem>(.02f);
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < shotCount; i++)
             {
                 if (i > 0)
                 {
-                    Tick<SporellaImpactBurstSystem>(.17f);
+                    Tick<SporellaImpactBurstSystem>(expectedInterval - .01f);
                     Assert.That(CountShots(), Is.EqualTo(i));
+                    if (fireInPlace && i == 1 && halfAngle > 0f)
+                    {
+                        Tick<EnemyFacingSystem>(0f);
+                        var forward = math.forward(em.GetComponentData<LocalTransform>(shooter).Rotation);
+                        float angle = math.degrees(math.atan2(forward.x, forward.z));
+                        Assert.That(angle, Is.GreaterThan(-halfAngle));
+                        Assert.That(angle, Is.LessThan(-halfAngle + 2f * halfAngle / (shotCount - 1)));
+                    }
                     Tick<SporellaImpactBurstSystem>(.01f);
                 }
                 using var shots = query.ToEntityArray(Allocator.Temp);
@@ -383,8 +403,19 @@ namespace CrowdPunch.Tests
                     var shot = em.GetComponentData<SporellaProjectile>(entity);
                     Assert.That(shot.Kind, Is.EqualTo(SporellaShotKind.ImpactShot));
                     Assert.That(shot.PunchSequence, Is.EqualTo(7u));
-                    Assert.That(math.distance(shot.Direction, normalDirections[i]), Is.LessThan(.0001f));
-                    Assert.That(math.distance(PositionOf(entity), normalOrigins[i]), Is.LessThan(.0001f));
+                    Assert.That(shot.Speed, Is.EqualTo(settings.ForwardSpeed));
+                    float angle = shotCount == 1 ? 0f : math.lerp(-halfAngle, halfAngle, (float)i / (shotCount - 1));
+                    var expectedDirection = fireInPlace
+                        ? math.mul(quaternion.RotateY(math.radians(angle)), math.forward()) : normalDirections[i];
+                    float3 expectedOrigin = fireInPlace ? position + expectedDirection * 1.24f : normalOrigins[i];
+                    Assert.That(math.distance(shot.Direction, expectedDirection), Is.LessThan(.0001f));
+                    Assert.That(math.distance(PositionOf(entity), expectedOrigin), Is.LessThan(.0001f));
+                    if (fireInPlace)
+                    {
+                        Tick<EnemyFacingSystem>(0f);
+                        var forward = math.forward(em.GetComponentData<LocalTransform>(shooter).Rotation);
+                        Assert.That(math.distance(forward, shot.Direction), Is.LessThan(.0001f));
+                    }
                 }
                 if (!fireInPlace) Move(shooter, position + math.right() * i);
             }
@@ -400,7 +431,7 @@ namespace CrowdPunch.Tests
             {
                 Launch(shooter, EnemyLaunchCause.EnemyCollision, 7);
                 Tick<SporellaImpactBurstSystem>(.2f);
-                Assert.That(CountShots(), Is.EqualTo(6));
+                Assert.That(CountShots(), Is.EqualTo(shotCount));
             }
         }
 

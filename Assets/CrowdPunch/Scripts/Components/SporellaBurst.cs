@@ -9,8 +9,10 @@ namespace CrowdPunch.Components
         public float3 Forward;
         public float AimDistance;
         public float HalfWidth;
+        public float HalfAngleRadians;
         public int ShotsPerPass;
         public int Passes;
+        public bool Rotates;
 
         public int ShotCount => ShotsPerPass * Passes;
     }
@@ -27,6 +29,7 @@ namespace CrowdPunch.Components
         public SporellaProjectile Shot;
         public SporellaSweep Sweep;
         public uint LaunchSequence;
+        public float3 FacingDirection;
         public int ShotsRemaining;
         public float Wait;
         public bool InPlace;

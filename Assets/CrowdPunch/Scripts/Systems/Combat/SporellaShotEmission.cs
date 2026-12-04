@@ -22,13 +22,14 @@ namespace CrowdPunch.Systems.Combat
             in SporellaSweep sweep, int shotsRemaining, DynamicBuffer<EnemyAttackAudioEvent> audio)
         {
             shot.Direction = SporellaShotGeometry.ShotDirection(sweep, sweep.ShotCount - shotsRemaining, out _);
+            float3 origin = SporellaShotGeometry.ShotOrigin(sweep, shot.Direction);
             var entity = commands.CreateEntity();
-            commands.AddComponent(entity, LocalTransform.FromPosition(sweep.Origin));
+            commands.AddComponent(entity, LocalTransform.FromPosition(origin));
             commands.AddComponent(entity, shot);
             if (shot.CanRedirect || shot.Kind != SporellaShotKind.EnemyShot)
                 commands.AddBuffer<BodyProjectileHit>(entity);
             audio.Record(shot.Kind == SporellaShotKind.ImpactShot ? EnemyAttackAudioKind.SporellaImpactFire
-                : EnemyAttackAudioKind.SporellaFire, sweep.Origin);
+                : EnemyAttackAudioKind.SporellaFire, origin);
         }
 
         internal static float Interval(in SporellaSettings settings) => math.max(.01f, settings.ShotInterval);
