@@ -20,7 +20,7 @@ namespace CrowdPunch.Systems.Physics
             state.Dependency = new PassThroughJob { Ninjas = SystemAPI.GetComponentLookup<NinjaState>(true),
                 Launches = SystemAPI.GetComponentLookup<EnemyLaunchState>(true),
                 Tiers = SystemAPI.GetComponentLookup<EnemyTier>(true) }
-                .Schedule(SystemAPI.GetSingleton<SimulationSingleton>(), ref world, state.Dependency);
+                .Schedule(SystemAPI.GetSingletonRW<SimulationSingleton>().ValueRW, ref world, state.Dependency);
         }
         public static bool Suppress(in NinjaState ninja, EnemyLaunchPhase ninjaLaunch, EnemyLaunchPhase otherLaunch, EnemyCombatTier otherTier)
             => ninjaLaunch == EnemyLaunchPhase.Active && (ninja.Phase == NinjaPhase.Dashing || ninja.HasDashSegment != 0)

@@ -12,31 +12,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 546cfe8f6f5d9ee48a226933feb5a880, type: 3}
   m_Name: CP79_01_Room_for_Fuses
   m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Configuration.EnemyWaveSettings
-  totalEnemyCount: 10
+  totalEnemyCount: 44
   linkedPairProfile: {fileID: 0}
   linkedPairCount: 0
   enemies:
   - Settings: {fileID: 11400000, guid: a12c749ec1ba4b17aac7000000000023, type: 2}
-    MinimumCount: 8
+    MinimumCount: 26
     Weight: 0
   - Settings: {fileID: 11400000, guid: d13d9e7c36234eb5a6b1e91f04546f31, type: 2}
-    MinimumCount: 2
+    MinimumCount: 10
+    Weight: 0
+  - Settings: {fileID: 11400000, guid: 7904f6ffb4b7dab4f9cd584321cb1cb3, type: 2}
+    MinimumCount: 8
     Weight: 0
   eliteEnemies: []
   spawnRectangles:
-  - Center: {x: -9, y: 2, z: 1.25}
-    Width: 12
-    Depth: 24
-  - Center: {x: 9, y: 2, z: 1.25}
-    Width: 12
-    Depth: 24
+  - Center: {x: -20, y: 2, z: 24}
+    Width: 16
+    Depth: 14
+  - Center: {x: 18, y: 2, z: 19}
+    Width: 14
+    Depth: 14
   replenishWhileBossLives: 0
   bossReplenishDelay: 4
   delayBeforeWave: 3
   activationMode: 1
-  duration: 6
+  duration: 5
   spawnMode: 1
-  batchSize: 4
+  batchSize: 9
   batchInterval: 5
   armoredAmmunitionProfile: {fileID: 0}
   wizardAmmunitionProfile: {fileID: 0}

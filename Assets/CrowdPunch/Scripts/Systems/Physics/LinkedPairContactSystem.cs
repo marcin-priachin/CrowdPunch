@@ -26,7 +26,7 @@ namespace CrowdPunch.Systems.Physics
             {
                 Endpoints = SystemAPI.GetComponentLookup<LinkedPairEndpoint>(true),
                 Launches = SystemAPI.GetComponentLookup<EnemyLaunchState>(true)
-            }.Schedule(SystemAPI.GetSingleton<SimulationSingleton>(), ref world, state.Dependency);
+            }.Schedule(SystemAPI.GetSingletonRW<SimulationSingleton>().ValueRW, ref world, state.Dependency);
         }
 
         [BurstCompile]

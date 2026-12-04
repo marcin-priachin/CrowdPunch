@@ -308,13 +308,14 @@ hazard-free pre-boss track route.
 
 ### Chapter 8 authored cadence
 
-Level 71 retains the isolated Ninja introduction. Level 72 replaces one
-Baseline with one Mushroom Shooter in its 16-enemy bounded support, maintaining
-batches of four every 1.5s. Level 73 opens with Ninja and Sporella, follows with
-Armor and Alien Spike, and brings in Snake and Dragon for the final group.
-Its 66 enemies and six tail segments include 27 Baselines (37.5% of physical
-bodies). It uses batches of six every five seconds and carries the armor
-safeguard through the final phase.
+Level 71 opens with one Ninja and seven Baselines in a 72 x 74m court.
+Clearing it opens 48/60/68 practice groups from the sides. Level 72 replaces
+one Baseline with one Mushroom Shooter in its 16-enemy bounded support,
+maintaining batches of four every 1.5s. Level 73 uses a 74 x 76m court and
+40/44/52/60 groups, moving from east Ninja and Sporella pressure to west Armor
+and Spikes, then north and diagonal groups. Its two slanted islands open
+different recovery shots, and Armor phases retain their ammunition safeguard.
+Timed handoffs at 71 and 73 start four seconds after a phase's last batch.
 
 Levels 75 and 77 use different finite groups of 18/20/24 and 20/22/24,
 respectively, in batches of four every four seconds. Level 75 moves from
@@ -334,9 +335,11 @@ phase 3 clears all survivors and Elite support, then pauses three seconds.
 The final phase clears all survivors and persistent Wizard zones. Armor
 ammunition applies at the midpoint and final gates.
 
-Timed transitions at 73, 75, 77, 78 and 79 start six seconds after the last
-successful batch of the previous phase. Level 79 has two light groups of ten,
-delivered in batches of four every five seconds. Level 76 retains its familiar
+Timed transitions at 75, 77 and 78 start six seconds after the last
+successful batch of the previous phase. Level 79 uses a 76 x 80m court
+with broad flanks and 44/48/54/62 allocations of Baselines, Exploders,
+Ranged enemies and Dashers. Its batches and handoffs use five-second intervals.
+Level 76 retains its familiar
 shell objective. Levels 74 and 80 retain their layouts, hazards and objectives.
 Level 74's saved gate setting is three hits, with four as the BARRICADE-009
 design default.
@@ -565,15 +568,15 @@ Gatekeeper's campaign-owned introduction in Chapter 4 retains 300 health, existi
 
 | Level | Name / one main objective | Layout and spawn directions | Composition and waves | Static hazards | Teaching purpose / pacing | Target |
 |---|---|---|---|---|---|---|
-| 71 | Find Your Feet / clear waves | 36 x 36 open tapered octagon; one far island; north then west bank, broad connected floor for safe rear arrivals | 6B+1N > 12B+2N | None | Ninja introduction: read preparation and rear arrival, reposition or interrupt, then punish recovery | 75-105s |
+| 71 | Find Your Feet / clear waves | 72 x 74 tapered court with one far island and broad side banks | 7B+1N > 27B+2N+7X+6R+6D ~> 31B+3N+9R+8D+5X+4M ~> 33B+4N+10R+10D+7X+4M; batches 4/5s then 9/11/12 every 4s; 184 enemies | None | Learn one Ninja's arrival, dash and recovery, then change angles as the side groups arrive | Playtest |
 | 72 | Thread the Crowd / destroy rotating-cover target | 42 x 40 asymmetric ring with clear south apron; side support | Hold 13B+1W+1T+1M; 4 hits; 100-degree opening, 30 degrees/s, reversals every 6s | None | Time body shots through the reversing cover while reading the Mushroom Shooter's lane | 90-120s |
-| 73 | Committed Lines / clear waves | 44 x 40 slanted two-island court; east/west/north waves | 8B+2N+2SP+1LP+3R+3D ~> 9B+2A+3AS+5X+3D ~> 10B+2A+1S+1F+1N+1LP+4T+3R; batch 6/5s | Four staggered 3 x 4m strips | Interrupt Ninja ambushes, then adapt to armored targets and Spike bursts | 90-120s |
+| 73 | Committed Lines / clear waves | 74 x 76 court with two slanted islands and east, west, north and diagonal banks | 16B+3N+6SP+2LP+7R+4D ~> 18B+5A+5AS+8X+6D+2R ~> 22B+5A+1S+2F+2N+2LP+8T+8R ~> 24B+5A+1S+2F+3N+2LP+7T+8D+6R; batches 9/10/11/12 every 4s; 196 clearance enemies | Four staggered 3 x 4m strips | Use the island angles to punish Ninja recovery before pressure shifts to another lane | Playtest |
 | 74 | Open the Last Gate / break barricade and reach exit | 7 distinct ascending sectors, 38 x 322m total; final original two bends; sealed 2m gates | Hold 8 > 9 > 11 > 13 > 14 > 16 > 18; final 13B+1R+2X+1D+1A; 7 gates x 3 hits in saved asset | Three reduced periodic fore-sector patches; final original G2 | Escalate crowd and angle pressure toward the last gate | Fresh pacing playtest |
 | 75 | Guard the Approach / protect point through finite waves | 32 x 96 alternating island pairs, three broad north approaches | 10B+4R+4X ~> 12B+2A+6D ~> 13B+4R+4X+3T; batch 4/4s | Four staggered 3 x 6m switchback and approach strips | Break armor and keep attackers off the zone as fresh groups arrive | 90-120s |
 | 76 | A Clear Purpose / destroy shell and core target | 36 x 38 open target court, low boundary rock fans; side support | Hold 10B plus specialized pair of 2X; 3 shell explosions | None | Breather using a familiar readable target | 75-105s |
 | 77 | Final Stand / protect point through finite waves | 32 x 96 broad zigzag approaches, two long islands with generous end gaps | 10B+2A+4X+4D ~> 11B+5X+5D+1R ~> 12B+6R+4D+2W; batch 4/4s | Four staggered 3 x 6m side strips | Reposition around the islands to intercept early Exploders and late Wizards | 90-120s |
 | 78 | Claim the Ground / clear waves | 100 x 100 court, staggered rock crescents forming broad linked combat areas; north, west, east, split north, split sides, far banks | 15B+2N+6M+7R+6D+2LP ~> 18B+2F+6AS+13X+5D+2LP ~> 22B+8A+2E+9R+9X+3LP > 22B+2S+5SP+6T+1F+8D+6X+3LP ~> 25B+3N+5SP+7M+6R+8D+4X+3LP ~> 27B+1S+2F+4AS+6A+2W+8R+10X+6D+3LP; batch 8/6s | Seven staggered 3 x 6m strips across all four sectors and the central crossing | Shift launch angles with each bank and clear the Elite checkpoint before the final mixed groups | 4-5min |
-| 79 | Room to Breathe / clear waves | 38 x 34 open rounded trapezoid, isolated far rock; far banks | 8B+2X ~> 8B+2R; batch 4/5s | None | Short release before the Gatekeeper rematch. Line up clean launches as the shooters arrive | 60-90s |
+| 79 | Room to Breathe / clear waves | 76 x 80 open tapered court with one far rock and broad flanks | 26B+10X+8D ~> 27B+12R+9D ~> 29B+10X+8R+7D ~> 33B+14R+9D+6X; batches 9/10/11/12 every 5s; 208 enemies | None | Set up clean cross-court launches against familiar enemies before the Gatekeeper rematch | Playtest |
 | 80 | Gatekeeper Returns / defeat boss | Exact Gatekeeper arena geometry; safe interior support | Hold 12B+1R; at most one live non-Baseline; three stages | P2 in side sectors, clear central shooting apron | Harder positioning; 0.65/0.65/0.85s warnings, retain recoveries; 360 health | 3-4min |
 
 2026-10-11 update: TRACK-006 replaces the former equal-length straight/diagonal rails with

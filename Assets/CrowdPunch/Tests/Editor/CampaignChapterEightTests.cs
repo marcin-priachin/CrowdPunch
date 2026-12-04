@@ -62,7 +62,7 @@ namespace CrowdPunch.Tests
         [TestCase(76), TestCase(77), TestCase(78), TestCase(79), TestCase(80)]
         public void Loop002_ChapterEightWiresNavigationObjectivesAndSafeHazards(int n)
         {
-            int[][] populations={new[]{7,14},new[]{16},new[]{20,22,30},new[]{8},new[]{18,20,24},new[]{12},new[]{20,22,24},new[]{40,48,56,68,64,78},new[]{10,10},new[]{13}};
+            int[][] populations={new[]{8,48,60,68},new[]{16},new[]{40,44,58,66},new[]{8},new[]{18,20,24},new[]{12},new[]{20,22,24},new[]{40,48,56,68,64,78},new[]{44,48,54,62},new[]{13}};
             var setup=EditorSceneManager.GetSceneManagerSetup();
             try
             {
@@ -75,6 +75,24 @@ namespace CrowdPunch.Tests
                 Assert.That(crowd.Waves.Select(CampaignEnemyRevisionTests.PhysicalPopulation),Is.EqualTo(populations[n-71]),$"Level {n}");
                 Assert.That(crowd.Waves.All(w=>w.Enemies.Sum(e=>e.MinimumCount)==w.TotalEnemyCount && w.Enemies.All(e=>e.Weight==0)),Is.True);
                 CampaignChapterTwoTests.AssertNavigationClearance(UnityEngine.Object.FindFirstObjectByType<NavigationArenaAuthoring>(),n);
+                if(n is 71 or 73 or 79)
+                {
+                    var floor=UnityEngine.Object.FindObjectsByType<MeshFilter>().Single(f=>f.name=="Continuous Convex Floor");
+                    Assert.That(floor.sharedMesh.bounds.size.x,Is.EqualTo(n switch { 71=>72, 73=>74, _=>76 }));
+                    Assert.That(floor.sharedMesh.bounds.size.z,Is.EqualTo(n switch { 71=>74, 73=>76, _=>80 }));
+                    var materials=floor.GetComponent<MeshRenderer>().sharedMaterials;
+                    Assert.That(materials.Length,Is.EqualTo(floor.sharedMesh.subMeshCount));
+                    Assert.That(materials[0].GetTexture("_BaseMap"),Is.Not.Null);
+                    Assert.That(crowd.barricade,Is.Null);
+                }
+                if(n==73)
+                {
+                    var islands=UnityEngine.Object.FindObjectsByType<SolidObstacleAuthoring>().OrderBy(o=>o.transform.position.x).ToArray();
+                    Assert.That(islands.Length,Is.EqualTo(2));
+                    Assert.That(islands.All(i=>i.transform.rotation==Quaternion.identity),Is.True);
+                    Assert.That(Quaternion.Angle(islands[0].transform.Find("Nature rock").rotation,Quaternion.Euler(0,22,0)),Is.LessThan(.05f));
+                    Assert.That(Quaternion.Angle(islands[1].transform.Find("Nature rock").rotation,Quaternion.Euler(0,-22,0)),Is.LessThan(.05f));
+                }
                 if(n==72)
                 {
                     var support=crowd.Waves.Single();

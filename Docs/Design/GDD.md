@@ -357,6 +357,14 @@ timed phases four seconds after the last batch. Level 65 keeps armor and
 Wizard ammunition safeguards and clears lingering Wizard zones at the end.
 Level 67 keeps armor ammunition in both Armor phases.
 
+Level 71 introduces one Ninja and seven Baselines in a 72 x 74m court.
+The opening clear unlocks 48/60/68 practice groups. Level 73 uses two
+slanted islands and four staggered warnings in a 74 x 76m court, with
+40/44/52/60 allocations and room to punish Ninja recovery. Both levels
+hand off timed phases four seconds after the last batch. Level 79 uses
+a 76 x 80m hazard-free court and 44/48/54/62 allocations of familiar
+enemies, with five-second batches and handoffs ahead of the Gatekeeper rematch.
+
 Campaign revisions continue in chapter batches.
 Hardware and performance acceptance remains OQ-001.
 
