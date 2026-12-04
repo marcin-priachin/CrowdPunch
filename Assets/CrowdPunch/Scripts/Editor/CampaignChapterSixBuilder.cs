@@ -80,6 +80,48 @@ namespace CrowdPunch.Editor
             Debug.Log("LOOP-011: Chapter Six revised in place. Timed defense at 57; 328 enemies at Moving Batteries.");
         }
 
+        private static void AuthorLateCoverLayout(ArenaAuthoring arena, RotatingCoverSettings cover, int level)
+        {
+            void Shelf(string name, Vector2 center, Vector2Int footprint)
+            {
+                var rock = CampaignRock(arena, center, footprint);
+                rock.name = name;
+                rock.height = 1.8f;
+                var visual = rock.transform.Find("Nature rock");
+                visual.localPosition = Vector3.up * .9f;
+                visual.localScale = new Vector3(footprint.x, 1.8f, footprint.y);
+            }
+
+            switch (level)
+            {
+                case 53:
+                    Shelf("Southwest canyon outcrop", new Vector2(-10, -15.5f), new Vector2Int(4, 3));
+                    cover.degreesPerSecond = 34;
+                    cover.reverseSeconds = 5;
+                    break;
+                case 66:
+                    Shelf("South vault divider", new Vector2(0, -9), new Vector2Int(3, 5));
+                    Shelf("Southeast vault shelf", new Vector2(8, -15.5f), new Vector2Int(5, 3));
+                    arena.GetComponent<NavigationArenaAuthoring>().participationAnchor = new Vector2(0, -15);
+                    cover.degreesPerSecond = 38;
+                    cover.reverseSeconds = 6;
+                    cover.hitResponse = CoverHitResponse.Pause;
+                    cover.hitPauseSeconds = 1;
+                    break;
+                case 72:
+                    Shelf("Northeast stone wing", new Vector2(11, 15.5f), new Vector2Int(5, 3));
+                    Shelf("Southwest stone shoulder", new Vector2(-10, -15.5f), new Vector2Int(4, 3));
+                    cover.degreesPerSecond = 42;
+                    cover.reverseSeconds = 5;
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(level));
+            }
+
+            cover.rotationMode = CoverRotationMode.ReversePeriodically;
+            EditorUtility.SetDirty(cover);
+        }
+
         private static void AuthorChapterSixPressureHazards(Scene scene, int level, EnemyWaveSequenceAuthoring encounter)
         {
             void Strip(string name, float x, float z, float depth, float offset)
@@ -226,10 +268,9 @@ namespace CrowdPunch.Editor
                     CampaignRock(arena,new Vector2(10,-7),new Vector2Int(3,7)); break;
                 case 53:
                     CampaignRock(arena,new Vector2(0,16),new Vector2Int(10,3));
-                    CampaignCover(arena,encounter,number,90,30);
+                    CampaignCover(arena,encounter,number,90);
                     encounter.barricade.settings.requiredHits=4; EditorUtility.SetDirty(encounter.barricade.settings);
-                    var cover=encounter.barricade.cover.settings;
-                    cover.rotationMode=CoverRotationMode.ReversePeriodically; cover.reverseSeconds=5; EditorUtility.SetDirty(cover); break;
+                    AuthorLateCoverLayout(arena,encounter.barricade.cover.settings,number); break;
                 case 54:
                     CopyCampaignObjective(sub,arena,encounter,number,true,Vector3.zero);
                     var track=encounter.barricade.GetComponent<TrackObjectAuthoring>();

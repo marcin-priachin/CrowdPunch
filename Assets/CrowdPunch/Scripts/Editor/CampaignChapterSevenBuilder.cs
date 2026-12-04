@@ -242,10 +242,10 @@ namespace CrowdPunch.Editor
                     CampaignRock(arena,new Vector2(-10,6),new Vector2Int(5,10));
                     CampaignRock(arena,new Vector2(10,6),new Vector2Int(5,10)); break;
                 case 66:
-                    CampaignCover(arena,encounter,number,90,25);
+                    CampaignCover(arena,encounter,number,90);
                     encounter.barricade.settings.requiredHits=4; EditorUtility.SetDirty(encounter.barricade.settings);
                     var cover=encounter.barricade.cover;
-                    cover.settings.hitResponse=CoverHitResponse.Pause; cover.settings.hitPauseSeconds=1; EditorUtility.SetDirty(cover.settings);
+                    AuthorLateCoverLayout(arena,cover.settings,number);
                     var offset=new Vector3(-2,0,3);
                     encounter.barricade.transform.position+=offset; cover.transform.position+=offset;
                     GameObject.Find("Central enclosure plinth").transform.position+=offset; break;

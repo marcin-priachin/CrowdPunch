@@ -101,9 +101,10 @@ namespace CrowdPunch.Tests
                 {
                     Assert.That(crowd.barricade.settings.requiredHits,Is.EqualTo(4));
                     var cover=crowd.barricade.cover.settings;
-                    Assert.That(cover.openingDegrees,Is.EqualTo(90)); Assert.That(cover.degreesPerSecond,Is.EqualTo(30));
+                    Assert.That(cover.openingDegrees,Is.EqualTo(90)); Assert.That(cover.degreesPerSecond,Is.EqualTo(34));
                     Assert.That(cover.rotationMode,Is.EqualTo(CoverRotationMode.ReversePeriodically));
                     Assert.That(cover.reverseSeconds,Is.EqualTo(5)); Assert.That(cover.hitResponse,Is.EqualTo(CoverHitResponse.None));
+                    Assert.That(UnityEngine.Object.FindObjectsByType<SolidObstacleAuthoring>(FindObjectsSortMode.None).Length,Is.EqualTo(2));
                 }
                 if(n==54)
                 {

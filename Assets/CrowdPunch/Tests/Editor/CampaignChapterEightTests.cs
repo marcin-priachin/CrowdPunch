@@ -101,9 +101,10 @@ namespace CrowdPunch.Tests
                     Assert.That(support.BatchSize,Is.EqualTo(4)); Assert.That(support.BatchInterval,Is.EqualTo(1.5f));
                     Assert.That(crowd.barricade.settings.requiredHits,Is.EqualTo(4));
                     var cover=crowd.barricade.cover.settings;
-                    Assert.That(cover.openingDegrees,Is.EqualTo(100)); Assert.That(cover.degreesPerSecond,Is.EqualTo(30));
+                    Assert.That(cover.openingDegrees,Is.EqualTo(100)); Assert.That(cover.degreesPerSecond,Is.EqualTo(42));
                     Assert.That(cover.rotationMode,Is.EqualTo(CoverRotationMode.ReversePeriodically));
-                    Assert.That(cover.reverseSeconds,Is.EqualTo(6)); Assert.That(cover.hitResponse,Is.EqualTo(CoverHitResponse.None));
+                    Assert.That(cover.reverseSeconds,Is.EqualTo(5)); Assert.That(cover.hitResponse,Is.EqualTo(CoverHitResponse.None));
+                    Assert.That(UnityEngine.Object.FindObjectsByType<SolidObstacleAuthoring>(FindObjectsSortMode.None).Length,Is.EqualTo(4));
                 }
                 if(n==74) CampaignBarricadeRoomTests.AssertRooms(n);
                 if(n==75 || n==77)

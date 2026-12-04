@@ -233,10 +233,9 @@ namespace CrowdPunch.Editor
                 case 72:
                     CampaignRock(arena,new Vector2(-8,11),new Vector2Int(4,3));
                     CampaignRock(arena,new Vector2(9,-8),new Vector2Int(4,4));
-                    CampaignCover(arena,encounter,number,100,30);
+                    CampaignCover(arena,encounter,number,100);
                     encounter.barricade.settings.requiredHits=4; EditorUtility.SetDirty(encounter.barricade.settings);
-                    var cover=encounter.barricade.cover.settings;
-                    cover.rotationMode=CoverRotationMode.ReversePeriodically; cover.reverseSeconds=6; EditorUtility.SetDirty(cover); break;
+                    AuthorLateCoverLayout(arena,encounter.barricade.cover.settings,number); break;
                 case 73:
                     CampaignRock(arena,new Vector2(-11,10),new Vector2Int(4,12)).transform.Find("Nature rock").localRotation=Quaternion.Euler(0,22,0);
                     CampaignRock(arena,new Vector2(11,-8),new Vector2Int(4,12)).transform.Find("Nature rock").localRotation=Quaternion.Euler(0,-22,0); break;
