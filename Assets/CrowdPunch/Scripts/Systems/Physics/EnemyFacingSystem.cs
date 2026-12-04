@@ -72,7 +72,7 @@ namespace CrowdPunch.Systems.Physics
                 if (!launched && launch.Phase != EnemyLaunchPhase.Defeated
                     && SporellaImpacts.TryGetComponent(entity, out var impact) && impact.InPlace)
                 {
-                    transform.Rotation = quaternion.LookRotationSafe(impact.Sweep.Forward, math.up());
+                    transform.Rotation = quaternion.LookRotationSafe(impact.FacingDirection, math.up());
                     velocity.Angular.y = 0f;
                     return;
                 }

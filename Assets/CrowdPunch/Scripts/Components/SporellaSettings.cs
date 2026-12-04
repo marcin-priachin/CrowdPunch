@@ -26,6 +26,10 @@ namespace CrowdPunch.Components
         public SporellaImpactDirection ImpactDirection;
         [Tooltip("An eligible player-owned hit triggers the counterattack without launching Sporella.")]
         public bool FireInPlaceOnHit;
+        [Range(0f, 90f), Tooltip("Degrees to each side of the aim direction when firing in place. Zero fires straight ahead.")]
+        public float InPlaceSweepHalfAngle;
+        [Min(0f), Tooltip("Turn and firing rate multiplier after a hit in place. 1 uses the normal cadence, 2 is twice as fast, and 0 uses the default. Seed flight speed is independent.")]
+        public float InPlaceSweepSpeedMultiplier;
         [FormerlySerializedAs("ShotsPerBurst"), Min(1)] public int ShotsPerPass;
         [Min(1)] public int SweepPasses;
         [Min(.01f)] public float ShotInterval;
@@ -46,7 +50,8 @@ namespace CrowdPunch.Components
         public static SporellaSettings Default => new SporellaSettings
         {
             OwnershipInteractions = SporellaOwnershipInteractions.Both,
-            ImpactDirection = SporellaImpactDirection.AnyPlayerLaunch,
+            ImpactDirection = SporellaImpactDirection.AnyPlayerLaunch, InPlaceSweepHalfAngle = 15f,
+            InPlaceSweepSpeedMultiplier = 1f,
             ShotsPerPass = 3, SweepPasses = 2, ShotInterval = .18f, Windup = .65f, ForwardSpeed = 14f,
             SweepHalfWidth = 1.5f, Range = 26f, Height = .94f, EnemyDamage = 10f
         };

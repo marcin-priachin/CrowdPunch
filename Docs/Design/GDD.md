@@ -2464,7 +2464,13 @@ defeat cancels pending shots. Shots already emitted continue their flight.
 Fire In Place On Hit is optional. When enabled, eligible player punches and
 player-launched bodies trigger the sweep while Sporella stays planted. Launched
 bodies rebound from planted Sporella with the Mushroom Shooter's wall reflection
-and player avoidance rule. Hit damage still applies, and a lethal hit lets the
+and player avoidance rule. Sporella fires the normal total number of shots
+during one left-to-right rotation, emitting from the turning muzzle. The
+tunable half-angle defaults to 15 degrees on either side of the impact
+direction. The planted sweep speed multiplier scales its turn and firing
+cadence together, with 1 matching the normal firing cadence. Seed flight
+speed uses the shared projectile setting. One shot fires along the centerline.
+Hit damage still applies, and a lethal hit lets the
 planted sweep finish before defeat.
 While lining up a punch on planted Sporella, show the sweep centerline to the
 arena edge. Enemies neither steer this aim nor end the indicator.

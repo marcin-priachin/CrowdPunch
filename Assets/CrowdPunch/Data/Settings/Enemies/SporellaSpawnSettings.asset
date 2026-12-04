@@ -82,6 +82,8 @@ MonoBehaviour:
     OwnershipInteractions: 0
     ImpactDirection: 0
     FireInPlaceOnHit: 1
+    InPlaceSweepHalfAngle: 15
+    InPlaceSweepSpeedMultiplier: 4
     ShotsPerPass: 3
     SweepPasses: 2
     ShotInterval: 0.18
