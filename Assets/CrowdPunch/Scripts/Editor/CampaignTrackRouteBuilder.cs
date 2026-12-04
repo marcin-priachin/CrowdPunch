@@ -58,10 +58,25 @@ namespace CrowdPunch.Editor
         public static Vector3[] ProgressiveTrackPoints(int legs)
         {
             var points = new Vector3[legs + 1];
+            var directions = legs switch
+            {
+                7 => new[] { Vector3.forward, Vector3.right, Vector3.forward, Vector3.left,
+                    Vector3.forward, Vector3.right, Vector3.forward },
+                8 => new[] { Vector3.forward, Vector3.left, Vector3.back, Vector3.left,
+                    Vector3.forward, Vector3.left, Vector3.forward, Vector3.right },
+                _ => null
+            };
             int side = legs % 2 == 0 ? -1 : 1;
             for (int i = 0; i < legs; i++)
-                points[i + 1] = points[i] + (i % 2 == 0 ? Vector3.forward : Vector3.right * side) * 10;
-            Vector3 center = (points[0] + points[legs]) * .5f;
+            {
+                var direction = directions == null
+                    ? (i % 2 == 0 ? Vector3.forward : Vector3.right * side)
+                    : directions[i];
+                points[i + 1] = points[i] + direction * 10;
+            }
+            Vector3 center = new Vector3(
+                (points.Min(p => p.x) + points.Max(p => p.x)) * .5f, 0,
+                (points.Min(p => p.z) + points.Max(p => p.z)) * .5f);
             for (int i = 0; i < points.Length; i++) points[i] = points[i] - center + Vector3.up * .7f;
             return points;
         }
@@ -74,20 +89,14 @@ namespace CrowdPunch.Editor
             var layout = scene.GetRootGameObjects().Single(g => g.name.StartsWith("Layout - ")).transform;
             var points = ProgressiveTrackPoints(legs);
             var span = points[legs] - points[0];
-            float width = Mathf.Max(34, Mathf.Abs(span.x) + 22), depth = Mathf.Max(40, span.z + 22);
+            float width = number switch { 54 => 52, 69 => 62, _ => Mathf.Max(34, Mathf.Abs(span.x) + 22) };
+            float depth = number is 54 or 69 ? 62 : Mathf.Max(40, span.z + 22);
             var outline = Clipped(width, depth, legs % 3 + 3);
 
             foreach (var solid in UnityEngine.Object.FindObjectsByType<SolidObstacleAuthoring>(FindObjectsSortMode.None))
                 UnityEngine.Object.DestroyImmediate(solid.gameObject);
-            foreach (var rail in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true))
-                .Where(t => t.name == "Track rail" || t.name == "Direction arrow").ToArray())
-                UnityEngine.Object.DestroyImmediate(rail.gameObject);
             foreach (var child in layout.Cast<Transform>().Where(t => t.name.StartsWith("Perimeter ")).ToArray())
                 UnityEngine.Object.DestroyImmediate(child.gameObject);
-            if (track.corners != null) foreach (var corner in track.corners)
-                if (corner != null) UnityEngine.Object.DestroyImmediate(corner.gameObject);
-            var cornerRoot = scene.GetRootGameObjects().FirstOrDefault(g => g.name == "Track route corners");
-            if (cornerRoot != null) UnityEngine.Object.DestroyImmediate(cornerRoot);
 
             var floor = layout.Find("Continuous Convex Floor");
             var mesh = FloorMesh($"Campaign_{number:00}", outline, CampaignData + "Layouts/");
@@ -109,6 +118,48 @@ namespace CrowdPunch.Editor
             navigation.overrideParticipationAnchor = true; navigation.participationAnchor = new Vector2(points[0].x,points[0].z-6);
             layout.Find("Entry Apron").position = new Vector3(points[0].x,-.98f,points[0].z-6);
 
+            AuthorTrackRouteObjects(scene, arena, track, points);
+            AuthorTrackRouteObstacles(arena, number);
+            track.settings.requiredNetHits = legs * 5;
+            EditorUtility.SetDirty(track.settings);
+
+            foreach (var w in crowd.Waves)
+            {
+                var serialized = new SerializedObject(w); var ranges = serialized.FindProperty("spawnRectangles"); ranges.arraySize = 2;
+                for (int i = 0; i < 2; i++)
+                {
+                    var r = ranges.GetArrayElementAtIndex(i);
+                    r.FindPropertyRelative("Center").vector3Value = new Vector3((i==0?-1:1)*(width*.5f-5),2,0);
+                    r.FindPropertyRelative("Width").floatValue = number is 54 or 69 ? 4.5f : 4;
+                    r.FindPropertyRelative("Depth").floatValue = depth - 24;
+                }
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
+            if (number == 54)
+                AuthorChapterSixPressureHazards(scene, number, crowd);
+            else
+            {
+                var patches = UnityEngine.Object.FindObjectsByType<GroundHazardAuthoring>(FindObjectsSortMode.None)
+                    .OrderBy(p=>p.cycleOffset).ToArray();
+                int hand = legs % 2 == 0 ? -1 : 1;
+                for (int i = 0; i < patches.Length; i++)
+                    patches[i].transform.position = new Vector3((i==0?hand:-hand)*(width*.5f-6), patches[i].transform.position.y, (i==0?-1:1)*(depth*.5f-6));
+            }
+            EditorSceneManager.MarkSceneDirty(scene);
+        }
+
+        private static void AuthorTrackRouteObjects(Scene scene, ArenaAuthoring arena, TrackObjectAuthoring track, Vector3[] points)
+        {
+            int legs = points.Length - 1;
+            foreach (var rail in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true))
+                .Where(t => t.name == "Track rail" || t.name == "Direction arrow").ToArray())
+                UnityEngine.Object.DestroyImmediate(rail.gameObject);
+            var cornerRoot = scene.GetRootGameObjects().FirstOrDefault(g => g.name == "Track route corners");
+            if (cornerRoot != null) UnityEngine.Object.DestroyImmediate(cornerRoot.gameObject);
+            if (track.corners != null)
+                foreach (var corner in track.corners)
+                    if (corner != null) UnityEngine.Object.DestroyImmediate(corner.gameObject);
+
             // Keep the solid's orientation fixed while it follows the route, preserving swept-box collision semantics.
             track.transform.SetPositionAndRotation(points[0], Quaternion.identity);
             var cornerParent = new GameObject("Track route corners").transform;
@@ -120,9 +171,7 @@ namespace CrowdPunch.Editor
             }
             Vector3 lastDirection = (points[legs]-points[legs-1]).normalized;
             // The legacy socket's child offsets are authored about its original world z=5 pose.
-            track.destination.SetPositionAndRotation(new Vector3(0,.7f,5), Quaternion.identity);
             track.destination.SetPositionAndRotation(points[legs], Quaternion.LookRotation(lastDirection));
-            track.settings.requiredNetHits = legs * 5; EditorUtility.SetDirty(track.settings);
 
             var metal = AssetDatabase.LoadAssetAtPath<Material>(Layouts+"TrackMetal.mat");
             var arrowMaterial = AssetDatabase.LoadAssetAtPath<Material>(Layouts+"TrackArrow.mat");
@@ -142,28 +191,29 @@ namespace CrowdPunch.Editor
                     }
                 }
             }
-            foreach (var w in crowd.Waves)
+        }
+
+        private static void AuthorTrackRouteObstacles(ArenaAuthoring arena, int number)
+        {
+            void LowIsland(string name, Vector2 center, Vector2Int footprint)
             {
-                var serialized = new SerializedObject(w); var ranges = serialized.FindProperty("spawnRectangles"); ranges.arraySize = 2;
-                for (int i = 0; i < 2; i++)
-                {
-                    var r = ranges.GetArrayElementAtIndex(i);
-                    r.FindPropertyRelative("Center").vector3Value = new Vector3((i==0?-1:1)*(width*.5f-5),2,0);
-                    r.FindPropertyRelative("Width").floatValue = 4; r.FindPropertyRelative("Depth").floatValue = depth-24;
-                }
-                serialized.ApplyModifiedPropertiesWithoutUndo();
+                var rock = CampaignRock(arena, center, footprint);
+                rock.name = name;
+                rock.height = 1.6f;
+                var visual = rock.transform.Find("Nature rock");
+                visual.localPosition = Vector3.up * .8f;
+                visual.localScale = new Vector3(footprint.x, 1.6f, footprint.y);
             }
+
             if (number == 54)
-                AuthorChapterSixPressureHazards(scene, number, crowd);
-            else
             {
-                var patches = UnityEngine.Object.FindObjectsByType<GroundHazardAuthoring>(FindObjectsSortMode.None)
-                    .OrderBy(p=>p.cycleOffset).ToArray();
-                int hand = legs % 2 == 0 ? -1 : 1;
-                for (int i = 0; i < patches.Length; i++)
-                    patches[i].transform.position = new Vector3((i==0?hand:-hand)*(width*.5f-6), patches[i].transform.position.y, (i==0?-1:1)*(depth*.5f-6));
+                LowIsland("Switchback stone shelf", new Vector2(0, -5), new Vector2Int(3, 4));
             }
-            EditorSceneManager.MarkSceneDirty(scene);
+            else if (number == 69)
+            {
+                LowIsland("Southbound bay island", new Vector2(10, -5), new Vector2Int(4, 4));
+                LowIsland("Dock approach island", new Vector2(-10, 5), new Vector2Int(4, 4));
+            }
         }
 
         private static Vector3 TrackRailVertex(Vector3[] points, int index, int side)

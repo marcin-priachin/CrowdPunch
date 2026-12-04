@@ -30,6 +30,17 @@ namespace CrowdPunch.Tests
                 if(i>1) Assert.That(Vector3.Dot(delta.normalized,(points[i-1]-points[i-2]).normalized),Is.Zero.Within(.001),"Every added leg must turn left or right.");
             }
             Assert.That(length,Is.EqualTo(legs*10).Within(.001));
+            Vector3[] expectedDirections = level switch
+            {
+                54 => new[] { Vector3.forward, Vector3.right, Vector3.forward, Vector3.left,
+                    Vector3.forward, Vector3.right, Vector3.forward },
+                69 => new[] { Vector3.forward, Vector3.left, Vector3.back, Vector3.left,
+                    Vector3.forward, Vector3.left, Vector3.forward, Vector3.right },
+                _ => null
+            };
+            if (expectedDirections != null)
+                Assert.That(points.Zip(points.Skip(1), (start, end) => (end - start).normalized),
+                    Is.EqualTo(expectedDirections));
             Assert.That(track.destination.GetComponentsInChildren<TrackSocketVisualAuthoring>().All(v=>v.trackObject==track),Is.True);
         }
 

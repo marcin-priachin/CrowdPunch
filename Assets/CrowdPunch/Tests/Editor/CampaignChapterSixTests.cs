@@ -193,7 +193,7 @@ namespace CrowdPunch.Tests
                 Vector2 gap=Vector2.Max(Vector2.zero,Vector2.Max(min-center-halfSize,center-halfSize-max));
                 Assert.That(gap.magnitude,Is.GreaterThanOrEqualTo(clearance),$"Level {level}: {patch.name} is too close to {obstacle}.");
             }
-            foreach(var rock in UnityEngine.Object.FindObjectsByType<SolidObstacleAuthoring>(FindObjectsSortMode.None).Where(o=>o.name=="Rock island"))
+            foreach(var rock in UnityEngine.Object.FindObjectsByType<SolidObstacleAuthoring>(FindObjectsSortMode.None).Where(o=>o.name=="Rock island" || level==54))
             {
                 Vector2 position=new(rock.transform.position.x,rock.transform.position.z);
                 Vector2 extent=(Vector2)rock.footprint*.5f;
@@ -206,18 +206,23 @@ namespace CrowdPunch.Tests
                     .Select(t=>new Vector2(t.position.x,t.position.z)).ToArray();
                 Vector3 size=track.GetComponent<BarricadeAuthoring>().size;
                 Vector2 carrierHalfSize=new(size.x*.5f,size.z*.5f);
-                bool coversShootingApproach=false;
                 for(int i=1;i<route.Length;i++)
                 {
                     Vector2 start=route[i-1], end=route[i];
                     Check(Vector2.Min(start,end)-carrierHalfSize,Vector2.Max(start,end)+carrierHalfSize,$"carrier sweep on leg {i}",1.25f);
-                    if(i==1) continue;
-                    Vector2 forward=(end-start).normalized;
-                    Vector2 offset=center-start;
-                    float along=Vector2.Dot(offset,forward);
-                    coversShootingApproach |= along>=-6 && along<=-4 && (offset-forward*along).sqrMagnitude<=.25f;
                 }
-                Assert.That(coversShootingApproach,Is.True,$"{patch.name} should interrupt the shooting approach to a turn.");
+
+                bool Covers(Vector2 point) => Mathf.Abs(point.x-center.x)<=halfSize.x &&
+                    Mathf.Abs(point.y-center.y)<=halfSize.y;
+                if(patch.name=="East pressure crossing")
+                    Assert.That(Covers(new Vector2(11,-5)),Is.True,"The direct east shortcut crosses the warning strip.");
+                for(int z=-11;z<=3;z++)
+                    Assert.That(Covers(new Vector2(16,z)),Is.False,"The cool east bypass stays open.");
+                for(int x=11;x<=16;x++)
+                {
+                    Assert.That(Covers(new Vector2(x,-11)),Is.False,"The bypass has a clear entrance.");
+                    Assert.That(Covers(new Vector2(x,3)),Is.False,"The bypass has a clear exit.");
+                }
             }
             if(level==57)
                 Assert.That(Mathf.Abs(center.x)-halfSize.x,Is.GreaterThan(4),"Leave a clear centre lane to the protected zone.");

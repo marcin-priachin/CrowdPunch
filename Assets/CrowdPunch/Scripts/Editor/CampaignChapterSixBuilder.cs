@@ -94,10 +94,10 @@ namespace CrowdPunch.Editor
             switch (level)
             {
                 case 54:
-                    // Put the warnings in the outgoing shot lanes with room for the carrier to pass.
-                    Strip("South warning pocket", -5, -16, 4, 0);
+                    // Keep an open east bypass beside the shortcut, outside the two western pockets.
+                    Strip("South warning pocket", -13, -17, 4, 0);
                     Strip("West pressure crossing", -10.5f, 0, 4, 2);
-                    Strip("East pressure crossing", 15, 4, 4, 4);
+                    Strip("East pressure crossing", 11, -5, 4, 4);
                     break;
                 case 55:
                     Strip("Southwest warning pocket", -16, -11, 6, 0);
