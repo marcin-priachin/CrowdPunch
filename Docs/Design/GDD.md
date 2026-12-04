@@ -349,6 +349,14 @@ strips shift the available angles for Trail and Mushroom Shooter redirects.
 Both levels hand off timed phases four seconds after the final batch and end
 when all surviving enemies are defeated.
 
+Level 65 uses a 70 x 72m court with three connected bays and 32/40/48/56
+allocations from the north, west, east and final diagonal. Level 67 uses a
+72 x 72m court with a continuous route around two staggered islands and
+36/42/48/58 allocations. Both keep three staggered warning strips and advance
+timed phases four seconds after the last batch. Level 65 keeps armor and
+Wizard ammunition safeguards and clears lingering Wizard zones at the end.
+Level 67 keeps armor ammunition in both Armor phases.
+
 Campaign revisions continue in chapter batches.
 Hardware and performance acceptance remains OQ-001.
 
