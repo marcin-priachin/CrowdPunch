@@ -2375,6 +2375,8 @@ Status: Must
 A player punch or a body launched by the player sends an amber beam from the
 Shooter's muzzle when the hit launches it. Sweep once horizontally from left to
 right around the launch direction over the beam duration.
+On a launched-body hit, center the beam along the incoming body's horizontal
+travel before contact.
 The half-angle is tunable (15 degrees by default, zero for a straight beam).
 The beam follows the muzzle during that launch. If the launch ends or is
 interrupted, finish the sweep from the last tracked muzzle position.
@@ -2427,14 +2429,22 @@ Status: Must
 
 A player-owned launch starts Sporella's burst. The launch setting permits any
 player-owned launch (default) or only a propagated launch from another enemy.
-Alternate shots left and right across Sporella's initial horizontal travel direction,
-starting on the left. Apply the sweep spread around the perpendicular direction on
-each side. Emit each shot from Sporella's current horizontal position at the authored
-shot height. Emit at most one burst per Sporella per initiating player chain,
+Use the same left-to-right passes, spread, muzzle, and cadence as the normal
+attack. Center the sweep along the impact direction and lock its position and
+aim at release. For a launched-body hit, use the incoming body's horizontal
+travel before contact. Emit at most one burst per Sporella per initiating player chain,
 using the punch sequence or
 the source, lifetime, and launch sequence fallback. The first shot is immediate
 and the rest use the normal cadence while that launch is active. Recovery or
 defeat cancels pending shots. Shots already emitted continue their flight.
+
+Fire In Place On Hit is optional. When enabled, eligible player punches and
+player-launched bodies trigger the sweep while Sporella stays planted. Launched
+bodies rebound from planted Sporella with the Mushroom Shooter's wall reflection
+and player avoidance rule. Hit damage still applies, and a lethal hit lets the
+planted sweep finish before defeat.
+While lining up a punch on planted Sporella, show the sweep centerline to the
+arena edge. Enemies neither steer this aim nor end the indicator.
 
 ### SPORELLA-003 - Ownership, Contact, And Damage
 

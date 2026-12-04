@@ -31,11 +31,11 @@ namespace CrowdPunch.Systems.Physics
                 var point = points[path.ValueRO.NextPoint].Value;
                 float3 desired = path.ValueRO.ExitVelocity;
                 Entity surface = path.ValueRO.Contact;
-                if (em.HasBuffer<MushroomBodyHit>(surface) && LaunchContactResponse.Meaningful(
+                if (AuthoritativeLaunchPlan.PlantedShooter(em, surface) && LaunchContactResponse.Meaningful(
                     path.ValueRO.ContactNormal, path.ValueRO.ContactImpulse, .01f))
                 {
                     SystemAPI.TryGetSingleton<PlayerSnapshot>(out var snapshot);
-                    velocity.ValueRW.Linear = LaunchContactResponse.MushroomRebound(velocity.ValueRO.Linear,
+                    velocity.ValueRW.Linear = LaunchContactResponse.PlantedShooterRebound(velocity.ValueRO.Linear,
                         path.ValueRO.IncomingVelocity, pose.ValueRO.Position, path.ValueRO.ContactNormal, snapshot);
                     if (em.HasComponent<DasherState>(source))
                     {

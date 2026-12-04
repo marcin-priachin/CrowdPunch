@@ -8,7 +8,7 @@ namespace CrowdPunch.Systems.Combat
     internal static class SporellaShotGeometry
     {
         private const float MuzzleForward = 1.24f; // Grounded frame 10 at 2x model scale.
-        private const float LaunchAimDistance = 10f;
+        private const float ImpactAimDistance = 10f;
 
         internal static SporellaSweep Aim(float3 position, float3 target, float3 fallback, float shotHeight,
             in SporellaSettings settings)
@@ -20,13 +20,10 @@ namespace CrowdPunch.Systems.Combat
             return CreateSweep(position + forward * nozzle, forward, distance - nozzle, settings);
         }
 
-        internal static SporellaSweep AimAcrossLaunch(float3 position, float3 launchDirection, float shotHeight,
+        internal static SporellaSweep AimAlongImpact(float3 position, float3 direction, float3 fallback, float shotHeight,
             in SporellaSettings settings)
-        {
-            position.y = shotHeight;
-            float3 left = math.cross(launchDirection, math.up());
-            return CreateSweep(position, left, LaunchAimDistance, settings);
-        }
+            => Aim(position, position + MushroomShotGeometry.Horizontal(direction, fallback) * ImpactAimDistance,
+                fallback, shotHeight, settings);
 
         private static SporellaSweep CreateSweep(float3 origin, float3 forward, float distance, in SporellaSettings settings)
             => new SporellaSweep

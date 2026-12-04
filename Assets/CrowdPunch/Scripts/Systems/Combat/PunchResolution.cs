@@ -74,6 +74,12 @@ namespace CrowdPunch.Systems.Combat
             return math.normalizesafe(math.lerp(forward, outward, math.saturate(punch.PositionWeight)), outward);
         }
 
+        internal static bool FiresInPlace(EntityManager em, Entity target, EnemyLaunchPhase phase)
+            => em.HasBuffer<MushroomBeamImpact>(target) && EnemyLaunchTransition.MushroomFiresInPlace(em, target)
+                || phase != EnemyLaunchPhase.Launched && em.HasComponent<SporellaImpactBurst>(target)
+                    && em.HasComponent<SporellaSettings>(target)
+                    && em.GetComponentData<SporellaSettings>(target).FiresInPlace(EnemyLaunchCause.PlayerPunch);
+
         public static bool TryApply(EntityManager manager, Entity target, in PunchSpecification punch)
         {
             if (!manager.Exists(target) || manager.HasComponent<BossPart>(target) || !manager.HasComponent<Enemy>(target)
@@ -92,8 +98,7 @@ namespace CrowdPunch.Systems.Combat
             if (ArmorHitResolution.IsProtected(manager, target)) return false;
             if (punch.Cause == EnemyLaunchCause.PlayerPunch && !SnakePunchOcclusion.CanReach(manager, target, punch.Origin)) return false;
             bool elite = tier.Value == EnemyCombatTier.Elite;
-            bool firesInPlace = punch.Cause == EnemyLaunchCause.PlayerPunch && manager.HasBuffer<MushroomBeamImpact>(target)
-                && EnemyLaunchTransition.MushroomFiresInPlace(manager, target);
+            bool firesInPlace = punch.Cause == EnemyLaunchCause.PlayerPunch && FiresInPlace(manager, target, launch.Phase);
             if (!elite && !firesInPlace && punch.Cause == EnemyLaunchCause.PlayerPunch && manager.HasComponent<EnemyGroundConstraint>(target))
             {
                 EnemyGroundConstraint ground = manager.GetComponentData<EnemyGroundConstraint>(target);
@@ -133,11 +138,22 @@ namespace CrowdPunch.Systems.Combat
             }
             if (firesInPlace)
             {
-                manager.GetBuffer<MushroomBeamImpact>(target).Add(new MushroomBeamImpact
+                if (manager.HasBuffer<MushroomBeamImpact>(target))
                 {
-                    Position = position, Direction = impulseDirection, PunchSequence = punch.PunchSequence,
-                    InPlace = true, ChainDepth = 1
-                });
+                    manager.GetBuffer<MushroomBeamImpact>(target).Add(new MushroomBeamImpact
+                    {
+                        Position = position, Direction = impulseDirection, PunchSequence = punch.PunchSequence,
+                        InPlace = true, ChainDepth = 1
+                    });
+                }
+                else
+                {
+                    var burst = manager.GetComponentData<SporellaImpactBurst>(target);
+                    var hit = new EnemyLaunchState { Owner = EnemyLaunchOwner.Player, OriginatingPunchSequence = punch.PunchSequence };
+                    SporellaImpactRecording.QueueInPlace(ref burst, manager.GetBuffer<SporellaImpactHistory>(target),
+                        Entity.Null, 0, hit, impulseDirection, 1);
+                    manager.SetComponentData(target, burst);
+                }
                 if (launch.Phase != EnemyLaunchPhase.Launched && manager.HasComponent<PhysicsVelocity>(target))
                 {
                     var velocity = manager.GetComponentData<PhysicsVelocity>(target);

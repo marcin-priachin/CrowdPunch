@@ -121,7 +121,8 @@ namespace CrowdPunch.Systems.Movement
 
                 if ((MushroomShooters.HasComponent(entity)
                         && RangedAttacks[entity].Phase is RangedAttackPhase.WindUp or RangedAttackPhase.FiringInPlace)
-                    || (SporellaBursts.TryGetComponent(entity, out var burst) && burst.ShotsRemaining > 0))
+                    || (SporellaBursts.TryGetComponent(entity, out var burst)
+                        && (burst.ShotsRemaining > 0 || RangedAttacks[entity].Phase == RangedAttackPhase.FiringInPlace)))
                 {
                     physicsVelocity.Linear.xz = float2.zero;
                     return;

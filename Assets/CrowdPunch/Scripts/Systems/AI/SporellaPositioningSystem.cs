@@ -43,7 +43,8 @@ namespace CrowdPunch.Systems.AI
                     .WithNone<RespawnRequest>().WithEntityAccess())
             {
                 if (SystemAPI.GetComponent<EnemyLaunchState>(entity).Phase != EnemyLaunchPhase.Active) continue;
-                if (burst.ValueRO.ShotsRemaining > 0)
+                if (burst.ValueRO.ShotsRemaining > 0
+                    || SystemAPI.GetComponent<RangedAttackState>(entity).Phase == RangedAttackPhase.FiringInPlace)
                 {
                     movement.ValueRW = default;
                     intent.ValueRW = default;

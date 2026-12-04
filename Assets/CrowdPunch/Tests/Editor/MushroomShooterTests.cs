@@ -426,13 +426,14 @@ namespace CrowdPunch.Tests
             Assert.That(em.Exists(beam), Is.False);
         }
 
-        [TestCase(EnemyLaunchOwner.Player, false, 1, false)]
-        [TestCase(EnemyLaunchOwner.Enemy, false, 0, false)]
-        [TestCase(EnemyLaunchOwner.Player, true, 1, true)]
-        [TestCase(EnemyLaunchOwner.Enemy, true, 1, true)]
-        [TestCase(EnemyLaunchOwner.Player, true, 1, false)]
+        [TestCase(EnemyLaunchOwner.Player, false, 1, false, 4f)]
+        [TestCase(EnemyLaunchOwner.Enemy, false, 0, false, 0f)]
+        [TestCase(EnemyLaunchOwner.Player, true, 1, true, 0f)]
+        [TestCase(EnemyLaunchOwner.Enemy, true, 1, true, 0f)]
+        [TestCase(EnemyLaunchOwner.Player, true, 1, false, 0f)]
+        [TestCase(EnemyLaunchOwner.Player, true, 1, false, 4f)]
         public void PhysicsImpactEmitsBeamForPlayerOwnedLaunchesOrInPlaceMode(
-            EnemyLaunchOwner owner, bool fireInPlace, int expectedBeams, bool playerBehindSource)
+            EnemyLaunchOwner owner, bool fireInPlace, int expectedBeams, bool playerBehindSource, float incomingX)
         {
             em.DestroyEntity(physicsEntity); // The live physics group owns this singleton in this test.
             var shooter = Shooter(new float3(0, .95f, 1.04f));
@@ -456,7 +457,8 @@ namespace CrowdPunch.Tests
             {
                 Phase = EnemyLaunchPhase.Launched, Owner = owner, OriginatingPunchSequence = 13u, FeedbackChainDepth = 1
             });
-            em.SetComponentData(source, new PhysicsVelocity { Linear = math.forward() * 10f });
+            var incoming = new float3(incomingX, 0f, 10f);
+            em.SetComponentData(source, new PhysicsVelocity { Linear = incoming });
             em.AddComponent<EnemyImpactFeedback>(source);
             em.CreateSingleton(new EnemyLaunchSettings { MinimumPropagationImpulse = .1f });
             var step = PhysicsStep.Default;
@@ -489,9 +491,10 @@ namespace CrowdPunch.Tests
                 Assert.That(math.lengthsq(em.GetComponentData<PhysicsVelocity>(shooter).Linear.xz), Is.Zero);
                 Assert.That(em.GetComponentData<LocalTransform>(shooter).Position.z, Is.EqualTo(1.04f).Within(.0001f));
                 var reflected = em.GetComponentData<PhysicsVelocity>(source).Linear;
-                Assert.That(math.length(reflected.xz), Is.EqualTo(10f).Within(.05f));
+                Assert.That(math.length(reflected.xz), Is.EqualTo(math.length(incoming.xz)).Within(.05f));
                 Assert.That(reflected.z, Is.LessThan(0f));
-                Assert.That(math.abs(reflected.x), playerBehindSource ? Is.GreaterThan(8f) : Is.LessThan(.05f));
+                if (incomingX == 0f)
+                    Assert.That(math.abs(reflected.x), playerBehindSource ? Is.GreaterThan(8f) : Is.LessThan(.05f));
                 world.GetOrCreateSystem<EnemyLaunchCollisionSystem>().Update(world.Unmanaged);
                 em.CompleteAllTrackedJobs();
                 Assert.That(em.GetBuffer<MushroomBeamImpact>(shooter).Length, Is.EqualTo(1));
@@ -503,7 +506,7 @@ namespace CrowdPunch.Tests
             {
                 var beam = beams.GetSingleton<MushroomBeam>();
                 Assert.That(beam.Owner, Is.EqualTo(EnemyLaunchOwner.Player));
-                Assert.That(beam.LaunchDirection.z, Is.GreaterThan(.99f));
+                Assert.That(math.distance(beam.LaunchDirection, math.normalize(incoming)), Is.LessThan(.0001f));
                 Assert.That(beam.LaunchSequence, Is.EqualTo(em.GetComponentData<EnemyLaunchState>(shooter).LaunchSequence));
                 Assert.That(beam.PunchSequence, Is.EqualTo(13u));
                 Assert.That(beam.FollowEmitter, Is.EqualTo(!fireInPlace));
@@ -560,11 +563,21 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase, Is.EqualTo(phase));
         }
 
-        [Test]
-        public void Mushroom003_SweptDasherHitDamagesInPlaceShooterOnceWithoutKnockback()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SweptDasherReboundsFromAPlantedShooterAndTriggersOneForwardCounterattack(bool sporella)
         {
-            var shooter = Shooter(new float3(0f, .95f, 2f));
-            EnableInPlaceFire(shooter);
+            var position = new float3(0f, .95f, 2f);
+            var shooter = sporella ? Body(position, true) : Shooter(position);
+            if (sporella)
+            {
+                em.AddComponentData(shooter, new SporellaSettings { FireInPlaceOnHit = true });
+                em.AddComponent<SporellaImpactBurst>(shooter);
+                em.AddBuffer<SporellaImpactHistory>(shooter);
+                em.AddComponent<ExternalImpulse>(shooter);
+                em.SetComponentEnabled<ExternalImpulse>(shooter, false);
+            }
+            else EnableInPlaceFire(shooter);
             em.AddComponentData(shooter, new PhysicsVelocity { Linear = math.right() });
             em.AddComponent<KnockbackResponse>(shooter);
             em.AddComponentData(shooter, new EnemyContactDamageSettings { ContactRadius = .5f });
@@ -591,14 +604,24 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase, Is.EqualTo(EnemyLaunchPhase.Active));
             Assert.That(em.IsComponentEnabled<ExternalImpulse>(shooter), Is.False);
             Assert.That(em.GetComponentData<PhysicsVelocity>(shooter).Linear, Is.EqualTo(float3.zero));
-            Assert.That(em.GetBuffer<MushroomBeamImpact>(shooter).Length, Is.EqualTo(1));
+            Assert.That(em.GetComponentData<LocalTransform>(shooter).Position, Is.EqualTo(position));
             Assert.That(em.GetComponentData<LocalTransform>(dasher).Position.z, Is.EqualTo(.998f).Within(.001f));
             var rebound = em.GetComponentData<PhysicsVelocity>(dasher).Linear;
             Assert.That(math.abs(rebound.x), Is.GreaterThan(15f));
             Assert.That(em.GetComponentData<DasherState>(dasher).PreservedLaunchedVelocity, Is.EqualTo(rebound));
+            if (sporella)
+            {
+                var burst = em.GetComponentData<SporellaImpactBurst>(shooter);
+                Assert.That(burst.InPlace, Is.True);
+                Assert.That(burst.Sweep.Forward, Is.EqualTo(math.forward()));
+                Assert.That(em.GetBuffer<SporellaImpactHistory>(shooter).Length, Is.EqualTo(1));
+                return;
+            }
+            Assert.That(em.GetBuffer<MushroomBeamImpact>(shooter).Length, Is.EqualTo(1));
             Attack(.01f);
             using var beams = em.CreateEntityQuery(typeof(MushroomBeam));
             Assert.That(beams.GetSingleton<MushroomBeam>().FollowEmitter, Is.False);
+            Assert.That(beams.GetSingleton<MushroomBeam>().LaunchDirection, Is.EqualTo(math.forward()));
         }
 
         [Test]
@@ -628,13 +651,28 @@ namespace CrowdPunch.Tests
             }
         }
 
-        [TestCase(true, true)]
-        [TestCase(false, true)]
-        [TestCase(true, false)]
-        public void Mushroom003_InPlaceAimReachesTheArenaEdgeWithoutEnemyAssist(bool dotted, bool hasFloor)
+        [TestCase(false, true, true)]
+        [TestCase(false, false, true)]
+        [TestCase(false, true, false)]
+        [TestCase(true, true, true)]
+        [TestCase(true, false, true)]
+        [TestCase(true, true, false)]
+        public void PlantedShooterAimReachesTheArenaEdgeWithoutEnemyAssist(bool sporella, bool dotted, bool hasFloor)
         {
-            var shooter = Shooter(new float3(0f, .95f, 0f));
-            EnableInPlaceFire(shooter);
+            var position = new float3(0f, .95f, 0f);
+            var shooter = sporella ? Body(position, true) : Shooter(position);
+            if (sporella)
+            {
+                var tuning = SporellaSettings.Default;
+                tuning.FireInPlaceOnHit = true;
+                tuning.Range = .75f;
+                em.AddComponentData(shooter, tuning);
+                em.AddComponent<SporellaImpactBurst>(shooter);
+                em.AddBuffer<SporellaImpactHistory>(shooter);
+                em.AddComponent<ExternalImpulse>(shooter);
+                em.SetComponentEnabled<ExternalImpulse>(shooter, false);
+            }
+            else EnableInPlaceFire(shooter);
             var temptingTarget = Body(new float3(1f, .95f, 3f), true);
             var staleAim = new PunchAimAssistTarget
             {
@@ -673,7 +711,13 @@ namespace CrowdPunch.Tests
             });
             em.SetComponentEnabled<PunchRequest>(player, true);
             world.GetOrCreateSystem<PunchDetectionSystem>().Update(world.Unmanaged);
-            Assert.That(em.GetBuffer<MushroomBeamImpact>(shooter)[0].Direction, Is.EqualTo(math.forward()));
+            if (sporella)
+            {
+                var burst = em.GetComponentData<SporellaImpactBurst>(shooter);
+                Assert.That(burst.InPlace, Is.True);
+                Assert.That(burst.Sweep.Forward, Is.EqualTo(math.forward()));
+            }
+            else Assert.That(em.GetBuffer<MushroomBeamImpact>(shooter)[0].Direction, Is.EqualTo(math.forward()));
         }
 
         private void EnableInPlaceFire(Entity shooter)

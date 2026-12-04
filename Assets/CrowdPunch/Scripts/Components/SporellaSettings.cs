@@ -24,6 +24,8 @@ namespace CrowdPunch.Components
         public SporellaOwnershipInteractions OwnershipInteractions;
         [Tooltip("Choose any player-owned launch or only a launch propagated by another enemy.")]
         public SporellaImpactDirection ImpactDirection;
+        [Tooltip("An eligible player-owned hit triggers the counterattack without launching Sporella.")]
+        public bool FireInPlaceOnHit;
         [FormerlySerializedAs("ShotsPerBurst"), Min(1)] public int ShotsPerPass;
         [Min(1)] public int SweepPasses;
         [Min(.01f)] public float ShotInterval;
@@ -36,6 +38,7 @@ namespace CrowdPunch.Components
         [Min(.01f)] public float EnemyDamage;
 
         public bool CanRedirect => OwnershipInteractions != SporellaOwnershipInteractions.LaunchedEnemyTriggerOnly;
+        public bool FiresInPlace(EnemyLaunchCause cause) => FireInPlaceOnHit && CanEmitOnLaunch(cause);
         public bool CanEmitOnLaunch(EnemyLaunchCause cause) =>
             OwnershipInteractions != SporellaOwnershipInteractions.PunchRedirectOnly
             && (ImpactDirection == SporellaImpactDirection.AnyPlayerLaunch || cause == EnemyLaunchCause.EnemyCollision);

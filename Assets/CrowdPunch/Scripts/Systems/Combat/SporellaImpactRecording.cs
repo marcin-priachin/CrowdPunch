@@ -1,10 +1,30 @@
 using CrowdPunch.Components;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace CrowdPunch.Systems.Combat
 {
     internal static class SporellaImpactRecording
     {
+        internal static SporellaImpactBurst BodyLaunch(uint sequence, float3 incoming) => new SporellaImpactBurst
+        {
+            LaunchSequence = sequence,
+            Sweep = new SporellaSweep { Forward = incoming }
+        };
+
+        internal static void QueueInPlace(ref SporellaImpactBurst burst, DynamicBuffer<SporellaImpactHistory> history,
+            Entity source, uint lifetime, in EnemyLaunchState launch, float3 direction, int chainDepth)
+        {
+            if (burst.InPlace || (source != Entity.Null || launch.OriginatingPunchSequence != 0)
+                && !TryRecord(history, source, lifetime, launch)) return;
+            burst = new SporellaImpactBurst
+            {
+                InPlace = true,
+                Sweep = new SporellaSweep { Forward = direction },
+                Shot = new SporellaProjectile { PunchSequence = launch.OriginatingPunchSequence, ChainDepth = chainDepth }
+            };
+        }
+
         internal static bool TryRecord(DynamicBuffer<SporellaImpactHistory> history, Entity emitter,
             uint lifetime, in EnemyLaunchState launch)
         {

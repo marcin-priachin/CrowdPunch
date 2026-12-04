@@ -45,6 +45,9 @@ namespace CrowdPunch.Systems.Combat
             {
                 MushroomImpacts = SystemAPI.GetBufferLookup<MushroomBeamImpact>(),
                 MushroomBodyHits = SystemAPI.GetBufferLookup<MushroomBodyHit>(),
+                SporellaTuning = SystemAPI.GetComponentLookup<SporellaSettings>(true),
+                SporellaBursts = SystemAPI.GetComponentLookup<SporellaImpactBurst>(),
+                SporellaHistory = SystemAPI.GetBufferLookup<SporellaImpactHistory>(),
                 SpikeBursts = SystemAPI.GetBufferLookup<AlienSpikeBurst>(),
                 SpikeHistory = SystemAPI.GetBufferLookup<AlienSpikeBurstHistory>(),
                 Lifetimes = SystemAPI.GetComponentLookup<EnemyLifetime>(true),
@@ -99,6 +102,10 @@ namespace CrowdPunch.Systems.Combat
                 MushroomImpacts = SystemAPI.GetBufferLookup<MushroomBeamImpact>(),
                 MushroomBodyHits = SystemAPI.GetBufferLookup<MushroomBodyHit>(),
                 Transforms = SystemAPI.GetComponentLookup<LocalTransform>(true),
+                SporellaTuning = SystemAPI.GetComponentLookup<SporellaSettings>(true),
+                SporellaBursts = SystemAPI.GetComponentLookup<SporellaImpactBurst>(),
+                SporellaHistory = SystemAPI.GetBufferLookup<SporellaImpactHistory>(),
+                Lifetimes = SystemAPI.GetComponentLookup<EnemyLifetime>(true),
                 Now = SystemAPI.Time.ElapsedTime
             }.Schedule(state.Dependency);
         }
@@ -110,6 +117,9 @@ namespace CrowdPunch.Systems.Combat
             public ComponentLookup<AuthoritativeLaunchPath> AuthoritativePaths;
             public BufferLookup<MushroomBeamImpact> MushroomImpacts;
             public BufferLookup<MushroomBodyHit> MushroomBodyHits;
+            [ReadOnly] public ComponentLookup<SporellaSettings> SporellaTuning;
+            public ComponentLookup<SporellaImpactBurst> SporellaBursts;
+            public BufferLookup<SporellaImpactHistory> SporellaHistory;
             public BufferLookup<AlienSpikeBurst> SpikeBursts;
             public BufferLookup<AlienSpikeBurstHistory> SpikeHistory;
             [ReadOnly] public ComponentLookup<EnemyLifetime> Lifetimes;
@@ -324,15 +334,17 @@ namespace CrowdPunch.Systems.Combat
                         return;
                     }
                 }
-                if (MushroomBodyHits.TryGetBuffer(target, out var mushroomHistory))
+                bool mushroom = MushroomBodyHits.HasBuffer(target);
+                SporellaTuning.TryGetComponent(target, out var sporella);
+                if (mushroom || sporella.FireInPlaceOnHit)
                 {
                     if (estimatedImpulse >= math.max(.01f, threshold))
-                        ReboundFromMushroom(source, target, triggeringLaunch, mushroomHistory, collisionEvent, estimatedImpulse);
+                        ReboundFromShooter(source, target, triggeringLaunch, mushroom, sporella, collisionEvent, estimatedImpulse);
                 }
                 // Establish launch before queuing damage so lethal collision damage is deferred deterministically.
                 else if (estimatedImpulse >= MinimumPropagationImpulse)
                 {
-                    PropagateLaunch(source, target, estimatedImpulse);
+                    PropagateLaunch(source, target, collisionEvent, estimatedImpulse);
                 }
 
                 TryQueueDamage(source, target, collisionEvent, estimatedImpulse);
@@ -356,23 +368,32 @@ namespace CrowdPunch.Systems.Combat
                 }
             }
 
-            private void ReboundFromMushroom(Entity source, Entity target, EnemyLaunchState launch,
-                DynamicBuffer<MushroomBodyHit> history, CollisionEvent collision, float impulse)
+            private void ReboundFromShooter(Entity source, Entity target, EnemyLaunchState launch,
+                bool mushroom, in SporellaSettings sporella, CollisionEvent collision, float impulse)
             {
                 var targetVelocity = VelocityLookup[target];
                 float3 position = TransformLookup[target].Position;
-                float3 outward = MushroomShotGeometry.Horizontal(position - TransformLookup[source].Position, math.forward());
                 float3 normal = source == collision.EntityA ? collision.Normal : -collision.Normal;
-                float3 incoming = FeedbackLookup.TryGetComponent(source, out var feedback)
-                    ? feedback.IncomingVelocity : targetVelocity.Linear;
-                targetVelocity.Linear.xz = float2.zero;
-                VelocityLookup[target] = targetVelocity;
+                float3 incoming = IncomingVelocity(source, target, launch, normal, impulse);
                 bool motorContact = AuthoritativePaths.TryGetComponent(source, out var path)
                     && AuthoritativePaths.IsComponentEnabled(source) && path.LaunchSequence == launch.LaunchSequence;
-                if (motorContact) incoming = path.IncomingVelocity;
-                float3 direction = MushroomShotGeometry.Horizontal(incoming, outward);
+                float3 direction = MushroomShotGeometry.Horizontal(incoming, math.forward());
+                targetVelocity.Linear.xz = float2.zero;
+                VelocityLookup[target] = targetVelocity;
                 if (HealthLookup[target].Current > 0f)
-                    MushroomShooterAttackSystem.RecordStationaryBodyHitOnce(MushroomImpacts[target], history, source, position, direction, launch);
+                {
+                    if (mushroom)
+                        MushroomShooterAttackSystem.RecordStationaryBodyHitOnce(MushroomImpacts[target], MushroomBodyHits[target],
+                            source, position, direction, launch);
+                    else if (launch.Owner == EnemyLaunchOwner.Player && sporella.CanEmitOnLaunch(EnemyLaunchCause.EnemyCollision))
+                    {
+                        var burst = SporellaBursts[target];
+                        SporellaImpactRecording.QueueInPlace(ref burst, SporellaHistory[target], source,
+                            Lifetimes.TryGetComponent(source, out var life) ? life.Generation : 0,
+                            launch, direction, math.min(64, launch.FeedbackChainDepth + 1));
+                        SporellaBursts[target] = burst;
+                    }
+                }
                 if (math.abs(normal.y) > .7f) return;
                 if (motorContact)
                 {
@@ -381,15 +402,14 @@ namespace CrowdPunch.Systems.Combat
                         path.Contact = target;
                         path.ContactNormal = normal;
                         path.ContactImpulse = impulse;
+                        path.IncomingVelocity = incoming;
                         AuthoritativePaths[source] = path;
                     }
                     return;
                 }
 
                 var velocity = VelocityLookup[source];
-                if (math.lengthsq(incoming.xz) <= .0001f && MassLookup.TryGetComponent(source, out var mass))
-                    incoming = direction * (impulse * mass.InverseMass);
-                velocity.Linear = LaunchContactResponse.MushroomRebound(velocity.Linear, incoming,
+                velocity.Linear = LaunchContactResponse.PlantedShooterRebound(velocity.Linear, incoming,
                     TransformLookup[source].Position, normal, Player);
                 VelocityLookup[source] = velocity;
                 if (Commitments.HasComponent(source) && Commitments.IsComponentEnabled(source))
@@ -400,6 +420,24 @@ namespace CrowdPunch.Systems.Combat
                 }
                 LaunchAimPrediction.StopHoming(ref launch);
                 LaunchStateLookup[source] = launch;
+            }
+
+            private float3 IncomingVelocity(Entity source, Entity target, in EnemyLaunchState launch, float3 normal, float impulse)
+            {
+                if (AuthoritativePaths.TryGetComponent(source, out var path) && AuthoritativePaths.IsComponentEnabled(source)
+                    && path.LaunchSequence == launch.LaunchSequence)
+                {
+                    return path.CrowdSurface == target && path.Contact != target ? path.CrowdIncomingVelocity : path.IncomingVelocity;
+                }
+                if (FeedbackLookup.TryGetComponent(source, out var feedback) && math.lengthsq(feedback.IncomingVelocity.xz) > .0001f)
+                    return feedback.IncomingVelocity;
+                if (VelocityLookup.TryGetComponent(source, out var velocity) && math.dot(velocity.Linear.xz, normal.xz) < -.0001f)
+                    return velocity.Linear;
+
+                float3 towardContact = MushroomShotGeometry.Horizontal(-normal,
+                    MushroomShotGeometry.Horizontal(TransformLookup[target].Position - TransformLookup[source].Position, math.forward()));
+                float speed = MassLookup.TryGetComponent(source, out var mass) ? impulse * mass.InverseMass : 0f;
+                return towardContact * math.max(.01f, speed);
             }
 
             private void RecordSpikeBurst(Entity spike, Entity source, in EnemyLaunchState launch, uint lifetime)
@@ -415,7 +453,7 @@ namespace CrowdPunch.Systems.Combat
                 SpikeBursts[spike].Add(contact);
             }
 
-            private void PropagateLaunch(Entity source, Entity target, float estimatedImpulse)
+            private void PropagateLaunch(Entity source, Entity target, CollisionEvent collision, float estimatedImpulse)
             {
                 if (!TierLookup.HasComponent(target)
                     || !EnemyLaunchTransition.IsLaunchable(TierLookup[target])) return;
@@ -433,18 +471,20 @@ namespace CrowdPunch.Systems.Combat
                 targetState.LastPropagationImpulse = estimatedImpulse;
                 LaunchStateLookup[target] = targetState;
                 CorrectPropagatedDirection(source, target);
-                if (targetState.Owner == EnemyLaunchOwner.Player && MushroomImpacts.TryGetBuffer(target, out var impacts))
+                if (targetState.Owner != EnemyLaunchOwner.Player
+                    || !(MushroomImpacts.HasBuffer(target) || SporellaBursts.HasComponent(target))) return;
+                float3 normal = source == collision.EntityA ? collision.Normal : -collision.Normal;
+                float3 incoming = IncomingVelocity(source, target, sourceState, normal, estimatedImpulse);
+                if (MushroomImpacts.TryGetBuffer(target, out var impacts))
                 {
-                    float3 position = TransformLookup[target].Position;
-                    float3 outward = MushroomShotGeometry.Horizontal(position - TransformLookup[source].Position, math.forward());
-                    float3 direction = MushroomShotGeometry.Horizontal(VelocityLookup[target].Linear, outward);
                     impacts.Add(new MushroomBeamImpact
                     {
-                        Position = position, Direction = direction, PunchSequence = targetState.OriginatingPunchSequence,
+                        Position = TransformLookup[target].Position, Direction = incoming, PunchSequence = targetState.OriginatingPunchSequence,
                         LaunchSequence = targetState.LaunchSequence, ContinuousFlight = targetState.ContinuousFlight,
                         ChainDepth = targetState.FeedbackChainDepth
                     });
                 }
+                else SporellaBursts[target] = SporellaImpactRecording.BodyLaunch(targetState.LaunchSequence, incoming);
             }
 
             private void CorrectPropagatedDirection(Entity source, Entity launchedTarget)
@@ -555,6 +595,10 @@ namespace CrowdPunch.Systems.Combat
             public BufferLookup<MushroomBeamImpact> MushroomImpacts;
             public BufferLookup<MushroomBodyHit> MushroomBodyHits;
             [ReadOnly] public ComponentLookup<LocalTransform> Transforms;
+            [ReadOnly] public ComponentLookup<SporellaSettings> SporellaTuning;
+            public ComponentLookup<SporellaImpactBurst> SporellaBursts;
+            public BufferLookup<SporellaImpactHistory> SporellaHistory;
+            [ReadOnly] public ComponentLookup<EnemyLifetime> Lifetimes;
             public double Now;
 
             private void Execute(Entity source, in EnemyLaunchState launch, in AuthoritativeLaunchPath path)
@@ -587,6 +631,27 @@ namespace CrowdPunch.Systems.Combat
                     if (Damage.Health[target].Current > 0f)
                         MushroomShooterAttackSystem.RecordStationaryBodyHitOnce(MushroomImpacts[target], mushroomHistory, source,
                             Transforms[target].Position, path.IncomingVelocity, launch);
+                    Damage.TryQueue(source, target, launch, path.ContactImpulse);
+                    return;
+                }
+
+                if (!Dashers.HasComponent(source)
+                    && SporellaTuning.TryGetComponent(target, out var sporella) && sporella.FireInPlaceOnHit
+                    && Launches.TryGetComponent(target, out var targetState)
+                    && targetState.Phase is EnemyLaunchPhase.Active or EnemyLaunchPhase.Recovering
+                    && (!Respawns.HasComponent(target) || !Respawns.IsComponentEnabled(target))
+                    && LaunchContactResponse.Meaningful(path.ContactNormal, path.ContactImpulse,
+                        math.min(Damage.Settings.MinimumPropagationImpulse, Damage.Settings.MinimumDamageImpulse)))
+                {
+                    if (Damage.Health[target].Current > 0f && launch.Owner == EnemyLaunchOwner.Player
+                        && sporella.CanEmitOnLaunch(EnemyLaunchCause.EnemyCollision))
+                    {
+                        var burst = SporellaBursts[target];
+                        SporellaImpactRecording.QueueInPlace(ref burst, SporellaHistory[target], source,
+                            Lifetimes.TryGetComponent(source, out var life) ? life.Generation : 0,
+                            launch, path.IncomingVelocity, math.min(64, launch.FeedbackChainDepth + 1));
+                        SporellaBursts[target] = burst;
+                    }
                     Damage.TryQueue(source, target, launch, path.ContactImpulse);
                     return;
                 }

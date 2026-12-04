@@ -13,6 +13,7 @@ using Unity.Core;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
+using Unity.Physics.Systems;
 using Unity.Transforms;
 using UnityEngine;
 
@@ -310,74 +311,182 @@ namespace CrowdPunch.Tests
             Assert.That(CountShots(), Is.EqualTo(afterPunch + (canFireOnPropagation ? 1 : 0)));
         }
 
-        [Test]
-        public void PlayerLaunchAlternatesSidewaysShotsFromSporellasCurrentPosition()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Sporella002_PlayerCounterattackMatchesEnemySweep(bool fireInPlace)
         {
-            var shooter = Shooter();
-            var start = new float3(3, .94f, 1);
-            float3 direction = math.normalize(new float3(1, 0, 2));
-            float3 left = math.cross(direction, math.up());
-            Move(shooter, start);
-            em.SetComponentData(shooter, new PhysicsVelocity { Linear = direction * 8 });
-
-            Launch(shooter, EnemyLaunchCause.ElitePunch, 0, EnemyLaunchOwner.Enemy);
-            Tick<SporellaImpactBurstSystem>(.02f);
-            Assert.That(CountShots(), Is.Zero);
-
-            Launch(shooter, EnemyLaunchCause.PlayerPunch, 12);
-            Tick<SporellaImpactBurstSystem>(.02f);
-            Assert.That(CountShots(), Is.EqualTo(1));
-
-            var second = new float3(4, .94f, 3);
-            Move(shooter, second);
-            em.SetComponentData(shooter, new PhysicsVelocity { Linear = left * 8 });
-            Tick<SporellaImpactBurstSystem>(.179f);
-            Assert.That(CountShots(), Is.EqualTo(1));
-            Tick<SporellaImpactBurstSystem>(.001f);
-            Assert.That(CountShots(), Is.EqualTo(2));
-            var later = new float3(6, .94f, 1);
-            Move(shooter, later);
-            Tick<SporellaImpactBurstSystem>(.72f);
+            var settings = SporellaSettings.Default;
+            settings.FireInPlaceOnHit = fireInPlace;
+            var shooter = Shooter(settings);
+            float3 position = new float3(0f, .94f, 1.5f);
+            Move(shooter, position);
+            MovePlayer(position + math.forward() * 10f);
+            RebuildPhysics();
+            Tick<SporellaAttackSystem>(.02f);
+            Tick<SporellaAttackSystem>(settings.Windup);
             using var query = em.CreateEntityQuery(typeof(SporellaProjectile));
-            using var shots = query.ToEntityArray(Allocator.Temp);
-            Assert.That(shots.Length, Is.EqualTo(6));
-            int[,] laneCounts = new int[2, 3];
-            int startShots = 0, secondShots = 0;
-            foreach (var entity in shots)
+            var normalDirections = new List<float3>();
+            var normalOrigins = new List<float3>();
+            var seen = new HashSet<Entity>();
+            for (int i = 0; i < 6; i++)
             {
-                var shot = em.GetComponentData<SporellaProjectile>(entity);
-                Assert.That(shot.Kind, Is.EqualTo(SporellaShotKind.ImpactShot));
-                float3 origin = PositionOf(entity);
-                bool isLeft = math.dot(shot.Direction, left) > 0f;
-                if (origin.Equals(start))
+                if (i > 0) Tick<SporellaAttackSystem>(settings.ShotInterval);
+                using var shots = query.ToEntityArray(Allocator.Temp);
+                foreach (var shot in shots)
                 {
-                    Assert.That(isLeft, Is.True);
-                    startShots++;
+                    if (!seen.Add(shot)) continue;
+                    normalDirections.Add(em.GetComponentData<SporellaProjectile>(shot).Direction);
+                    normalOrigins.Add(PositionOf(shot));
                 }
-                else if (origin.Equals(second))
-                {
-                    Assert.That(isLeft, Is.False);
-                    secondShots++;
-                }
-                else Assert.That(origin, Is.EqualTo(later));
-                float3 side = isLeft ? left : -left;
-                float offset = 10f * math.dot(shot.Direction, math.cross(math.up(), side)) / math.dot(shot.Direction, side);
-                int lane = (int)math.round(offset / 1.5f) + 1;
-                Assert.That(lane, Is.InRange(0, 2));
-                Assert.That(offset, Is.EqualTo((lane - 1) * 1.5f).Within(.001f));
-                laneCounts[isLeft ? 0 : 1, lane]++;
-                Assert.That(shot.PunchSequence, Is.EqualTo(12u));
             }
-            Assert.That(startShots, Is.EqualTo(1));
-            Assert.That(secondShots, Is.EqualTo(1));
-            Assert.That(laneCounts, Is.EqualTo(new[,] { { 1, 1, 1 }, { 1, 1, 1 } }));
+            Assert.That(normalDirections.Count, Is.EqualTo(6));
+            em.DestroyEntity(query);
+            seen.Clear();
 
-            Launch(shooter, EnemyLaunchCause.EnemyCollision, 12);
-            Tick<SporellaImpactBurstSystem>(.2f);
-            Assert.That(CountShots(), Is.EqualTo(6), "SPORELLA-002 allows one sweep per initiating chain.");
-            Launch(shooter, EnemyLaunchCause.PlayerPunch, 13);
+            if (fireInPlace)
+            {
+                em.SetComponentData(shooter, new Health { Current = 5f, Max = 5f });
+                em.SetComponentData(shooter, new PhysicsVelocity { Linear = math.right() * 8f });
+            }
+            Punch();
+            if (fireInPlace)
+            {
+                Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase, Is.EqualTo(EnemyLaunchPhase.Active));
+                Assert.That(em.IsComponentEnabled<ExternalImpulse>(shooter), Is.False);
+                Assert.That(em.GetComponentData<PhysicsVelocity>(shooter).Linear, Is.EqualTo(float3.zero));
+                EnemyDamageResolution.ApplyPending(em, shooter, now);
+                Assert.That(HealthOf(shooter), Is.Zero);
+                Assert.That(em.IsComponentEnabled<DeathRequest>(shooter), Is.False);
+                Tick<SporellaAttackSystem>(.02f);
+                Assert.That(em.GetComponentData<RangedAttackState>(shooter).Phase, Is.EqualTo(RangedAttackPhase.FiringInPlace));
+            }
+            else
+            {
+                Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase, Is.EqualTo(EnemyLaunchPhase.Launched));
+                em.SetComponentData(shooter, new PhysicsVelocity { Linear = math.forward() * 8f });
+            }
+
             Tick<SporellaImpactBurstSystem>(.02f);
-            Assert.That(CountShots(), Is.EqualTo(7));
+            for (int i = 0; i < 6; i++)
+            {
+                if (i > 0)
+                {
+                    Tick<SporellaImpactBurstSystem>(.17f);
+                    Assert.That(CountShots(), Is.EqualTo(i));
+                    Tick<SporellaImpactBurstSystem>(.01f);
+                }
+                using var shots = query.ToEntityArray(Allocator.Temp);
+                Assert.That(shots.Length, Is.EqualTo(i + 1));
+                foreach (var entity in shots)
+                {
+                    if (!seen.Add(entity)) continue;
+                    var shot = em.GetComponentData<SporellaProjectile>(entity);
+                    Assert.That(shot.Kind, Is.EqualTo(SporellaShotKind.ImpactShot));
+                    Assert.That(shot.PunchSequence, Is.EqualTo(7u));
+                    Assert.That(math.distance(shot.Direction, normalDirections[i]), Is.LessThan(.0001f));
+                    Assert.That(math.distance(PositionOf(entity), normalOrigins[i]), Is.LessThan(.0001f));
+                }
+                if (!fireInPlace) Move(shooter, position + math.right() * i);
+            }
+
+            if (fireInPlace)
+            {
+                Assert.That(PositionOf(shooter), Is.EqualTo(position));
+                Assert.That(em.IsComponentEnabled<DeathRequest>(shooter), Is.False);
+                Tick<SporellaImpactBurstSystem>(.02f);
+                Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase, Is.EqualTo(EnemyLaunchPhase.Defeated));
+            }
+            else
+            {
+                Launch(shooter, EnemyLaunchCause.EnemyCollision, 7);
+                Tick<SporellaImpactBurstSystem>(.2f);
+                Assert.That(CountShots(), Is.EqualTo(6));
+            }
+        }
+
+        [TestCase(false, false, EnemyLaunchOwner.Player, SporellaOwnershipInteractions.Both)]
+        [TestCase(true, false, EnemyLaunchOwner.Player, SporellaOwnershipInteractions.Both)]
+        [TestCase(true, true, EnemyLaunchOwner.Player, SporellaOwnershipInteractions.Both)]
+        [TestCase(true, true, EnemyLaunchOwner.Enemy, SporellaOwnershipInteractions.Both)]
+        [TestCase(true, true, EnemyLaunchOwner.Player, SporellaOwnershipInteractions.PunchRedirectOnly)]
+        public void Sporella002_BodyHitUsesIncomingDirectionAndPlantedSporellaReboundsSafely(
+            bool fireInPlace, bool headOn, EnemyLaunchOwner owner, SporellaOwnershipInteractions interactions)
+        {
+            var settings = SporellaSettings.Default;
+            settings.FireInPlaceOnHit = fireInPlace;
+            settings.ImpactDirection = SporellaImpactDirection.IncomingOnly;
+            settings.OwnershipInteractions = interactions;
+            Assert.That(settings.FiresInPlace(EnemyLaunchCause.PlayerPunch), Is.False);
+            var shooter = Shooter(settings);
+            Move(shooter, new float3(0f, .94f, 1.04f));
+            var hitter = Body(new float3(0f, .94f, 0f), true);
+            em.AddComponent<PhysicsVelocity>(hitter);
+            em.AddComponent<EnemyImpactFeedback>(hitter);
+            MovePlayer(headOn ? new float3(0f, .94f, -10f) : new float3(10f, .94f, 0f));
+            float3 incoming = headOn ? new float3(0f, 0f, 10f) : new float3(4f, 0f, 10f);
+            var material = Unity.Physics.Material.Default;
+            material.CollisionResponse = CollisionResponsePolicy.CollideRaiseCollisionEvents;
+            using var shape = Unity.Physics.SphereCollider.Create(new SphereGeometry { Radius = .5f },
+                CollisionFilter.Default, material);
+            foreach (var body in new[] { shooter, hitter })
+            {
+                em.AddComponent<LocalToWorld>(body);
+                em.AddComponent<Simulate>(body);
+                em.AddSharedComponent(body, new PhysicsWorldIndex());
+                em.AddComponentData(body, new PhysicsCollider { Value = shape });
+                em.AddComponentData(body, PhysicsMass.CreateDynamic(shape.Value.MassProperties, 1f));
+            }
+            em.DestroyEntity(physicsEntity);
+            Launch(hitter, EnemyLaunchCause.PlayerPunch, 13, owner);
+            em.SetComponentData(hitter, new PhysicsVelocity { Linear = incoming });
+            em.CreateSingleton(new EnemyLaunchSettings { MinimumPropagationImpulse = .1f });
+            var step = PhysicsStep.Default;
+            step.Gravity = float3.zero;
+            em.CreateSingleton(step);
+            world.GetOrCreateSystemManaged<SimulationSystemGroup>();
+            world.GetOrCreateSystemManaged<FixedStepSimulationSystemGroup>();
+            var systems = new List<System.Type>();
+            foreach (var type in DefaultWorldInitialization.GetAllSystems(WorldSystemFilterFlags.Default))
+                if (type.Namespace == "Unity.Physics.Systems") systems.Add(type);
+            systems.Add(typeof(LaunchImpactResistanceContactSystem));
+            systems.Add(typeof(LaunchImpactResistanceJacobianSystem));
+            DefaultWorldInitialization.AddSystemsToRootLevelSystemGroups(world, systems);
+            var simulation = world.GetOrCreateSystemManaged<PhysicsSystemGroup>();
+            var collisions = world.GetOrCreateSystem<EnemyLaunchCollisionSystem>();
+            for (int i = 0; i < 8; i++)
+            {
+                world.SetTime(new TimeData(now += .02, .02f));
+                world.GetOrCreateSystem<ImpactVelocityCaptureSystem>().Update(world.Unmanaged);
+                simulation.Update();
+                collisions.Update(world.Unmanaged);
+                em.CompleteAllTrackedJobs();
+                if (em.GetComponentData<SporellaImpactBurst>(shooter).InPlace
+                    || em.GetComponentData<EnemyLaunchState>(shooter).Phase == EnemyLaunchPhase.Launched
+                    || em.GetComponentData<PhysicsVelocity>(hitter).Linear.z < -.1f) break;
+            }
+            Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase,
+                Is.EqualTo(fireInPlace ? EnemyLaunchPhase.Active : EnemyLaunchPhase.Launched));
+            if (fireInPlace)
+            {
+                Assert.That(PositionOf(shooter).z, Is.EqualTo(1.04f).Within(.0001f));
+                Assert.That(math.lengthsq(em.GetComponentData<PhysicsVelocity>(shooter).Linear.xz), Is.Zero);
+                var reflected = em.GetComponentData<PhysicsVelocity>(hitter).Linear;
+                Assert.That(math.length(reflected.xz), Is.EqualTo(math.length(incoming.xz)).Within(.05f));
+                Assert.That(reflected.z, Is.LessThan(0f));
+                if (headOn) Assert.That(math.abs(reflected.x), Is.GreaterThan(8f));
+            }
+            Tick<SporellaImpactBurstSystem>(.02f);
+            using var shots = em.CreateEntityQuery(typeof(SporellaProjectile));
+            if (owner != EnemyLaunchOwner.Player || interactions == SporellaOwnershipInteractions.PunchRedirectOnly)
+            {
+                Assert.That(shots.IsEmpty, Is.True);
+                return;
+            }
+            var shot = shots.GetSingleton<SporellaProjectile>();
+            Assert.That(shot.Kind, Is.EqualTo(SporellaShotKind.ImpactShot));
+            Assert.That(shot.PunchSequence, Is.EqualTo(13u));
+            var sweep = em.GetComponentData<SporellaImpactBurst>(shooter).Sweep;
+            Assert.That(math.distance(sweep.Forward, math.normalize(incoming)), Is.LessThan(.0001f));
         }
 
         [TestCase(false)]
@@ -471,6 +580,8 @@ namespace CrowdPunch.Tests
             em.AddComponent<SporellaImpactBurst>(entity);
             em.AddBuffer<SporellaImpactHistory>(entity);
             em.AddComponent<PhysicsVelocity>(entity);
+            em.AddComponent<ExternalImpulse>(entity);
+            em.SetComponentEnabled<ExternalImpulse>(entity, false);
             return entity;
         }
 

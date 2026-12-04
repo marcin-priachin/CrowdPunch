@@ -152,7 +152,7 @@ namespace CrowdPunch.Systems.Presentation
                     continue;
                 }
 
-                if (EnemyLaunchTransition.MushroomFiresInPlace(em, enemy))
+                if (PunchResolution.FiresInPlace(em, enemy, launchState.ValueRO.Phase))
                 {
                     if (!hasArena || (!bridge.UseDottedTrajectory && bridge.PunchPreviewLength <= 0f)) continue;
                     float3 direction = MushroomShotGeometry.Horizontal(PunchResolution.UnassistedDirection(volume, enemyPosition),

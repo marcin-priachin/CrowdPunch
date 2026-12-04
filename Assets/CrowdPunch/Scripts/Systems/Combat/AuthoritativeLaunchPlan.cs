@@ -56,10 +56,12 @@ namespace CrowdPunch.Systems.Combat
                 && !em.HasComponent<RollingBoss>(body) && !em.HasComponent<DinoBoss>(body)
                 && !em.HasComponent<FallingPillar>(body) && em.HasComponent<EnemyTier>(body)
                 && EnemyLaunchTransition.IsLaunchable(em.GetComponentData<EnemyTier>(body))
-                && !MushroomWall(em, body);
+                && !PlantedShooter(em, body);
 
-        public static bool MushroomWall(EntityManager em, Entity body)
-            => em.HasBuffer<MushroomBodyHit>(body) && em.HasComponent<EnemyLaunchState>(body)
+        public static bool PlantedShooter(EntityManager em, Entity body)
+            => (em.HasBuffer<MushroomBodyHit>(body)
+                    || EnemyLaunchTransition.SporellaResistsBodyImpact(em, body))
+                && em.HasComponent<EnemyLaunchState>(body)
                 && em.GetComponentData<EnemyLaunchState>(body).Phase is EnemyLaunchPhase.Active or EnemyLaunchPhase.Recovering
                 && (!em.HasComponent<RespawnRequest>(body) || !em.IsComponentEnabled<RespawnRequest>(body));
 

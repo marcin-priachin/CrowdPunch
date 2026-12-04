@@ -29,6 +29,7 @@ namespace CrowdPunch.Components
         public uint LaunchSequence;
         public int ShotsRemaining;
         public float Wait;
+        public bool InPlace;
     }
 
     [InternalBufferCapacity(4)]

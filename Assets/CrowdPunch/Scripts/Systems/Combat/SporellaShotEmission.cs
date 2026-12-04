@@ -32,5 +32,20 @@ namespace CrowdPunch.Systems.Combat
         }
 
         internal static float Interval(in SporellaSettings settings) => math.max(.01f, settings.ShotInterval);
+
+        internal static int FireDueShots(EntityCommandBuffer commands, in SporellaProjectile shot,
+            in SporellaSweep sweep, float interval, DynamicBuffer<EnemyAttackAudioEvent> audio,
+            ref int remaining, ref float wait)
+        {
+            int fired = 0;
+            while (remaining > 0 && wait <= .00001f)
+            {
+                FireSweepShot(commands, shot, sweep, remaining, audio);
+                remaining--;
+                wait += interval;
+                fired++;
+            }
+            return fired;
+        }
     }
 }

@@ -13,6 +13,7 @@ namespace CrowdPunch.Systems.Combat
     [BurstCompile]
     [UpdateInGroup(typeof(GamePostPhysicsGroup))]
     [UpdateAfter(typeof(EnemyRecoverySystem))]
+    [UpdateBefore(typeof(EnemyFacingSystem))]
     public partial struct SporellaImpactBurstSystem : ISystem
     {
         public void OnCreate(ref SystemState state)
@@ -38,45 +39,60 @@ namespace CrowdPunch.Systems.Combat
                 ref var burst = ref burstRef.ValueRW;
                 ref readonly var launch = ref launchRef.ValueRO;
                 var tuning = settings.ValueRO;
-                if (!hasArena || launch.Phase != EnemyLaunchPhase.Launched || launch.Owner != EnemyLaunchOwner.Player
-                    || !tuning.CanEmitOnLaunch(launch.LastCause))
+                bool stationary = burst.InPlace;
+                bool valid = stationary
+                    ? launch.Phase is EnemyLaunchPhase.Active or EnemyLaunchPhase.Recovering
+                    : launch.Phase == EnemyLaunchPhase.Launched && launch.Owner == EnemyLaunchOwner.Player
+                        && tuning.CanEmitOnLaunch(launch.LastCause);
+                if (!hasArena || !valid)
                 {
                     burst = default;
                     continue;
                 }
 
-                if (burst.LaunchSequence != launch.LaunchSequence || burst.Shot.Arena != arena)
+                if (burst.Shot.Arena != arena || !stationary && burst.LaunchSequence != launch.LaunchSequence)
                 {
-                    burst = new SporellaImpactBurst { LaunchSequence = launch.LaunchSequence };
                     uint generation = lifetimes.TryGetComponent(emitter, out var life) ? life.Generation : 0;
-                    burst.Shot.Arena = arena;
-                    if (!SporellaImpactRecording.TryRecord(history, emitter, generation, launch)) continue;
-
                     float3 facing = MushroomShotGeometry.Horizontal(math.forward(pose.ValueRO.Rotation), math.forward());
-                    float3 direction = MushroomShotGeometry.Horizontal(velocity.ValueRO.Linear, facing);
+                    float3 direction = stationary || burst.LaunchSequence == launch.LaunchSequence
+                        && math.lengthsq(burst.Sweep.Forward.xz) > .0001f
+                        ? burst.Sweep.Forward : velocity.ValueRO.Linear;
+                    uint punchSequence = stationary ? burst.Shot.PunchSequence : launch.OriginatingPunchSequence;
+                    int chainDepth = stationary ? burst.Shot.ChainDepth : launch.FeedbackChainDepth;
+                    burst = new SporellaImpactBurst { LaunchSequence = launch.LaunchSequence, InPlace = stationary };
+                    burst.Shot.Arena = arena;
+                    if (!stationary && !SporellaImpactRecording.TryRecord(history, emitter, generation, launch)) continue;
                     float height = SporellaShotGeometry.Height(floor.SurfaceHeight, ranged.ValueRO.ProjectileRadius, tuning);
-                    burst.Sweep = SporellaShotGeometry.AimAcrossLaunch(pose.ValueRO.Position, direction, height, tuning);
+                    burst.Sweep = SporellaShotGeometry.AimAlongImpact(pose.ValueRO.Position, direction, facing, height, tuning);
                     burst.ShotsRemaining = burst.Sweep.ShotCount;
                     burst.Shot = SporellaShotEmission.Create(arena, emitter, generation,
                         SporellaShotKind.ImpactShot, tuning, ranged.ValueRO);
-                    burst.Shot.PunchSequence = launch.OriginatingPunchSequence;
-                    burst.Shot.ChainDepth = launch.FeedbackChainDepth;
+                    burst.Shot.PunchSequence = punchSequence;
+                    burst.Shot.ChainDepth = chainDepth;
                 }
                 else if (burst.ShotsRemaining > 0)
                 {
                     burst.Wait -= dt;
                 }
+                else if (stationary)
+                {
+                    burst = default;
+                    if (SystemAPI.GetComponent<Health>(emitter).Current <= 0f)
+                    {
+                        var defeated = launch;
+                        var damage = SystemAPI.GetComponentRW<EnemyDamageState>(emitter);
+                        EnemyRecoverySystem.MarkDefeated(ref defeated, ref damage.ValueRW);
+                        SystemAPI.SetComponent(emitter, defeated);
+                        SystemAPI.SetComponentEnabled<DeathRequest>(emitter, true);
+                    }
+                    continue;
+                }
 
                 if (burst.ShotsRemaining == 0 || burst.Wait > .00001f) continue;
-                burst.Sweep.Origin.xz = pose.ValueRO.Position.xz;
-                float interval = SporellaShotEmission.Interval(tuning);
-                while (burst.ShotsRemaining > 0 && burst.Wait <= .00001f)
-                {
-                    SporellaShotEmission.FireSweepShot(commands, burst.Shot, burst.Sweep, burst.ShotsRemaining, audio);
-                    burst.Sweep.Forward = -burst.Sweep.Forward;
-                    burst.ShotsRemaining--;
-                    burst.Wait += interval;
-                }
+                int fired = SporellaShotEmission.FireDueShots(commands, burst.Shot, burst.Sweep, SporellaShotEmission.Interval(tuning),
+                    audio, ref burst.ShotsRemaining, ref burst.Wait);
+                if (stationary)
+                    SystemAPI.GetComponentRW<RangedAttackState>(emitter).ValueRW.ProjectilesSpawned += (uint)fired;
             }
             commands.Playback(state.EntityManager);
         }

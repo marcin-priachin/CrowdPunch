@@ -215,14 +215,24 @@ namespace CrowdPunch.Tests
             PhysicsStep(); world.GetOrCreateSystem<PresentationBridgeSystem>().Update(world.Unmanaged);
         }
 
-        [Test]
-        public void Mushroom003_CommittedLaunchReboundsFromAPlantedShooterWithoutPushingIt()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CommittedLaunchReboundsFromAPlantedShooterWithoutPushingIt(bool sporella)
         {
             var position = new float3(0f, 0f, 3f);
             Entity mushroom = Body(position, colliders[0], true);
-            em.AddComponentData(mushroom, new MushroomShooterSettings { FireInPlaceOnHit = true });
-            em.AddBuffer<MushroomBodyHit>(mushroom);
-            em.AddBuffer<MushroomBeamImpact>(mushroom);
+            if (sporella)
+            {
+                em.AddComponentData(mushroom, new SporellaSettings { FireInPlaceOnHit = true });
+                em.AddComponent<SporellaImpactBurst>(mushroom);
+                em.AddBuffer<SporellaImpactHistory>(mushroom);
+            }
+            else
+            {
+                em.AddComponentData(mushroom, new MushroomShooterSettings { FireInPlaceOnHit = true });
+                em.AddBuffer<MushroomBodyHit>(mushroom);
+                em.AddBuffer<MushroomBeamImpact>(mushroom);
+            }
             using var players = em.CreateEntityQuery(typeof(PlayerSnapshot));
             var player = new PlayerSnapshot { IsAvailable = true, Position = new float3(0f, 0f, -5f) };
             em.SetComponentData(players.GetSingletonEntity(), player);
@@ -236,7 +246,10 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<PhysicsMassOverride>(source).IsKinematic, Is.Zero);
             Assert.That(em.GetComponentData<LocalTransform>(mushroom).Position, Is.EqualTo(position));
             Assert.That(em.GetComponentData<EnemyLaunchState>(mushroom).Phase, Is.EqualTo(EnemyLaunchPhase.Active));
-            Assert.That(em.GetBuffer<MushroomBeamImpact>(mushroom).Length, Is.EqualTo(1));
+            var incoming = sporella
+                ? em.GetComponentData<SporellaImpactBurst>(mushroom).Sweep.Forward
+                : em.GetBuffer<MushroomBeamImpact>(mushroom)[0].Direction;
+            Assert.That(math.distance(math.normalizesafe(incoming), math.forward()), Is.LessThan(.0001f));
             var velocity = em.GetComponentData<PhysicsVelocity>(source).Linear;
             Assert.That(math.abs(velocity.x), Is.GreaterThan(8f));
             Assert.That(velocity.z, Is.LessThan(0f));

@@ -29,6 +29,7 @@ namespace CrowdPunch.Systems.Physics
                 Dragons = SystemAPI.GetComponentLookup<DragonTuning>(true),
                 Spikes = SystemAPI.GetComponentLookup<AlienSpikeVolley>(true),
                 SporellaBursts = SystemAPI.GetComponentLookup<SporellaNormalBurst>(true),
+                SporellaImpacts = SystemAPI.GetComponentLookup<SporellaImpactBurst>(true),
                 MushroomLanes = SystemAPI.GetComponentLookup<MushroomWarningLane>(true),
                 Defending = SystemAPI.HasSingleton<ProtectedPoint>(),
                 Movements = SystemAPI.GetComponentLookup<DesiredMovement>(true),
@@ -51,6 +52,7 @@ namespace CrowdPunch.Systems.Physics
             [ReadOnly] public ComponentLookup<DragonTuning> Dragons;
             [ReadOnly] public ComponentLookup<AlienSpikeVolley> Spikes;
             [ReadOnly] public ComponentLookup<SporellaNormalBurst> SporellaBursts;
+            [ReadOnly] public ComponentLookup<SporellaImpactBurst> SporellaImpacts;
             [ReadOnly] public ComponentLookup<MushroomWarningLane> MushroomLanes;
             public bool Defending;
             [ReadOnly] public ComponentLookup<DesiredMovement> Movements;
@@ -67,6 +69,13 @@ namespace CrowdPunch.Systems.Physics
             {
                 bool launched = launch.Phase == EnemyLaunchPhase.Launched;
                 bool hasMushroomLane = MushroomLanes.TryGetComponent(entity, out var lane);
+                if (!launched && launch.Phase != EnemyLaunchPhase.Defeated
+                    && SporellaImpacts.TryGetComponent(entity, out var impact) && impact.InPlace)
+                {
+                    transform.Rotation = quaternion.LookRotationSafe(impact.Sweep.Forward, math.up());
+                    velocity.Angular.y = 0f;
+                    return;
+                }
                 if (hasMushroomLane && lane.FacingBeam != Entity.Null
                     && launch.Phase is EnemyLaunchPhase.Active or EnemyLaunchPhase.Recovering)
                 {

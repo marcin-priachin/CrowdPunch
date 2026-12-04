@@ -27,7 +27,7 @@ namespace CrowdPunch.Systems.Combat
             return velocity;
         }
 
-        public static float3 MushroomRebound(float3 solved, float3 incoming, float3 position, float3 normal,
+        public static float3 PlantedShooterRebound(float3 solved, float3 incoming, float3 position, float3 normal,
             in PlayerSnapshot player)
         {
             normal = MushroomShotGeometry.Horizontal(normal, -math.normalizesafe(incoming));

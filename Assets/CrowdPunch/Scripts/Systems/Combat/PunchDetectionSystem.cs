@@ -84,7 +84,7 @@ namespace CrowdPunch.Systems.Combat
                     continue;
                 }
                 PunchSpecification targetPunch = punch;
-                if (!EnemyLaunchTransition.MushroomFiresInPlace(state.EntityManager, enemy)
+                if (!PunchResolution.FiresInPlace(state.EntityManager, enemy, launchState.ValueRO.Phase)
                     && PunchResolution.IsEligible(launchState.ValueRO, health.ValueRO, punch)
                     && PunchResolution.Contains(state.EntityManager, enemy, transform.ValueRO.Position, punch))
                 {

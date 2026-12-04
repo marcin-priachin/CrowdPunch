@@ -51,7 +51,7 @@ namespace CrowdPunch.Systems.Combat
             em.SetComponentEnabled<DamageRequest>(target, false);
             if (health.Current <= 0)
             {
-                bool deferred = launch.Phase == EnemyLaunchPhase.Launched || FinishingStationaryBeam(em, target);
+                bool deferred = launch.Phase == EnemyLaunchPhase.Launched || FinishingInPlaceAttack(em, target);
                 damage.IsDefeatDeferred = deferred ? (byte)1 : (byte)0;
                 if (!deferred)
                 { launch.Phase = EnemyLaunchPhase.Defeated; em.SetComponentEnabled<DeathRequest>(target, true); }
@@ -59,8 +59,10 @@ namespace CrowdPunch.Systems.Combat
             em.SetComponentData(target, health); em.SetComponentData(target, damage); em.SetComponentData(target, launch);
         }
 
-        private static bool FinishingStationaryBeam(EntityManager em, Entity target)
+        private static bool FinishingInPlaceAttack(EntityManager em, Entity target)
         {
+            if (em.HasComponent<SporellaImpactBurst>(target) && em.GetComponentData<SporellaImpactBurst>(target).InPlace)
+                return true;
             if (!em.HasBuffer<MushroomBodyHit>(target) || !em.HasComponent<RangedAttackState>(target)) return false;
             if (em.GetComponentData<RangedAttackState>(target).Phase == RangedAttackPhase.FiringInPlace) return true;
             foreach (var impact in em.GetBuffer<MushroomBeamImpact>(target, true))

@@ -32,8 +32,9 @@ namespace CrowdPunch.Systems.Combat
                 .WithAll<Enemy, LocalTransform, EnemyContactDamageSettings, EnemyLaunchState, KnockbackResponse>()
                 .WithNone<RespawnRequest>().Build();
             NativeArray<Entity> targets = targetQuery.ToEntityArray(Allocator.Temp);
-            using var mushroomWalls = SystemAPI.QueryBuilder()
-                .WithAll<MushroomBodyHit, LocalTransform, EnemyContactDamageSettings, EnemyLaunchState, KnockbackResponse>()
+            using var shooterWalls = SystemAPI.QueryBuilder()
+                .WithAll<LocalTransform, EnemyContactDamageSettings, EnemyLaunchState, KnockbackResponse>()
+                .WithAny<MushroomBodyHit, SporellaSettings>()
                 .WithNone<RespawnRequest>().Build().ToEntityArray(Allocator.Temp);
             SystemAPI.TryGetSingleton<PlayerSnapshot>(out var player);
             var armors = SystemAPI.GetComponentLookup<EnemyArmor>();
@@ -77,25 +78,28 @@ namespace CrowdPunch.Systems.Combat
                 float fraction = 1f;
                 float3 normal = default;
                 float3 travel = end - start;
-                foreach (var mushroom in mushroomWalls)
+                var em = state.EntityManager;
+                foreach (var shooter in shooterWalls)
                 {
-                    if (mushroom == source || launches[mushroom].Phase is not (EnemyLaunchPhase.Active or EnemyLaunchPhase.Recovering))
+                    if (shooter == source || !AuthoritativeLaunchPlan.PlantedShooter(em, shooter))
                         continue;
-                    float radius = math.max(0f, sourceRadius.ValueRO.ContactRadius) + math.max(0f, radii[mushroom].ContactRadius);
-                    float3 center = transforms[mushroom].Position;
+                    float radius = math.max(0f, sourceRadius.ValueRO.ContactRadius) + math.max(0f, radii[shooter].ContactRadius);
+                    float3 center = transforms[shooter].Position;
                     if (!MushroomShotGeometry.SweepPlayer(start, travel, center, radius, out float hit) || hit > fraction) continue;
                     float3 outward = MushroomShotGeometry.Horizontal(start + travel * hit - center, -math.normalizesafe(travel));
                     if (math.dot(travel, outward) >= -.00001f) continue;
-                    if (hit == fraction && wall != Entity.Null && mushroom.Index >= wall.Index) continue;
-                    wall = mushroom;
+                    if (hit == fraction && wall != Entity.Null && shooter.Index >= wall.Index) continue;
+                    wall = shooter;
                     fraction = hit;
                     normal = outward;
                 }
-                var em = state.EntityManager;
-                if (wall == Entity.Null && AuthoritativeLaunchPlan.Owns(em, source, sourceLaunch.ValueRO))
+                float3 incoming = math.lengthsq(dash.ValueRO.PreservedLaunchedVelocity.xz) > .0001f
+                    ? dash.ValueRO.PreservedLaunchedVelocity : travel;
+                if (AuthoritativeLaunchPlan.Owns(em, source, sourceLaunch.ValueRO))
                 {
                     var path = em.GetComponentData<AuthoritativeLaunchPath>(source);
-                    if (AuthoritativeLaunchPlan.MushroomWall(em, path.Contact)
+                    incoming = path.IncomingVelocity;
+                    if (wall == Entity.Null && AuthoritativeLaunchPlan.PlantedShooter(em, path.Contact)
                         && LaunchContactResponse.Meaningful(path.ContactNormal, path.ContactImpulse, .01f))
                     {
                         wall = path.Contact;
@@ -111,7 +115,7 @@ namespace CrowdPunch.Systems.Combat
                     float combinedRadius = math.max(0f, sourceRadius.ValueRO.ContactRadius)
                         + math.max(0f, radii[target].ContactRadius);
                     if (target != wall && DistanceSqToSegment(transforms[target].Position, start, end) > combinedRadius * combinedRadius) continue;
-                    ResolveImpact(source, target, end,
+                    ResolveImpact(em, source, target, end, incoming,
                         transforms[target].Position, dash.ValueRO, settings.ValueRO, history,
                         ref launches, ref tiers, ref enemyTiers, ref health, ref damageRequests, ref impulses,
                         ref explosiveStates, ref detonationRequests, ref feedbacks, elapsed,
@@ -121,10 +125,7 @@ namespace CrowdPunch.Systems.Combat
                 if (wall != Entity.Null && velocities.TryGetComponent(source, out var velocity))
                 {
                     var launch = launches[source];
-                    float3 incoming = dash.ValueRO.PreservedLaunchedVelocity;
-                    if (AuthoritativeLaunchPlan.Owns(em, source, launch))
-                        incoming = em.GetComponentData<AuthoritativeLaunchPath>(source).IncomingVelocity;
-                    velocity.Linear = LaunchContactResponse.MushroomRebound(velocity.Linear, incoming, end, normal, player);
+                    velocity.Linear = LaunchContactResponse.PlantedShooterRebound(velocity.Linear, incoming, end, normal, player);
                     DasherMovementSystem.LockDirection(ref dash.ValueRW, MushroomShotGeometry.Horizontal(velocity.Linear, normal));
                     dash.ValueRW.PreservedLaunchedVelocity = velocity.Linear;
                     sourceTransform.ValueRW.Position.xz = (end + normal * .002f).xz;
@@ -137,8 +138,8 @@ namespace CrowdPunch.Systems.Combat
             targets.Dispose();
         }
 
-        private static void ResolveImpact(Entity source, Entity target,
-            float3 sourcePosition, float3 targetPosition, DasherState dash,
+        private static void ResolveImpact(EntityManager em, Entity source, Entity target,
+            float3 sourcePosition, float3 incoming, float3 targetPosition, DasherState dash,
             DasherSettings settings, DynamicBuffer<DasherHitHistory> history,
             ref ComponentLookup<EnemyLaunchState> launches, ref ComponentLookup<KnockbackResponse> tiers,
             ref ComponentLookup<EnemyTier> enemyTiers,
@@ -206,13 +207,28 @@ namespace CrowdPunch.Systems.Combat
                     return;
                 }
             }
-            bool firesInPlace = stationaryMushrooms.HasBuffer(target);
+            var sourceLaunch = launches[source];
+            bool mushroomInPlace = stationaryMushrooms.HasBuffer(target);
+            bool sporellaInPlace = EnemyLaunchTransition.SporellaResistsBodyImpact(em, target);
+            bool firesInPlace = mushroomInPlace || sporellaInPlace;
             if (firesInPlace)
             {
                 float3 outward = MushroomShotGeometry.Horizontal(targetPosition - sourcePosition, math.forward());
-                float3 direction = MushroomShotGeometry.Horizontal(dash.PreservedLaunchedVelocity, outward);
+                float3 direction = MushroomShotGeometry.Horizontal(incoming, outward);
                 if (health[target].Current > 0f)
-                    MushroomShooterAttackSystem.RecordStationaryBodyHit(mushroomImpacts[target], targetPosition, direction, launches[source]);
+                {
+                    if (mushroomInPlace)
+                        MushroomShooterAttackSystem.RecordStationaryBodyHit(mushroomImpacts[target], targetPosition, direction, sourceLaunch);
+                    else if (sourceLaunch.Owner == EnemyLaunchOwner.Player
+                        && em.GetComponentData<SporellaSettings>(target).CanEmitOnLaunch(EnemyLaunchCause.EnemyCollision))
+                    {
+                        var burst = em.GetComponentData<SporellaImpactBurst>(target);
+                        SporellaImpactRecording.QueueInPlace(ref burst, em.GetBuffer<SporellaImpactHistory>(target),
+                            source, CommittedLaunchPlan.Generation(em, source), sourceLaunch, direction,
+                            math.min(64, sourceLaunch.FeedbackChainDepth + 1));
+                        em.SetComponentData(target, burst);
+                    }
+                }
                 var velocity = velocities[target];
                 velocity.Linear.xz = float2.zero;
                 velocities[target] = velocity;
@@ -223,9 +239,23 @@ namespace CrowdPunch.Systems.Combat
                     ref targetLaunch,
                     EnemyLaunchCause.EnemyCollision,
                     damage,
-                    launches[source].Owner, launches[source].OriginatingPunchSequence);
-                targetLaunch.FeedbackChainDepth = math.min(64, launches[source].FeedbackChainDepth + 1);
+                    sourceLaunch.Owner, sourceLaunch.OriginatingPunchSequence);
+                uint lifetime = CommittedLaunchPlan.Generation(em, source);
+                targetLaunch.FallbackChain = EnemyLaunchTransition.GetFallbackChain(source, lifetime, sourceLaunch);
+                targetLaunch.FeedbackChainDepth = math.min(64, sourceLaunch.FeedbackChainDepth + 1);
                 launches[target] = targetLaunch;
+                if (targetLaunch.Owner == EnemyLaunchOwner.Player)
+                {
+                    if (mushroomImpacts.TryGetBuffer(target, out var impacts))
+                        impacts.Add(new MushroomBeamImpact
+                        {
+                            Position = targetPosition, Direction = incoming, PunchSequence = targetLaunch.OriginatingPunchSequence,
+                            LaunchSequence = targetLaunch.LaunchSequence, ContinuousFlight = targetLaunch.ContinuousFlight,
+                            ChainDepth = targetLaunch.FeedbackChainDepth
+                        });
+                    else if (em.HasComponent<SporellaImpactBurst>(target))
+                        em.SetComponentData(target, SporellaImpactRecording.BodyLaunch(targetLaunch.LaunchSequence, incoming));
+                }
             }
             if (feedbacks.HasComponent(target))
             {

@@ -114,10 +114,16 @@ The authored front projectile clip provides the warning and release pose.
 
 `SporellaImpactBurstSystem` reads Sporella's launch state after recovery updates.
 It starts one player-owned sweep per initiating punch or fallback source entity,
-lifetime, and launch sequence carried across body propagation. The sweep alternates
-around the two directions perpendicular to the initial horizontal launch velocity
-and samples Sporella's current horizontal position when each shot fires. Sporella
-owns the emission timer, which stops when the matching launch ends. Fired
+lifetime, and launch sequence carried across body propagation. It shares the
+normal burst's sweep geometry and cadence. The first shot locks the muzzle and a
+10 m aim point along the impact direction. Sporella owns the emission timer, which
+stops when the matching launch ends. Fire In Place On Hit instead queues that same
+burst on eligible hits. The contact Jacobian shields Sporella from the incoming
+launch impulse. Solver contacts, authored launch contacts, and Dasher sweeps use
+the same reflection and player avoidance as a planted Mushroom Shooter. Both
+counterattacks take their centerline from incoming velocity before reflection or
+propagation steering. The ranged attack state holds movement and facing until the
+burst finishes. Lethal hits wait for the planted burst before defeat. Fired
 projectiles have their own lifetime. Retry clears projectiles,
 and retry or respawn resets each Sporella's burst state and history. The clear
 screen waits for the authored Die clip on ordinary defeats, including projectile
@@ -3690,7 +3696,7 @@ Damage resolution defers a lethal hit until the planted Shooter finishes turning
 The contact Jacobian shields the planted Shooter against launch impulse. Solver
 contacts, authoritative path contacts, and Dasher sweeps use the same planar
 reflection and player avoidance rule.
-The punch preview draws the planted shot's centerline through the crowd to the
+The punch preview draws both planted shooters' centerline through the crowd to the
 physical floor edge, with the baked arena bounds as the fallback. It uses the same
 unassisted punch direction as the emitted beam and does not commit a body path.
 

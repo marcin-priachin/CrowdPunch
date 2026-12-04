@@ -36,6 +36,7 @@ namespace CrowdPunch.Systems.Combat
             var enemies = SystemAPI.GetComponentLookup<Enemy>(true);
             var lifetimes = SystemAPI.GetComponentLookup<EnemyLifetime>(true);
             var velocities = SystemAPI.GetComponentLookup<PhysicsVelocity>();
+            var impacts = SystemAPI.GetComponentLookup<SporellaImpactBurst>(true);
             SystemAPI.TryGetSingletonBuffer<EnemyAttackAudioEvent>(out var audio);
             float ground = SystemAPI.GetSingleton<ArenaGroundPlane>().SurfaceHeight;
             Entity arena = SystemAPI.GetSingletonEntity<ArenaGroundPlane>();
@@ -51,6 +52,15 @@ namespace CrowdPunch.Systems.Combat
                 ref var burst = ref burstRef.ValueRW;
                 var settings = tuning.ValueRO;
                 var shared = ranged.ValueRO;
+                if (impacts.TryGetComponent(entity, out var impact) && impact.InPlace)
+                {
+                    if (attack.Phase == RangedAttackPhase.WindUp || burst.ShotsRemaining > 0) attack.CancelledWindUps++;
+                    attack.Phase = RangedAttackPhase.FiringInPlace;
+                    attack.IsAttackEligible = 0;
+                    burst = default;
+                    continue;
+                }
+                if (attack.Phase == RangedAttackPhase.FiringInPlace) EnterCooldown(entity, shared, ref attack);
                 if (launch.ValueRO.Phase != EnemyLaunchPhase.Active || !player.IsAvailable)
                 {
                     if (attack.Phase == RangedAttackPhase.WindUp || burst.ShotsRemaining > 0)
@@ -108,13 +118,11 @@ namespace CrowdPunch.Systems.Combat
 
                 float interval = SporellaShotEmission.Interval(settings);
                 uint lifetime = lifetimes.TryGetComponent(entity, out var life) ? life.Generation : 0;
-                while (burst.ShotsRemaining > 0 && burst.Wait <= .00001f)
+                if (burst.ShotsRemaining > 0 && burst.Wait <= .00001f)
                 {
                     var shot = SporellaShotEmission.Create(arena, entity, lifetime, SporellaShotKind.EnemyShot, settings, shared);
-                    SporellaShotEmission.FireSweepShot(commands, shot, burst.Sweep, burst.ShotsRemaining, audio);
-                    burst.ShotsRemaining--;
-                    burst.Wait += interval;
-                    attack.ProjectilesSpawned++;
+                    attack.ProjectilesSpawned += (uint)SporellaShotEmission.FireDueShots(commands, shot, burst.Sweep,
+                        interval, audio, ref burst.ShotsRemaining, ref burst.Wait);
                 }
             }
             commands.Playback(state.EntityManager);

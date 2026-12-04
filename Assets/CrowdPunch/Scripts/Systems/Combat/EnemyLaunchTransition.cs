@@ -23,6 +23,9 @@ namespace CrowdPunch.Systems.Combat
             => em.HasComponent<MushroomShooterSettings>(entity)
                 && em.GetComponentData<MushroomShooterSettings>(entity).FireInPlaceOnHit;
 
+        public static bool SporellaResistsBodyImpact(EntityManager em, Entity entity)
+            => em.HasComponent<SporellaSettings>(entity) && em.GetComponentData<SporellaSettings>(entity).FireInPlaceOnHit;
+
         public static LaunchChainOrigin GetFallbackChain(Entity source, uint lifetime, in EnemyLaunchState launch)
             => launch.Owner != EnemyLaunchOwner.Player || launch.OriginatingPunchSequence != 0 ? default
                 : launch.FallbackChain.Source != Entity.Null ? launch.FallbackChain

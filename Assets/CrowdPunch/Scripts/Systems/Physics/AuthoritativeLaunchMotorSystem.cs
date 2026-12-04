@@ -26,6 +26,8 @@ namespace CrowdPunch.Systems.Physics
                 .WithAny<BossPart, ChickenBoss, RollingBoss, DinoBoss, FinaleBoss>()
                 .AddAdditionalQuery().WithAll<PhysicsCollider, LocalTransform, ElitePunchState>()
                 .AddAdditionalQuery().WithAll<PhysicsCollider, LocalTransform, MushroomBodyHit>()
+                    .WithNone<RespawnRequest>()
+                .AddAdditionalQuery().WithAll<PhysicsCollider, LocalTransform, SporellaSettings>()
                     .WithNone<RespawnRequest>().Build(ref state);
         }
 
@@ -135,7 +137,8 @@ namespace CrowdPunch.Systems.Physics
                 // The Elite can leave the saved contact point during the shot. Release along
                 // the incoming direction instead of playing a rebound with no live surface.
                 path.ValueRW.ReleaseAfterStep = blocked || reached && !expected
-                    && (IsElite(em, end.Surface) || em.HasBuffer<MushroomBodyHit>(end.Surface)) ? (byte)1 : (byte)0;
+                    && (IsElite(em, end.Surface) || em.HasBuffer<MushroomBodyHit>(end.Surface)
+                        || EnemyLaunchTransition.SporellaResistsBodyImpact(em, end.Surface)) ? (byte)1 : (byte)0;
                 path.ValueRW.ExitVelocity = reached
                     ? index + 1 < points.Length ? AuthoritativeLaunchPlan.ExitVelocity(end, points[index + 1].Value) : end.Velocity
                     : (end.Position - start.Position) / math.max(.000001f, end.Seconds - start.Seconds);
@@ -156,7 +159,8 @@ namespace CrowdPunch.Systems.Physics
                     float3 otherVelocity = em.HasComponent<PhysicsVelocity>(contact.Entity)
                         ? em.GetComponentData<PhysicsVelocity>(contact.Entity).Linear : float3.zero;
                     float inverseMass = em.GetComponentData<PhysicsMass>(source).InverseMass
-                        + (!AuthoritativeLaunchPlan.MushroomWall(em, contact.Entity) && em.HasComponent<PhysicsMass>(contact.Entity)
+                        + (!AuthoritativeLaunchPlan.PlantedShooter(em, contact.Entity)
+                            && em.HasComponent<PhysicsMass>(contact.Entity)
                             ? em.GetComponentData<PhysicsMass>(contact.Entity).InverseMass : 0f);
                     path.ValueRW.ContactImpulse = math.max(0f, -math.dot(flightVelocity - otherVelocity, contact.SurfaceNormal))
                         / math.max(.0001f, inverseMass);
@@ -175,7 +179,7 @@ namespace CrowdPunch.Systems.Physics
                 || em.HasComponent<BossPart>(entity) || em.HasComponent<ChickenBoss>(entity)
                 || em.HasComponent<RollingBoss>(entity) || em.HasComponent<DinoBoss>(entity)
                 || em.HasComponent<FinaleBoss>(entity) || em.HasComponent<ElitePunchState>(entity)
-                || AuthoritativeLaunchPlan.MushroomWall(em, entity);
+                || AuthoritativeLaunchPlan.PlantedShooter(em, entity);
 
         private static bool IsElite(EntityManager em, Entity entity)
             => em.HasComponent<EnemyTier>(entity) && em.GetComponentData<EnemyTier>(entity).Value == EnemyCombatTier.Elite;

@@ -51,7 +51,7 @@ namespace CrowdPunch.Systems.Combat
                 {
                     if (!available || !PunchResolution.Contains(em, source, pose.ValueRO.Position, volume)
                         || !PunchResolution.IsEligible(launch.ValueRO, health.ValueRO, volume)
-                        || EnemyLaunchTransition.MushroomFiresInPlace(em, source)
+                        || PunchResolution.FiresInPlace(em, source, launch.ValueRO.Phase)
                         || ArmorHitResolution.IsProtected(em, source)
                         || SnakeHitRules.Protected(em, source)
                         || em.HasComponent<RespawnRequest>(source) && em.IsComponentEnabled<RespawnRequest>(source)

@@ -254,7 +254,8 @@ namespace CrowdPunch.Systems.Presentation
                 || !em.HasComponent<PhysicsVelocity>(target) || !em.HasComponent<LocalTransform>(target)
                 || em.HasComponent<RespawnRequest>(target) && em.IsComponentEnabled<RespawnRequest>(target)
                 || ArmorHitResolution.IsProtected(em, target) || !EnemyLaunchTransition.IsLaunchable(em.GetComponentData<EnemyTier>(target))) return false;
-            if (EnemyLaunchTransition.MushroomFiresInPlace(em, target)) return false;
+            if (EnemyLaunchTransition.MushroomFiresInPlace(em, target)
+                || EnemyLaunchTransition.SporellaResistsBodyImpact(em, target)) return false;
             if (em.HasComponent<EnemyArmor>(target) && em.GetComponentData<EnemyArmor>(target).ProtectedUntil > now) return false;
             if (em.HasComponent<DasherState>(target) && em.GetComponentData<DasherState>(target).Phase == DasherPhase.Dashing) return false;
             var phase = em.GetComponentData<EnemyLaunchState>(target).Phase;

@@ -75,10 +75,13 @@ MonoBehaviour:
     TravelRange: 45
     Height: 0.95
     BeamDuration: 0.25
+    LaunchSweepHalfAngle: 15
     EnemyDamage: 5
+    FireInPlaceOnHit: 0
   sporella:
     OwnershipInteractions: 0
     ImpactDirection: 0
+    FireInPlaceOnHit: 1
     ShotsPerPass: 3
     SweepPasses: 2
     ShotInterval: 0.18

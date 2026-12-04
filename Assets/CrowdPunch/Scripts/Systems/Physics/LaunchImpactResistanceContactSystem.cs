@@ -17,7 +17,8 @@ namespace CrowdPunch.Systems.Physics
             state.RequireAnyForUpdate(
                 state.GetEntityQuery(ComponentType.ReadOnly<ElitePunchState>()),
                 state.GetEntityQuery(ComponentType.ReadOnly<DinoBoss>()),
-                state.GetEntityQuery(ComponentType.ReadOnly<MushroomBodyHit>()));
+                state.GetEntityQuery(ComponentType.ReadOnly<MushroomBodyHit>()),
+                state.GetEntityQuery(ComponentType.ReadOnly<SporellaSettings>()));
 
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
@@ -28,17 +29,24 @@ namespace CrowdPunch.Systems.Physics
                 Tiers = SystemAPI.GetComponentLookup<EnemyTier>(true),
                 Dinos = SystemAPI.GetComponentLookup<DinoBoss>(true),
                 Mushrooms = SystemAPI.GetBufferLookup<MushroomBodyHit>(true),
+                Sporellas = SystemAPI.GetComponentLookup<SporellaSettings>(true),
                 Launches = SystemAPI.GetComponentLookup<EnemyLaunchState>(true)
             }.Schedule(SystemAPI.GetSingleton<SimulationSingleton>(), ref world, state.Dependency);
         }
 
         internal static bool Resists(Entity target, Entity source,
             in ComponentLookup<EnemyTier> tiers, in ComponentLookup<DinoBoss> dinos,
-            in ComponentLookup<EnemyLaunchState> launches, in BufferLookup<MushroomBodyHit> mushrooms)
-            => (dinos.HasComponent(target) || tiers.TryGetComponent(target, out var tier) && tier.Value == EnemyCombatTier.Elite
-                || mushrooms.HasBuffer(target) && launches.TryGetComponent(target, out var mushroom)
-                    && mushroom.Phase is EnemyLaunchPhase.Active or EnemyLaunchPhase.Recovering)
-                && launches.TryGetComponent(source, out var launch) && launch.Phase == EnemyLaunchPhase.Launched;
+            in ComponentLookup<EnemyLaunchState> launches, in BufferLookup<MushroomBodyHit> mushrooms,
+            in ComponentLookup<SporellaSettings> sporellas)
+        {
+            if (!launches.TryGetComponent(source, out var launch) || launch.Phase != EnemyLaunchPhase.Launched) return false;
+            if (dinos.HasComponent(target) || tiers.TryGetComponent(target, out var tier) && tier.Value == EnemyCombatTier.Elite)
+                return true;
+            return (mushrooms.HasBuffer(target)
+                    || sporellas.TryGetComponent(target, out var sporella) && sporella.FireInPlaceOnHit)
+                && launches.TryGetComponent(target, out var stationary)
+                && stationary.Phase is EnemyLaunchPhase.Active or EnemyLaunchPhase.Recovering;
+        }
 
         [BurstCompile]
         private struct MarkContacts : IContactsJob
@@ -46,13 +54,14 @@ namespace CrowdPunch.Systems.Physics
             [ReadOnly] public ComponentLookup<EnemyTier> Tiers;
             [ReadOnly] public ComponentLookup<DinoBoss> Dinos;
             [ReadOnly] public BufferLookup<MushroomBodyHit> Mushrooms;
+            [ReadOnly] public ComponentLookup<SporellaSettings> Sporellas;
             [ReadOnly] public ComponentLookup<EnemyLaunchState> Launches;
 
             public void Execute(ref ModifiableContactHeader header, ref ModifiableContactPoint contact)
             {
                 // The solver allocates mass-factor storage when building this Jacobian.
-                if (Resists(header.EntityA, header.EntityB, Tiers, Dinos, Launches, Mushrooms)
-                    || Resists(header.EntityB, header.EntityA, Tiers, Dinos, Launches, Mushrooms))
+                if (Resists(header.EntityA, header.EntityB, Tiers, Dinos, Launches, Mushrooms, Sporellas)
+                    || Resists(header.EntityB, header.EntityA, Tiers, Dinos, Launches, Mushrooms, Sporellas))
                     header.JacobianFlags |= JacobianFlags.EnableMassFactors;
             }
         }

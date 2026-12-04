@@ -23,6 +23,7 @@ namespace CrowdPunch.Systems.Physics
                 Tiers = SystemAPI.GetComponentLookup<EnemyTier>(true),
                 Dinos = SystemAPI.GetComponentLookup<DinoBoss>(true),
                 Mushrooms = SystemAPI.GetBufferLookup<MushroomBodyHit>(true),
+                Sporellas = SystemAPI.GetComponentLookup<SporellaSettings>(true),
                 Launches = SystemAPI.GetComponentLookup<EnemyLaunchState>(true)
             }.Schedule(SystemAPI.GetSingleton<SimulationSingleton>(), ref world, state.Dependency);
         }
@@ -33,6 +34,7 @@ namespace CrowdPunch.Systems.Physics
             [ReadOnly] public ComponentLookup<EnemyTier> Tiers;
             [ReadOnly] public ComponentLookup<DinoBoss> Dinos;
             [ReadOnly] public BufferLookup<MushroomBodyHit> Mushrooms;
+            [ReadOnly] public ComponentLookup<SporellaSettings> Sporellas;
             [ReadOnly] public ComponentLookup<EnemyLaunchState> Launches;
 
             public void Execute(ref ModifiableJacobianHeader header, ref ModifiableContactJacobian contact)
@@ -41,12 +43,12 @@ namespace CrowdPunch.Systems.Physics
                 // COMBAT-012 / PILLAR-001: keep the launched body's solver response and
                 // collision events while shielding the target from impulse and torque.
                 var factors = header.MassFactors;
-                if (LaunchImpactResistanceContactSystem.Resists(header.EntityA, header.EntityB, Tiers, Dinos, Launches, Mushrooms))
+                if (LaunchImpactResistanceContactSystem.Resists(header.EntityA, header.EntityB, Tiers, Dinos, Launches, Mushrooms, Sporellas))
                 {
                     factors.InverseMassFactorA = 0f;
                     factors.InverseInertiaFactorA = 0f;
                 }
-                if (LaunchImpactResistanceContactSystem.Resists(header.EntityB, header.EntityA, Tiers, Dinos, Launches, Mushrooms))
+                if (LaunchImpactResistanceContactSystem.Resists(header.EntityB, header.EntityA, Tiers, Dinos, Launches, Mushrooms, Sporellas))
                 {
                     factors.InverseMassFactorB = 0f;
                     factors.InverseInertiaFactorB = 0f;
