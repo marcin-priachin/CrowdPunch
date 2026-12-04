@@ -147,7 +147,7 @@ Transform:
   m_GameObject: {fileID: 66931533}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 19.53033, y: -1, z: 17.53033}
+  m_LocalPosition: {x: 32.53033, y: -1, z: 32.53033}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -297,7 +297,7 @@ Transform:
   m_GameObject: {fileID: 324151301}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -10, y: -0.965, z: -15}
+  m_LocalPosition: {x: -14, y: -0.965, z: -16}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -416,7 +416,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 453013953}
-  m_Mesh: {fileID: 4300000, guid: 4fbe038800c6069469152e10a81fdb7a, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 63caae4820919ed46aac7514c9d02cda, type: 2}
 --- !u!1 &463674070
 GameObject:
   m_ObjectHideFlags: 0
@@ -535,7 +535,7 @@ Transform:
   m_GameObject: {fileID: 480075035}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -21.75, y: -1, z: 0}
+  m_LocalPosition: {x: -35.75, y: -1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -739,7 +739,7 @@ Transform:
   m_GameObject: {fileID: 525922259}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -1, z: 19.75}
+  m_LocalPosition: {x: 0, y: -1, z: 35.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -855,9 +855,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Authoring.ArenaAuthoring
   spacingCenterOffset: {x: 0, y: 0, z: 0}
-  spacingSize: {x: 36, y: 16, z: 32}
+  spacingSize: {x: 64, y: 16, z: 64}
   defeatCenterOffset: {x: 0, y: 0, z: 0}
-  defeatSize: {x: 50, y: 18, z: 46}
+  defeatSize: {x: 78, y: 18, z: 78}
   overrideGroundSurfaceHeight: 0
   groundSurfaceHeight: -1
 --- !u!4 &692515728
@@ -892,7 +892,7 @@ MonoBehaviour:
   settings: {fileID: 11400000, guid: 2d814e5f0d4a6da41988897dbfdc9d1e, type: 2}
   perimeterColliders: []
   overrideParticipationAnchor: 1
-  participationAnchor: {x: 0, y: -10}
+  participationAnchor: {x: 0, y: -21}
 --- !u!1 &716226324
 GameObject:
   m_ObjectHideFlags: 0
@@ -921,7 +921,7 @@ Transform:
   m_GameObject: {fileID: 716226324}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 19.53033, y: -1, z: -17.53033}
+  m_LocalPosition: {x: 32.53033, y: -1, z: -32.53033}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1090,8 +1090,10 @@ MonoBehaviour:
   waves:
   - {fileID: 11400000, guid: fba69c5b57451c740b41d6a447a6e710, type: 2}
   - {fileID: 11400000, guid: 751abe1519ff25345bc1ac8c9d8b0751, type: 2}
+  - {fileID: 11400000, guid: da6c6d52ea794ed4281b8c4981935848, type: 2}
+  - {fileID: 11400000, guid: dcacbc66306ee41408cd3990ff743da6, type: 2}
   randomSeed: 61915
-  minimumPlayerDistance: 3
+  minimumPlayerDistance: 6
   placementAttemptsPerEnemy: 48
 --- !u!4 &885284523
 Transform:
@@ -1149,7 +1151,7 @@ Transform:
   m_GameObject: {fileID: 885877660}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -19.53033, y: -1, z: 17.53033}
+  m_LocalPosition: {x: -32.53033, y: -1, z: 32.53033}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1304,7 +1306,7 @@ Transform:
   m_GameObject: {fileID: 1317684843}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -19.53033, y: -1, z: -17.53033}
+  m_LocalPosition: {x: -32.53033, y: -1, z: -32.53033}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1598,7 +1600,7 @@ Transform:
   m_GameObject: {fileID: 1820022485}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -6, y: -2, z: 0}
+  m_LocalPosition: {x: -10, y: -2, z: -2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1685,7 +1687,7 @@ Transform:
   m_GameObject: {fileID: 1821803432}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.965, z: 11}
+  m_LocalPosition: {x: 0, y: -0.965, z: 15}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1717,7 +1719,7 @@ Transform:
   m_GameObject: {fileID: 1873887634}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 6, y: -2, z: 0}
+  m_LocalPosition: {x: 10, y: -2, z: 3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1767,7 +1769,7 @@ Transform:
   m_GameObject: {fileID: 1917778918}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -1, z: -19.75}
+  m_LocalPosition: {x: 0, y: -1, z: -35.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1829,7 +1831,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1917778918}
-  m_Mesh: {fileID: 4300000, guid: 3fa3c5ea9a7a99944bbb7ca1c1fca5d9, type: 2}
+  m_Mesh: {fileID: 370319173462938009, guid: 3fa3c5ea9a7a99944bbb7ca1c1fca5d9, type: 2}
 --- !u!64 &1917778923
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -1917,7 +1919,7 @@ Transform:
   m_GameObject: {fileID: 1956108459}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10, y: -0.965, z: -15}
+  m_LocalPosition: {x: 14, y: -0.965, z: -16}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1951,7 +1953,7 @@ Transform:
   m_GameObject: {fileID: 1971239852}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 21.75, y: -1, z: 0}
+  m_LocalPosition: {x: 35.75, y: -1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

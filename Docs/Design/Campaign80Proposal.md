@@ -272,12 +272,14 @@ at 57 and 58 retain their six-second handoffs and zero next-phase delay.
 
 ### Chapter 7 authored cadence
 
-Level 61 retains the isolated Snake introduction with one six-segment tail
-per clear-gated wave. Levels 63, 65 and 67 introduce timed groups from their
-existing banks in batches of up to six every five seconds. The next group
-arrives six seconds after the previous group's last successful batch.
-Level 63 combines Mushroom Shooters and Trails with LinkedPairs and a later
-Dragon. Level 65 opens with Snake and Sporella, switches to Alien Spike and
+Level 61 opens with one six-segment Snake and seven Baselines in a 68 x 70m
+court. Clearing the first wave opens 36/50/66 practice groups from the sides.
+Each Snake head counts once toward the 160-enemy budget.
+Level 63 uses 32/38/44/54 groups in a 70 x 70m court. Offset islands leave
+three lanes for redirecting Trails toward Mushroom Shooters. Both levels
+start timed reinforcements four seconds after a practice phase's last batch.
+Levels 65 and 67 retain batches of up to six every five seconds and six-second
+handoffs. Level 65 opens with Snake and Sporella, switches to Alien Spike and
 Exploders, then brings in Armor and Wizards with their existing safeguards.
 Level 67 opens with one Mushroom Shooter and one Dragon, then brings in Armor,
 another Dragon and one Snake. Each encounter has three 3 x 6m strips at
@@ -546,9 +548,9 @@ Gatekeeper's campaign-owned introduction in Chapter 4 retains 300 health, existi
 
 | Level | Name / one main objective | Layout and spawn directions | Composition and waves | Static hazards | Teaching purpose / pacing | Target |
 |---|---|---|---|---|---|---|
-| 61 | Stable Footing / clear waves | 36 x 34 open stepped rectangle; north banks with clear rear tail space and a wide route around the head | 6B+1S > 10B+1S | None | Snake introduction: launch the highlighted tail tip one segment at a time, then defeat the exposed head | 75-105s |
+| 61 | Stable Footing / clear waves | 68 x 70 stepped court with an open circling area and side banks | 7B+1S > 20B+1S+7R+4D+4X ~> 26B+2S+8X+6R+6D+2M ~> 31B+2S+11R+8D+8X+6SP; batches 4/5s then 8/10/11 every 4s; 160 clearance enemies | None | Launch one Snake's vulnerable tail tip at a time, then practice reaching tails as the crowd shifts to the sides | Playtest |
 | 62 | Side Door / break barricade and reach exit | 6 distinct ascending sectors, 36 x 264m total; final original side approach; northeast 2m gates | Hold 8 > 9 > 11 > 12 > 14 > 16; final 11B+1R+2X+1D+1A; 6 gates x 3 hits in saved asset | Two reduced periodic fore-sector patches; final original P2 | Read broader earlier routes before the final side gate | Fresh pacing playtest |
-| 63 | Draw a Line / clear waves | 42 x 38 three broad lanes around low rock islands; west/east waves | 7B+2M+3T+2R+1LP ~> 8B+2M+2T+4D+1F+1LP+1R; batch 6/5s | Three staggered 3 x 6m strips with central bypass | Leave Mushroom Shooter firing lanes before Trails close off retreats | 90-120s |
+| 63 | Draw a Line / clear waves | 70 x 70 court with three lanes around offset low rock islands | 15B+5M+6T+4R+1LP ~> 17B+4M+5T+8D+1F+1LP+1R ~> 19B+6M+7T+5R+5X+2SP ~> 23B+7M+8T+7D+5R+2F+1LP; batches 8/9/10/11 every 4s; 168 enemies | Three staggered 3 x 6m strips with bypasses | Shift between lanes to redirect Trails through Mushroom Shooters | Playtest |
 | 64 | Shell Island / destroy shell and core target | 38 x 38 central target, wide safe ring, four shallow boundary notches | Hold 14B plus specialized pair of 2X; 4 shell explosions | G2 in opposite outer pockets | Keep Exploders alive until they can reach the shell | 90-120s |
 | 65 | Three Approaches / clear waves | 42 x 42 three-sided court with wide linking bays; north/west/east waves | 8B+1S+2SP+1LP+3R+4D ~> 9B+3AS+6X+4D ~> 10B+2A+1F+1LP+5R+2T+2W; batch 6/5s | Three staggered 3 x 6m approach strips | Reach the Snake tip through Sporella sweeps, then redirect Spike bursts into Exploder groups | 90-120s |
 | 66 | Set the Pace / destroy rotating-cover target | 38 x 40 offset ring with broad southern bay; lateral support | Hold 12B+2X; 4 hits; 90-degree opening, 25 degrees/s, successful-hit pause 1s | None | Relief: exploit the existing hit-pause option | 75-105s |

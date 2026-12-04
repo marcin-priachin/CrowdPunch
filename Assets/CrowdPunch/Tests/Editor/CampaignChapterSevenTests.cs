@@ -58,7 +58,7 @@ namespace CrowdPunch.Tests
         [TestCase(66), TestCase(67), TestCase(68), TestCase(69), TestCase(70)]
         public void Loop002_ChapterSevenWiresNavigableLayoutsSafeHazardsAndObjectiveSettings(int n)
         {
-            int[][] populations={new[]{13,17},new[]{8},new[]{16,20},new[]{16},new[]{26,22,24},new[]{14},new[]{18,26},new[]{40,48,56,68,64,70},new[]{12},new[]{10}};
+            int[][] populations={new[]{14,42,62,78},new[]{8},new[]{32,38,44,54},new[]{16},new[]{26,22,24},new[]{14},new[]{18,26},new[]{40,48,56,68,64,70},new[]{12},new[]{10}};
             var setup=EditorSceneManager.GetSceneManagerSetup();
             try
             {
@@ -72,6 +72,16 @@ namespace CrowdPunch.Tests
                 Assert.That(crowd.Waves.All(w=>w.Enemies.Sum(e=>e.MinimumCount)==w.TotalEnemyCount && w.Enemies.All(e=>e.Weight==0)),Is.True);
                 CampaignChapterTwoTests.AssertNavigationClearance(UnityEngine.Object.FindFirstObjectByType<NavigationArenaAuthoring>(),n);
                 if(n==61) Assert.That(crowd.Waves.All(w=>w.ArmoredAmmunitionProfile==null),Is.True);
+                if(n is 61 or 63)
+                {
+                    var floor=UnityEngine.Object.FindObjectsByType<MeshFilter>().Single(f=>f.name=="Continuous Convex Floor");
+                    Assert.That(floor.sharedMesh.bounds.size.x,Is.EqualTo(n==61?68:70));
+                    Assert.That(floor.sharedMesh.bounds.size.z,Is.EqualTo(70));
+                    var materials=floor.GetComponent<MeshRenderer>().sharedMaterials;
+                    Assert.That(materials.Length,Is.EqualTo(floor.sharedMesh.subMeshCount));
+                    Assert.That(materials[0].GetTexture("_BaseMap"),Is.Not.Null);
+                    Assert.That(crowd.barricade,Is.Null);
+                }
                 if(n==62) CampaignBarricadeRoomTests.AssertRooms(n);
                 if(n==64)
                 {

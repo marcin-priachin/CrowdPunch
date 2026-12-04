@@ -341,6 +341,14 @@ Wizard zones. Level 59 uses a 68 x 68m hazard-free court and 40/52/68 allocation
 of familiar enemies, with open launch lanes and five-second batch intervals and
 handoffs before the boss. Both levels finish after all surviving enemies clear.
 
+Level 61 uses a 68 x 70m stepped court with room to circle one Snake and seven
+Baselines in the opening. The clear unlocks 36/50/66 practice allocations, counting
+Snake heads toward victory. Level 63 uses a 70 x 70m court with three connected
+lanes and 32/38/44/54 allocations. Offset rock islands and staggered warning
+strips shift the available angles for Trail and Mushroom Shooter redirects.
+Both levels hand off timed phases four seconds after the final batch and end
+when all surviving enemies are defeated.
+
 Campaign revisions continue in chapter batches.
 Hardware and performance acceptance remains OQ-001.
 
