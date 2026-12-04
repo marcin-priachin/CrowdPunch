@@ -242,12 +242,13 @@ Levels 51, 56 and 60 retain their objective and boss support. Level 56's saved
 gate asset requires three hits per gate. BARRICADE-009 specifies four as the
 design default.
 
-Level 55 sends 66 allocated enemies across three banks, including 30 Baselines
-(45.5%) and four LinkedPair endpoints. Batches of six arrive every five seconds.
-The first two phases advance six seconds after their last successful batch.
-Armor ammunition, Wizard ammunition and persistent Wizard-zone clearance apply
-to the final phase. Three 3 x 6m warning strips leave routes on either side of
-the central strip.
+Level 55 sends 152 allocated enemies across a 66 x 68m court. Dragon and
+Sporella pressure starts in the north. Spikes and Exploders then approach from
+opposite sides, followed by mixed casters on the northwest and southeast
+diagonal. Batches of eight, ten and eleven arrive every four seconds, with a
+four-second handoff after the last batch. Armor ammunition, Wizard ammunition
+and persistent Wizard-zone clearance apply to the final phase. The three
+3 x 6m warning strips leave routes through and around the rock triangle.
 
 Level 57 releases finite groups of 16/20/22 in batches of four every four
 seconds. A single breach fails the attempt, and victory requires clearing every
@@ -263,22 +264,28 @@ Wizard zones. Five staggered 3 x 8m strips use offsets of 0/1.6/3.2/4.8/6.4s and
 leave connected cross-court routes. The new Chapter 6 strips have at least four
 metres of clearance from solid islands and stay clear of the rail and its corners.
 
-Level 59 keeps a familiar, hazard-free breather with 20 enemies across two
-phases and batches of four every five seconds. At 57, 58 and 59, timed phases
-advance six seconds after the last successful batch with zero next-phase delay.
+Level 59 keeps the pre-boss breather hazard-free. Its 68 x 68m court and
+40/52/68 allocations use open launch lanes against Baselines, Exploders,
+Ranged enemies and Dashers. Batches of eight, ten and eleven arrive every
+five seconds, with a five-second handoff after the last batch. Timed phases
+at 57 and 58 retain their six-second handoffs and zero next-phase delay.
 
 ### Chapter 7 authored cadence
 
-Level 61 retains the isolated Snake introduction with one six-segment tail
-per clear-gated wave. Levels 63, 65 and 67 introduce timed groups from their
-existing banks in batches of up to six every five seconds. The next group
-arrives six seconds after the previous group's last successful batch.
-Level 63 combines Mushroom Shooters and Trails with LinkedPairs and a later
-Dragon. Level 65 opens with Snake and Sporella, switches to Alien Spike and
-Exploders, then brings in Armor and Wizards with their existing safeguards.
-Level 67 opens with one Mushroom Shooter and one Dragon, then brings in Armor,
-another Dragon and one Snake. Each encounter has three 3 x 6m strips at
-0/2.67/5.33s offsets and retains bypass space around its islands.
+Level 61 opens with one six-segment Snake and seven Baselines in a 68 x 70m
+court. Clearing the first wave opens 36/50/66 practice groups from the sides.
+Each Snake head counts once toward the 160-enemy budget.
+Level 63 uses 32/38/44/54 groups in a 70 x 70m court. Offset islands leave
+three lanes for redirecting Trails toward Mushroom Shooters. Both levels
+start timed reinforcements four seconds after a practice phase's last batch.
+Level 65 uses a 70 x 72m court and 32/40/48/56 groups. Snake and Sporella open
+in the north, Spikes and Exploders pull the fight west, and Armor and Trails
+arrive in the east before the final split adds Wizards. Level 67 uses a
+72 x 72m court and 36/42/48/58 groups. The outer loop around its staggered
+islands lets the player circle between Dragon flame and Armor lanes. Both
+levels use batches of eight, nine, ten and eleven every four seconds, with a
+four-second timed handoff after the last batch. They keep three 3 x 6m strips
+at 0/2.67/5.33s offsets and room to bypass each strip.
 
 Shifting Front (68) allocates 328 enemies for clearance across six sectors,
 including two Elites and 28 LinkedPair endpoints. Three Snakes contribute
@@ -532,24 +539,24 @@ Gatekeeper's campaign-owned introduction in Chapter 4 retains 300 health, existi
 | 52 | Crossing Paths / clear waves | 64 x 66 indented court with two offset stone islands and broad flanking routes | 7B+1F > 17B+3F+7R+5D ~> 22B+4F+7X+7R+4SP ~> 27B+5F+8D+8X+7R+5M; batches 4/5s, then 7/9/10 every 4s; 144 enemies | None | Read one Dragon from solid cover, then redirect continuous flame through groups on opposite banks | Playtest |
 | 53 | Reverse the Window / destroy rotating-cover target | 40 x 40 unequal octagon, north rock shelf; east/west support | Hold 13B+2X+1M; 4 hits; 90-degree opening, 30 degrees/s, reversal every 5s | None | Read the cover reversal while avoiding the Mushroom Shooter's firing lane | 90-120s |
 | 54 | Push Under Pressure / knock into place | 52 x 62 right-turn stair court; seven 10m legs; clear corners and endpoints; outer side support | Hold 13B+2X+1SP; 35 net forward hits | Three staggered 3 x 4m strips behind turns 2, 3 and 6 | Time body-shot setups through the warnings or approach from the side while reading Sporella sweeps | 90-120s |
-| 55 | Disrupt the Casters / clear waves | 40 x 40 triangular-island court; north/east/west waves | 9B+1F+2SP+3R+3D+1LP ~> 10B+3AS+6X+3D ~> 11B+2A+1F+1LP+2M+2W+4R; batch 6/5s | Three staggered 3 x 6m warning strips | Redirect Dragon flames and Sporella shots, then use Spike bursts and Exploders as firing angles change | 90-120s |
+| 55 | Disrupt the Casters / clear waves | 66 x 68 clipped court with a rock triangle; north, side and diagonal banks | 16B+2F+5SP+6R+5D+1LP ~> 24B+5AS+10X+7D+6R ~> 29B+6A+4F+4M+3W+8R+6D+2LP; batches 8/10/11 every 4s; 152 enemies | Three staggered 3 x 6m warning strips | Break up the casters from a new firing angle as the banks shift around the rocks | Playtest |
 | 56 | Clean Break / break barricade and reach exit | 5 distinct ascending sectors, 32 x 210m total; final original offset island; sealed 2m gates | Hold 8 > 9 > 11 > 12 > 14; final 9B+1R+2X+1D+1A; 5 gates x 3 hits in saved asset | None | Straightforward shots build into mixed final pressure | Fresh pacing playtest |
 | 57 | Long Watch / protect point through finite waves | 32 x 96 three staggered approach islands, broad recovery area before zone | 10B+4R+2D ~> 12B+5D+3X ~> 12B+4R+4X+2T; batch 4/4s | Three staggered 3 x 6m side strips | Intercept timed groups and clear every attacker. First breach fails | 90-120s |
 | 58 | Moving Batteries / clear waves | 100 x 100 court, three offset islands and wide cross-court shooting lanes; north, west, east, split sides, north banks | 21B+2F+6SP+9R+6D+2LP ~> 25B+8AS+14X+3D+3LP ~> 29B+8A+6M+8X+5R+2E+3LP > 32B+3F+5SP+11D+7X+8R+3LP ~> 39B+2F+4AS+8M+12X+10R+5D+2W+3LP; batch 8/6s | Five staggered 3 x 8m strips, including two outer crossings | Alternate flame and projectile pressure by bank. Clear the Elite group midway | 4-5min |
-| 59 | Open Air / clear waves | 36 x 32 wide shallow court with boundary alcoves; far banks | 8B+2X ~> 8B+2R; batch 4/5s | None | Deliberate relief after endurance and before boss | 60-90s |
+| 59 | Open Air / clear waves | 68 x 68 court with boundary alcoves, outer cover and broad launch lanes | 26B+8X+6D ~> 34B+11R+7D ~> 44B+12R+5X+7D; batches 8/10/11 every 5s; 160 enemies | None | Familiar enemies approach across open lanes before the boss | Playtest |
 | 60 | Rolling Pressure / defeat boss | Exact Rolling Blob arena and open rolling lanes | Hold 8B+2X; existing three stages | P2 in outer pockets, all broad boss lanes retained | Existing physical-reflection mode; 600 health; pause 2.5/1.8/1.2s, same roll speeds | 3-4min |
 
 ## Chapter 7: Control the Ground
 
 | Level | Name / one main objective | Layout and spawn directions | Composition and waves | Static hazards | Teaching purpose / pacing | Target |
 |---|---|---|---|---|---|---|
-| 61 | Stable Footing / clear waves | 36 x 34 open stepped rectangle; north banks with clear rear tail space and a wide route around the head | 6B+1S > 10B+1S | None | Snake introduction: launch the highlighted tail tip one segment at a time, then defeat the exposed head | 75-105s |
+| 61 | Stable Footing / clear waves | 68 x 70 stepped court with an open circling area and side banks | 7B+1S > 20B+1S+7R+4D+4X ~> 26B+2S+8X+6R+6D+2M ~> 31B+2S+11R+8D+8X+6SP; batches 4/5s then 8/10/11 every 4s; 160 clearance enemies | None | Launch one Snake's vulnerable tail tip at a time, then practice reaching tails as the crowd shifts to the sides | Playtest |
 | 62 | Side Door / break barricade and reach exit | 6 distinct ascending sectors, 36 x 264m total; final original side approach; northeast 2m gates | Hold 8 > 9 > 11 > 12 > 14 > 16; final 11B+1R+2X+1D+1A; 6 gates x 3 hits in saved asset | Two reduced periodic fore-sector patches; final original P2 | Read broader earlier routes before the final side gate | Fresh pacing playtest |
-| 63 | Draw a Line / clear waves | 42 x 38 three broad lanes around low rock islands; west/east waves | 7B+2M+3T+2R+1LP ~> 8B+2M+2T+4D+1F+1LP+1R; batch 6/5s | Three staggered 3 x 6m strips with central bypass | Leave Mushroom Shooter firing lanes before Trails close off retreats | 90-120s |
+| 63 | Draw a Line / clear waves | 70 x 70 court with three lanes around offset low rock islands | 15B+5M+6T+4R+1LP ~> 17B+4M+5T+8D+1F+1LP+1R ~> 19B+6M+7T+5R+5X+2SP ~> 23B+7M+8T+7D+5R+2F+1LP; batches 8/9/10/11 every 4s; 168 enemies | Three staggered 3 x 6m strips with bypasses | Shift between lanes to redirect Trails through Mushroom Shooters | Playtest |
 | 64 | Shell Island / destroy shell and core target | 38 x 38 central target, wide safe ring, four shallow boundary notches | Hold 14B plus specialized pair of 2X; 4 shell explosions | G2 in opposite outer pockets | Keep Exploders alive until they can reach the shell | 90-120s |
-| 65 | Three Approaches / clear waves | 42 x 42 three-sided court with wide linking bays; north/west/east waves | 8B+1S+2SP+1LP+3R+4D ~> 9B+3AS+6X+4D ~> 10B+2A+1F+1LP+5R+2T+2W; batch 6/5s | Three staggered 3 x 6m approach strips | Reach the Snake tip through Sporella sweeps, then redirect Spike bursts into Exploder groups | 90-120s |
+| 65 | Three Approaches / clear waves | 70 x 72 court with three connected bays and two long islands | 15B+1S+4SP+1LP+5R+5D ~> 18B+5AS+9X+6D+2R ~> 20B+5A+2F+2LP+8R+6T+3D ~> 24B+5A+2F+2LP+8R+6T+3W+4X; batches 8/9/10/11 every 4s; 176 clearance enemies | Three staggered 3 x 6m approach strips | Rotate between north, west and east before the final diagonal and its Wizard zones | Playtest |
 | 66 | Set the Pace / destroy rotating-cover target | 38 x 40 offset ring with broad southern bay; lateral support | Hold 12B+2X; 4 hits; 90-degree opening, 25 degrees/s, successful-hit pause 1s | None | Relief: exploit the existing hit-pause option | 75-105s |
-| 67 | Keep It Moving / clear waves | 42 x 40 staggered islands, continuous outside lane; north/east waves | 7B+1M+1F+3R+3D+3X ~> 9B+1F+1S+2A+4D+3X; batch 6/5s, armor safeguard | Three staggered 3 x 6m strips at island approaches | Read the Mushroom Shooter's lane and the Dragon sweep before changing sides to reach the Snake tip | 90-120s |
+| 67 | Keep It Moving / clear waves | 72 x 72 court, staggered islands and a continuous outer loop | 16B+4M+3F+6R+4D+3X ~> 18B+6A+2F+1S+8D+7X ~> 21B+3F+6M+8R+4D+6X ~> 24B+7A+3F+2S+8D+8X+6R; batches 8/9/10/11 every 4s; 184 clearance enemies | Three staggered 3 x 6m strips inside the loop | Circle flame and Armor pressure to reach Snake tails or line up throws across the court | Playtest |
 | 68 | Shifting Front / clear waves | 100 x 100 four-bay court with widely separated islands and a broad central cross; north, west, east, south, split side, north banks | 16B+6M+6R+7D+1F+2LP ~> 19B+6AS+15X+4D+2LP ~> 23B+8A+6R+9X+2F+3LP+2E > 23B+2S+4SP+6T+10D+7X+2LP ~> 26B+1F+5SP+7M+5R+10D+6X+2LP ~> 26B+1S+2F+4AS+6X+5A+8R+4D+2W+3LP; batch 8/6s | Six staggered 3 x 6m approach strips with a broad central crossing | Change angles for each sector, clear the Elite checkpoint, then circle to exposed Snake tips | 4-5min |
 | 69 | Straighten Up / knock into place | 62 x 62 left-turn stair court; eight 10m legs; clear corners and endpoints; outer side support | Hold 10B+2X; 40 net forward hits | None | Pre-boss recovery with deliberate directional hits | 60-90s |
 | 70 | Chicken Crossfire / defeat boss | Exact Chicken arena geometry, no new interior blockers | Hold 8B+2X; existing single/paired patterns | P2 narrow edge sectors, broad central safe space | Movement-leading shot aim; retain readable 0.8s wind-up, 1.5s shot spacing; 2100 health | 3-4min |

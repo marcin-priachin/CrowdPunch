@@ -100,9 +100,9 @@ namespace CrowdPunch.Editor
                     Strip("East pressure crossing", 15, 4, 4, 4);
                     break;
                 case 55:
-                    Strip("Southwest warning pocket", -11, -16, 6, 0);
-                    Strip("Middle warning pocket", 0, -5, 6, 8f / 3f);
-                    Strip("Southeast warning pocket", 11, -16, 6, 16f / 3f);
+                    Strip("Southwest warning pocket", -16, -11, 6, 0);
+                    Strip("Middle warning pocket", 0, 1, 6, 8f / 3f);
+                    Strip("Southeast warning pocket", 16, -11, 6, 16f / 3f);
                     break;
                 case 57:
                     Strip("West approach warning", -9, 6, 6, 0);
@@ -140,10 +140,13 @@ namespace CrowdPunch.Editor
                 W("Reversing Window",13,new[]{Range(-13,0,4,22),Range(13,0,4,22)},x:2,mushroom:1,batch:4,interval:1.5f) } },
             new Level { Name="Push Under Pressure", Outline=Clipped(38,44,5), Spacing=new Vector2(32,38), Entry=new Vector2(0,-17), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 new Wave {Name="Pressure Ammunition",B=13,X=2,Sporella=1,Batch=4,Interval=1.5f,Ranges=new[]{Range(-14,0,3,28),Range(14,0,3,28)}} } },
-            new Level { Name="Disrupt the Casters", Outline=Clipped(40,40,5), Spacing=new Vector2(34,34), Entry=new Vector2(0,-15), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave {Name="North Casters",B=9,Dragon=1,Sporella=2,R=3,D=3,LinkedPairs=1,Batch=6,Interval=5,NextAfter=6,Ranges=new[]{Range(0,15,24,4)}},
-                new Wave {Name="East Casters",B=10,AlienSpike=3,X=6,D=3,Batch=6,Interval=5,Delay=0,NextAfter=6,Ranges=new[]{Range(14,0,4,20)}},
-                new Wave {Name="Armored Casters",B=11,A=2,Dragon=1,LinkedPairs=1,Mushroom=2,Wizard=2,R=4,Batch=6,Interval=5,Delay=0,Ranges=new[]{Range(-14,0,4,20)}} } },
+            new Level { Name="Disrupt the Casters", Outline=Clipped(66,68,6), Spacing=new Vector2(60,62), Entry=new Vector2(0,-21), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                new Wave {Name="North Casters",B=16,Dragon=2,Sporella=5,R=6,D=5,LinkedPairs=1,Batch=8,Interval=4,NextAfter=4,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(-12,23,14,12),Range(17,19,14,14)}},
+                new Wave {Name="East Casters",B=24,AlienSpike=5,X=10,D=7,R=6,Batch=10,Interval=4,Delay=0,NextAfter=4,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(-22,5,12,16),Range(22,0,10,14)}},
+                new Wave {Name="Armored Casters",B=29,A=6,Dragon=4,Mushroom=4,Wizard=3,R=8,D=6,LinkedPairs=2,Batch=11,Interval=4,Delay=0,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(-18,20,16,14),Range(24,-14,8,14)}} } },
             new Level { Name="Clean Break", Outline=new[]{new Vector2(-16,-21),new Vector2(16,-21),new Vector2(16,-6),new Vector2(12,21),new Vector2(-12,21),new Vector2(-16,-6)},
                 Spacing=new Vector2(26,36), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Clean Ammunition",12,new[]{Range(-10,-2,3,20),Range(10,-2,3,20)},x:2) } },
@@ -157,10 +160,11 @@ namespace CrowdPunch.Editor
                 new Wave {Name="East Battery",B=29,A=8,Mushroom=6,X=8,R=5,E=2,LinkedPairs=3,Batch=8,Interval=6,Delay=0,Ranges=new[]{Range(31,0,16,44)}},
                 new Wave {Name="Split Casters",B=32,Dragon=3,Sporella=5,D=11,X=7,R=8,LinkedPairs=3,Batch=8,Interval=6,NextAfter=6,Ranges=new[]{Range(-30,0,16,40),Range(30,0,16,40)}},
                 new Wave {Name="Moving Batteries",B=39,Dragon=2,AlienSpike=4,Mushroom=8,X=12,R=10,D=5,Wizard=2,LinkedPairs=3,Batch=8,Interval=6,Delay=0,Ranges=new[]{Range(0,30,64,24)}} } },
-            new Level { Name="Open Air", Outline=new[]{new Vector2(-15,-16),new Vector2(15,-16),new Vector2(18,-12),new Vector2(16,-3),new Vector2(18,6),new Vector2(18,12),new Vector2(15,16),new Vector2(-15,16),new Vector2(-18,12),new Vector2(-18,6),new Vector2(-16,-3),new Vector2(-18,-12)},
-                Spacing=new Vector2(30,26), Entry=new Vector2(0,-11), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                W("Open Fuses",8,new[]{Range(0,7,24,8)},x:2,next:6,batch:4,interval:5),
-                W("Open Shooters",8,new[]{Range(0,7,24,8)},r:2,delay:0,batch:4,interval:5) } }
+            new Level { Name="Open Air", Outline=new[]{new Vector2(-29,-34),new Vector2(29,-34),new Vector2(34,-24),new Vector2(30,-7),new Vector2(33,11),new Vector2(34,24),new Vector2(29,34),new Vector2(-29,34),new Vector2(-34,24),new Vector2(-33,11),new Vector2(-30,-7),new Vector2(-34,-24)},
+                Spacing=new Vector2(62,62), Entry=new Vector2(0,-21), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                W("Open Fuses",26,new[]{Range(-19,22,12,12),Range(15,17,14,12)},x:8,d:6,next:5,batch:8,interval:5,replenishWhileBossLives:false),
+                W("Open Shooters",34,new[]{Range(-23,3,12,16),Range(22,18,12,16)},r:11,d:7,delay:0,next:5,batch:10,interval:5,replenishWhileBossLives:false),
+                W("Clear Skies",44,new[]{Range(18,-9,12,12),Range(-17,16,16,16)},r:12,x:5,d:7,delay:0,batch:11,interval:5,replenishWhileBossLives:false) } }
         };
 
         [MenuItem("Crowd Punch/Campaign/Create Chapter Six")]
@@ -205,13 +209,14 @@ namespace CrowdPunch.Editor
             navigation.participationAnchor=number switch
             {
                 52 => new Vector2(0,-19),
+                55 or 59 => new Vector2(0,-21),
                 57 => new Vector2(0,-32),
                 58 => new Vector2(0,-16),
                 _ => new Vector2(0,-10)
             };
             var encounter=UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
             var data=new SerializedObject(encounter);
-            data.FindProperty("minimumPlayerDistance").floatValue=number switch { 58 => 10, 52 => 6, _ => 3 };
+            data.FindProperty("minimumPlayerDistance").floatValue=number switch { 58 => 10, 52 or 55 or 59 => 6, _ => 3 };
             data.FindProperty("placementAttemptsPerEnemy").intValue=48; data.ApplyModifiedPropertiesWithoutUndo();
             switch(number)
             {
@@ -233,9 +238,9 @@ namespace CrowdPunch.Editor
                     CampaignRock(arena,new Vector2(-7,13),new Vector2Int(5,3));
                     CampaignRock(arena,new Vector2(7,-13),new Vector2Int(5,3)); break;
                 case 55:
-                    CampaignRock(arena,new Vector2(-6,3),new Vector2Int(3,4));
-                    CampaignRock(arena,new Vector2(6,3),new Vector2Int(3,4));
-                    CampaignRock(arena,new Vector2(0,9),new Vector2Int(4,4)); break;
+                    CampaignRock(arena,new Vector2(-8,2),new Vector2Int(3,4));
+                    CampaignRock(arena,new Vector2(8,2),new Vector2Int(3,4));
+                    CampaignRock(arena,new Vector2(0,12),new Vector2Int(4,4)); break;
                 case 56:
                     CampaignRock(arena,new Vector2(-5,-4),new Vector2Int(5,3));
                     CampaignBarricade(number,encounter);
@@ -255,9 +260,9 @@ namespace CrowdPunch.Editor
                     CampaignRock(arena,new Vector2(13,-7),new Vector2Int(6,10));
                     CampaignRock(arena,new Vector2(0,-30),new Vector2Int(10,6)); break;
                 case 59:
-                    CampaignRock(arena,new Vector2(-15,-8),new Vector2Int(2,3));
-                    CampaignRock(arena,new Vector2(15,-8),new Vector2Int(2,3));
-                    CampaignRock(arena,new Vector2(0,14),new Vector2Int(6,2)); break;
+                    CampaignRock(arena,new Vector2(-27,-15),new Vector2Int(2,3));
+                    CampaignRock(arena,new Vector2(27,-15),new Vector2Int(2,3));
+                    CampaignRock(arena,new Vector2(0,28),new Vector2Int(6,2)); break;
             }
             int trackIndex = Array.IndexOf(CampaignTrackLevels, number);
             if (trackIndex > 0) AuthorProgressiveTrackRoute(sub, number, trackIndex + 1);

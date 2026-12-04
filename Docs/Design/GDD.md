@@ -334,6 +334,29 @@ court. After the opening clear it schedules 32/44/60 practice enemies around
 two islands. Both levels hand off timed phases four seconds after the final
 batch and finish once all survivors are cleared.
 
+Level 55 uses a 66 x 68m court and 36/52/64 allocations. The rock triangle
+and three staggered warning strips change the safe approach to the caster banks.
+Timed groups hand off after four seconds and the last clear includes lingering
+Wizard zones. Level 59 uses a 68 x 68m hazard-free court and 40/52/68 allocations
+of familiar enemies, with open launch lanes and five-second batch intervals and
+handoffs before the boss. Both levels finish after all surviving enemies clear.
+
+Level 61 uses a 68 x 70m stepped court with room to circle one Snake and seven
+Baselines in the opening. The clear unlocks 36/50/66 practice allocations, counting
+Snake heads toward victory. Level 63 uses a 70 x 70m court with three connected
+lanes and 32/38/44/54 allocations. Offset rock islands and staggered warning
+strips shift the available angles for Trail and Mushroom Shooter redirects.
+Both levels hand off timed phases four seconds after the final batch and end
+when all surviving enemies are defeated.
+
+Level 65 uses a 70 x 72m court with three connected bays and 32/40/48/56
+allocations from the north, west, east and final diagonal. Level 67 uses a
+72 x 72m court with a continuous route around two staggered islands and
+36/42/48/58 allocations. Both keep three staggered warning strips and advance
+timed phases four seconds after the last batch. Level 65 keeps armor and
+Wizard ammunition safeguards and clears lingering Wizard zones at the end.
+Level 67 keeps armor ammunition in both Armor phases.
+
 Campaign revisions continue in chapter batches.
 Hardware and performance acceptance remains OQ-001.
 

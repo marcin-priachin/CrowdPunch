@@ -89,19 +89,19 @@ namespace CrowdPunch.Editor
             switch (level)
             {
                 case 63:
-                    Strip("Southwest retreat warning", -10, -15, 0);
-                    Strip("North crossing warning", 0, 11, 8f / 3);
-                    Strip("Southeast retreat warning", 10, -15, 16f / 3);
+                    Strip("Southwest retreat warning", -14, -16, 0);
+                    Strip("North crossing warning", 0, 15, 8f / 3);
+                    Strip("Southeast retreat warning", 14, -16, 16f / 3);
                     break;
                 case 65:
-                    Strip("Far side crossing", 10, -13, 0);
-                    Strip("Middle approach warning", -.5f, -6, 8f / 3);
-                    Strip("Southwest approach warning", -10, -16, 16f / 3);
+                    Strip("Far side crossing", 18, 3, 0);
+                    Strip("Middle approach warning", 0, -2, 8f / 3);
+                    Strip("Southwest approach warning", -18, -12, 16f / 3);
                     break;
                 case 67:
                     Strip("West island crossing", -4, -5, 0);
-                    Strip("East island crossing", 3, 5.5f, 8f / 3);
-                    Strip("Southwest approach warning", -11, -14, 16f / 3);
+                    Strip("East island crossing", 4, 7, 8f / 3);
+                    Strip("Southwest approach warning", -10, -17, 16f / 3);
                     break;
                 case 68:
                     Strip("Northwest approach warning", -7, 15, 0, "Northwest outer warning");
@@ -118,29 +118,53 @@ namespace CrowdPunch.Editor
 
         private static Level[] ChapterSevenDesigns() => new[]
         {
-            new Level { Name="Stable Footing", Outline=new[]{new Vector2(-18,-17),new Vector2(18,-17),new Vector2(18,3),new Vector2(15,3),new Vector2(15,17),new Vector2(-15,17),new Vector2(-15,7),new Vector2(-18,7)},
-                Spacing=new Vector2(30,28), Entry=new Vector2(0,-12), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave {Name="Steady Armor",B=6,Snake=1,Ranges=new[]{Range(-5,9,14,5)}},new Wave {Name="Far Shooters",B=10,Snake=1,Ranges=new[]{Range(4,9,16,5)}}} },
+            new Level { Name="Stable Footing", Outline=new[]{new Vector2(-34,-35),new Vector2(34,-35),new Vector2(34,6),new Vector2(29,6),new Vector2(29,35),new Vector2(-29,35),new Vector2(-29,13),new Vector2(-34,13)},
+                Spacing=new Vector2(62,64), Entry=new Vector2(0,-21), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                new Wave {Name="Steady Armor",B=7,Snake=1,Batch=4,Interval=5,ReplenishWhileBossLives=false,
+                    Ranges=new[]{Range(0,4,14,10)}},
+                new Wave {Name="Far Shooters",B=20,Snake=1,R=7,D=4,X=4,Batch=8,Interval=4,NextAfter=4,ReplenishWhileBossLives=false,
+                    Ranges=new[]{Range(20,15,12,16),Range(-18,21,14,14)}},
+                new Wave {Name="Circling Pressure",B=26,Snake=2,X=8,R=6,D=6,Mushroom=2,Batch=10,Interval=4,Delay=0,NextAfter=4,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(-22,-6,16,16),Range(13,20,14,16)}},
+                new Wave {Name="Turn the Head",B=31,Snake=2,R=11,D=8,X=8,Sporella=6,Batch=11,Interval=4,Delay=0,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(22,-9,16,16),Range(-13,20,16,14)}}} },
             new Level { Name="Side Door", Outline=new[]{new Vector2(-18,-22),new Vector2(18,-22),new Vector2(18,22),new Vector2(3,22),new Vector2(-8,16),new Vector2(-18,3)},
                 Spacing=new Vector2(30,38), Entry=new Vector2(0,-17), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Side Door Ammunition",14,new[]{Range(-12,-5,4,18),Range(13,-4,4,20)},x:2)} },
-            new Level { Name="Draw a Line", Outline=Clipped(42,38,4), Spacing=new Vector2(36,32), Entry=new Vector2(0,-14), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave {Name="West Lines",B=7,Mushroom=2,Trail=3,R=2,LinkedPairs=1,Batch=6,Interval=5,NextAfter=6,Ranges=new[]{Range(-15,1,4,22)}},
-                new Wave {Name="East Charges",B=8,Mushroom=2,Trail=2,D=4,Dragon=1,LinkedPairs=1,R=1,Batch=6,Interval=5,Delay=0,Ranges=new[]{Range(15,1,4,22)}}} },
+            new Level { Name="Draw a Line", Outline=Clipped(70,70,6), Spacing=new Vector2(64,64), Entry=new Vector2(0,-21), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                new Wave {Name="West Lines",B=15,Mushroom=5,Trail=6,R=4,LinkedPairs=1,Batch=8,Interval=4,NextAfter=4,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(-24,4,12,16),Range(0,25,14,8)}},
+                new Wave {Name="East Charges",B=17,Mushroom=4,Trail=5,D=8,Dragon=1,LinkedPairs=1,R=1,Batch=9,Interval=4,Delay=0,NextAfter=4,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(24,-3,12,18),Range(-18,20,12,14)}},
+                new Wave {Name="Cut Through",B=19,Mushroom=6,Trail=7,R=5,X=5,Sporella=2,Batch=10,Interval=4,Delay=0,NextAfter=4,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(0,-10,10,10),Range(21,19,14,14)}},
+                new Wave {Name="Crossed Trails",B=23,Mushroom=7,Trail=8,D=7,R=5,Dragon=2,LinkedPairs=1,Batch=11,Interval=4,Delay=0,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(-24,-9,12,16),Range(24,10,12,16),Range(0,26,12,8)}}} },
             new Level { Name="Shell Island", Outline=new[]{new Vector2(-19,-19),new Vector2(-4,-19),new Vector2(-4,-17),new Vector2(4,-17),new Vector2(4,-19),new Vector2(19,-19),new Vector2(19,-4),new Vector2(17,-4),new Vector2(17,4),new Vector2(19,4),new Vector2(19,19),new Vector2(4,19),new Vector2(4,17),new Vector2(-4,17),new Vector2(-4,19),new Vector2(-19,19),new Vector2(-19,4),new Vector2(-17,4),new Vector2(-17,-4),new Vector2(-19,-4)},
                 Spacing=new Vector2(32,32), Entry=new Vector2(0,-12), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Island Fuses",14,new[]{Range(-11,0,4,16),Range(11,0,4,16)},x:2)} },
-            new Level { Name="Three Approaches", Outline=new[]{new Vector2(-21,-14),new Vector2(-14,-21),new Vector2(14,-21),new Vector2(21,-14),new Vector2(21,12),new Vector2(10,21),new Vector2(-10,21),new Vector2(-21,12)},
-                Spacing=new Vector2(36,36), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave {Name="North Armor",B=8,Snake=1,Sporella=2,LinkedPairs=1,R=3,D=4,Batch=6,Interval=5,NextAfter=6,Ranges=new[]{Range(0,14,18,4)}},
-                new Wave {Name="West Casters",B=9,AlienSpike=3,X=6,D=4,Batch=6,Interval=5,Delay=0,NextAfter=6,Ranges=new[]{Range(-15,0,4,20)}},
-                new Wave {Name="East Trails",B=10,A=2,Dragon=1,LinkedPairs=1,R=5,Trail=2,Wizard=2,Batch=6,Interval=5,Delay=0,Ranges=new[]{Range(15,0,4,20)}}} },
+            new Level { Name="Three Approaches", Outline=new[]{new Vector2(-35,-23),new Vector2(-23,-36),new Vector2(23,-36),new Vector2(35,-23),new Vector2(35,20),new Vector2(17,36),new Vector2(-17,36),new Vector2(-35,20)},
+                Spacing=new Vector2(64,66), Entry=new Vector2(0,-22), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                new Wave {Name="North Armor",B=15,Snake=1,Sporella=4,LinkedPairs=1,R=5,D=5,Batch=8,Interval=4,NextAfter=4,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(-11,24,12,10),Range(11,24,12,10)}},
+                new Wave {Name="West Casters",B=18,AlienSpike=5,X=9,D=6,R=2,Batch=9,Interval=4,Delay=0,NextAfter=4,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(-23,2,12,18),Range(-16,22,12,10)}},
+                new Wave {Name="East Trails",B=20,A=5,Dragon=2,LinkedPairs=2,R=8,Trail=6,D=3,Batch=10,Interval=4,Delay=0,NextAfter=4,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(25,8,8,16),Range(18,-18,12,14)}},
+                new Wave {Name="Split Casters",B=24,A=5,Dragon=2,LinkedPairs=2,R=8,Trail=6,Wizard=3,X=4,Batch=11,Interval=4,Delay=0,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(-16,24,12,10),Range(22,-15,14,14)}}} },
             new Level { Name="Set the Pace", Outline=new[]{new Vector2(-19,-20),new Vector2(19,-20),new Vector2(19,10),new Vector2(12,20),new Vector2(-11,20),new Vector2(-19,12)},
                 Spacing=new Vector2(32,34), Entry=new Vector2(0,-15), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Pause Ammunition",12,new[]{Range(-13,-1,4,20),Range(13,0,4,22)},x:2)} },
-            new Level { Name="Keep It Moving", Outline=Clipped(42,40,6), Spacing=new Vector2(36,34), Entry=new Vector2(0,-15), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave {Name="North Pressure",B=7,Mushroom=1,Dragon=1,R=3,D=3,X=3,Batch=6,Interval=5,NextAfter=6,Ranges=new[]{Range(0,14,24,4)}},
-                new Wave {Name="East Armor",B=9,Dragon=1,Snake=1,A=2,D=4,X=3,Batch=6,Interval=5,Delay=0,Ranges=new[]{Range(15,0,4,24)}}} },
+            new Level { Name="Keep It Moving", Outline=Clipped(72,72,7), Spacing=new Vector2(66,66), Entry=new Vector2(0,-22), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+                new Wave {Name="North Pressure",B=16,Mushroom=4,Dragon=3,R=6,D=4,X=3,Batch=8,Interval=4,NextAfter=4,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(-17,25,14,12),Range(17,24,14,12)}},
+                new Wave {Name="East Armor",B=18,Dragon=2,Snake=1,A=6,D=8,X=7,Batch=9,Interval=4,Delay=0,NextAfter=4,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(25,1,12,20),Range(15,22,14,14)}},
+                new Wave {Name="West Pursuit",B=21,Dragon=3,Mushroom=6,R=8,D=4,X=6,Batch=10,Interval=4,Delay=0,NextAfter=4,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(-24,4,12,20),Range(-17,24,12,14)}},
+                new Wave {Name="Outer Sweep",B=24,A=7,Dragon=3,Snake=2,D=8,X=8,R=6,Batch=11,Interval=4,Delay=0,
+                    ReplenishWhileBossLives=false,Ranges=new[]{Range(24,-20,12,14),Range(-19,22,14,14)}}} },
             new Level { Name="Shifting Front", Outline=Rectangle(100,100), Spacing=new Vector2(96,96), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 new Wave {Name="North Front",B=16,Mushroom=6,R=6,D=7,Dragon=1,LinkedPairs=2,Batch=8,Interval=6,NextAfter=6,Ranges=new[]{Range(0,33,52,14)}},
                 new Wave {Name="West Fuses",B=19,AlienSpike=6,X=15,D=4,LinkedPairs=2,Batch=8,Interval=6,Delay=0,NextAfter=6,Ranges=new[]{Range(-33,0,14,44)}},
@@ -191,10 +215,11 @@ namespace CrowdPunch.Editor
             var arena=UnityEngine.Object.FindFirstObjectByType<ArenaAuthoring>();
             var navigation=arena.gameObject.AddComponent<NavigationArenaAuthoring>();
             navigation.settings=AssetDatabase.LoadAssetAtPath<NavigationSettings>(Root+"Data/Settings/NavigationSettings.asset");
-            navigation.overrideParticipationAnchor=true; navigation.participationAnchor=new Vector2(0,number==68?-16:-10);
+            navigation.overrideParticipationAnchor=true;
+            navigation.participationAnchor=new Vector2(0,number switch { 61 or 63 => -21, 65 or 67 => -22, 68 => -16, _ => -10 });
             var encounter=UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
             var data=new SerializedObject(encounter);
-            data.FindProperty("minimumPlayerDistance").floatValue=number==68?10:3;
+            data.FindProperty("minimumPlayerDistance").floatValue=number switch { 68 => 10, 61 or 63 or 65 or 67 => 6, _ => 3 };
             data.FindProperty("placementAttemptsPerEnemy").intValue=48; data.ApplyModifiedPropertiesWithoutUndo();
             switch(number)
             {
@@ -205,8 +230,8 @@ namespace CrowdPunch.Editor
                     CampaignGround(encounter,number,"West central crossing",new Vector2(-1,1),true);
                     CampaignGround(encounter,number,"East central crossing",new Vector2(5,-6),true,4); break;
                 case 63:
-                    CampaignRock(arena,new Vector2(-6,0),new Vector2Int(3,10));
-                    CampaignRock(arena,new Vector2(6,0),new Vector2Int(3,10)); break;
+                    CampaignRock(arena,new Vector2(-10,-2),new Vector2Int(3,10));
+                    CampaignRock(arena,new Vector2(10,3),new Vector2Int(3,10)); break;
                 case 64:
                     CopyCampaignObjective(sub,arena,encounter,number,false,Vector3.zero);
                     var shell=encounter.barricade.GetComponent<ShellTargetAuthoring>().settings;
@@ -214,8 +239,8 @@ namespace CrowdPunch.Editor
                     CampaignGroundRectangle(encounter,number,"West hot pocket",new Vector2(-13,-12));
                     CampaignGroundRectangle(encounter,number,"East hot pocket",new Vector2(13,12)); break;
                 case 65:
-                    CampaignRock(arena,new Vector2(-6,5),new Vector2Int(4,5));
-                    CampaignRock(arena,new Vector2(6,5),new Vector2Int(4,5)); break;
+                    CampaignRock(arena,new Vector2(-10,6),new Vector2Int(5,10));
+                    CampaignRock(arena,new Vector2(10,6),new Vector2Int(5,10)); break;
                 case 66:
                     CampaignCover(arena,encounter,number,90,25);
                     encounter.barricade.settings.requiredHits=4; EditorUtility.SetDirty(encounter.barricade.settings);
@@ -225,8 +250,8 @@ namespace CrowdPunch.Editor
                     encounter.barricade.transform.position+=offset; cover.transform.position+=offset;
                     GameObject.Find("Central enclosure plinth").transform.position+=offset; break;
                 case 67:
-                    CampaignRock(arena,new Vector2(-6,6),new Vector2Int(4,5));
-                    CampaignRock(arena,new Vector2(6,-6),new Vector2Int(4,5)); break;
+                    CampaignRock(arena,new Vector2(-12,10),new Vector2Int(5,8));
+                    CampaignRock(arena,new Vector2(12,-9),new Vector2Int(5,8)); break;
                 case 68:
                     CampaignRock(arena,new Vector2(-17,17),new Vector2Int(7,9));
                     CampaignRock(arena,new Vector2(17,17),new Vector2Int(9,7));

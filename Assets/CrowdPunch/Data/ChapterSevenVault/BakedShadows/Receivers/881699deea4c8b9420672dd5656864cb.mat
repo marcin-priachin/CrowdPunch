@@ -25,7 +25,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BakedShadowMask:
-        m_Texture: {fileID: 2800000, guid: a9767f9961b10fd40b4391e65bb6c52d, type: 3}
+        m_Texture: {fileID: 2800000, guid: 338990833ce4aa64e9004da05bf80fc5, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BaseMap:
@@ -66,7 +66,7 @@ Material:
     - _WashStrength: 0.1
     - _Window: 0
     m_Colors:
-    - _BakedShadowST: {r: 0.08021164, g: 0.08148166, b: 0.11467691, a: 0.08000398}
+    - _BakedShadowST: {r: 0.1579628, g: 0.15886797, b: 0.010857567, a: 0.25841263}
     - _BaseColor: {r: 0.39, g: 0.47, b: 0.56, a: 1}
     - _Bounds: {r: 0, g: 0, b: 20, a: 20}
     - _CourtPaintBounds: {r: 0, g: 0, b: 0, a: 0}

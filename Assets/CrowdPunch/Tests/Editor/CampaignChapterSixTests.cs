@@ -58,7 +58,7 @@ namespace CrowdPunch.Tests
         [TestCase(56), TestCase(57), TestCase(58), TestCase(59), TestCase(60)]
         public void Loop002_ChapterSixWiresSafeLayoutsExactWavesAndObjectiveSettings(int n)
         {
-            int[][] populations={new[]{12},new[]{8,32,44,60},new[]{16},new[]{16},new[]{20,22,24},new[]{8},new[]{16,20,22},new[]{48,56,64,72,88},new[]{10,10},new[]{10}};
+            int[][] populations={new[]{12},new[]{8,32,44,60},new[]{16},new[]{16},new[]{36,52,64},new[]{8},new[]{16,20,22},new[]{48,56,64,72,88},new[]{40,52,68},new[]{10}};
             var setup=EditorSceneManager.GetSceneManagerSetup();
             try
             {
@@ -118,6 +118,16 @@ namespace CrowdPunch.Tests
                     Assert.That(crowd.Waves.Take(2).All(w=>w.WizardAmmunitionProfile==null && !w.WaitForPersistentHazards),Is.True);
                     Assert.That(crowd.Waves[2].WizardAmmunitionProfile!=null && crowd.Waves[2].WaitForPersistentHazards,Is.True);
                     Assert.That(crowd.Waves[2].ArmoredAmmunitionProfile,Is.Not.Null);
+                }
+                if(n is 55 or 59)
+                {
+                    var floor=UnityEngine.Object.FindObjectsByType<MeshFilter>().Single(f=>f.name=="Continuous Convex Floor");
+                    Assert.That(floor.sharedMesh.bounds.size.x,Is.EqualTo(n==55?66:68));
+                    Assert.That(floor.sharedMesh.bounds.size.z,Is.EqualTo(68));
+                    var materials=floor.GetComponent<MeshRenderer>().sharedMaterials;
+                    Assert.That(materials.Length,Is.EqualTo(floor.sharedMesh.subMeshCount));
+                    Assert.That(materials[0].GetTexture("_BaseMap"),Is.Not.Null);
+                    Assert.That(crowd.barricade,Is.Null);
                 }
                 if(n==56) CampaignBarricadeRoomTests.AssertRooms(n);
                 if(n==57)
