@@ -40,17 +40,18 @@ namespace CrowdPunch.Systems.Combat
 
         // BARRICADE-002: impact and blast share source + launch identity; histories are bounded by source lifetimes.
         public static bool TryHit(EntityManager em, Entity target, Entity source, uint sequence, double now, float3 position,
-            bool bodyImpact = false)
+            bool bodyImpact = false, float invincibilitySeconds = ObjectiveDamageSettings.DefaultHitInvincibilitySeconds)
         {
             if (!FinaleHitResolution.Allows(em, target, source) || em.HasComponent<FinaleBoss>(target)) return false;
             var wall = em.GetComponentData<Barricade>(target);
-            if (wall.HitsRemaining <= 0) return false;
+            if (wall.HitsRemaining <= 0 || now < wall.DamageInvulnerableUntil) return false;
             var history = em.GetBuffer<BarricadeHitHistory>(target);
             if (Recorded(history, source, sequence)) return false;
             history.Add(new BarricadeHitHistory { Source = source, LaunchSequence = sequence });
             wall.HitsRemaining = RemainingAfterHit(wall.HitsRemaining, true, false);
             wall.HitSequence++;
             wall.LastHitTime = now;
+            wall.DamageInvulnerableUntil = DamageInvulnerableUntil(em, target, now, invincibilitySeconds);
             wall.LastHitPosition = position;
             wall.LastHitWasBody = (byte)(bodyImpact ? 1 : 0);
             em.SetComponentData(target, wall);
@@ -59,6 +60,10 @@ namespace CrowdPunch.Systems.Combat
             FinaleHitResolution.CompleteAnchor(em, target);
             return true;
         }
+
+        // Finale anchors reuse objective geometry and damage paths but follow their own encounter rules.
+        public static double DamageInvulnerableUntil(EntityManager em, Entity target, double now, float seconds)
+            => seconds > 0 && !em.HasComponent<FinaleAnchor>(target) ? now + seconds : 0;
 
         public static float3 ClosestPoint(in Barricade wall, in LocalTransform transform, float3 point)
         {

@@ -27,6 +27,10 @@ namespace CrowdPunch.Bakers
             AddComponent<PlayerSnapshot>(entity);
             AddComponent<PlayerHealthSnapshot>(entity);
             AddComponent(entity, authoring.Settings.CrowdPressure);
+            AddComponent(entity, new ObjectiveDamageSettings
+            {
+                HitInvincibilitySeconds = authoring.Settings.ObjectiveHitInvincibilitySeconds
+            });
             AddComponent(entity, new EnemyLaunchSettings
             {
                 MinimumPropagationImpulse = authoring.Settings.MinimumPropagationImpulse,

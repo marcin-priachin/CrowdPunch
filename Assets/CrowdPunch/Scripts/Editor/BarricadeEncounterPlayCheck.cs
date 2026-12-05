@@ -99,13 +99,13 @@ namespace CrowdPunch.Editor
                 Record("PASS rebounding body propagates a launch through ordinary solver collision");
                 Launch(em, source, false, EnemyLaunchCause.ElitePunch); Next(4, world); return;
             }
-            if (step == 4 && elapsed > .2)
+            if (step == 4 && elapsed > .2 && world.Time.ElapsedTime >= data.DamageInvulnerableUntil)
             {
                 Require(data.HitsRemaining == 2, "Same launch repeated contact must not damage");
                 Record("PASS repeated contact in same launch consumes no hit");
                 Launch(em, explosive, true, EnemyLaunchCause.PlayerPunch); Next(5, world); return;
             }
-            if (step == 5 && data.HitsRemaining < 2 && elapsed > .1)
+            if (step == 5 && data.HitsRemaining < 2 && elapsed > .1 && world.Time.ElapsedTime >= data.DamageInvulnerableUntil)
             {
                 Require(data.HitsRemaining == 1, "Exploder impact + explosion must count once");
                 Require(em.GetComponentData<ExplosiveEnemyState>(explosive).HasExploded != 0, "Impact must trigger explosion");
@@ -139,7 +139,8 @@ namespace CrowdPunch.Editor
             }
             if (step == 9 && elapsed > .2)
             {
-                Require(data.HitsRemaining == 3 && data.HitSequence == 0, "Restart did not restore barricade");
+                Require(data.HitsRemaining == 3 && data.HitSequence == 0 && data.DamageInvulnerableUntil == 0,
+                    "Restart did not restore barricade");
                 Require(!flow.RunComplete, "Restart did not clear completion");
                 Require(em.GetBuffer<BarricadeHitHistory>(wall).Length == 0, "Restart leaked hit history");
                 source = enemies[0];

@@ -20,9 +20,16 @@ namespace CrowdPunch.Components
         public byte CompleteOnDestruction, LastHitWasBody;
         public Entity Cover;
         public double LastHitTime;
+        public double DamageInvulnerableUntil;
         public uint HitSequence;
         public float3 LastHitPosition;
         public BlobAssetReference<Collider> IntactCollider, BrokenCollider;
+    }
+
+    public struct ObjectiveDamageSettings : IComponentData
+    {
+        public const float DefaultHitInvincibilitySeconds = .5f;
+        public float HitInvincibilitySeconds;
     }
 
     public struct BarricadeHitHistory : IBufferElementData

@@ -27,6 +27,7 @@ MonoBehaviour:
   levelClearCameraFraming: {x: 0.5, y: 0.55}
   levelClearCameraSubjectHeight: 1
   playerInvincible: 0
+  objectiveHitInvincibilitySeconds: 0.5
   crowdParticipation: 1
   pursuitShare: 1
   crowdEngagementRadius: 45

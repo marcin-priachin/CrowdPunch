@@ -22,6 +22,7 @@ namespace CrowdPunch.Editor
         private const string Key = "CrowdPunch.ShellCheck";
         private const string Output = "Temp/ShellValidation/playcheck.txt";
         private static int step;
+        private static uint hitsBeforeExploder;
         private static double since, simulationSince;
         private static Entity body, a, b;
         static ShellPlayCheck() { since = EditorApplication.timeSinceStartup; EditorApplication.update += Tick; }
@@ -59,6 +60,7 @@ namespace CrowdPunch.Editor
             using var bodies = em.CreateEntityQuery(typeof(Enemy), typeof(BarricadeCrowdMember));
             if (targets.CalculateEntityCount() != 1 || bodies.CalculateEntityCount() != 14) return;
             var target = targets.GetSingletonEntity(); var shell = em.GetComponentData<ShellTarget>(target);
+            var solid = em.GetComponentData<Barricade>(target);
             double elapsed = world.Time.ElapsedTime - simulationSince;
             if (step == 1)
             {
@@ -110,7 +112,7 @@ namespace CrowdPunch.Editor
                 Record("PASS both existing exploder slots replenish after zero survivors and delay; still 14 roots");
                 Park(em, b, new float3(10,.05f,10)); Detonate(em, a); Next(5, world);
             }
-            else if (step == 5 && elapsed > .2)
+            else if (step == 5 && elapsed > .2 && world.Time.ElapsedTime >= solid.DamageInvulnerableUntil)
             {
                 Require(shell.ExplosionsRemaining == 0 && shell.CoreHealth == 5, "Breaking blast leaves core untouched");
                 Require(!flow.RunComplete, "Shell break cannot win");
@@ -120,21 +122,25 @@ namespace CrowdPunch.Editor
                 shell.CoreHealth = shell.CoreMaxHealth = 100; em.SetComponentData(target, shell);
                 Launch(em, body); Next(6, world);
             }
-            else if (step == 6 && elapsed > .4)
+            else if (step == 6 && elapsed > .4 && world.Time.ElapsedTime >= solid.DamageInvulnerableUntil)
             {
                 Require(shell.CoreHealth < 100 && em.GetComponentData<PhysicsVelocity>(body).Linear.z < 0, "Core takes impact and body bounces");
                 Park(em, body, new float3(-10,.05f,7));
                 shell.CoreHealth = 100; em.SetComponentData(target, shell);
+                hitsBeforeExploder = solid.HitSequence;
                 Launch(em, b); Next(7, world);
             }
             else if (step == 7 && elapsed > .5)
             {
-                float blast = em.GetComponentData<ExplosiveEnemySettings>(b).Damage;
-                Require(shell.CoreHealth < 100 - blast, "Exposed core receives impact plus separate blast: " + shell.CoreHealth);
+                using var settings = em.CreateEntityQuery(typeof(ObjectiveDamageSettings));
+                float invincibilitySeconds = settings.GetSingleton<ObjectiveDamageSettings>().HitInvincibilitySeconds;
+                uint expectedHits = invincibilitySeconds > 0 ? 1u : 2u;
+                Require(shell.CoreHealth < 100 && solid.HitSequence == hitsBeforeExploder + expectedHits,
+                    "The core's protection controls whether an impact and its immediate blast both count");
                 Require(em.GetComponentData<ExplosiveEnemyState>(b).HasExploded != 0, "Impact detonates exploder");
-                Record("PASS core rebound, normal impact damage and additive exploder impact/blast damage"); Next(8, world);
+                Record("PASS core rebound and invincibility against the impact and blast from one exploder"); Next(8, world);
             }
-            else if (step == 8 && elapsed > 5)
+            else if (step == 8 && elapsed > 5 && world.Time.ElapsedTime >= solid.DamageInvulnerableUntil)
             {
                 Require(em.GetComponentData<EnemyRespawnSettings>(a).Enabled == 0 && em.GetComponentData<EnemyRespawnSettings>(b).Enabled == 0,
                     "No guaranteed exploders after exposure");
@@ -149,6 +155,7 @@ namespace CrowdPunch.Editor
             else if (step == 10)
             {
                 Require(shell.CoreHealth == 5 && shell.ExplosionsRemaining == 3 && !flow.RunComplete, "Retry resets objective and completion");
+                Require(solid.DamageInvulnerableUntil == 0, "Retry clears the damage deadline");
                 Require(em.GetBuffer<BarricadeHitHistory>(target).Length == 0, "Retry clears source history");
                 Record("PASS restart rebakes fresh shell/core, crowd and completion"); Record("COMPLETE");
                 Stop(); EditorApplication.isPaused = true;

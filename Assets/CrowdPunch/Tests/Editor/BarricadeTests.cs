@@ -35,9 +35,25 @@ namespace CrowdPunch.Tests
             Assert.That(BarricadeHitResolution.TryHit(em, wall, body, 1, 1, default), Is.True);
             Assert.That(BarricadeHitResolution.TryHit(em, wall, body, 1, 2, default), Is.False, "Impact and explosion share identity");
             Assert.That(BarricadeHitResolution.TryHit(em, wall, body, 2, 3, default), Is.True, "Re-punch is a new launch");
-            Assert.That(BarricadeHitResolution.TryHit(em, wall, second, 1, 3, default), Is.True, "Different chain bodies count");
+            Assert.That(BarricadeHitResolution.TryHit(em, wall, second, 1, 3.5, default), Is.True, "Different chain bodies can count after protection ends");
             Assert.That(em.GetComponentData<Barricade>(wall).HitsRemaining, Is.Zero);
             Assert.That(BarricadeHitResolution.TryHit(em, wall, second, 2, 4, default), Is.False);
+        }
+
+        [TestCase(0f)]
+        [TestCase(.5f)]
+        [TestCase(1.25f)]
+        public void Barricade002_CooldownIsPerTargetAndExpiresFromLastAcceptedHit(float seconds)
+        {
+            var other = em.CreateEntity(typeof(Barricade), typeof(PhysicsCollider));
+            em.AddBuffer<BarricadeHitHistory>(other);
+            em.SetComponentData(other, em.GetComponentData<Barricade>(wall));
+
+            Assert.That(BarricadeHitResolution.TryHit(em, wall, body, 1, 0, default, invincibilitySeconds: seconds), Is.True);
+            Assert.That(BarricadeHitResolution.TryHit(em, other, body, 1, 0, default, invincibilitySeconds: seconds), Is.True);
+            bool earlyHit = BarricadeHitResolution.TryHit(em, wall, second, 1, seconds / 2, default, invincibilitySeconds: seconds);
+            Assert.That(earlyHit, Is.EqualTo(seconds == 0));
+            Assert.That(BarricadeHitResolution.TryHit(em, wall, second, 2, seconds, default, invincibilitySeconds: seconds), Is.True);
         }
 
         [TestCase(EnemyLaunchOwner.Player)] [TestCase(EnemyLaunchOwner.Enemy)]
