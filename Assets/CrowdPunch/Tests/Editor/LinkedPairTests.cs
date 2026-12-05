@@ -95,6 +95,8 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<EnemyLaunchState>(target).Phase, Is.EqualTo(EnemyLaunchPhase.Launched));
             Assert.That(em.GetComponentData<EnemyLaunchState>(partner).Phase, Is.EqualTo(EnemyLaunchPhase.Active));
             Assert.That(em.GetComponentData<PhysicsVelocity>(partner).Linear, Is.EqualTo(float3.zero));
+            world.GetOrCreateSystem<LinkedPairConstraintSystem>().Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<LinkedPair>(otherPair).Swing.Endpoint, Is.EqualTo(Entity.Null));
         }
         [TestCase(EnemyLaunchOwner.Player)]
         [TestCase(EnemyLaunchOwner.Enemy)]
@@ -134,7 +136,75 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<EnemyLaunchState>(a).LaunchSequence, Is.EqualTo(1)); Assert.That(em.GetComponentData<EnemyLaunchState>(b).LaunchSequence, Is.EqualTo(1));
             EnemyDamageResolution.ApplyPending(em, a, 1); EnemyDamageResolution.ApplyPending(em, b, 1);
             Assert.That(em.GetComponentData<Health>(a).Current, Is.EqualTo(90)); Assert.That(em.GetComponentData<Health>(b).Current, Is.EqualTo(90));
+            world.GetOrCreateSystem<ApplyImpulseSystem>().Update(world.Unmanaged);
+            world.GetOrCreateSystem<LinkedPairConstraintSystem>().Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<LinkedPair>(pair).Swing.Endpoint, Is.EqualTo(Entity.Null));
+            Assert.That(em.GetComponentData<PhysicsVelocity>(a).Linear, Is.EqualTo(math.forward() * 20f));
+            Assert.That(em.GetComponentData<PhysicsVelocity>(b).Linear, Is.EqualTo(math.forward() * 20f));
         }
+
+        [TestCase(-1f)]
+        [TestCase(1f)]
+        public void Link002_PunchSwingsOneEndpointAroundItsMovingPartner(float side)
+        {
+            float3 direction = math.normalize(new float3(1f, 0f, side * .15f));
+            var punch = new PunchSpecification { Origin = new float3(-2, 0, 0) - direction,
+                Direction = direction, Range = 2f, Radius = .5f, Strength = 30f,
+                Cause = EnemyLaunchCause.PlayerPunch, AffectActive = 1 };
+            var pivotVelocity = new PhysicsVelocity { Linear = new float3(0, 0, 2) };
+            em.SetComponentData(b, pivotVelocity);
+            Assert.That(PunchResolution.TryApply(em, a, punch), Is.True);
+            world.GetOrCreateSystem<ApplyImpulseSystem>().Update(world.Unmanaged);
+            var constraint = world.GetOrCreateSystem<LinkedPairConstraintSystem>();
+            float angleTravelled = 0f;
+            for (int step = 0; step < 32; step++)
+            {
+                constraint.Update(world.Unmanaged);
+                var swing = em.GetComponentData<LinkedPair>(pair).Swing;
+                Assert.That(swing.Endpoint, Is.EqualTo(a));
+                var velocity = em.GetComponentData<PhysicsVelocity>(a).Linear;
+                if (step == 0) Assert.That((velocity.z - pivotVelocity.Linear.z) * side, Is.GreaterThan(20f));
+                float3 next = em.GetComponentData<LocalTransform>(a).Position + velocity * .05f;
+                float3 pivot = em.GetComponentData<LocalTransform>(b).Position + pivotVelocity.Linear * .05f;
+                if (swing.RadiansRemaining > .0001f)
+                    Assert.That(math.distance(next.xz, pivot.xz), Is.EqualTo(4f).Within(.0001f));
+                Assert.That(em.GetComponentData<PhysicsVelocity>(b), Is.EqualTo(pivotVelocity));
+                em.SetComponentData(a, LocalTransform.FromPosition(next));
+                em.SetComponentData(b, LocalTransform.FromPosition(pivot));
+                Lifecycle(1 + step * .05);
+                angleTravelled = LinkedPairGeometry.FullSwing - swing.RadiansRemaining;
+                if (swing.RadiansRemaining <= .0001f) break;
+            }
+            Assert.That(angleTravelled, Is.EqualTo(2f * math.PI).Within(.0001f));
+            constraint.Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<LinkedPair>(pair).Swing.Endpoint, Is.EqualTo(Entity.Null));
+            Assert.That(math.length((em.GetComponentData<PhysicsVelocity>(a).Linear - pivotVelocity.Linear).xz),
+                Is.GreaterThan(20f));
+        }
+
+        [Test]
+        public void Link002_BodyImpactStartsSwingAfterFlightWasObserved()
+        {
+            var launch = em.GetComponentData<EnemyLaunchState>(a);
+            EnemyLaunchTransition.Begin(ref launch, EnemyLaunchCause.EnemyCollision, 10f, EnemyLaunchOwner.Enemy);
+            em.SetComponentData(a, launch);
+            em.SetComponentData(a, new PhysicsVelocity { Linear = new float3(30, 0, 0) });
+            var endpoint = em.GetComponentData<LinkedPairEndpoint>(a);
+            endpoint.BodySwing = LinkedPairLaunchResolution.CreateBodySwing(launch.LaunchSequence, math.forward());
+            em.SetComponentData(a, endpoint);
+            Lifecycle();
+            Assert.That(em.GetComponentData<LinkedPair>(pair).FlightA.Sequence, Is.EqualTo(launch.LaunchSequence));
+
+            world.GetOrCreateSystem<LinkedPairConstraintSystem>().Update(world.Unmanaged);
+
+            Assert.That(em.GetComponentData<LinkedPair>(pair).Swing.Endpoint, Is.EqualTo(a));
+            Assert.That(em.GetComponentData<PhysicsVelocity>(a).Linear.z, Is.GreaterThan(25f));
+            Assert.That(em.GetComponentData<EnemyLaunchState>(a).Owner, Is.EqualTo(EnemyLaunchOwner.Enemy));
+            Assert.That(em.GetComponentData<EnemyLaunchState>(b).Phase, Is.EqualTo(EnemyLaunchPhase.Active));
+            Assert.That(em.GetComponentData<PhysicsVelocity>(b).Linear, Is.EqualTo(float3.zero));
+            Assert.That(em.GetComponentData<LinkedPairEndpoint>(a).BodySwing.Pending, Is.False);
+        }
+
         [Test] public void Link002_ExplosionOnlyLaunchesEndpointInBlastRadius() {
             var blast = Body(new float3(2, 0, 0));
             em.AddComponentData(blast, new ExplosiveEnemySettings { Radius = 1, Damage = 20, NormalEnemyKnockbackForce = 15 });

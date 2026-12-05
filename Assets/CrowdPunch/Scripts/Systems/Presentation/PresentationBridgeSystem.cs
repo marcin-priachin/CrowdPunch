@@ -53,6 +53,45 @@ namespace CrowdPunch.Systems.Presentation
                     bridge.AddTrajectoryImpact(impact.Position, impact.Direction);
         }
 
+        private static bool DrawLinkedPairSwing(EntityManager em, CollisionWorld world, ComponentLookup<Enemy> enemies,
+            PlayerEcsBridge bridge, Entity source, float3 position, float3 launchDirection, in PunchSpecification punch)
+        {
+            if (!LinkedPairLaunchResolution.TryGet(em, source, out var record, out var pair)) return false;
+            Entity partner = source == pair.A ? pair.B : pair.A;
+            if (!em.IsEnabled(partner)) return false;
+            var launch = em.GetComponentData<EnemyLaunchState>(partner);
+            float3 pivot = em.GetComponentData<LocalTransform>(partner).Position;
+            if (launch.Phase == EnemyLaunchPhase.Launched
+                || (EnemyLaunchTransition.CanReceivePlayerPunch(launch, em.GetComponentData<Health>(partner))
+                    && PunchResolution.Contains(pivot, punch))) return false;
+
+            float2 offset = position.xz - pivot.xz;
+            float radius = math.length(offset);
+            if (radius < LinkedPairGeometry.MinimumSwingRadius
+                || radius > em.GetComponentData<LinkedPairTuning>(record).MaximumLength
+                || LinkedPairGeometry.Blocked(world, enemies, position, pivot)) return false;
+
+            float distance = bridge.UseDottedTrajectory
+                ? math.length(launchDirection.xz) * bridge.PunchPreviewStrength * bridge.TrajectoryMaximumSeconds
+                : bridge.PunchPreviewLength;
+            float radians = math.min(LinkedPairGeometry.FullSwing, distance / radius);
+            if (radians <= .0001f) return false;
+            float direction = LinkedPairGeometry.SwingDirection(offset, launchDirection.xz * bridge.PunchPreviewStrength);
+            int segments = (int)math.ceil(radians / .15f);
+            float3 previous = position;
+            for (int i = 1; i <= segments; i++)
+            {
+                float3 next = position;
+                next.xz = pivot.xz + LinkedPairGeometry.RotateSwingOffset(offset, direction * radians * i / segments);
+                if (LinkedPairGeometry.Blocked(world, enemies, previous, next)
+                    || LinkedPairGeometry.Blocked(world, enemies, next, pivot)) return i > 1;
+                if (bridge.UseDottedTrajectory) bridge.AddDottedTrajectory(previous, next, startsPath: i == 1);
+                else bridge.AddTrajectoryPreview(previous, next);
+                previous = next;
+            }
+            return true;
+        }
+
         public void OnUpdate(ref SystemState state)
         {
             if (!PlayerBridgeRegistry.TryGetBridge(out PlayerEcsBridge bridge))
@@ -173,11 +212,14 @@ namespace CrowdPunch.Systems.Presentation
                 }
                 bool hasPoint = PunchAimAssist.TryGetLockedPoint(state.EntityManager, enemy, enemyPosition, out float3 aimPoint);
                 Entity aimTarget = hasPoint ? SystemAPI.GetComponent<PunchAimAssistTarget>(enemy).Target : Entity.Null;
-                sources.Add(new LaunchPreviewSource { Entity = enemy, Direction = launchDirection,
-                    HasAimPoint = hasPoint ? (byte)1 : (byte)0, AimPoint = aimPoint, AimTarget = aimTarget,
-                    Damage = bridge.PunchPreviewDamage,
-                    Speed = SystemAPI.HasComponent<DasherSettings>(enemy)
-                        ? SystemAPI.GetComponent<DasherSettings>(enemy).DashSpeed : bridge.PunchPreviewStrength });
+                bool swingPreview = hasWorld && DrawLinkedPairSwing(em, previewPhysics.CollisionWorld, enemies, bridge,
+                    enemy, enemyPosition, launchDirection, volume);
+                if (!swingPreview)
+                    sources.Add(new LaunchPreviewSource { Entity = enemy, Direction = launchDirection,
+                        HasAimPoint = hasPoint ? (byte)1 : (byte)0, AimPoint = aimPoint, AimTarget = aimTarget,
+                        Damage = bridge.PunchPreviewDamage,
+                        Speed = SystemAPI.HasComponent<DasherSettings>(enemy)
+                            ? SystemAPI.GetComponent<DasherSettings>(enemy).DashSpeed : bridge.PunchPreviewStrength });
                 if ((bridge.UseDottedTrajectory || bridge.PunchPreviewLength > 0f) && SystemAPI.HasComponent<PunchAimAssistTarget>(enemy))
                 {
                     var aim = SystemAPI.GetComponent<PunchAimAssistTarget>(enemy);
@@ -195,7 +237,7 @@ namespace CrowdPunch.Systems.Presentation
                         SystemAPI.GetBuffer<DisplayedLaunchPathPoint>(enemy).Clear();
                     SystemAPI.SetComponent(enemy, aim);
                 }
-                if (!bridge.UseDottedTrajectory && bridge.PunchPreviewLength > 0f)
+                if (!swingPreview && !bridge.UseDottedTrajectory && bridge.PunchPreviewLength > 0f)
                     bridge.AddTrajectoryPreview(enemyPosition,
                         enemyPosition + launchDirection * bridge.PunchPreviewLength);
             }

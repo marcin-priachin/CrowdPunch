@@ -14,12 +14,30 @@ namespace CrowdPunch.Components
         public float FlightLimit, SettlePeriod, RecoveryDuration, SnagBraking;
     }
 
-    public struct LinkedPairEndpoint : IComponentData { public Entity Pair; }
+    public struct LinkedPairEndpoint : IComponentData
+    {
+        public Entity Pair;
+        public LinkedPairBodySwing BodySwing;
+    }
+
+    public struct LinkedPairBodySwing
+    {
+        public uint LaunchSequence;
+        public float2 Direction;
+        public bool Pending;
+    }
 
     public struct LinkedPairFlight
     {
         public uint Sequence;
         public float Remaining;
+    }
+
+    public struct LinkedPairSwing
+    {
+        public Entity Endpoint;
+        public uint LaunchSequence;
+        public float Direction, RadiansRemaining;
     }
 
     // The record tracks each endpoint's flight and the tether's shared hit clocks.
@@ -29,6 +47,7 @@ namespace CrowdPunch.Components
         public uint RunGeneration, LifetimeA, LifetimeB;
         public float3 PreviousA, PreviousB;
         public LinkedPairFlight FlightA, FlightB;
+        public LinkedPairSwing Swing;
         public EnemyLaunchPhase Phase;
         public byte HasPrevious;
     }
