@@ -183,6 +183,9 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<DesiredMovement>(e).Speed, Is.EqualTo(4));
             em.SetComponentData(e, new DasherState { Phase = DasherPhase.Preparing, SecondsRemaining = .01f });
             system.Update(world.Unmanaged); em.CompleteAllTrackedJobs();
+            Assert.That(em.GetComponentData<DasherState>(e).Phase, Is.EqualTo(DasherPhase.Preparing));
+            Assert.That(em.GetComponentData<DasherState>(e).SecondsRemaining, Is.Zero);
+            system.Update(world.Unmanaged); em.CompleteAllTrackedJobs();
             Assert.That(em.GetComponentData<DasherState>(e).Phase, Is.EqualTo(DasherPhase.Dashing));
             Assert.That(em.GetComponentData<DasherState>(e).LockedDirection.x, Is.LessThan(-.9f));
         }

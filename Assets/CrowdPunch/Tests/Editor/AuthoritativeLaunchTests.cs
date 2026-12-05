@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using CrowdPunch.Components;
 using CrowdPunch.Mono.Player;
+using CrowdPunch.Systems.AI;
 using CrowdPunch.Systems.Combat;
 using CrowdPunch.Systems.Groups;
 using CrowdPunch.Systems.InputBridge;
@@ -308,6 +309,70 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<PhysicsMass>(source).InverseMass, Is.EqualTo(1), "Gameplay mass data stays intact.");
             if (recovery) world.GetOrCreateSystem<EnemyRecoverySystem>().Update(world.Unmanaged);
             return em.IsComponentEnabled<AuthoritativeLaunchPath>(source);
+        }
+
+        [TestCase(0.5f)]
+        [TestCase(10f)]
+        public void Enemy007LaunchedBodyInterruptsDasherWindup(float windupTicksRemaining)
+        {
+            const uint punchSequence = 7;
+            var filter = CollisionFilter.Default;
+            filter.BelongsTo = 1u << 7;
+            var material = Unity.Physics.Material.Default;
+            material.Friction = 0f;
+            material.CollisionResponse = CollisionResponsePolicy.CollideRaiseCollisionEvents;
+            var collider = Unity.Physics.SphereCollider.Create(new SphereGeometry { Radius = .5f }, filter, material);
+            colliders.Add(collider);
+            em.SetComponentData(source, new PhysicsCollider { Value = collider });
+            Entity target = Body(new float3(0f, 0f, .99f), collider, true);
+            em.AddComponentData(target, new DasherState
+            {
+                Phase = DasherPhase.Preparing,
+                SecondsRemaining = windupTicksRemaining * Dt
+            });
+            em.AddComponentData(target, new DasherSettings { DashSpeed = 12f, MaximumDistance = 6f });
+            em.AddComponent<DasherColliderState>(target);
+            em.AddComponent<DesiredMovement>(target);
+            em.AddComponent<NavigationIntent>(target);
+            em.AddComponent<NavigationAgent>(target);
+            em.AddComponent<EnemyArchetype>(target);
+            em.AddComponent<EnemyMovementSettings>(target);
+            em.AddComponent<EnemySeparationDistance>(target);
+            em.AddComponent<EnemyArchetypeSeparationDistances>(target);
+            using var players = em.CreateEntityQuery(typeof(PlayerSnapshot));
+            em.SetComponentData(players.GetSingletonEntity(), new PlayerSnapshot
+            {
+                Position = new float3(4f, 0f, .99f),
+                IsAvailable = true
+            });
+            var sourceLaunch = new EnemyLaunchState();
+            EnemyLaunchTransition.Begin(ref sourceLaunch, EnemyLaunchCause.PlayerPunch, 10f,
+                EnemyLaunchOwner.Player, punchSequence);
+            em.SetComponentData(source, sourceLaunch);
+            em.SetComponentData(source, new PhysicsVelocity { Linear = new float3(0f, 0f, 12f) });
+
+            var decision = world.GetOrCreateSystem<DasherDecisionSystem>();
+            var movement = world.GetOrCreateSystem<DasherMovementSystem>();
+            world.SetTime(new TimeData(Dt, Dt));
+            decision.Update(world.Unmanaged);
+            movement.Update(world.Unmanaged);
+            world.GetOrCreateSystem<DasherColliderModeSystem>().Update(world.Unmanaged);
+            PhysicsStep();
+            world.GetOrCreateSystem<EnemyLaunchCollisionSystem>().Update(world.Unmanaged);
+            world.GetOrCreateSystem<DamageApplicationSystem>().Update(world.Unmanaged);
+
+            var targetLaunch = em.GetComponentData<EnemyLaunchState>(target);
+            Assert.That(targetLaunch.Phase, Is.EqualTo(EnemyLaunchPhase.Launched));
+            Assert.That(targetLaunch.Owner, Is.EqualTo(EnemyLaunchOwner.Player));
+            Assert.That(targetLaunch.OriginatingPunchSequence, Is.EqualTo(punchSequence));
+            Assert.That(em.GetComponentData<Health>(target).Current, Is.EqualTo(90f));
+
+            world.SetTime(new TimeData(2 * Dt, Dt));
+            decision.Update(world.Unmanaged);
+            movement.Update(world.Unmanaged);
+            var dash = em.GetComponentData<DasherState>(target);
+            Assert.That(DasherMovementSystem.IsPlayerDash(dash, targetLaunch), Is.True);
+            Assert.That(dash.LockedDirection.z, Is.GreaterThan(.99f));
         }
 
         [Test]

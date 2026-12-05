@@ -3237,8 +3237,10 @@ collision chains, recovery, defeat, and pooling. A punch or defeat therefore int
 resets both state and hit history.
 
 The decision system maintains an authored distance band and evaluates the configured corridor policy only when entering
-preparation. Preparation faces the live player and either stops immediately or brakes using normal movement. Direction is
-resampled and locked when the telegraph expires. Dash movement writes the locked horizontal velocity until maximum travel.
+preparation. Preparation faces the live player and either stops immediately or brakes using normal movement. The Dasher
+remains in preparation through the physics step that exhausts the telegraph timer, so a qualifying launched-enemy hit can
+still interrupt it (COMBAT-012, ENEMY-007). If preparation continues, the next decision step resamples and locks the dash
+direction. Dash movement writes the locked horizontal velocity until maximum travel.
 After a static-obstacle collision, `DasherObstacleRedirectSystem` adopts the solver's horizontal result as the new locked
 direction and restores authored dash speed; a stopped head-on result reflects the incoming direction so the body leaves
 the contact instead of remaining embedded. Maximum distance accumulates the redirected path length rather than measuring

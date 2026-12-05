@@ -129,10 +129,14 @@ namespace CrowdPunch.Systems.AI
                 if (state.Phase == DasherPhase.Preparing)
                 {
                     state.LockedDirection = toward;
-                    state.SecondsRemaining -= DeltaTime;
                     if (state.SecondsRemaining <= 0f)
                     {
                         Movement.DasherMovementSystem.BeginDash(ref state, transform.Position, toward);
+                    }
+                    else
+                    {
+                        // Keep enemy solver contacts enabled for the step that finishes the telegraph.
+                        state.SecondsRemaining = math.max(0f, state.SecondsRemaining - DeltaTime);
                     }
                 }
                 else if (state.Phase == DasherPhase.Recovering)
