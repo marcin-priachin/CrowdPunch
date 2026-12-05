@@ -142,7 +142,7 @@ namespace CrowdPunch.Editor
                     ReplenishWhileBossLives=false,Ranges=new[]{Range(-24,-9,12,16),Range(24,10,12,16),Range(0,26,12,8)}}} },
             new Level { Name="Shell Island", Outline=new[]{new Vector2(-19,-19),new Vector2(-4,-19),new Vector2(-4,-17),new Vector2(4,-17),new Vector2(4,-19),new Vector2(19,-19),new Vector2(19,-4),new Vector2(17,-4),new Vector2(17,4),new Vector2(19,4),new Vector2(19,19),new Vector2(4,19),new Vector2(4,17),new Vector2(-4,17),new Vector2(-4,19),new Vector2(-19,19),new Vector2(-19,4),new Vector2(-17,4),new Vector2(-17,-4),new Vector2(-19,-4)},
                 Spacing=new Vector2(32,32), Entry=new Vector2(0,-12), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                W("Island Fuses",14,new[]{Range(-11,0,4,16),Range(11,0,4,16)},x:2)} },
+                W("Island Fuses",11,new[]{Range(-10.5f,6,7,12),Range(10.5f,-6,7,12)},r:1,x:2,d:2,batch:4,interval:1.5f,replenishWhileBossLives:true)} },
             new Level { Name="Three Approaches", Outline=new[]{new Vector2(-35,-23),new Vector2(-23,-36),new Vector2(23,-36),new Vector2(35,-23),new Vector2(35,20),new Vector2(17,36),new Vector2(-17,36),new Vector2(-35,20)},
                 Spacing=new Vector2(64,66), Entry=new Vector2(0,-22), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 new Wave {Name="North Armor",B=15,Snake=1,Sporella=4,LinkedPairs=1,R=5,D=5,Batch=8,Interval=4,NextAfter=4,
@@ -234,6 +234,7 @@ namespace CrowdPunch.Editor
                     CampaignRock(arena,new Vector2(10,3),new Vector2Int(3,10)); break;
                 case 64:
                     CopyCampaignObjective(sub,arena,encounter,number,false,Vector3.zero);
+                    AuthorLateShellShelves(arena,number);
                     var shell=encounter.barricade.GetComponent<ShellTargetAuthoring>().settings;
                     shell.requiredExplosions=4; EditorUtility.SetDirty(shell);
                     CampaignGroundRectangle(encounter,number,"West hot pocket",new Vector2(-13,-12));
