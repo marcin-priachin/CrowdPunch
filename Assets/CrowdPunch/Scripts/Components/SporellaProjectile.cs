@@ -3,7 +3,7 @@ using Unity.Mathematics;
 
 namespace CrowdPunch.Components
 {
-    public enum SporellaShotKind : byte { EnemyShot, ImpactShot, PunchReturn }
+    public enum SporellaShotKind : byte { EnemyShot, ImpactShot }
 
     public struct SporellaProjectile : IComponentData
     {
@@ -16,6 +16,5 @@ namespace CrowdPunch.Components
         public float PlayerDamage, PlayerInvincibility, EnemyDamage;
         public uint PlayerLayers, PunchSequence;
         public int ChainDepth;
-        public bool CanRedirect, ExitingRedirectContact;
     }
 }

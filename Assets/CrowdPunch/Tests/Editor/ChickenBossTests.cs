@@ -5,6 +5,7 @@ using CrowdPunch.Mono.Levels;
 using CrowdPunch.Systems.AI;
 using CrowdPunch.Systems.Combat;
 using CrowdPunch.Systems.Initialization;
+using CrowdPunch.Systems.InputBridge;
 using CrowdPunch.Systems.Lifetime;
 using CrowdPunch.Systems.Movement;
 using CrowdPunch.Mono.Player;
@@ -52,6 +53,63 @@ namespace CrowdPunch.Tests
             em.SetComponentData(s,new ChickenProjectile { Boss=boss,Velocity=velocity,Launch=1,Redirected=redirected }); return s;
         }
         private void Projectiles() => world.GetOrCreateSystem<ChickenProjectileSystem>().Update(world.Unmanaged);
+
+        [TestCase(30, 2.5f)]
+        [TestCase(70, 2.5f)]
+        [TestCase(30, 1f)]
+        [TestCase(70, 1f)]
+        public void Chicken003_Player012_OrbUsesTheEnemyPunchApproach(int level, float distance)
+        {
+            var settings = UnityEditor.AssetDatabase.LoadAssetAtPath<ChickenBossSettings>(
+                $"Assets/CrowdPunch/Data/Campaign/Settings/L{level:00}_Chicken.asset");
+            t.ProjectileRadius = settings.Bake().ProjectileRadius;
+            em.SetComponentData(boss, t);
+            float3 position = new float3(0, .7f, distance);
+            float3 contactOffset = new float3(0, 1.5f, 1);
+            var orb = Shot(position, new float3(0, 0, -2));
+            using var sphere = Unity.Physics.SphereCollider.Create(new SphereGeometry { Radius = t.ProjectileRadius });
+            var body = new RigidBody { Collider = sphere, Scale = 1f,
+                WorldFromBody = new RigidTransform(quaternion.identity, position) };
+            float3 expected = PunchDetectionSystem.ContactApproach(body, float3.zero, contactOffset);
+            if (distance > 1f) Assert.That(expected.z, Is.GreaterThan(0f));
+            else Assert.That(expected.z, Is.Zero);
+
+            var snapshot = new PlayerSnapshot { IsAvailable = true, Radius = .5f, CollisionLayer = 1 };
+            em.SetComponentData(player, snapshot);
+            em.AddComponentData(player, new PunchRequest
+            {
+                Origin = new float3(0, .7f, 0), Direction = math.forward(), Range = 3f, Radius = 1f,
+                HasContactPose = true, ContactOffset = contactOffset
+            });
+            em.SetComponentEnabled<PunchRequest>(player, true);
+            using var physics = new PhysicsWorld(0, 0, 0);
+            em.CreateSingleton(new PhysicsWorldSingleton { PhysicsWorld = physics });
+            PlayerBridgeRegistry.TryGetBridge(out var previous);
+            var root = new GameObject("Chicken orb punch approach");
+            var bridge = root.AddComponent<PlayerEcsBridge>();
+            try
+            {
+                bridge.PublishPlayerSnapshot(Vector3.zero, Vector3.forward, snapshot.Radius);
+                bridge.CanApplyPunchApproach = true;
+                PlayerBridgeRegistry.Register(bridge);
+                world.GetOrCreateSystem<PunchDetectionSystem>().Update(world.Unmanaged);
+
+                var request = em.GetComponentData<PunchRequest>(player);
+                Assert.That(request.RedirectedProjectile, Is.True);
+                Assert.That(math.distance(request.ApproachDisplacement, expected), Is.LessThan(.0001f));
+                Assert.That(em.GetComponentData<ChickenProjectile>(orb).Velocity.z, Is.EqualTo(t.ReturnSpeed));
+
+                world.GetOrCreateSystem<PlayerPunchApproachSystem>().Update(world.Unmanaged);
+                Assert.That(math.distance(bridge.Position, expected), Is.LessThan(.0001f));
+                Assert.That(em.GetComponentData<PlayerSnapshot>(player).Position, Is.EqualTo(bridge.Position));
+            }
+            finally
+            {
+                PlayerBridgeRegistry.Unregister(bridge);
+                if (previous != null) PlayerBridgeRegistry.Register(previous);
+                Object.DestroyImmediate(root);
+            }
+        }
 
         [TestCase(30)] [TestCase(70)]
         public void Player003_ChickenDottedPreviewPublishesWithoutEnemyPhysicsAndCommitsDirection(int level)

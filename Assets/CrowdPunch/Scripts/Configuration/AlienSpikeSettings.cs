@@ -8,7 +8,6 @@ namespace CrowdPunch.Configuration
     {
         public AlienSpikeVolleyMode volleyMode = AlienSpikeVolleyMode.TimerWhileMoving;
         public AlienSpikeExploderMode exploderMode = AlienSpikeExploderMode.DetonateOnHit;
-        public AlienSpikeAimMode aimMode = AlienSpikeAimMode.ChickenStyle;
         [Min(.01f)] public float cooldown = 3.6f;
         [Min(.01f)] public float telegraphDuration = .9f;
         [Min(.5f)] public float engagementRadius = 11f;

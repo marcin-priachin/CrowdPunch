@@ -403,27 +403,26 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<Health>(armored).Current, Is.EqualTo(20));
         }
 
-        [TestCase(false, AlienSpikeAimMode.DirectContactOnly)]
-        [TestCase(true, AlienSpikeAimMode.ChickenStyle)]
-        [TestCase(false, AlienSpikeAimMode.ChickenStyle)]
-        [TestCase(true, AlienSpikeAimMode.DirectContactOnly)]
-        public void RedirectedShotCanHitItsEmitterAndReplacesChainCredit(bool owned, AlienSpikeAimMode mode)
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Spike004_PunchLeavesVolleyAndImpactSpikesInFlight(bool owned)
         {
-            var emitter = Enemy(10);
-            BuildPhysics(new[] { emitter }, new[] { 3f });
             var entity = Fire(owned);
-            var shot = em.GetComponentData<AlienSpikeProjectile>(entity);
-            shot.Emitter = emitter;
-            shot.Tuning.AimMode = mode;
-            AlienSpikeProjectilePunch.Redirect(em, entity, ref shot, new float3(0, 1, 0),
-                new PunchSpecification { Direction = new float3(1, 0, 0), PunchSequence = 41 });
-            em.SetComponentData(entity, shot);
-            Tick();
-            Assert.That(em.GetComponentData<Health>(emitter).Current, Is.Zero);
-            var damage = em.GetComponentData<EnemyDamageState>(emitter);
-            Assert.That(damage.DefeatPunchSequence, Is.EqualTo(41));
-            Assert.That(damage.DefeatOwner, Is.EqualTo(EnemyLaunchOwner.Player));
-            Assert.That(damage.PlayDefeatAnimation, Is.EqualTo(1));
+            BuildPhysics(Array.Empty<Entity>(), Array.Empty<float>());
+            em.AddComponentData(player, new PunchRequest
+            {
+                Origin = new float3(0, 1, -1), Direction = math.forward(), Range = 3f, Radius = 1f, Sequence = 41
+            });
+            em.SetComponentEnabled<PunchRequest>(player, true);
+
+            var before = em.GetComponentData<AlienSpikeProjectile>(entity);
+            world.GetOrCreateSystem<PunchDetectionSystem>().Update(world.Unmanaged);
+
+            var request = em.GetComponentData<PunchRequest>(player);
+            Assert.That(request.IsResolved, Is.True);
+            Assert.That(request.HitEnemy, Is.False);
+            Assert.That(request.RedirectedProjectile, Is.False);
+            Assert.That(em.GetComponentData<AlienSpikeProjectile>(entity), Is.EqualTo(before));
         }
 
         [TestCase(AlienSpikeExploderMode.DetonateOnHit, true, 20)]
@@ -473,7 +472,7 @@ namespace CrowdPunch.Tests
 
         private Entity Fire(bool owned)
         {
-            var shot = em.CreateEntity(typeof(LocalTransform), typeof(AlienSpikeProjectile), typeof(PunchAimAssistTarget));
+            var shot = em.CreateEntity(typeof(LocalTransform), typeof(AlienSpikeProjectile));
             em.SetComponentData(shot, LocalTransform.FromPosition(new float3(0, 1, 0)));
             em.SetComponentData(shot, new AlienSpikeProjectile
             {

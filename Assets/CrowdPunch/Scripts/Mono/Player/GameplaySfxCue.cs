@@ -15,7 +15,7 @@ namespace CrowdPunch.Mono.Player
         FinaleLanding, FinaleTakeoff, FinaleHit, FinaleDefeat,
         AlienSpikeWindup, AlienSpikeVolley, AlienSpikeBurst, AlienSpikeImpact,
         MushroomWindup, MushroomFire,
-        SporellaWindup, SporellaFire, SporellaImpactFire, FungalShotImpact, EnemyShotRedirect,
+        SporellaWindup, SporellaFire, SporellaImpactFire, FungalShotImpact,
         Count
     }
 }

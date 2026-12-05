@@ -162,9 +162,8 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<SporellaNormalBurst>(shooter).ShotsRemaining, Is.Zero);
         }
 
-        [TestCase(SporellaShotKind.EnemyShot)]
-        [TestCase(SporellaShotKind.ImpactShot)]
-        public void RedirectWinsPunchOverlapAndStopsAtFirstEligibleEnemyWithoutLaunching(SporellaShotKind kind)
+        [Test]
+        public void ImpactShotStopsAtFirstEligibleEnemyWithoutLaunching()
         {
             MovePlayer(new float3(0, .94f, 0));
             var armored = Body(new float3(0, .94f, 2f), true);
@@ -186,13 +185,7 @@ namespace CrowdPunch.Tests
                 Assert.That(owner, Is.EqualTo(EnemyLaunchOwner.Player));
             };
 
-            var shot = Shot(new float3(0, .94f, .4f), -math.forward(), kind);
-            Punch();
-            Assert.That(em.GetComponentData<PunchRequest>(player).RedirectedProjectile, Is.True);
-            var returned = em.GetComponentData<SporellaProjectile>(shot);
-            Assert.That(returned.Kind, Is.EqualTo(SporellaShotKind.PunchReturn));
-            Assert.That(returned.Direction, Is.EqualTo(math.forward()));
-            Assert.That(PositionOf(shot), Is.EqualTo(new float3(0, .94f, .4f)));
+            var shot = Shot(new float3(0, .94f, .9f), math.forward(), SporellaShotKind.ImpactShot);
             Assert.That(HealthOf(first), Is.EqualTo(30f));
             Assert.That(em.GetComponentData<EnemyLaunchState>(first).Phase, Is.EqualTo(EnemyLaunchPhase.Active));
 
@@ -214,7 +207,6 @@ namespace CrowdPunch.Tests
 
         [TestCase(SporellaShotKind.EnemyShot)]
         [TestCase(SporellaShotKind.ImpactShot)]
-        [TestCase(SporellaShotKind.PunchReturn)]
         public void CoverConsumesShotWithOneSplashOnItsSurface(SporellaShotKind kind)
         {
             var origin = new float3(0, .94f, 0);
@@ -271,39 +263,39 @@ namespace CrowdPunch.Tests
             Assert.That(playerHits, Is.EqualTo(1));
         }
 
-        [Test]
-        public void ReturningShotCanHitPlayerAfterLeavingRedirectContact()
+        [TestCase(SporellaShotKind.EnemyShot)]
+        [TestCase(SporellaShotKind.ImpactShot)]
+        public void Sporella003_PunchLeavesIncomingShotInFlight(SporellaShotKind kind)
         {
             MovePlayer(new float3(0, .94f, 0));
-            var shot = Shot(new float3(0, .94f, .4f), -math.forward(), SporellaShotKind.EnemyShot);
+            var shot = Shot(new float3(0, .94f, 1.4f), -math.forward(), kind);
+            var before = em.GetComponentData<SporellaProjectile>(shot);
             Punch();
+            var request = em.GetComponentData<PunchRequest>(player);
+            Assert.That(request.IsResolved, Is.True);
+            Assert.That(request.HitEnemy, Is.False);
+            Assert.That(request.RedirectedProjectile, Is.False);
+            Assert.That(em.GetComponentData<SporellaProjectile>(shot), Is.EqualTo(before));
+
             Tick<SporellaProjectileSystem>(.1f);
-            Assert.That(playerHits, Is.Zero);
-            Assert.That(em.GetComponentData<SporellaProjectile>(shot).ExitingRedirectContact, Is.False);
-            MovePlayer(new float3(0, .94f, 3));
-            Tick<SporellaProjectileSystem>(.25f);
             Assert.That(playerHits, Is.EqualTo(1));
             Assert.That(em.Exists(shot), Is.False);
         }
 
-        [TestCase(SporellaOwnershipInteractions.PunchRedirectOnly, SporellaImpactDirection.AnyPlayerLaunch, true, false, false)]
-        [TestCase(SporellaOwnershipInteractions.LaunchedEnemyTriggerOnly, SporellaImpactDirection.AnyPlayerLaunch, false, true, true)]
-        [TestCase(SporellaOwnershipInteractions.Both, SporellaImpactDirection.IncomingOnly, true, true, false)]
-        public void OwnershipAndDirectionSettingsAreIndependent(SporellaOwnershipInteractions interactions,
-            SporellaImpactDirection direction, bool canRedirect, bool canFireOnPropagation, bool canFireOnPunch)
+        [TestCase(SporellaImpactBurstMode.Disabled, SporellaImpactDirection.AnyPlayerLaunch, false, false)]
+        [TestCase(SporellaImpactBurstMode.LegacyLaunchTrigger, SporellaImpactDirection.AnyPlayerLaunch, true, true)]
+        [TestCase(SporellaImpactBurstMode.Enabled, SporellaImpactDirection.IncomingOnly, true, false)]
+        public void BurstAndDirectionSettingsAreIndependent(SporellaImpactBurstMode mode,
+            SporellaImpactDirection direction, bool canFireOnPropagation, bool canFireOnPunch)
         {
             var settings = SporellaSettings.Default;
-            settings.OwnershipInteractions = interactions;
+            settings.ImpactBurstMode = mode;
             settings.ImpactDirection = direction;
-            var shot = Shot(new float3(0, .94f, .4f), -math.forward(), SporellaShotKind.EnemyShot, settings);
-            Punch();
-            Assert.That(em.GetComponentData<PunchRequest>(player).RedirectedProjectile, Is.EqualTo(canRedirect));
-            Assert.That(em.GetComponentData<SporellaProjectile>(shot).Kind == SporellaShotKind.PunchReturn, Is.EqualTo(canRedirect));
 
             var shooter = Shooter(settings);
             Launch(shooter, EnemyLaunchCause.PlayerPunch, 1);
             Tick<SporellaImpactBurstSystem>(.02f);
-            int afterPunch = 1 + (canFireOnPunch ? 1 : 0);
+            int afterPunch = canFireOnPunch ? 1 : 0;
             Assert.That(CountShots(), Is.EqualTo(afterPunch));
 
             Launch(shooter, EnemyLaunchCause.EnemyCollision, 2);
@@ -435,18 +427,18 @@ namespace CrowdPunch.Tests
             }
         }
 
-        [TestCase(false, false, EnemyLaunchOwner.Player, SporellaOwnershipInteractions.Both)]
-        [TestCase(true, false, EnemyLaunchOwner.Player, SporellaOwnershipInteractions.Both)]
-        [TestCase(true, true, EnemyLaunchOwner.Player, SporellaOwnershipInteractions.Both)]
-        [TestCase(true, true, EnemyLaunchOwner.Enemy, SporellaOwnershipInteractions.Both)]
-        [TestCase(true, true, EnemyLaunchOwner.Player, SporellaOwnershipInteractions.PunchRedirectOnly)]
+        [TestCase(false, false, EnemyLaunchOwner.Player, SporellaImpactBurstMode.Enabled)]
+        [TestCase(true, false, EnemyLaunchOwner.Player, SporellaImpactBurstMode.Enabled)]
+        [TestCase(true, true, EnemyLaunchOwner.Player, SporellaImpactBurstMode.Enabled)]
+        [TestCase(true, true, EnemyLaunchOwner.Enemy, SporellaImpactBurstMode.Enabled)]
+        [TestCase(true, true, EnemyLaunchOwner.Player, SporellaImpactBurstMode.Disabled)]
         public void Sporella002_BodyHitUsesIncomingDirectionAndPlantedSporellaReboundsSafely(
-            bool fireInPlace, bool headOn, EnemyLaunchOwner owner, SporellaOwnershipInteractions interactions)
+            bool fireInPlace, bool headOn, EnemyLaunchOwner owner, SporellaImpactBurstMode mode)
         {
             var settings = SporellaSettings.Default;
             settings.FireInPlaceOnHit = fireInPlace;
             settings.ImpactDirection = SporellaImpactDirection.IncomingOnly;
-            settings.OwnershipInteractions = interactions;
+            settings.ImpactBurstMode = mode;
             Assert.That(settings.FiresInPlace(EnemyLaunchCause.PlayerPunch), Is.False);
             var shooter = Shooter(settings);
             Move(shooter, new float3(0f, .94f, 1.04f));
@@ -508,7 +500,7 @@ namespace CrowdPunch.Tests
             }
             Tick<SporellaImpactBurstSystem>(.02f);
             using var shots = em.CreateEntityQuery(typeof(SporellaProjectile));
-            if (owner != EnemyLaunchOwner.Player || interactions == SporellaOwnershipInteractions.PunchRedirectOnly)
+            if (owner != EnemyLaunchOwner.Player || mode == SporellaImpactBurstMode.Disabled)
             {
                 Assert.That(shots.IsEmpty, Is.True);
                 return;
@@ -569,9 +561,8 @@ namespace CrowdPunch.Tests
             Assert.That(CountShots(), Is.EqualTo(2));
         }
 
-        [TestCase(SporellaShotKind.ImpactShot)]
-        [TestCase(SporellaShotKind.PunchReturn)]
-        public void FinalProjectileDefeatAllowsDieBeforeReportingCompletion(SporellaShotKind kind)
+        [Test]
+        public void FinalProjectileDefeatAllowsDieBeforeReportingCompletion()
         {
             var sporella = Shooter();
             Move(sporella, new float3(0, .94f, 4f));
@@ -580,7 +571,7 @@ namespace CrowdPunch.Tests
             em.AddComponentData(sporella, new EnemyLandingAnimation { Duration = dieDuration, OrdinaryDefeatDuration = dieDuration });
             RebuildPhysics();
 
-            Shot(new float3(0, .94f, 1f), math.forward(), kind);
+            Shot(new float3(0, .94f, 1f), math.forward(), SporellaShotKind.ImpactShot);
             Tick<SporellaProjectileSystem>(.3f);
             var launch = em.GetComponentData<EnemyLaunchState>(sporella);
             Assert.That(launch.Phase, Is.EqualTo(EnemyLaunchPhase.Defeated));
@@ -649,10 +640,9 @@ namespace CrowdPunch.Tests
             return entity;
         }
 
-        private Entity Shot(float3 origin, float3 direction, SporellaShotKind kind, SporellaSettings? settings = null)
+        private Entity Shot(float3 origin, float3 direction, SporellaShotKind kind)
         {
-            var tuning = settings ?? SporellaSettings.Default;
-            var shot = SporellaShotEmission.Create(arena, Entity.Null, 0, kind, tuning, RangedSettings());
+            var shot = SporellaShotEmission.Create(arena, Entity.Null, 0, kind, SporellaSettings.Default, RangedSettings());
             shot.Direction = direction;
             var entity = em.CreateEntity(typeof(LocalTransform));
             Move(entity, origin);

@@ -5,11 +5,12 @@ using UnityEngine.Serialization;
 
 namespace CrowdPunch.Components
 {
-    public enum SporellaOwnershipInteractions : byte
+    public enum SporellaImpactBurstMode : byte
     {
-        Both,
-        PunchRedirectOnly,
-        LaunchedEnemyTriggerOnly
+        Enabled = 0,
+        Disabled = 1,
+        [InspectorName("Enabled (Legacy)")]
+        LegacyLaunchTrigger = 2
     }
 
     public enum SporellaImpactDirection : byte
@@ -21,7 +22,8 @@ namespace CrowdPunch.Components
     [Serializable]
     public struct SporellaSettings : IComponentData
     {
-        public SporellaOwnershipInteractions OwnershipInteractions;
+        [FormerlySerializedAs("OwnershipInteractions")]
+        public SporellaImpactBurstMode ImpactBurstMode;
         [Tooltip("Choose any player-owned launch or only a launch propagated by another enemy.")]
         public SporellaImpactDirection ImpactDirection;
         [Tooltip("An eligible player-owned hit triggers the counterattack without launching Sporella.")]
@@ -41,15 +43,14 @@ namespace CrowdPunch.Components
         [Min(.01f)] public float Height;
         [Min(.01f)] public float EnemyDamage;
 
-        public bool CanRedirect => OwnershipInteractions != SporellaOwnershipInteractions.LaunchedEnemyTriggerOnly;
         public bool FiresInPlace(EnemyLaunchCause cause) => FireInPlaceOnHit && CanEmitOnLaunch(cause);
         public bool CanEmitOnLaunch(EnemyLaunchCause cause) =>
-            OwnershipInteractions != SporellaOwnershipInteractions.PunchRedirectOnly
+            ImpactBurstMode != SporellaImpactBurstMode.Disabled
             && (ImpactDirection == SporellaImpactDirection.AnyPlayerLaunch || cause == EnemyLaunchCause.EnemyCollision);
 
         public static SporellaSettings Default => new SporellaSettings
         {
-            OwnershipInteractions = SporellaOwnershipInteractions.Both,
+            ImpactBurstMode = SporellaImpactBurstMode.Enabled,
             ImpactDirection = SporellaImpactDirection.AnyPlayerLaunch, InPlaceSweepHalfAngle = 15f,
             InPlaceSweepSpeedMultiplier = 1f,
             ShotsPerPass = 3, SweepPasses = 2, ShotInterval = .18f, Windup = .65f, ForwardSpeed = 14f,

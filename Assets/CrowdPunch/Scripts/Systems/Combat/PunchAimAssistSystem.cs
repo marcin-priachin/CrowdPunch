@@ -65,28 +65,11 @@ namespace CrowdPunch.Systems.Combat
                 foreach (var (pose, projectile, aim, source) in
                     SystemAPI.Query<RefRO<LocalTransform>, RefRO<ChickenProjectile>, RefRW<PunchAimAssistTarget>>().WithEntityAccess())
                 {
-                    if (!available || !PunchResolution.Contains(pose.ValueRO.Position, volume))
+                    if (!available || !ChickenProjectilePunch.TryGetTuning(em, projectile.ValueRO,
+                        pose.ValueRO.Position, volume, out var orbTuning))
                     { aim.ValueRW = default; continue; }
-                    float speed = em.HasComponent<ChickenTuning>(projectile.ValueRO.Boss)
-                        ? em.GetComponentData<ChickenTuning>(projectile.ValueRO.Boss).ReturnSpeed : bridge.PunchPreviewStrength;
                     UpdateAim(em, collision, visibility, source, pose.ValueRO.Position, bridge,
-                        ref snapshot, tuning, now, speed, ref aim.ValueRW);
-                }
-                if (!SystemAPI.QueryBuilder().WithAll<AlienSpikeProjectile>().Build().IsEmpty)
-                {
-                    var contacts = AlienSpikeProjectileSystem.Contacts(ref state);
-                    foreach (var (pose, projectile, aim, source) in
-                        SystemAPI.Query<RefRO<LocalTransform>, RefRO<AlienSpikeProjectile>, RefRW<PunchAimAssistTarget>>().WithEntityAccess())
-                    {
-                        if (!available || projectile.ValueRO.Tuning.AimMode == AlienSpikeAimMode.DirectContactOnly
-                            || !AlienSpikeProjectilePunch.Contains(collision, contacts, projectile.ValueRO, pose.ValueRO.Position, volume))
-                        {
-                            aim.ValueRW = default;
-                            continue;
-                        }
-                        UpdateAim(em, collision, visibility, source, pose.ValueRO.Position, bridge,
-                            ref snapshot, tuning, now, projectile.ValueRO.Tuning.Speed, ref aim.ValueRW);
-                    }
+                        ref snapshot, tuning, now, orbTuning.ReturnSpeed, ref aim.ValueRW);
                 }
             }
             finally { snapshot.Dispose(); }

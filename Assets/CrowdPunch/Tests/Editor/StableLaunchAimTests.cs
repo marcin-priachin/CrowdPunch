@@ -132,7 +132,11 @@ namespace CrowdPunch.Tests
         public void Player004_ChickenOnlySourceAcquiresAndClearsOutsidePunchVolume()
         {
             em.SetComponentData(source, LocalTransform.FromPosition(new float3(100, 0, 100)));
+            Entity boss = em.CreateEntity(typeof(ChickenBoss), typeof(ChickenTuning));
+            em.SetComponentData(boss, new ChickenBoss { Phase = ChickenPhase.Pause });
+            em.SetComponentData(boss, new ChickenTuning { ReturnSpeed = 5 });
             Entity shot = em.CreateEntity(typeof(ChickenProjectile), typeof(LocalTransform), typeof(PunchAimAssistTarget));
+            em.SetComponentData(shot, new ChickenProjectile { Boss = boss });
             em.SetComponentData(shot, LocalTransform.Identity);
             Aim(0);
             Assert.That(em.GetComponentData<PunchAimAssistTarget>(shot).Target, Is.EqualTo(target));
@@ -142,6 +146,9 @@ namespace CrowdPunch.Tests
             em.SetComponentData(shot, LocalTransform.Identity);
             Aim(.04);
             Assert.That(em.GetComponentData<PunchAimAssistTarget>(shot).Target, Is.EqualTo(target));
+            em.SetComponentData(boss, new ChickenBoss { Phase = ChickenPhase.Defeated });
+            Aim(.06);
+            Assert.That(em.GetComponentData<PunchAimAssistTarget>(shot), Is.EqualTo(default(PunchAimAssistTarget)));
         }
 
         [Test]

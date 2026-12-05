@@ -133,12 +133,9 @@ screen waits for the authored Die clip on ordinary defeats, including projectile
 defeats without prior launch.
 
 Clearance and flight sweep a sphere along each shot's straight line.
-Punch detection considers eligible Sporella and Mushroom shots before enemy
-targets. A redirect changes direction at the contact point and changes
-the scoring punch and presentation ownership. Sporella shares Mushroom's
-non-launching body projectile damage gates, player hit bridge, and redirect-contact
-protection. Impact shots and punch returns terminate on their first eligible enemy hit.
-All three kinds terminate at the player or solid cover, including perimeter colliders.
+Sporella shares Mushroom's non-launching body projectile damage gates and player hit bridge.
+Impact shots terminate on their first eligible enemy hit. Both kinds ignore player punch
+volumes and terminate at the player or solid cover, including perimeter colliders (SPORELLA-003).
 The presentation bridge publishes flight samples and a single splash at each stopping contact.
 
 **Crowd Punch > Levels > Build Sporella Gauntlet 34** authors the prefab,
@@ -170,12 +167,12 @@ entity, lifetime and launch sequence. The post-physics emission system drains pe
 when the impact defeats the emitter. A shot carries its emitter, wave and scoring provenance.
 
 Spike shots sweep a sphere through Unity Physics and compare its nearest eligible contact to the
-player snapshot. The same sweep ends the dotted return forecast at its first contact. Ordinary
-spike damage uses the shared damage resolver. Exploders use the ordinary detonation request with
+player snapshot. Both volley and burst shots ignore player punch volumes (SPIKE-004).
+Ordinary spike damage uses the shared damage resolver. Exploders use the ordinary detonation request with
 the spike's punch sequence. The projectile bridge publishes ownership-tinted flight visuals.
 Each Spike settings asset bakes an RGB gradient into a sampled blob that travels with the shot.
 Presentation caches the ramp texture and applies it from tip to base. Enemy shots use its RGB
-tint with the shared enemy accent. Player-owned bursts and returns use its brightness with the
+tint with the shared enemy accent. Player-owned bursts use its brightness with the
 shared player accent so an authored enemy hue cannot obscure ownership.
 Alien Spike shots retain sequence, run generation and originating wave. A shot
 can cross wave boundaries when each intervening transition uses timed activation.
@@ -233,8 +230,8 @@ Alien Spike has a windup, a radial volley snap and a heavier player-owned impact
 lower pop for impact-triggered shots (SPORELLA-001/002). A bounded per-world buffer carries
 these simulation events to `GameplaySfxBridgeSystem` each frame and clears on retry.
 One event represents an entire Spike volley, including a burst whose shots hit immediately.
-Projectile contacts use the existing burst presentation event, and successful punch returns
-share a positional redirect cue (SPIKE-003/004, SPORELLA-003).
+Projectile contacts use the existing burst presentation event. Successful Chicken orb returns
+have a positional redirect cue (CHICKEN-003).
 Pause and retry clear active combat sounds. The exploder fuse is an audition warning when an
 active exploder enters a small band outside player contact range.
 
@@ -2442,7 +2439,7 @@ Player health was temporarily protected and restored. Evidence is in `Temp/borde
 4. `WizardCastSystem` advances cast state after the player bridge and wave spawning. `WizardPositioningSystem` writes its dedicated distance-band intent, and `WizardHazardAvoidanceSystem` adds local zone avoidance after the other tactical writers. `EnemyNavigationSystem` runs after these intent writers and before both movement systems. It resolves clearance-valid direct travel or a budgeted cached route, then applies terrain-safe local steering to `DesiredMovement`. `EnemyMovementSystem` remains the normal Unity Physics velocity owner and rejects non-`Active` enemies. `DasherMovementSystem` retains committed straight-dash velocity ownership. See [Static obstacles and navigation](Navigation.md) for scheduler, settings, lifecycle, and inspection details.
 5. `PunchAimAssistSystem` maintains an ECS-owned target lock for each punchable enemy in the live punch volume. Initial acquisition prefers the facing ray, then scores in-cone candidates by alignment and distance. Retention uses the wider release cone; ordinary challengers must beat the current score by a margin and persist. Recent deliberate look input toward a centred challenger permits the shorter delay (see Sticky target retention below). `PunchDetectionSystem` uses that locked direction for each hit, clears existing linear and angular velocity before a normal player launch in any eligible state, starts a fresh `Launched` sequence with the current punch data, and enables impulse and damage requests (PLAYER-003, PLAYER-004, COMBAT-014).
 
-   For PLAYER-012, `PlayerPunchAnimation` samples the right hand at the authored contact pose and passes its offset through `PlayerEcsBridge` with the request. `PunchDetectionSystem` records the smallest horizontal gap to a confirmed enemy hit. After detection, `PlayerPunchApproachSystem` sweeps the player radius against the same obstacle layers used for normal movement and returns the permitted displacement through the bridge to `PlayerController`. The system updates the ECS player position in the same fixed step.
+   For PLAYER-012, `PlayerPunchAnimation` samples the right hand at the authored contact pose and passes its offset through `PlayerEcsBridge` with the request. `PunchDetectionSystem` records the smallest horizontal gap to a confirmed enemy or Chicken orb hit. After detection, `PlayerPunchApproachSystem` sweeps the player radius against the same obstacle layers used for normal movement and returns the permitted displacement through the bridge to `PlayerController`. The system updates the ECS player position in the same fixed step.
 6. `DamageApplicationSystem` applies enabled damage requests, clamps health, and resolves immediate defeat or records launch-deferred defeat.
 7. `RangedEnemyAttackSystem` evaluates ranged state after punch and damage resolution, cancels invalid wind-ups, predicts a fire-time intercept from the collision-resolved player velocity and configured lead multiplier, and instantiates a projectile when a valid wind-up completes. The projectile locks that target and does not home (ENEMY-002, ENEMY-003).
 8. `ApplyImpulseSystem` adds gameplay impulse to `PhysicsVelocity`.
@@ -2714,7 +2711,7 @@ Verification and exact limits: `Docs/Verification/SecondaryArrowStability.md`.
 ### Chicken projectile dotted preview (2026-11-03)
 
 PLAYER-003/004, CHICKEN-003/004: `PresentationBridgeSystem` now includes punchable
-Chicken shots in dotted mode, including campaign levels 20 and 60. The ECS-only
+Chicken shots in dotted mode, including campaign levels 30 and 70. The ECS-only
 `ChickenProjectileTrajectoryPrediction` forecasts the returned shot using the boss's
 own tuning and the current fixed timestep within the shared duration/step budgets.
 It reuses live wall sweeps, reflection and return guidance, continues through ordinary
@@ -2724,6 +2721,11 @@ The displayed initial direction/target is committed at the click in either indic
 mode. Projectile travel remains advisory and uses its existing swept simulation;
 the enemy-only authoritative path motor is unchanged. Future target motion can change
 contacts. No new MonoBehaviour enemy access or runtime component ownership is added.
+
+CHICKEN-003, PLAYER-012: `PunchDetectionSystem` uses the reflected orb's gameplay radius to
+measure the horizontal gap to the animated fist. Orb contacts and enemy collider contacts share
+the knuckle reach allowance and smallest-correction rule. `PlayerPunchApproachSystem` applies
+the resulting displacement through the usual solid-geometry sweep and dash gate.
 
 ### First-contact dotted rendering (2026-11-06, PLAYER-003)
 

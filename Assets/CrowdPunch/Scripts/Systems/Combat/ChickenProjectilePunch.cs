@@ -5,6 +5,20 @@ namespace CrowdPunch.Systems.Combat
 {
     internal static class ChickenProjectilePunch
     {
+        internal static bool TryGetTuning(EntityManager em, in ChickenProjectile projectile, float3 position,
+            in PunchSpecification punch, out ChickenTuning tuning)
+        {
+            tuning = default;
+            Entity boss = projectile.Boss;
+            if (!PunchResolution.Contains(position, punch) || !em.HasComponent<ChickenBoss>(boss)
+                || !em.HasComponent<ChickenTuning>(boss)
+                || em.GetComponentData<ChickenBoss>(boss).Phase == ChickenPhase.Defeated)
+                return false;
+
+            tuning = em.GetComponentData<ChickenTuning>(boss);
+            return true;
+        }
+
         internal static float3 Direction(EntityManager em,Entity shot,float3 position,in PunchSpecification punch)
         {
             if(PunchAimAssist.TryGetCommittedDirection(em,shot,punch.AimRevision,out var committed,out _)) return committed;

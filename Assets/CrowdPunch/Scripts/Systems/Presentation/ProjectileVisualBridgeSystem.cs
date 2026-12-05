@@ -54,7 +54,7 @@ namespace CrowdPunch.Systems.Presentation
                 foreach (var (shot, pose, entity) in SystemAPI.Query<RefRO<AlienSpikeProjectile>, RefRO<LocalTransform>>().WithEntityAccess())
                 {
                     var p = shot.ValueRO;
-                    Send(bridge, entity, ProjectileVisualKind.AlienSpike, p.VisualSequence, pose.ValueRO.Position, p.Velocity,
+                    Send(bridge, entity, ProjectileVisualKind.AlienSpike, 0, pose.ValueRO.Position, p.Velocity,
                         p.Tuning.Radius, p.PlayerOwned != 0, p.Tuning.Lifetime - p.Remaining, p.ColorGradient);
                 }
                 foreach (var (shot, pose, entity) in SystemAPI.Query<RefRO<RangedProjectile>, RefRO<LocalTransform>>().WithEntityAccess())

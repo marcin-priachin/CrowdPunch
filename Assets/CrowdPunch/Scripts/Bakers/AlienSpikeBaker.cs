@@ -27,7 +27,7 @@ namespace CrowdPunch.Bakers
                 ProjectileColor = BakeProjectileColor(settings.projectileColorGradient),
                 Shot = new AlienSpikeShotTuning
                 {
-                    ExploderMode = settings.exploderMode, AimMode = settings.aimMode,
+                    ExploderMode = settings.exploderMode,
                     Speed = math.max(.1f, settings.speed), Radius = math.max(.01f, settings.radius),
                     Lifetime = math.max(.1f, settings.lifetime),
                     NormalDamage = math.max(0, settings.normalDamage), BurstDamage = math.max(0, settings.burstDamage),

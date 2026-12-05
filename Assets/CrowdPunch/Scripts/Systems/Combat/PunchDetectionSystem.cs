@@ -18,6 +18,8 @@ namespace CrowdPunch.Systems.Combat
     [UpdateAfter(typeof(PunchAimAssistSystem))]
     public partial struct PunchDetectionSystem : ISystem
     {
+        private const float KnuckleReach = .1f;
+
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
@@ -48,14 +50,6 @@ namespace CrowdPunch.Systems.Combat
             };
             punch.AimRevision = punchRequest.AimRevision;
             punch.HomingDuration = launchSettings.LaunchHomingDuration;
-            if (TryRedirectSporellaShot(ref state, punch, ref punchRequest))
-            {
-                punchRequest.HitEnemy = true;
-                punchRequest.IsResolved = true;
-                SystemAPI.SetComponent(punchEntity, punchRequest);
-                SystemAPI.SetComponentEnabled<PunchRequest>(punchEntity, false);
-                return;
-            }
             float3 playerPosition = SystemAPI.GetComponent<PlayerSnapshot>(punchEntity).Position;
             float closestApproach = float.MaxValue;
             foreach ((RefRO<LocalTransform> transform, RefRO<EnemyLaunchState> launchState,
@@ -123,84 +117,29 @@ namespace CrowdPunch.Systems.Combat
 
             foreach (var (projectile, pose, shot) in SystemAPI.Query<RefRW<ChickenProjectile>, RefRO<LocalTransform>>().WithEntityAccess())
             {
-                if (!PunchResolution.Contains(pose.ValueRO.Position, punch)
-                    || !SystemAPI.HasComponent<ChickenTuning>(projectile.ValueRO.Boss)
-                    || SystemAPI.GetComponent<ChickenBoss>(projectile.ValueRO.Boss).Phase == ChickenPhase.Defeated) continue;
-                ChickenProjectilePunch.Redirect(state.EntityManager, shot, ref projectile.ValueRW, pose.ValueRO.Position,
-                    punch, SystemAPI.GetComponent<ChickenTuning>(projectile.ValueRO.Boss));
+                float3 center = pose.ValueRO.Position;
+                if (!ChickenProjectilePunch.TryGetTuning(state.EntityManager, projectile.ValueRO, center, punch, out var tuning))
+                    continue;
+                ChickenProjectilePunch.Redirect(state.EntityManager, shot, ref projectile.ValueRW, center, punch, tuning);
                 punchRequest.HitEnemy = true;
                 if (!punchRequest.RedirectedProjectile)
                 {
                     punchRequest.RedirectedProjectile = true;
-                    punchRequest.ProjectileRedirectContact = pose.ValueRO.Position;
+                    punchRequest.ProjectileRedirectContact = center;
                 }
-            }
-            if (!SystemAPI.QueryBuilder().WithAll<AlienSpikeProjectile>().Build().IsEmpty
-                && SystemAPI.TryGetSingleton<PhysicsWorldSingleton>(out var physics))
-            {
-                var contacts = AlienSpikeProjectileSystem.Contacts(ref state);
-                foreach (var (projectile, pose, shot) in
-                    SystemAPI.Query<RefRW<AlienSpikeProjectile>, RefRO<LocalTransform>>().WithEntityAccess())
+                if (punchRequest.HasContactPose && closestApproach > 0f)
                 {
-                    float3 position = pose.ValueRO.Position;
-                    if (!AlienSpikeProjectilePunch.Contains(physics.CollisionWorld, contacts, projectile.ValueRO, position, punch))
-                        continue;
-                    AlienSpikeProjectilePunch.Redirect(state.EntityManager, shot, ref projectile.ValueRW, position, punch);
-                    punchRequest.HitEnemy = true;
-                    if (!punchRequest.RedirectedProjectile)
-                    {
-                        punchRequest.RedirectedProjectile = true;
-                        punchRequest.RedirectedEnemyShot = true;
-                        punchRequest.ProjectileRedirectContact = position;
-                    }
+                    // CHICKEN-003: the orb's swept contact uses its tuning radius without a physics collider.
+                    float3 fist = FistOnContactPlane(playerPosition, punchRequest.ContactOffset, center.y);
+                    float3 toCenter = center - fist;
+                    float distance = math.length(toCenter);
+                    float3 gap = math.normalizesafe(toCenter) * math.max(0f, distance - tuning.ProjectileRadius);
+                    RecordApproach(ContactApproach(gap, center - playerPosition), ref punchRequest, ref closestApproach);
                 }
             }
             punchRequest.IsResolved = true;
             SystemAPI.SetComponent(punchEntity, punchRequest);
             SystemAPI.SetComponentEnabled<PunchRequest>(punchEntity, false);
-        }
-
-        private bool TryRedirectSporellaShot(ref SystemState state, in PunchSpecification punch, ref PunchRequest request)
-        {
-            float3 forward = MushroomShotGeometry.Horizontal(punch.Direction, float3.zero);
-            if (math.lengthsq(forward) < .001f) return false;
-            bool hasWorld = SystemAPI.TryGetSingleton<PhysicsWorldSingleton>(out var physics);
-            float ground = SystemAPI.TryGetSingleton<ArenaGroundPlane>(out var floor) ? floor.SurfaceHeight : float.NegativeInfinity;
-            var enemies = SystemAPI.GetComponentLookup<Enemy>(true);
-            float distanceSq = float.MaxValue;
-            Entity sporellaShot = Entity.Null;
-            float3 contact = default;
-            foreach (var (projectile, pose, shot) in SystemAPI
-                .Query<RefRO<SporellaProjectile>, RefRO<LocalTransform>>().WithEntityAccess())
-            {
-                var candidate = projectile.ValueRO;
-                float3 center = pose.ValueRO.Position;
-                float3 delta = center - punch.Origin;
-                float sq = math.lengthsq(delta);
-                if (!candidate.CanRedirect || candidate.Kind == SporellaShotKind.PunchReturn || sq > distanceSq
-                    || sq == distanceSq && shot.Index >= sporellaShot.Index
-                    || !SporellaProjectilePunch.Overlaps(delta, forward, punch.Range, punch.Radius, candidate.Radius))
-                    continue;
-                float3 start = new float3(punch.Origin.x, center.y, punch.Origin.z);
-                if (hasWorld && SporellaShotGeometry.FindCover(physics.CollisionWorld,
-                    enemies, start, center, .01f, ground, out _)) continue;
-                sporellaShot = shot;
-                contact = center;
-                distanceSq = sq;
-            }
-            if (sporellaShot == Entity.Null) return false;
-            var redirect = SystemAPI.GetComponent<SporellaProjectile>(sporellaShot);
-            redirect.Direction = forward;
-            redirect.Distance = 0f;
-            redirect.Kind = SporellaShotKind.PunchReturn;
-            redirect.PunchSequence = punch.PunchSequence;
-            redirect.ChainDepth = 1;
-            redirect.ExitingRedirectContact = true;
-            SystemAPI.SetComponent(sporellaShot, redirect);
-            request.RedirectedProjectile = true;
-            request.RedirectedEnemyShot = true;
-            request.ProjectileRedirectContact = contact;
-            return true;
         }
 
         // Keep collider distance dispatch out of the Burst-compiled update's stack frame.
@@ -220,7 +159,11 @@ namespace CrowdPunch.Systems.Combat
                 WorldFromBody = new RigidTransform(pose.Rotation, pose.Position),
                 Scale = pose.Scale
             };
-            float3 displacement = ContactApproach(body, playerPosition, request.ContactOffset);
+            RecordApproach(ContactApproach(body, playerPosition, request.ContactOffset), ref request, ref closestApproach);
+        }
+
+        private static void RecordApproach(float3 displacement, ref PunchRequest request, ref float closestApproach)
+        {
             float distance = math.lengthsq(displacement);
             // A multi-hit punch only needs one visible contact. Prefer the smallest move.
             if (distance >= closestApproach) return;
@@ -230,25 +173,33 @@ namespace CrowdPunch.Systems.Combat
 
         internal static float3 ContactApproach(in RigidBody body, float3 playerPosition, float3 contactOffset)
         {
-            const float knuckleReach = .1f;
             float3 center = body.CalculateAabb().Center;
-            float3 fist = playerPosition + contactOffset;
-            // Match ground-plane spacing even for enemies whose bodies sit below the fist.
-            fist.y = center.y;
-            float3 towardEnemy = center - fist;
-            float maxDistance = math.length(towardEnemy);
+            float3 fist = FistOnContactPlane(playerPosition, contactOffset, center.y);
+            float maxDistance = math.distance(center, fist);
             if (!body.CalculateDistance(new PointDistanceInput
                 {
-                    Position = fist, MaxDistance = maxDistance + knuckleReach, Filter = CollisionFilter.Default
+                    Position = fist, MaxDistance = maxDistance + KnuckleReach, Filter = CollisionFilter.Default
                 }, out DistanceHit hit) || hit.Distance <= 0f)
                 return float3.zero;
 
-            float3 gap = hit.Position - fist;
+            return ContactApproach(hit.Position - fist, center - playerPosition);
+        }
+
+        private static float3 FistOnContactPlane(float3 playerPosition, float3 contactOffset, float height)
+        {
+            // PLAYER-012: match spacing on the ground plane even when the target sits below the fist.
+            float3 fist = playerPosition + contactOffset;
+            fist.y = height;
+            return fist;
+        }
+
+        private static float3 ContactApproach(float3 gap, float3 targetOffset)
+        {
             gap.y = 0f;
-            // The fist can pass a very close enemy. Never pull the player back toward it.
-            if (math.dot(gap.xz, (center - playerPosition).xz) <= 0f) return float3.zero;
+            // The fist can pass a very close target. Never pull the player back toward it.
+            if (math.dot(gap.xz, targetOffset.xz) <= 0f) return float3.zero;
             float distance = math.length(gap);
-            return math.normalizesafe(gap) * math.max(0f, distance - knuckleReach);
+            return math.normalizesafe(gap) * math.max(0f, distance - KnuckleReach);
         }
     }
 }

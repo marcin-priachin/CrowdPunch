@@ -15,7 +15,7 @@ namespace CrowdPunch.Systems.Combat
                 Radius = math.max(.01f, ranged.ProjectileRadius), Range = math.max(.01f, settings.Range),
                 Speed = math.max(.01f, settings.ForwardSpeed), EnemyDamage = math.max(.01f, settings.EnemyDamage),
                 PlayerDamage = ranged.ProjectileDamage, PlayerInvincibility = ranged.PlayerInvincibilitySeconds,
-                PlayerLayers = ranged.ProjectilePlayerLayers, CanRedirect = settings.CanRedirect
+                PlayerLayers = ranged.ProjectilePlayerLayers
             };
 
         internal static void FireSweepShot(EntityCommandBuffer commands, SporellaProjectile shot,
@@ -26,7 +26,7 @@ namespace CrowdPunch.Systems.Combat
             var entity = commands.CreateEntity();
             commands.AddComponent(entity, LocalTransform.FromPosition(origin));
             commands.AddComponent(entity, shot);
-            if (shot.CanRedirect || shot.Kind != SporellaShotKind.EnemyShot)
+            if (shot.Kind == SporellaShotKind.ImpactShot)
                 commands.AddBuffer<BodyProjectileHit>(entity);
             audio.Record(shot.Kind == SporellaShotKind.ImpactShot ? EnemyAttackAudioKind.SporellaImpactFire
                 : EnemyAttackAudioKind.SporellaFire, origin);

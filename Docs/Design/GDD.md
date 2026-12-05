@@ -653,7 +653,7 @@ During active gameplay, the mouse cursor must be locked and hidden. Pausing must
 
 Status: Must
 
-When a punch connects with an enemy beyond the animated fist's reach, move the player horizontally toward contact by the missing distance. Use the smallest correction among enemies hit by the punch. Stop at solid geometry and preserve dash movement (PLAYER-005). Punch eligibility and launch direction are determined from the original punch.
+When a punch connects with an enemy or the Chicken boss's orb beyond the animated fist's reach, move the player horizontally toward contact by the missing distance. Use the smallest correction among targets hit by the punch. Stop at solid geometry and preserve dash movement (PLAYER-005). Punch eligibility and launch direction are determined from the original punch.
 
 ## Combat And Crowd Physics
 
@@ -1794,10 +1794,11 @@ temporary damage invulnerability, and begins a fresh attack cycle after recovery
 
 Status: Must
 
-Shots travel at a fixed punchable height with a committed firing direction. Expose fire-time
+Only orbs fired by the Chicken boss, encountered on Campaign 30 and 70, can be redirected by a
+player punch. Orbs travel at a fixed punchable height with a committed firing direction. Expose fire-time
 position aim (default) and movement-leading aim. Walls reflect velocity while preserving speed.
 A configurable bounce limit and lifetime remove shots. Punches use the existing volume, dash-punch
-eligibility, hit-confirmed cooldown and assisted target selection. A punch replaces velocity with
+eligibility, hit-confirmed cooldown, assisted target selection and contact spacing (PLAYER-012). A punch replaces velocity with
 a configurable return speed, resets lifetime and bounce count and begins a fresh launch. Returned
 shots home using existing launch homing; the first wall bounce clears the lock until another punch.
 Use the selected punch indication for shots in the punch volume: the existing short
@@ -2348,23 +2349,21 @@ launch sequence. A fresh punch can trigger it again independently of player dist
 
 Status: Must
 
-Enemy violet normal shots pass through enemies and damage the player. Amber burst and redirected
-shots can also damage eligible enemies and credit their initiating player punch. Swept contact
+Enemy violet normal shots pass through enemies and damage the player. Amber burst shots can
+also damage eligible enemies and credit their initiating player punch. Swept contact
 consumes each shot at its nearest eligible target or solid obstruction. The emitter ignores its
-own shots until redirected. Ordinary spike damage preserves movement and flight. Intact armor
+own shots. Ordinary spike damage preserves movement and flight. Intact armor
 absorbs the shot without losing a stage. Boss and puzzle target eligibility remains unchanged.
 Eligible Exploders consume the shot and detonate by default. The ordinary-damage option still
 consumes the shot. Detonation uses the shot's punch sequence and ordinary explosion rules.
 Each stopping hit, including an arena wall, replaces the projectile with a splash at contact.
 
-### SPIKE-004 - Punchable shots
+### SPIKE-004 - Punch eligibility
 
 Status: Must
 
-Either kind of flying spike can be redirected by a punch and remains dangerous to the player
-afterward. Redirection replaces chain credit with the new punch. Chicken-style aim assist and
-indication are the default, with direct punch contact as the alternative. The returned path
-still stops at its first eligible hit or solid obstruction (PLAYER-003/004, CHICKEN-003).
+Both normal and burst spikes ignore player punches and continue on their original flight paths.
+Punching the Spike itself can still trigger its player-owned burst (SPIKE-002).
 
 ### SPIKE-005 - Legacy Gauntlet 32
 
@@ -2487,16 +2486,14 @@ arena edge. Enemies neither steer this aim nor end the indicator.
 
 Status: Must
 
-Provide punch redirect only, launch-triggered emission only, and both (default).
-Either kind of projectile can be redirected once if enabled. A valid punch
-prioritizes it over enemies in the same area and sends it straight in the punch
-direction. Enemy shots pass enemies harmlessly. Impact shots and punch returns stop on the
+Enable the player-owned impact burst by default and allow it to be disabled in settings.
+Both kinds of projectile ignore player punches and continue on their original flight paths.
+Enemy shots pass enemies harmlessly. Impact shots stop on the
 first eligible enemy they damage. Player-owned projectiles credit the player without launching
-targets. Preserve armor, boss, and objective gates. All three kinds stop at solid
+targets. Preserve armor, boss, and objective gates. Both kinds stop at solid
 cover or arena walls and can hurt the player under standard damage and invulnerability rules.
 Each stopping hit replaces the projectile with a splash at contact.
-After a punch redirect, protect the player from the shot until it leaves the
-redirect overlap. Sweep the traveled path
+Sweep the traveled path
 and use the authored Sporella model, textures, and clips in Full Cel with shared
 ownership cues (VISION-005/006).
 

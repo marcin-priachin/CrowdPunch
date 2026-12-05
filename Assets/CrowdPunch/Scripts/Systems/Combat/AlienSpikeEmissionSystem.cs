@@ -84,7 +84,6 @@ namespace CrowdPunch.Systems.Combat
                 if (scene.SceneEntity != Entity.Null) commands.AddSharedComponent(entity, scene);
                 commands.AddComponent(entity, LocalTransform.FromPosition(position));
                 commands.AddComponent(entity, shot);
-                commands.AddComponent<PunchAimAssistTarget>(entity);
             }
         }
 

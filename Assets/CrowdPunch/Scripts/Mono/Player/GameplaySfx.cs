@@ -555,7 +555,6 @@ namespace CrowdPunch.Mono.Player
                 GameplaySfxCue.SporellaFire => (profile.SporellaFire, .48f, 2f),
                 GameplaySfxCue.SporellaImpactFire => (profile.SporellaImpactFire, .54f, 2f),
                 GameplaySfxCue.FungalShotImpact => (profile.FungalShotImpact, .38f, 1f),
-                GameplaySfxCue.EnemyShotRedirect => (profile.EnemyShotRedirect, .68f, 4f),
                 _ => (null, 0f, 0f)
             };
             if (clips == null) return false;

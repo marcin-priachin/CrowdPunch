@@ -19,7 +19,7 @@ namespace CrowdPunch.Systems.Combat
         internal ComponentLookup<ExplosiveEnemyState> Exploders;
         internal Entity Emitter, Target;
         internal float3 Position, Normal;
-        internal bool PlayerOwned, Returned;
+        internal bool PlayerOwned;
         internal AlienSpikeContactKind Kind;
         public bool EarlyOutOnFirstHit => false;
         public float MaxFraction { get; set; }
@@ -30,7 +30,6 @@ namespace CrowdPunch.Systems.Combat
         {
             contact.Emitter = shot.Emitter;
             contact.PlayerOwned = shot.PlayerOwned != 0;
-            contact.Returned = shot.Redirected != 0;
             contact.MaxFraction = 1;
             float length = math.length(displacement);
             if (length <= .000001f) return contact;
@@ -57,7 +56,7 @@ namespace CrowdPunch.Systems.Combat
             if (Enemies.HasComponent(hit.Entity))
             {
                 var entity = hit.Entity;
-                if (!PlayerOwned || !Returned && entity == Emitter
+                if (!PlayerOwned || entity == Emitter
                     || !Launches.HasComponent(entity) || Launches[entity].Phase == EnemyLaunchPhase.Defeated
                     || Respawns.HasComponent(entity) && Respawns.IsComponentEnabled(entity)) return false;
                 // Physical boss protection blocks a shot without granting a new damage route.

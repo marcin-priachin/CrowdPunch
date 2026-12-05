@@ -54,7 +54,6 @@ namespace CrowdPunch.Configuration
         public AudioClip[] SporellaFire;
         public AudioClip[] SporellaImpactFire;
         public AudioClip[] FungalShotImpact;
-        public AudioClip[] EnemyShotRedirect;
 
         [Header("Bosses")]
         public AudioClip[] GatekeeperWindup;

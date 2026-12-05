@@ -65,11 +65,8 @@ namespace CrowdPunch.Systems.Combat
                 float3 displacement = shot.Direction * length;
                 bool skipEmitter = !lifetimes.TryGetComponent(shot.Emitter, out var emitterLife)
                     || emitterLife.Generation == shot.EmitterLifetime;
-                if (shot.ExitingRedirectContact && math.distancesq(start, player.Position) > playerRadius * playerRadius)
-                    shot.ExitingRedirectContact = false;
-
                 float stopAt = 1f;
-                bool playerHit = !shot.ExitingRedirectContact && player.IsAvailable
+                bool playerHit = player.IsAvailable
                     && (shot.PlayerLayers & player.CollisionLayer) != 0
                     && MushroomShotGeometry.SweepPlayer(start, displacement, player.Position, playerRadius, out stopAt);
                 if (!playerHit) stopAt = 1f;
@@ -91,7 +88,7 @@ namespace CrowdPunch.Systems.Combat
                     foreach (var hit in hits)
                     {
                         if (hit.Fraction > stopAt || ((coverHit || playerHit) && hit.Fraction >= stopAt)) break;
-                        if (shot.Kind == SporellaShotKind.ImpactShot && skipEmitter && hit.Entity == shot.Emitter)
+                        if (skipEmitter && hit.Entity == shot.Emitter)
                             continue;
                         if (!BodyProjectileDamage.TryDamage(em, hit.Entity, entity, history, shot.EnemyDamage,
                             shot.PunchSequence, now, shot.ChainDepth)) continue;
@@ -103,8 +100,6 @@ namespace CrowdPunch.Systems.Combat
                 }
                 pose.ValueRW.Position = start + displacement * stopAt;
                 shot.Distance += length * stopAt;
-                if (shot.ExitingRedirectContact && math.distancesq(pose.ValueRO.Position, player.Position) > playerRadius * playerRadius)
-                    shot.ExitingRedirectContact = false;
 
                 if (playerHit && !enemyStop)
                 {

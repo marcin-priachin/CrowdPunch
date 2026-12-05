@@ -27,7 +27,6 @@ namespace CrowdPunch.Systems.Combat
             var em = state.EntityManager;
             var world = SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
             SystemAPI.TryGetSingleton<PlayerSnapshot>(out var player);
-            SystemAPI.TryGetSingleton<EnemyLaunchSettings>(out var guidance);
             float dt = SystemAPI.Time.DeltaTime;
             double now = SystemAPI.Time.ElapsedTime;
             PlayerBridgeRegistry.TryGetBridge(out var bridge);
@@ -47,7 +46,6 @@ namespace CrowdPunch.Systems.Combat
                 float time = math.min(dt, shot.Remaining);
                 shot.Remaining -= time;
                 float3 start = pose.ValueRO.Position;
-                AlienSpikeProjectilePunch.Guide(em, entity, ref shot, start, guidance, time);
                 float3 displacement = shot.Velocity * time;
                 var contact = AlienSpikeShotContact.Sweep(world, collector, shot, player, start, displacement);
                 pose.ValueRW.Position += displacement * contact.MaxFraction;
@@ -67,7 +65,7 @@ namespace CrowdPunch.Systems.Combat
             commands.Playback(em);
         }
 
-        internal static AlienSpikeShotContact Contacts(ref SystemState state)
+        private static AlienSpikeShotContact Contacts(ref SystemState state)
         {
             var em = state.EntityManager;
             em.CompleteDependencyBeforeRO<Enemy>();

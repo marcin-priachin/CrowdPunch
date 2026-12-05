@@ -6,7 +6,6 @@ namespace CrowdPunch.Components
 {
     public enum AlienSpikeVolleyMode : byte { TimerWhileMoving, MidRangePositioning }
     public enum AlienSpikeExploderMode : byte { DetonateOnHit, OrdinaryDamageOnly }
-    public enum AlienSpikeAimMode : byte { ChickenStyle, DirectContactOnly }
     public enum AlienSpikeVolleyPhase : byte { Moving, Telegraph, Release, FollowThrough }
 
     public struct AlienSpikeTuning : IComponentData
@@ -21,7 +20,6 @@ namespace CrowdPunch.Components
     public struct AlienSpikeShotTuning
     {
         public AlienSpikeExploderMode ExploderMode;
-        public AlienSpikeAimMode AimMode;
         public float Speed, Radius, Lifetime, NormalDamage, BurstDamage, PlayerProtection;
     }
 
@@ -61,13 +59,13 @@ namespace CrowdPunch.Components
     {
         public AlienSpikeShotTuning Tuning;
         public BlobAssetReference<AlienSpikeColorGradient> ColorGradient;
-        public Entity Emitter, Source, HomingTarget;
+        public Entity Emitter, Source;
         public EnemyWaveOwnership Wave;
         public float3 Velocity;
-        public float Remaining, HomingRemaining;
-        public uint LaunchSequence, PunchSequence, SourceLifetime, VisualSequence;
+        public float Remaining;
+        public uint LaunchSequence, PunchSequence, SourceLifetime;
         public int ChainDepth;
-        public byte PlayerOwned, Redirected;
+        public byte PlayerOwned;
     }
 
     public struct AlienSpikeColorGradient
