@@ -23,7 +23,6 @@ MonoBehaviour:
   downedSeconds: 10
   stunSeconds: 7
   takeoffSeconds: 2.5
-  victorySeconds: 3
   stageTwoThreshold: 0.67
   stageThreeThreshold: 0.34
   airborneIntervals: {x: 4, y: 3.2, z: 2.6}

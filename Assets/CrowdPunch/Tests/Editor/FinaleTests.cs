@@ -32,7 +32,7 @@ namespace CrowdPunch.Tests
             world=new World("Finale rules"); em=world.EntityManager;
             boss=em.CreateEntity(typeof(FinaleBoss),typeof(FinaleTuning),typeof(LocalTransform));
             em.SetComponentData(boss,new FinaleBoss {Health=100,Stage=1});
-            em.SetComponentData(boss,new FinaleTuning {Health=100,FallSeconds=2,GroundHeight=3,VictorySeconds=3,ReboundSafetyDegrees=35});
+            em.SetComponentData(boss,new FinaleTuning {Health=100,FallSeconds=2,GroundHeight=3,ReboundSafetyDegrees=35});
             em.SetComponentData(boss,LocalTransform.Identity); em.AddBuffer<FinaleHit>(boss);
             source=em.CreateEntity(typeof(EnemyLaunchState)); Launch(EnemyLaunchOwner.Player);
             anchor=Anchor();
@@ -185,12 +185,13 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<EnemyLaunchState>(source).Phase,Is.EqualTo(EnemyLaunchPhase.Launched));
         }
 
-        [Test] public void Finale007_CompletionIgnoresRemainingAnchorsAndWaitsOnlyVictoryPresentation()
+        [Test] public void Finale007_CompletionReportsLethalHitWithRemainingAnchors()
         {
             var system=world.GetOrCreateSystemManaged<GauntletCompletionSystem>(); uint before=GauntletCompletionRegistry.Sequence;
-            Phase(FinalePhase.Downed); FinaleHitResolution.Damage(em,boss,source,1000,false,0);
             system.Update(); Assert.That(GauntletCompletionRegistry.Sequence,Is.EqualTo(before));
-            var b=em.GetComponentData<FinaleBoss>(boss); b.Remaining=0; em.SetComponentData(boss,b);
+            Phase(FinalePhase.Downed); FinaleHitResolution.Damage(em,boss,source,1000,false,0);
+            system.Update(); Assert.That(GauntletCompletionRegistry.Sequence,Is.EqualTo(before+1));
+            Assert.That(GauntletCompletionRegistry.Kind, Is.EqualTo(GauntletCompletionKind.Boss));
             system.Update(); Assert.That(GauntletCompletionRegistry.Sequence,Is.EqualTo(before+1));
         }
 

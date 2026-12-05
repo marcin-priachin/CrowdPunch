@@ -27,7 +27,7 @@ namespace CrowdPunch.Systems.AI
                 }
                 b.Stage = b.Health <= t.Health*t.StageThree ? 3 : b.Health <= t.Health*t.StageTwo ? 2 : 1;
                 collider.ValueRW.Value = b.Phase == FinalePhase.Downed ? wall.ValueRO.IntactCollider : wall.ValueRO.BrokenCollider;
-                if (b.Phase == FinalePhase.Defeated) { b.Remaining -= dt; continue; }
+                if (b.Phase == FinalePhase.Defeated) continue;
                 if (b.Phase == FinalePhase.Flying)
                 {
                     Fly(ref b, t, player, dt, ref pose.ValueRW);

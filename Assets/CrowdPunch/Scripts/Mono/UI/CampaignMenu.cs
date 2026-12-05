@@ -82,23 +82,33 @@ namespace CrowdPunch.Mono.UI
             if (entry != sequence.LevelEntrySequence)
             {
                 entry = sequence.LevelEntrySequence;
-                observedScreen = sequence.Screen;
+                // Completion can arrive on the first update after the level transition.
+                observedScreen = CampaignScreen.Playing;
                 observedFailure = false;
                 Close();
             }
-            if (sequence.ShowingReplayShot && observedScreen != sequence.Screen)
+            if (sequence.WaitingForEndScreen)
             {
                 Close();
-                SetHudVisible(false);
+                return;
             }
-            else if (observedScreen != sequence.Screen)
+            if (observedScreen != sequence.Screen)
             {
                 observedScreen = sequence.Screen;
                 if (observedScreen == CampaignScreen.Playing) Close();
                 else if (observedScreen == CampaignScreen.MainMenu) Show(Page.Main);
-                else if (observedScreen == CampaignScreen.ReplayComplete) OpenBrowser(Page.Main);
+                else if (observedScreen == CampaignScreen.ReplayComplete)
+                {
+                    if (sequence.ShowingReplayShot) Show(Page.LevelClear);
+                    else OpenBrowser(Page.Main);
+                }
                 else if (observedScreen == CampaignScreen.LevelComplete) Show(Page.LevelClear);
                 else Show(Page.Milestone);
+            }
+            else if (observedScreen == CampaignScreen.ReplayComplete && page == Page.LevelClear
+                && !sequence.ShowingReplayShot)
+            {
+                OpenBrowser(Page.Main);
             }
             else if (sequence.Screen == CampaignScreen.MainMenu && !sequence.TransitionInProgress
                 && (!IsOpen || observedLoadError != sequence.LoadError))

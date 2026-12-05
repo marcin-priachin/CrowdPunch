@@ -47,6 +47,7 @@ namespace CrowdPunch.Systems.Lifetime
             PlayerSnapshot playerSnapshot = SystemAPI.HasSingleton<PlayerSnapshot>()
                 ? SystemAPI.GetSingleton<PlayerSnapshot>()
                 : default;
+            var waveSequences = SystemAPI.GetComponentLookup<EnemyWaveSequence>(true);
 
             foreach ((RefRW<RespawnRequest> respawnRequest,
                          RefRW<LocalTransform> transform,
@@ -257,8 +258,19 @@ namespace CrowdPunch.Systems.Lifetime
                     continue;
                 }
 
-                if ((SystemAPI.HasComponent<EliteWaveReplenishment>(enemy) || SystemAPI.HasComponent<BossCrowdMember>(enemy) || SystemAPI.HasComponent<BarricadeCrowdMember>(enemy))
-                    && respawnSettings.ValueRO.Enabled == 0)
+                bool eliteWaveMember = SystemAPI.HasComponent<EliteWaveReplenishment>(enemy);
+                bool replenishes = eliteWaveMember || SystemAPI.HasComponent<BossCrowdMember>(enemy)
+                    || SystemAPI.HasComponent<BarricadeCrowdMember>(enemy);
+                bool canReplenish = respawnSettings.ValueRO.Enabled != 0;
+                if (canReplenish && eliteWaveMember && SystemAPI.HasComponent<EnemyWaveOwnership>(enemy))
+                {
+                    // The last elite can be counted after this tick's replenishment permissions were set.
+                    var ownership = SystemAPI.GetComponent<EnemyWaveOwnership>(enemy);
+                    if (waveSequences.TryGetComponent(ownership.Sequence, out var sequence)
+                        && sequence.RunGeneration == ownership.RunGeneration && sequence.UndefeatedCount == 0)
+                        canReplenish = false;
+                }
+                if (replenishes && !canReplenish)
                 {
                     respawnRequest.ValueRW.RespawnAt = double.MaxValue;
                     physicsVelocity.ValueRW = default;

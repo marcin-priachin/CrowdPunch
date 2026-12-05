@@ -17,7 +17,7 @@ namespace CrowdPunch.Bakers
                 Health = math.max(1,t.health), FlightHeight = t.flightHeight, FlightOffset = t.flightOffset,
                 FlightSpeed = t.flightSpeed, TurnSpeed = math.radians(t.turnDegreesPerSecond), GroundHeight = t.colliderSize.y * .5f - 1,
                 FallSeconds = math.max(.1f,t.fallSeconds), DownedSeconds = math.max(1,t.downedSeconds), StunSeconds = t.stunSeconds,
-                TakeoffSeconds = math.max(.1f,t.takeoffSeconds), VictorySeconds = t.victorySeconds,
+                TakeoffSeconds = math.max(.1f,t.takeoffSeconds),
                 StageTwo = t.stageTwoThreshold, StageThree = t.stageThreeThreshold, ReboundSafetyDegrees = t.reboundSafetyDegrees,
                 AirIntervals = t.airborneIntervals, WarningSeconds = t.warningSeconds,
                 StrikeRadius = t.strikeRadius, SweepLength = t.sweepLength, SweepWidth = t.sweepWidth,

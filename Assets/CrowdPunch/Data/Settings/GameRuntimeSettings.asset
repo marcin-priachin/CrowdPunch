@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Configuration.GameRuntimeSettings
   startRunning: 1
   startWithAllLevelsUnlocked: 1
+  gauntletEndScreenDelaySeconds: 0.5
+  objectiveEndScreenDelaySeconds: 0.5
+  bossEndScreenDelaySeconds: 0.5
   levelClearSlowSeconds: 1.25
   levelClearTimeScale: 0.25
   levelClearCameraEnabled: 1

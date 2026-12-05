@@ -90,6 +90,7 @@ namespace CrowdPunch.Tests
             var player = em.CreateEntity(typeof(PlayerSnapshot));
             em.SetComponentData(player, new PlayerSnapshot { Position = new float3(0,0,5), IsAvailable = true });
             em.AddComponent<Enemy>(body);
+            em.AddComponentData(body, new RespawnRequest { WaitForDefeatAnimation = 1, PoolNotBefore = 10d });
             var system = world.GetOrCreateSystemManaged<GauntletCompletionSystem>();
             uint before = GauntletCompletionRegistry.Sequence;
             system.Update(); Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before));
@@ -98,6 +99,7 @@ namespace CrowdPunch.Tests
             system.Update(); Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before));
             em.SetComponentData(player, new PlayerSnapshot { Position = new float3(0,0,5), IsAvailable = true });
             system.Update(); Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before + 1));
+            Assert.That(GauntletCompletionRegistry.Kind, Is.EqualTo(GauntletCompletionKind.Objective));
             system.Update(); Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before + 1));
         }
 

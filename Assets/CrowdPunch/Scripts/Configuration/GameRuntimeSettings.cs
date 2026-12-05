@@ -13,6 +13,12 @@ namespace CrowdPunch.Configuration
         [Tooltip("Allow selection of all available campaign levels from startup without marking them complete or changing saved progress.")]
         [SerializeField] private bool startWithAllLevelsUnlocked;
         [Header("Level Clear Presentation")]
+        [Tooltip("Real-time seconds between clearing a gauntlet and opening its results. Zero opens them immediately.")]
+        [SerializeField, Min(0f)] private float gauntletEndScreenDelaySeconds;
+        [Tooltip("Real-time seconds between completing an objective and opening its results. Zero opens them immediately.")]
+        [SerializeField, Min(0f)] private float objectiveEndScreenDelaySeconds;
+        [Tooltip("Real-time seconds between defeating a boss and opening its results. Zero opens them immediately.")]
+        [SerializeField, Min(0f)] private float bossEndScreenDelaySeconds;
         [Tooltip("Real-time seconds of slow motion before the results pause. Zero skips the slowdown.")]
         [SerializeField, Min(0f)] private float levelClearSlowSeconds = 1.25f;
         [Tooltip("Fraction of normal gameplay speed during the clear shot.")]
@@ -103,6 +109,9 @@ namespace CrowdPunch.Configuration
 
         public bool StartRunning => startRunning;
         public bool StartWithAllLevelsUnlocked => startWithAllLevelsUnlocked;
+        public float GauntletEndScreenDelaySeconds => Mathf.Max(0f, gauntletEndScreenDelaySeconds);
+        public float ObjectiveEndScreenDelaySeconds => Mathf.Max(0f, objectiveEndScreenDelaySeconds);
+        public float BossEndScreenDelaySeconds => Mathf.Max(0f, bossEndScreenDelaySeconds);
         public float LevelClearSlowSeconds => Mathf.Max(0f, levelClearSlowSeconds);
         public float LevelClearTimeScale => Mathf.Clamp(levelClearTimeScale, .05f, 1f);
         public bool LevelClearCameraEnabled => levelClearCameraEnabled;

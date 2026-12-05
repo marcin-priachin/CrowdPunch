@@ -33,7 +33,7 @@ namespace CrowdPunch.Components
     public struct FinaleTuning : IComponentData
     {
         public float Health, FlightHeight, FlightOffset, FlightSpeed, TurnSpeed, GroundHeight;
-        public float FallSeconds, DownedSeconds, StunSeconds, TakeoffSeconds, VictorySeconds;
+        public float FallSeconds, DownedSeconds, StunSeconds, TakeoffSeconds;
         public float StageTwo, StageThree, ReboundSafetyDegrees;
         public float3 AirIntervals, WarningSeconds;
         public float StrikeRadius, SweepLength, SweepWidth, SlamRadius, ShockwaveRadius, LandingRadius;

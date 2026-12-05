@@ -183,19 +183,20 @@ namespace CrowdPunch.Tests
             Entity previousWaveEnemy = CreateEnemy(0);
 
             uint before = GauntletCompletionRegistry.Sequence;
-            Hit(previousWaveEnemy, 1);
+            Hit(finalWaveEnemy, 1);
             Assert.That(em.GetComponentData<EnemyWaveSequence>(sequence).UndefeatedCount, Is.EqualTo(2));
             Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before));
 
-            Hit(finalWaveEnemy, 2);
+            Hit(previousWaveEnemy, 2);
             using var scoreQuery = em.CreateEntityQuery(typeof(LevelClearScore));
             var score = scoreQuery.GetSingletonEntity();
             Assert.That(em.GetComponentData<LevelClearScore>(score).Points, Is.EqualTo(objective == null ? 200 : 0));
             Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(objective == null ? before + 1 : before));
             if (objective == null)
             {
+                Assert.That(GauntletCompletionRegistry.Kind, Is.EqualTo(GauntletCompletionKind.Gauntlet));
                 Assert.That(GauntletCompletionRegistry.Score.Defeats, Is.EqualTo(2));
-                Assert.That(GauntletCompletionRegistry.Focus?.x, Is.EqualTo(10));
+                Assert.That(GauntletCompletionRegistry.Focus?.x, Is.Zero);
             }
             foreach (Entity enemy in new[] { previousWaveEnemy, finalWaveEnemy })
             {
@@ -208,6 +209,7 @@ namespace CrowdPunch.Tests
 
             em.SetComponentData(finalWaveEnemy, new EnemyLaunchState { Phase = EnemyLaunchPhase.Defeated });
             counter.Update(world.Unmanaged);
+            spawner.Update(world.Unmanaged);
             completion.Update();
             Assert.That(em.GetBuffer<ScoredDefeat>(score).Length, Is.EqualTo(objective == null ? 2 : 0));
             Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(objective == null ? before + 1 : before));
@@ -236,7 +238,6 @@ namespace CrowdPunch.Tests
                 em.SetComponentEnabled<DamageRequest>(enemy, true);
                 damage.Update(world.Unmanaged);
                 counter.Update(world.Unmanaged);
-                spawner.Update(world.Unmanaged);
                 completion.Update();
             }
         }

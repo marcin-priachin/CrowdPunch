@@ -504,13 +504,13 @@ namespace CrowdPunch.Tests
             uint reported = GauntletCompletionRegistry.Sequence;
             var respawn = world.GetOrCreateSystem<EnemyRespawnSystem>();
 
-            // Delay the first render update past the scheduled lifetime. Both consumers must
-            // wait for the visual and the first sampled pose must still be frame zero.
+            // Delay the first render update past the scheduled lifetime. Pooling must still wait
+            // for the visual and the first sampled pose must still be frame zero.
             world.SetTime(new TimeData(11.1d, .02f));
             respawn.Update(world.Unmanaged);
             completion.Update();
             Assert.That(em.GetComponentData<RespawnRequest>(owner).IsPooled, Is.Zero);
-            Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(reported));
+            Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(reported + 1));
             Tick();
             Assert.That(em.GetBuffer<SkinMatrix>(layered)[1].Value.c3.y, Is.Zero);
 
@@ -519,7 +519,7 @@ namespace CrowdPunch.Tests
             respawn.Update(world.Unmanaged);
             completion.Update();
             Assert.That(em.GetComponentData<RespawnRequest>(owner).IsPooled, Is.Zero);
-            Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(reported));
+            Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(reported + 1));
 
             Tick(.5f);
             Assert.That(em.GetBuffer<SkinMatrix>(layered)[1].Value.c3.y, Is.EqualTo(1f).Within(.001f));

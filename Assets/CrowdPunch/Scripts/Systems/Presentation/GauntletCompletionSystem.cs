@@ -1,7 +1,7 @@
 using CrowdPunch.Components;
 using CrowdPunch.Mono.Levels;
 using CrowdPunch.Systems.Groups;
-using CrowdPunch.Systems.Lifetime;
+using CrowdPunch.Systems.Initialization;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -9,32 +9,14 @@ using UnityEngine;
 
 namespace CrowdPunch.Systems.Presentation
 {
-    /// <summary>Reports completion once when every wave sequence in the loaded gauntlet is complete.</summary>
+    /// <summary>Reports the loaded encounter's authoritative clear condition once.</summary>
     [UpdateInGroup(typeof(GamePresentationGroup))]
     [UpdateAfter(typeof(EnemyAnimationSystem))]
     public partial class GauntletCompletionSystem : SystemBase
     {
-        private EntityQuery allSequences;
-        private EntityQuery completedSequences;
         private bool completionReported;
         private bool failureReported;
         private Entity trackedSubject;
-
-        protected override void OnCreate()
-        {
-            allSequences = GetEntityQuery(new EntityQueryDesc
-            {
-                All = new[]
-                {
-                    ComponentType.ReadOnly<EnemyWaveSequence>(),
-                    ComponentType.ReadOnly<EnemyWaveEncounterComplete>()
-                },
-                Options = EntityQueryOptions.IgnoreComponentEnabledState
-            });
-            completedSequences = GetEntityQuery(
-                ComponentType.ReadOnly<EnemyWaveSequence>(),
-                ComponentType.ReadOnly<EnemyWaveEncounterComplete>());
-        }
 
         protected override void OnUpdate()
         {
@@ -49,9 +31,23 @@ namespace CrowdPunch.Systems.Presentation
                 return;
             }
             failureReported = false;
-            int sequenceCount = allSequences.CalculateEntityCount();
-            bool isComplete = sequenceCount > 0
-                && completedSequences.CalculateEntityCount() == sequenceCount;
+            bool hasSequence = false;
+            bool allSequencesComplete = true;
+            var waveDefinitions = SystemAPI.GetBufferLookup<EnemyWaveDefinition>(true);
+            foreach (var (sequence, complete, entity) in SystemAPI
+                         .Query<RefRO<EnemyWaveSequence>, EnabledRefRO<EnemyWaveEncounterComplete>>()
+                         .WithOptions(EntityQueryOptions.IgnoreComponentEnabledState).WithEntityAccess())
+            {
+                hasSequence = true;
+                if (complete.ValueRO) continue;
+                // Post-physics defeat counting can resolve the last hit before the spawner's next tick.
+                allSequencesComplete &= sequence.ValueRO.UndefeatedCount == 0
+                    && waveDefinitions.TryGetBuffer(entity, out var waves)
+                    && EnemyWaveSpawnSystem.IsFinalDefeatWave(sequence.ValueRO, waves)
+                    && waves[sequence.ValueRO.CurrentWaveIndex].WaitForPersistentHazards == 0;
+            }
+            bool isComplete = hasSequence && allSequencesComplete;
+            var kind = GauntletCompletionKind.Gauntlet;
             Entity subject = Entity.Null;
             Vector3? focus = null;
             if (isComplete && !completionReported && SystemAPI.TryGetSingleton<LevelClearSubject>(out var enemy)
@@ -62,20 +58,11 @@ namespace CrowdPunch.Systems.Presentation
             }
             if (hasProtectedPoint)
             {
+                kind = GauntletCompletionKind.Objective;
                 float height = SystemAPI.TryGetSingleton<ArenaGroundPlane>(out var ground) ? ground.SurfaceHeight : 0f;
                 subject = Entity.Null;
                 focus = new Vector3(point.Center.x, height, point.Center.y);
             }
-            // BOSS-007: head defeat is authoritative even if supporting waves are cleared or mis-signalled.
-            foreach (var (boss, entity) in SystemAPI.Query<RefRO<BossEncounter>>().WithEntityAccess())
-                SetBossResult(boss.ValueRO.Cycle == BossCycle.Defeated, entity);
-            foreach (var (boss, entity) in SystemAPI.Query<RefRO<ChickenBoss>>().WithEntityAccess())
-                SetBossResult(boss.ValueRO.Phase == ChickenPhase.Defeated, entity);
-            foreach (var (boss, entity) in SystemAPI.Query<RefRO<RollingBoss>>().WithEntityAccess())
-                SetBossResult(boss.ValueRO.Phase == RollingPhase.Defeated, entity);
-            foreach (var (boss, entity) in SystemAPI.Query<RefRO<DinoBoss>>().WithEntityAccess())
-                SetBossResult(boss.ValueRO.Phase == DinoPhase.Defeated, entity);
-
             // BARRICADE-001: surviving enemies are irrelevant; reaching the exposed exit is required.
             bool hasBarricade = false, allBarricadesComplete = true;
             double bestWall = double.NegativeInfinity;
@@ -94,39 +81,23 @@ namespace CrowdPunch.Systems.Presentation
                 subject = destruction ? entity : Entity.Null;
                 focus = destruction ? wall.ValueRO.LastHitPosition : wall.ValueRO.ExitPosition;
             }
-            if (hasBarricade) isComplete = allBarricadesComplete;
-            foreach (var (boss, entity) in SystemAPI.Query<RefRO<FinaleBoss>>().WithEntityAccess())
-                SetBossResult(boss.ValueRO.Phase == FinalePhase.Defeated && boss.ValueRO.Remaining <= 0, entity);
-
-            // TRACK-001: physical docking completes the objective even during a crowd defeat animation.
-            bool trackDocked = subject != Entity.Null && SystemAPI.HasComponent<TrackObjectState>(subject)
-                && SystemAPI.GetComponent<TrackObjectState>(subject).Locked != 0;
-            // COVER-005, SHELL-001: target destruction ends the level while its supporting crowd is still present.
-            bool targetDestroyed = subject != Entity.Null && SystemAPI.HasComponent<Barricade>(subject)
-                && (SystemAPI.GetComponent<Barricade>(subject).Cover != Entity.Null || SystemAPI.HasComponent<ShellTarget>(subject));
-            // Keep the final authored pose and its pooling cue ahead of the results pause.
-            if (isComplete && !completionReported && !trackDocked && !targetDestroyed)
+            if (hasBarricade)
             {
-                double now = SystemAPI.Time.ElapsedTime;
-                // MUSHROOM-003: a last-enemy launch can still be projecting after its emitter is pooled.
-                foreach (var beam in SystemAPI.Query<RefRO<MushroomBeam>>())
-                {
-                    if (beam.ValueRO.Owner != EnemyLaunchOwner.Player) continue;
-                    // The presentation clock can pass expiry before physics publishes the last ray.
-                    if (beam.ValueRO.SweepHalfAngle <= 0f && beam.ValueRO.ExpiresAt <= now) continue;
-                    isComplete = false;
-                    break;
-                }
-                foreach (var (respawn, entity) in SystemAPI.Query<RefRO<RespawnRequest>>().WithEntityAccess())
-                {
-                    if (respawn.ValueRO.IsPooled != 0) continue;
-                    if (respawn.ValueRO.WaitForDefeatAnimation == 0
-                        || (respawn.ValueRO.PoolNotBefore <= now
-                            && !DefeatedEnemyLifecycleSystem.TryGetDefeatPlayback(EntityManager, entity, out _))) continue;
-                    isComplete = false;
-                    break;
-                }
+                isComplete = allBarricadesComplete;
+                kind = GauntletCompletionKind.Objective;
             }
+
+            // BOSS-007: the boss owns completion even when the arena has other clear conditions.
+            foreach (var (boss, entity) in SystemAPI.Query<RefRO<BossEncounter>>().WithEntityAccess())
+                SetBossResult(boss.ValueRO.Cycle == BossCycle.Defeated, entity);
+            foreach (var (boss, entity) in SystemAPI.Query<RefRO<ChickenBoss>>().WithEntityAccess())
+                SetBossResult(boss.ValueRO.Phase == ChickenPhase.Defeated, entity);
+            foreach (var (boss, entity) in SystemAPI.Query<RefRO<RollingBoss>>().WithEntityAccess())
+                SetBossResult(boss.ValueRO.Phase == RollingPhase.Defeated, entity);
+            foreach (var (boss, entity) in SystemAPI.Query<RefRO<DinoBoss>>().WithEntityAccess())
+                SetBossResult(boss.ValueRO.Phase == DinoPhase.Defeated, entity);
+            foreach (var (boss, entity) in SystemAPI.Query<RefRO<FinaleBoss>>().WithEntityAccess())
+                SetBossResult(boss.ValueRO.Phase == FinalePhase.Defeated, entity);
 
             if (isComplete && !completionReported)
             {
@@ -134,7 +105,7 @@ namespace CrowdPunch.Systems.Presentation
                 trackedSubject = subject;
                 SystemAPI.TryGetSingleton<LevelClearScore>(out var score);
                 GauntletCompletionRegistry.ReportCompletion(score,
-                    TryGetSubjectPosition(subject, out var position) ? position : focus);
+                    TryGetSubjectPosition(subject, out var position) ? position : focus, kind);
             }
             else if (isComplete && TryGetSubjectPosition(trackedSubject, out var position))
             {
@@ -148,6 +119,7 @@ namespace CrowdPunch.Systems.Presentation
             void SetBossResult(bool defeated, Entity entity)
             {
                 isComplete = defeated;
+                kind = GauntletCompletionKind.Boss;
                 subject = entity;
                 focus = null;
             }

@@ -58,7 +58,7 @@ namespace CrowdPunch.Systems.Combat
             if (boss.Health <= 0) {
                 boss.Phase = FinalePhase.Defeated;
                 boss.Attack = FinaleAttack.None;
-                boss.Remaining = em.GetComponentData<FinaleTuning>(target).VictorySeconds;
+                boss.Remaining = 0;
                 if (Mono.Player.PlayerBridgeRegistry.TryGetBridge(out var bridge)) bridge.EncounterVictory = true;
             }
             em.SetComponentData(target,boss);
