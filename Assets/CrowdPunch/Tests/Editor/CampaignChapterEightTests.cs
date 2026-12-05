@@ -62,7 +62,7 @@ namespace CrowdPunch.Tests
         [TestCase(76), TestCase(77), TestCase(78), TestCase(79), TestCase(80)]
         public void Loop002_ChapterEightWiresNavigationObjectivesAndSafeHazards(int n)
         {
-            int[][] populations={new[]{8,48,60,68},new[]{16},new[]{40,44,58,66},new[]{8},new[]{18,20,24},new[]{12},new[]{20,22,24},new[]{40,48,56,68,64,78},new[]{44,48,54,62},new[]{13}};
+            int[][] populations={new[]{8,48,60,68},new[]{16},new[]{40,44,58,66},new[]{8},new[]{18,20,24},new[]{18},new[]{20,22,24},new[]{40,48,56,68,64,78},new[]{44,48,54,62},new[]{13}};
             var setup=EditorSceneManager.GetSceneManagerSetup();
             try
             {
@@ -128,6 +128,12 @@ namespace CrowdPunch.Tests
                     var shell=crowd.barricade.GetComponent<ShellTargetAuthoring>().settings;
                     Assert.That(shell.requiredExplosions,Is.EqualTo(3)); Assert.That(shell.exploderReplacementDelay,Is.EqualTo(4));
                     Assert.That(shell.coreMaxHealth,Is.GreaterThan(0));
+                    var support=crowd.Waves.Single();
+                    Assert.That(support.Enemies.Select(e=>e.Settings.name+":"+e.MinimumCount),
+                        Is.EquivalentTo(new[]{"EnemySpawnSettings:11", "ExplosiveEnemySpawnSettings:2", "EnemyDasherSpawnSettings:2", "TrailEnemySpawnSettings:2", "MushroomShooterSpawnSettings:1"}));
+                    Assert.That(support.ReplenishWhileBossLives,Is.True);
+                    Assert.That(support.BatchSize,Is.EqualTo(4)); Assert.That(support.BatchInterval,Is.EqualTo(1.5f));
+                    Assert.That(UnityEngine.Object.FindObjectsByType<SolidObstacleAuthoring>(FindObjectsSortMode.None).Length,Is.EqualTo(4));
                 }
                 var patches=UnityEngine.Object.FindObjectsByType<GroundHazardAuthoring>(FindObjectsSortMode.None);
                 bool revised=n is 73 or 75 or 77 or 78;

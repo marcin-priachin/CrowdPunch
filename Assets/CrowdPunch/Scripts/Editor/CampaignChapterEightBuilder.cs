@@ -165,7 +165,8 @@ namespace CrowdPunch.Editor
                 new Wave{Name="Armored Approach",B=12,A=2,D=6,Delay=0,Batch=4,Interval=4,NextAfter=6,Ranges=new[]{Range(0,41,24,8)}},
                 new Wave{Name="Casting Approach",B=13,R=4,X=4,Trail=3,Delay=0,Batch=4,Interval=4,Ranges=new[]{Range(0,41,24,8)}}}},
             new Level{Name="A Clear Purpose",Outline=Clipped(36,38,5),Spacing=new Vector2(30,32),Entry=new Vector2(0,-14),Lanes=Array.Empty<Vector4>(),Waves=new[]{
-                W("Clear Fuses",10,new[]{Range(-10,0,4,16),Range(10,0,4,16)},x:2)}},
+                new Wave{Name="Clear Fuses",B=11,X=2,D=2,Mushroom=1,Trail=2,Batch=4,Interval=1.5f,ReplenishWhileBossLives=true,
+                    Ranges=new[]{Range(-11.5f,4,5,12),Range(11.5f,-4,5,12)}}}},
             new Level{Name="Final Stand",Outline=Rectangle(32,96),Spacing=new Vector2(30,94),Entry=new Vector2(0,-36),Lanes=Array.Empty<Vector4>(),Waves=new[]{
                 new Wave{Name="Final Armor",B=10,A=2,X=4,D=4,Batch=4,Interval=4,NextAfter=6,Ranges=new[]{Range(0,41,24,8)}},
                 W("Final Fuses",11,new[]{Range(0,41,24,8)},x:5,d:5,r:1,delay:0,next:6,batch:4,interval:4),
@@ -253,8 +254,7 @@ namespace CrowdPunch.Editor
                     CampaignRock(arena,new Vector2(7,-10),new Vector2Int(4,7));
                     ChapterEightDefense(number,encounter); break;
                 case 76:
-                    CampaignRock(arena,new Vector2(-15,11),new Vector2Int(2,4));
-                    CampaignRock(arena,new Vector2(15,11),new Vector2Int(2,4));
+                    AuthorLateShellShelves(arena,number);
                     CampaignRock(arena,new Vector2(0,16),new Vector2Int(8,2));
                     CopyCampaignObjective(sub,arena,encounter,number,false,Vector3.zero); break;
                 case 77:

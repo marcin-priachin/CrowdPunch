@@ -88,6 +88,12 @@ namespace CrowdPunch.Tests
                     var shell=crowd.barricade.GetComponent<ShellTargetAuthoring>().settings;
                     Assert.That(shell.requiredExplosions,Is.EqualTo(3)); Assert.That(shell.exploderReplacementDelay,Is.EqualTo(4));
                     Assert.That(shell.coreMaxHealth,Is.GreaterThan(0));
+                    var support=crowd.Waves.Single();
+                    Assert.That(support.Enemies.Select(e=>e.Settings.name+":"+e.MinimumCount),
+                        Is.EquivalentTo(new[]{"EnemySpawnSettings:8", "RangedEnemySpawnSettings:2", "ExplosiveEnemySpawnSettings:2"}));
+                    Assert.That(support.ReplenishWhileBossLives,Is.True);
+                    Assert.That(support.BatchSize,Is.EqualTo(4)); Assert.That(support.BatchInterval,Is.EqualTo(1.5f));
+                    Assert.That(UnityEngine.Object.FindObjectsByType<SolidObstacleAuthoring>(FindObjectsSortMode.None).Length,Is.EqualTo(2));
                 }
                 if(n==52)
                 {

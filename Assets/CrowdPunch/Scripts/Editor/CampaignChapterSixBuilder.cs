@@ -80,6 +80,41 @@ namespace CrowdPunch.Editor
             Debug.Log("LOOP-011: Chapter Six revised in place. Timed defense at 57; 328 enemies at Moving Batteries.");
         }
 
+        private static void AuthorLateShellShelves(ArenaAuthoring arena, int level,
+            SolidObstacleAuthoring leftWing = null, SolidObstacleAuthoring rightWing = null)
+        {
+            void Shelf(string name, Vector2 center, Vector2Int footprint, SolidObstacleAuthoring existing = null)
+            {
+                var rock = existing ?? CampaignRock(arena, center, footprint);
+                rock.name = name;
+                rock.transform.position = new Vector3(center.x, -1, center.y);
+                rock.footprint = footprint;
+                rock.height = 1.8f;
+                var visual = rock.transform.Find("Nature rock");
+                visual.localPosition = Vector3.up * .9f;
+                visual.localScale = new Vector3(footprint.x, 1.8f, footprint.y);
+            }
+
+            switch (level)
+            {
+                case 51:
+                    Shelf("South canyon shelf", new Vector2(-5, -5), new Vector2Int(4, 3));
+                    Shelf("North canyon shelf", new Vector2(6, 5), new Vector2Int(3, 4));
+                    break;
+                case 64:
+                    Shelf("Southwest ice island", new Vector2(-6, -4), new Vector2Int(4, 3));
+                    Shelf("Northeast ice island", new Vector2(6, 4), new Vector2Int(4, 3));
+                    break;
+                case 76:
+                    Shelf("West shell court wing", new Vector2(-6, -6), new Vector2Int(4, 3), leftWing);
+                    Shelf("East shell court wing", new Vector2(6, 5), new Vector2Int(4, 3), rightWing);
+                    Shelf("Northwest shell court island", new Vector2(-5.5f, 10), new Vector2Int(3, 4));
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(level));
+            }
+        }
+
         private static void AuthorLateCoverLayout(ArenaAuthoring arena, RotatingCoverSettings cover, int level)
         {
             void Shelf(string name, Vector2 center, Vector2Int footprint)
@@ -166,7 +201,7 @@ namespace CrowdPunch.Editor
         private static Level[] ChapterSixDesigns() => new[]
         {
             new Level { Name="Fresh Fuse", Outline=OvalCourt(34,36), Spacing=new Vector2(28,30), Entry=new Vector2(0,-13), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                W("Fresh Fuse",10,new[]{Range(-11,0,4,18),Range(11,0,4,18)},x:2) } },
+                W("Fresh Fuse",8,new[]{Range(-10.5f,4.5f,5,9),Range(10.5f,-4.5f,5,9)},r:2,x:2,batch:4,interval:1.5f,replenishWhileBossLives:true) } },
             new Level { Name="Crossing Paths", Outline=new[]{new Vector2(-25,-33),new Vector2(25,-33),new Vector2(32,-20),new Vector2(25,0),new Vector2(32,20),new Vector2(25,33),new Vector2(-25,33),new Vector2(-32,20),new Vector2(-25,0),new Vector2(-32,-20)},
                 Spacing=new Vector2(58,60), Entry=new Vector2(0,-19), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 new Wave {Name="West Crossing",B=7,Dragon=1,Batch=4,Interval=5,ReplenishWhileBossLives=false,
@@ -262,7 +297,9 @@ namespace CrowdPunch.Editor
             data.FindProperty("placementAttemptsPerEnemy").intValue=48; data.ApplyModifiedPropertiesWithoutUndo();
             switch(number)
             {
-                case 51: CopyCampaignObjective(sub,arena,encounter,number,false,Vector3.zero); break;
+                case 51:
+                    CopyCampaignObjective(sub,arena,encounter,number,false,Vector3.zero);
+                    AuthorLateShellShelves(arena,number); break;
                 case 52:
                     CampaignRock(arena,new Vector2(-10,6),new Vector2Int(3,7));
                     CampaignRock(arena,new Vector2(10,-7),new Vector2Int(3,7)); break;
