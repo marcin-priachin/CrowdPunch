@@ -39,6 +39,9 @@ namespace CrowdPunch.Configuration
         [Header("Player")]
         [Tooltip("Reject all player damage and damage-hit reactions, including hazards that bypass ordinary hit invulnerability. Objective failures still apply.")]
         [SerializeField] private bool playerInvincible;
+        [Header("Destructible Objectives")]
+        [Tooltip("Gameplay seconds of invincibility after a damaging hit to a gate, rotating-cover target, shell or core. Zero disables it.")]
+        [SerializeField, Min(0f)] private float objectiveHitInvincibilitySeconds = ObjectiveDamageSettings.DefaultHitInvincibilitySeconds;
         [Header("Baseline Crowd Tactics (Provisional)")]
         [Tooltip("Regional engages nearby groups; Whole Arena involves every eligible Baseline. Settings are baked: restart/rebake after editing.")]
         [SerializeField] private CrowdParticipation crowdParticipation = CrowdParticipation.Regional;
@@ -122,6 +125,7 @@ namespace CrowdPunch.Configuration
         public Vector2 LevelClearCameraFraming => new Vector2(Mathf.Clamp01(levelClearCameraFraming.x), Mathf.Clamp01(levelClearCameraFraming.y));
         public float LevelClearCameraSubjectHeight => levelClearCameraSubjectHeight;
         public bool PlayerInvincible => playerInvincible;
+        public float ObjectiveHitInvincibilitySeconds => Mathf.Max(0f, objectiveHitInvincibilitySeconds);
         public EnemyCrowdPressureSettings CrowdPressure => new EnemyCrowdPressureSettings
         {
             Participation = crowdParticipation,

@@ -129,7 +129,7 @@ namespace CrowdPunch.Editor
                 var blast = em.GetComponentData<ExplosiveEnemySettings>(outsideExplosive); blast.Radius = 20; em.SetComponentData(outsideExplosive, blast);
                 em.SetComponentEnabled<ExplosiveDetonationRequest>(outsideExplosive, true); Next(7, world);
             }
-            else if (step == 7 && elapsed > .1)
+            else if (step == 7 && elapsed > .1 && world.Time.ElapsedTime >= wall.DamageInvulnerableUntil)
             {
                 Require(wall.HitsRemaining == 3, "Outside explosion radius cannot damage core");
                 Record("PASS outside explosion blocked despite overlapping core");
@@ -138,13 +138,13 @@ namespace CrowdPunch.Editor
                 em.SetComponentEnabled<DeathRequest>(explosive, false); em.SetComponentEnabled<RespawnRequest>(explosive, false);
                 Launch(em, explosive); Next(8, world);
             }
-            else if (step == 8 && elapsed > .55)
+            else if (step == 8 && elapsed > .55 && world.Time.ElapsedTime >= wall.DamageInvulnerableUntil)
             {
                 Require(wall.HitsRemaining == 2, "Exploder impact plus blast is one hit; remaining=" + wall.HitsRemaining);
                 Require(em.GetComponentData<ExplosiveEnemyState>(explosive).HasExploded != 0, "Core collision detonates exploder normally");
                 Record("PASS admitted exploder impact and blast count once"); Launch(em, source); Next(9, world);
             }
-            else if (step == 9 && elapsed > .55)
+            else if (step == 9 && elapsed > .55 && world.Time.ElapsedTime >= wall.DamageInvulnerableUntil)
             {
                 Require(wall.HitsRemaining == 1, "Third accepted hit"); Launch(em, source); Next(10, world);
             }

@@ -128,6 +128,7 @@ namespace CrowdPunch.Systems.Initialization
                 wall.ValueRW.HitsRemaining = wall.ValueRO.RequiredHits;
                 wall.ValueRW.HitSequence = 0;
                 wall.ValueRW.LastHitTime = 0;
+                wall.ValueRW.DamageInvulnerableUntil = 0;
                 collider.ValueRW.Value = wall.ValueRO.IntactCollider;
                 history.Clear();
             }

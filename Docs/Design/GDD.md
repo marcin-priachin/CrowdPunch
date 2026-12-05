@@ -868,7 +868,12 @@ Add Gauntlet_13 only, after Gauntlet_12. Its objective is to destroy one solid b
 
 Status: Must
 
-Launched enemy bodies and explosions reduce a fixed hit count, initially three. Each enemy counts once per continuous launch; a re-punch starts a new eligible launch. Different bodies in the same chain each count. An exploder's body impact and associated explosion together count once. Eligible launch ownership is configurable in a settings asset, defaulting to all launched bodies, including elite-owned and boss-owned bodies and their descendants. Explosions can count independently of whether their source was launched. Direct player punches do no barricade damage but consume cooldown (PLAYER-009).
+Launched enemy bodies and explosions reduce a fixed hit count, initially three. Each enemy counts once per continuous launch; a re-punch starts a new eligible launch. Different bodies in the same chain can each count. An exploder's body impact and associated explosion together count once. Eligible launch ownership is configurable in a settings asset, defaulting to all launched bodies, including elite-owned and boss-owned bodies and their descendants. Explosions can count independently of whether their source was launched. Direct player punches do no barricade damage but consume cooldown (PLAYER-009).
+
+Each accepted damaging hit makes its gate temporarily invincible. Game Runtime Settings sets the
+duration for gates, rotating-cover targets, shells and cores to 0.5 gameplay seconds by default.
+Zero disables the window. Each object tracks its own window. Hits during the window leave
+durability and the window's expiry unchanged. Physical blocking and rebound still apply.
 
 ### BARRICADE-003 - Physical Response
 
@@ -1017,7 +1022,8 @@ The shell takes three exploder explosions by default, configurable in settings. 
 whose radius reaches the target counts, including unlaunched exploders. Direct punches and
 launched-body impacts do no shell damage. Punches connect for normal cooldown and blocked-hit
 feedback. Shell damage persists and breaking it permanently exposes the core. The breaking
-explosion must not damage the newly exposed core; a fresh attack is required.
+explosion must not damage the newly exposed core. The shell's post-hit invincibility window
+(BARRICADE-002) carries through to the exposed core. Blocked punches do not extend it.
 
 ### SHELL-003 - Ordinary Core Damage
 
@@ -1026,7 +1032,8 @@ Status: Must
 The core defaults to the Baseline enemy's maximum health, with its own configurable health.
 An already exposed core takes ordinary damage from direct punches, launched bodies and
 explosions. Each body can deal impact damage once per continuous launch. A launched exploder's
-impact and explosion are separate damaging events against an already exposed core.
+impact and explosion are independently eligible, and both respect the core's post-hit
+invincibility window (BARRICADE-002).
 
 ### SHELL-004 - Solid Target And Existing Aiming
 

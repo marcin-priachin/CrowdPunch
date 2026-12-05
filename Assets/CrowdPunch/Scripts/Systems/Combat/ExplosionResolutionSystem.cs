@@ -23,6 +23,8 @@ namespace CrowdPunch.Systems.Combat
         {
             PlayerSnapshot player = SystemAPI.GetSingleton<PlayerSnapshot>();
             RequestPlayerContactDetonations(player);
+            float invincibilitySeconds = SystemAPI.TryGetSingleton<ObjectiveDamageSettings>(out var objectiveSettings)
+                ? objectiveSettings.HitInvincibilitySeconds : ObjectiveDamageSettings.DefaultHitInvincibilitySeconds;
 
             bool resolvedExplosion;
             do
@@ -54,7 +56,7 @@ namespace CrowdPunch.Systems.Combat
                     }
 
                     explosiveState.ValueRW.HasExploded = 1;
-                    ResolveExplosion(explosive, transform.ValueRO.Position, settings.ValueRO, player, punchSequence);
+                    ResolveExplosion(explosive, transform.ValueRO.Position, settings.ValueRO, player, punchSequence, invincibilitySeconds);
                     resolvedExplosion = true;
                 }
             } while (resolvedExplosion);
@@ -99,7 +101,7 @@ namespace CrowdPunch.Systems.Combat
             Entity explosive,
             float3 center,
             ExplosiveEnemySettings settings,
-            PlayerSnapshot player, uint punchSequence)
+            PlayerSnapshot player, uint punchSequence, float invincibilitySeconds)
         {
             float radius = math.max(0f, settings.Radius);
             float radiusSquared = radius * radius;
@@ -133,8 +135,10 @@ namespace CrowdPunch.Systems.Combat
                         TrackObjectHitResolution.TryHit(EntityManager, target, explosive, blastSequence,
                             wallTransform.ValueRO.Position - center, true, SystemAPI.Time.ElapsedTime, point);
                     else if (SystemAPI.HasComponent<ShellTarget>(target))
-                        ShellHitResolution.Explosion(EntityManager, target, settings.Damage, SystemAPI.Time.ElapsedTime, point, explosive);
-                    else BarricadeHitResolution.TryHit(EntityManager, target, explosive, blastSequence, SystemAPI.Time.ElapsedTime, point);
+                        ShellHitResolution.Explosion(EntityManager, target, settings.Damage, SystemAPI.Time.ElapsedTime,
+                            point, explosive, invincibilitySeconds);
+                    else BarricadeHitResolution.TryHit(EntityManager, target, explosive, blastSequence, SystemAPI.Time.ElapsedTime,
+                        point, invincibilitySeconds: invincibilitySeconds);
                 }
             }
 

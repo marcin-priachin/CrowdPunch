@@ -39,6 +39,8 @@ namespace CrowdPunch.Systems.Combat
 
             PunchRequest punchRequest = SystemAPI.GetComponent<PunchRequest>(punchEntity);
             SystemAPI.TryGetSingleton<EnemyLaunchSettings>(out var launchSettings);
+            float invincibilitySeconds = SystemAPI.TryGetSingleton<ObjectiveDamageSettings>(out var objectiveSettings)
+                ? objectiveSettings.HitInvincibilitySeconds : ObjectiveDamageSettings.DefaultHitInvincibilitySeconds;
             PunchSpecification punch = new PunchSpecification
             {
                 Origin = punchRequest.Origin, Direction = punchRequest.Direction, Range = punchRequest.Range,
@@ -112,7 +114,7 @@ namespace CrowdPunch.Systems.Combat
                 punchRequest.HitEnemy = true;
                 if (SystemAPI.HasComponent<ShellTarget>(target))
                     ShellHitResolution.Punch(state.EntityManager, target, punch.Damage, SystemAPI.Time.ElapsedTime,
-                        BarricadeHitResolution.ClosestPoint(wall.ValueRO, transform.ValueRO, punch.Origin));
+                        BarricadeHitResolution.ClosestPoint(wall.ValueRO, transform.ValueRO, punch.Origin), invincibilitySeconds);
             }
 
             foreach (var (projectile, pose, shot) in SystemAPI.Query<RefRW<ChickenProjectile>, RefRO<LocalTransform>>().WithEntityAccess())

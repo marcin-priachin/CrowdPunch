@@ -3801,6 +3801,13 @@ The baker owns immutable intact and zero-filter collider blobs, swapping the com
 reference on destruction instead of mutating a shared collider. No enemy health component
 or health-bar presentation is attached to the barricade.
 
+`GameSettingsBaker` copies Objective Hit Invincibility Seconds from `GameRuntimeSettings.asset`
+to `ObjectiveDamageSettings` for the punch, impact and explosion systems. Gates, rotating-cover
+targets, and shell/core targets share the `Barricade` damage deadline, tracked per entity and
+cleared on restart. A rejected hit leaves the deadline and damage feedback sequence intact.
+Shell punches blocked by armor keep their existing feedback without changing the deadline.
+The resolvers continue to use separate eligibility rules for finale anchors.
+
 Chapter One exits in Campaign 04 and 06 use static oak waygates, pennants and a
 ground perimeter matching the authored completion radius. `VillageExitCueBaker`
 links the ring/arrows to their gate through pure `VillageExitCue` data.
@@ -3986,8 +3993,9 @@ target. `BarricadeHitHistory` deduplicates core impacts by entity and launch seq
 contacts do not spend core impact eligibility. Exploder contact still requests the ordinary
 post-physics explosion pipeline. That pipeline resolves every detonation once; shell targets
 receive blast damage independently of body-impact history. A single blast resolves either a shell
-hit or core damage, so the breaking blast cannot leak through. A subsequent blast in the same
-fixed step is a fresh attack and can damage the exposed core.
+hit or core damage, so the breaking blast cannot leak through. The accepted shell-breaking hit
+protects the exposed core for the configured window. With a zero window, a later blast in the
+same step can damage the core.
 
 `PunchDetectionSystem` reuses the solid overlap/cooldown confirmation, dispatching blocked shell
 punches or normal core damage. Neither phase has enemy movement, health bars, or the enemy

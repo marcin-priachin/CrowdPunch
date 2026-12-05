@@ -59,6 +59,38 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<ShellTarget>(target).CoreHealth, Is.EqualTo(66));
         }
 
+        [Test] public void Shell002_ProtectionSurvivesExposureAndIgnoresBlockedPunches()
+        {
+            ShellHitResolution.Punch(em, target, 10, 0, default);
+            ShellHitResolution.Explosion(em, target, 10, 0, default);
+            ShellHitResolution.Punch(em, target, 10, .25, default);
+            ShellHitResolution.Explosion(em, target, 10, .49, default);
+            Assert.That(em.GetComponentData<ShellTarget>(target).ExplosionsRemaining, Is.EqualTo(2));
+
+            ShellHitResolution.Explosion(em, target, 10, .5, default);
+            ShellHitResolution.Explosion(em, target, 10, 1, default);
+            ShellHitResolution.Punch(em, target, 10, 1, default);
+            ShellHitResolution.Explosion(em, target, 10, 1, default);
+            Assert.That(em.GetComponentData<ShellTarget>(target).ExplosionsRemaining, Is.Zero);
+            Assert.That(em.GetComponentData<ShellTarget>(target).CoreHealth, Is.EqualTo(5));
+            ShellHitResolution.Punch(em, target, 2, 1.5, default);
+            Assert.That(em.GetComponentData<ShellTarget>(target).CoreHealth, Is.EqualTo(3));
+        }
+
+        [Test] public void Shell003_ExposedCoreSharesProtectionBetweenPunchesImpactsAndExplosions()
+        {
+            Expose(20);
+            Assert.That(ShellHitResolution.Impact(em, target, source, 1, 2, 0, default), Is.True);
+            ShellHitResolution.Explosion(em, target, 2, 0, default, source);
+            ShellHitResolution.Punch(em, target, 2, .25, default);
+            Assert.That(em.GetComponentData<ShellTarget>(target).CoreHealth, Is.EqualTo(18));
+
+            ShellHitResolution.Punch(em, target, 2, .5, default);
+            Assert.That(ShellHitResolution.Impact(em, target, source, 2, 2, .75, default), Is.False);
+            ShellHitResolution.Explosion(em, target, 2, 1, default, source);
+            Assert.That(em.GetComponentData<ShellTarget>(target).CoreHealth, Is.EqualTo(14));
+        }
+
         [Test] public void Shell001_CoreDeathCompletesWithSurvivorsAndWithoutPlayerAtTarget()
         {
             Expose(5);
