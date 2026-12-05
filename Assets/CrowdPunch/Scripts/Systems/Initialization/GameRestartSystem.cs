@@ -87,7 +87,11 @@ namespace CrowdPunch.Systems.Initialization
             ResetWaveSequences();
             foreach (var room in SystemAPI.Query<RefRW<BarricadeRoom>>()) room.ValueRW.Activated = 0;
             foreach (var feedback in SystemAPI.Query<RefRW<BarricadeFeedbackState>>()) feedback.ValueRW = default;
-            foreach (var objective in SystemAPI.Query<RefRW<ProtectedPoint>>()) objective.ValueRW.Breaches = 0;
+            foreach (var objective in SystemAPI.Query<RefRW<ProtectedPoint>>())
+            {
+                objective.ValueRW.Breaches = 0;
+                objective.ValueRW.BreachingEnemy = Entity.Null;
+            }
             foreach (var attackers in SystemAPI.Query<DynamicBuffer<ProtectedPointAttacker>>()) attackers.Clear();
             BossEncounterReset.Reset(EntityManager);
             ChickenEncounterReset.Reset(EntityManager);

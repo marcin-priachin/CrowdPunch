@@ -221,12 +221,16 @@ namespace CrowdPunch.Tests
         [Test] public void Protect004_RestartClearsBreachesSelectionAndOwnedEnemies()
         {
             em.CreateEntity(typeof(MatchState));
-            var point = em.GetComponentData<ProtectedPoint>(objective); point.Breaches = 1; em.SetComponentData(objective, point);
             var enemy = Enemy(0);
+            var point = em.GetComponentData<ProtectedPoint>(objective);
+            point.Breaches = point.BreachThreshold;
+            point.BreachingEnemy = enemy;
+            em.SetComponentData(objective, point);
             em.GetBuffer<ProtectedPointAttacker>(objective).Add(new ProtectedPointAttacker { Enemy = enemy });
             var reset = world.GetOrCreateSystemManaged<GameRestartSystem>();
             GameRestartRegistry.RequestRestart(); reset.Update();
             Assert.That(em.GetComponentData<ProtectedPoint>(objective).Breaches, Is.Zero);
+            Assert.That(em.GetComponentData<ProtectedPoint>(objective).BreachingEnemy, Is.EqualTo(Entity.Null));
             Assert.That(em.GetBuffer<ProtectedPointAttacker>(objective).Length, Is.Zero);
             Assert.That(em.Exists(enemy), Is.False);
             Assert.That(em.IsComponentEnabled<EnemyWaveEncounterComplete>(objective), Is.False);
@@ -245,7 +249,7 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<EnemyWaveSequence>(objective).UndefeatedCount, Is.EqualTo(expected ? 5 : 6));
         }
 
-        [Test] public void Protect003_BreachDestroysLinkedVisualsCountsOnceAndHonorsThreshold()
+        [Test] public void Protect003_OnlyTheBreachThatEndsTheLevelKeepsItsLinkedVisuals()
         {
             var e = Enemy(0, -46); var child = em.CreateEntity();
             var linked = em.AddBuffer<LinkedEntityGroup>(e); linked.Add(new LinkedEntityGroup { Value = e }); linked.Add(new LinkedEntityGroup { Value = child });
@@ -253,8 +257,22 @@ namespace CrowdPunch.Tests
             Assert.That(em.Exists(child), Is.False);
             Assert.That(em.GetComponentData<ProtectedPoint>(objective).Failed, Is.False);
             Assert.That(em.GetComponentData<EnemyWaveSequence>(objective).DefeatedCount, Is.EqualTo(1));
-            Enemy(4, -44); Breach();
-            Assert.That(em.GetComponentData<ProtectedPoint>(objective).Failed, Is.True);
+            var breacher = Enemy(4, -44);
+            var visibleChild = em.CreateEntity();
+            linked = em.AddBuffer<LinkedEntityGroup>(breacher);
+            linked.Add(new LinkedEntityGroup { Value = breacher });
+            linked.Add(new LinkedEntityGroup { Value = visibleChild });
+            Breach();
+            var otherEnemyInZone = Enemy(-4, -44);
+            Breach();
+            var point = em.GetComponentData<ProtectedPoint>(objective);
+            Assert.That(point.Failed, Is.True);
+            Assert.That(point.BreachingEnemy, Is.EqualTo(breacher));
+            Assert.That(em.Exists(breacher), Is.True);
+            Assert.That(em.Exists(visibleChild), Is.True);
+            Assert.That(em.Exists(otherEnemyInZone), Is.True);
+            Assert.That(em.GetComponentData<EnemyWaveOwnership>(breacher).DefeatCounted, Is.EqualTo(1));
+            Assert.That(point.Breaches, Is.EqualTo(2));
             Assert.That(em.GetComponentData<EnemyWaveSequence>(objective).DefeatedCount, Is.EqualTo(2));
         }
 
@@ -265,14 +283,25 @@ namespace CrowdPunch.Tests
             Breach(); Assert.That(em.GetComponentData<ProtectedPoint>(objective).Breaches, Is.Zero);
         }
 
-        [Test] public void Protect004_FailureBeatsLastWaveCompletionAndReportsOnlyOnce()
+        [Test] public void Protect003_FailureBeatsLastWaveCompletionAndTracksTheBreachingEnemy()
         {
-            var point = em.GetComponentData<ProtectedPoint>(objective); point.Breaches = point.BreachThreshold; em.SetComponentData(objective, point);
+            var point = em.GetComponentData<ProtectedPoint>(objective);
+            point.Breaches = point.BreachThreshold - 1;
+            em.SetComponentData(objective, point);
+            var breacher = Enemy(1, -45);
+            Breach();
             em.SetComponentEnabled<EnemyWaveEncounterComplete>(objective, true);
             uint completion = GauntletCompletionRegistry.Sequence, failure = GauntletFailureRegistry.Sequence;
-            var system = world.GetOrCreateSystemManaged<GauntletCompletionSystem>(); system.Update(); system.Update();
+            var system = world.GetOrCreateSystemManaged<GauntletCompletionSystem>();
+            system.Update();
             Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(completion));
             Assert.That(GauntletFailureRegistry.Sequence, Is.EqualTo(failure + 1));
+            Assert.That(GauntletFailureRegistry.Focus, Is.EqualTo(new Vector3(1, 0, -45)));
+
+            em.SetComponentData(breacher, LocalTransform.FromPosition(new float3(2, 0, -45)));
+            system.Update();
+            Assert.That(GauntletFailureRegistry.Sequence, Is.EqualTo(failure + 1));
+            Assert.That(GauntletFailureRegistry.Focus, Is.EqualTo(new Vector3(2, 0, -45)));
             point.Breaches = 0; em.SetComponentData(objective, point); system.Update();
             Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(completion + 1));
         }

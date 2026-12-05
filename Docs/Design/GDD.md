@@ -1188,10 +1188,11 @@ still applies. Consequently, finishing attacks can temporarily exceed the select
 Status: Must
 
 Only enemies in the shared `Active` phase count as breaches. `Launched`, `Recovering` and
-`Defeated` enemies do not. Breaching enemies disappear and are resolved for wave progression.
+`Defeated` enemies do not. Breaching enemies count as resolved for wave progression.
 An enemy still inside the zone when it becomes `Active` can breach then. Expose a breach
-threshold in settings, default one: the first breach causes defeat. Failure takes precedence
-over simultaneous wave completion. Restart restores the objective, waves and crowd.
+threshold in settings, default one. Breaches below the threshold remove the enemy.
+The enemy that reaches the threshold stays visible and becomes the Game Over camera subject.
+Failure takes precedence over simultaneous wave completion. Restart restores the objective, waves and crowd.
 
 ### PROTECT-004 - Finite Wave Schedule
 

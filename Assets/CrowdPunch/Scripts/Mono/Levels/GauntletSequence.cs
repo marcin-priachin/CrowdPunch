@@ -42,6 +42,7 @@ namespace CrowdPunch.Mono.Levels
         private bool transitionInProgress;
         private bool legacyMode;
         private bool replay;
+        private bool protectedPointFailed;
         private int editorStartIndex = -1;
         private PlayerHealth playerHealth;
         private LevelTransitionOverlay transitionOverlay;
@@ -72,6 +73,7 @@ namespace CrowdPunch.Mono.Levels
         internal bool ShowingClear => !transitionInProgress && Screen is (CampaignScreen.LevelComplete
             or CampaignScreen.ChapterComplete or CampaignScreen.CampaignComplete or CampaignScreen.ReplayComplete);
         internal bool ShowingFailure => RunFailed && !transitionInProgress && Screen == CampaignScreen.Playing;
+        internal Vector3? FailureFocus => protectedPointFailed ? GauntletFailureRegistry.Focus : null;
         internal bool PlayerDefeated => playerHealth != null && playerHealth.IsDefeated;
         internal bool ShowingReplayShot => Screen == CampaignScreen.ReplayComplete
             && Time.unscaledTimeAsDouble < replayShotUntil;
@@ -140,6 +142,7 @@ namespace CrowdPunch.Mono.Levels
             if (!transitionInProgress && observedFailureSequence != GauntletFailureRegistry.Sequence)
             {
                 observedFailureSequence = GauntletFailureRegistry.Sequence;
+                protectedPointFailed = true;
                 RunFailed = true;
                 RunComplete = false;
             }
@@ -275,6 +278,7 @@ namespace CrowdPunch.Mono.Levels
             Screen = menuPreview ? CampaignScreen.MainMenu : CampaignScreen.Playing;
             RunComplete = false;
             RunFailed = false;
+            protectedPointFailed = false;
             FeedbackTimeController.SetTransition(true);
             FeedbackTimeController.SetMenuPreview(menuPreview);
             FeedbackTimeController.SetPaused(false);

@@ -18,7 +18,7 @@ namespace CrowdPunch.Systems.Lifetime
             var objective = SystemAPI.GetSingleton<ProtectedPoint>();
             if (objective.Failed) return;
             var sequence = SystemAPI.GetComponent<EnemyWaveSequence>(owner);
-            int previousBreaches = objective.Breaches;
+            bool destroyedEnemy = false;
             using var commands = new EntityCommandBuffer(Allocator.Temp);
             foreach (var (pose, launch, ownership, entity) in SystemAPI.Query<RefRO<LocalTransform>, RefRO<EnemyLaunchState>, RefRO<EnemyWaveOwnership>>()
                 .WithAll<Enemy>().WithNone<RespawnRequest>().WithEntityAccess())
@@ -29,8 +29,20 @@ namespace CrowdPunch.Systems.Lifetime
                 objective.Breaches++;
                 sequence.UndefeatedCount = Unity.Mathematics.math.max(0, sequence.UndefeatedCount - 1);
                 if (ownership.ValueRO.WaveIndex == sequence.CurrentWaveIndex) sequence.DefeatedCount++;
+
+                // Keep the enemy and its visuals in the arena for the failure shot.
+                if (objective.Failed)
+                {
+                    objective.BreachingEnemy = entity;
+                    var counted = ownership.ValueRO;
+                    counted.DefeatCounted = 1;
+                    commands.SetComponent(entity, counted);
+                    break;
+                }
+
                 // Destroy the root with its LinkedEntityGroup; no death effects or replenishment.
                 commands.DestroyEntity(entity);
+                destroyedEnemy = true;
                 if (SystemAPI.HasComponent<WizardCastState>(entity))
                 {
                     var zone = SystemAPI.GetComponent<WizardCastState>(entity).MovingZone;
@@ -42,7 +54,7 @@ namespace CrowdPunch.Systems.Lifetime
             commands.Playback(state.EntityManager);
             // Unique Dasher colliders can be freed on destruction. The previous physics world
             // must be rebuilt before next step's gameplay casts, just as during a level restart.
-            if (objective.Breaches != previousBreaches)
+            if (destroyedEnemy)
                 state.World.GetExistingSystemManaged<GamePrePhysicsGroup>()?.RequestPhysicsRebuild();
         }
     }

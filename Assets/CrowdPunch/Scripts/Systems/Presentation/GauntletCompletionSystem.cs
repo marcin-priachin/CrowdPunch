@@ -38,10 +38,12 @@ namespace CrowdPunch.Systems.Presentation
 
         protected override void OnUpdate()
         {
-            bool failed = SystemAPI.HasSingleton<ProtectedPoint>() && SystemAPI.GetSingleton<ProtectedPoint>().Failed;
-            if (failed)
+            bool hasProtectedPoint = SystemAPI.TryGetSingleton<ProtectedPoint>(out var point);
+            if (hasProtectedPoint && point.Failed)
             {
-                if (!failureReported) GauntletFailureRegistry.ReportFailure();
+                bool hasFocus = TryGetSubjectPosition(point.BreachingEnemy, out var failurePosition);
+                if (!failureReported) GauntletFailureRegistry.ReportFailure(hasFocus ? failurePosition : null);
+                else if (hasFocus) GauntletFailureRegistry.UpdateFocus(failurePosition);
                 failureReported = true;
                 completionReported = false;
                 return;
@@ -58,7 +60,7 @@ namespace CrowdPunch.Systems.Presentation
                 subject = enemy.Entity;
                 focus = enemy.Position;
             }
-            if (SystemAPI.TryGetSingleton<ProtectedPoint>(out var point))
+            if (hasProtectedPoint)
             {
                 float height = SystemAPI.TryGetSingleton<ArenaGroundPlane>(out var ground) ? ground.SurfaceHeight : 0f;
                 subject = Entity.Null;

@@ -9,6 +9,7 @@ namespace CrowdPunch.Components
         public float2 Center, HalfSize;
         public int BreachThreshold, MaximumPlayerAttackers;
         public int Breaches;
+        public Entity BreachingEnemy;
         public bool Failed => Breaches >= BreachThreshold;
         // Root-centre inclusion avoids collider size and visual scale changing the objective.
         public bool Contains(float3 position) => math.all(math.abs(position.xz - Center) <= HalfSize);

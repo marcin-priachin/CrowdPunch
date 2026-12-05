@@ -35,7 +35,7 @@ namespace CrowdPunch.Mono.Camera
                 subject = player + playerAimOffset;
                 return true;
             }
-            Vector3? resultFocus = failure ? player : GauntletCompletionRegistry.Focus;
+            Vector3? resultFocus = failure ? sequence.FailureFocus ?? player : GauntletCompletionRegistry.Focus;
             if (settings == null || !settings.LevelClearCameraEnabled || (!failure && !clear)
                 || resultFocus is not Vector3 focus || view == null || orbitOffset.sqrMagnitude < .01f)
             {

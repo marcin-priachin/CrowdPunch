@@ -4213,18 +4213,19 @@ effects retain ordinary resolution. Committed attacks may finish after losing se
 
 Last in post-physics, after recovery, bounds and lifetime handling, `ProtectedPointBreachSystem` checks Active root centres
 against the inclusive XZ rectangle. Launched and recovering bodies can be moved back out
-before becoming Active. A breach decrements shared undefeated accounting, increments the
-current wave's resolved count, and ECB-destroys the root and linked visuals immediately.
-Moving Wizard zones are removed with their owner; detached zones keep their existing lifetime.
-No death explosion or replacement is generated. After removal, the managed system requests
-the existing one-step pre-physics rebuild guard because destroyed Dashers can own unique
-colliders still referenced by the preceding collision world. Spawn progression stops at the breach threshold.
+before becoming Active. A breach decrements shared undefeated accounting and increments the
+current wave's resolved count. Below the threshold, the system destroys the root, linked
+visuals and any moving Wizard zone through an ECB. Detached zones keep their existing lifetime.
+No death explosion or replacement is generated. After removal, the system requests the existing
+one-step pre-physics rebuild guard because destroyed Dashers can own unique colliders still
+referenced by the preceding collision world. At the threshold, spawn progression stops and
+`ProtectedPoint.BreachingEnemy` retains the last breaching root and its linked visuals for Game Over.
 
 `GauntletCompletionSystem` checks failure before completion and reports it once through
-`GauntletFailureRegistry`. `GauntletSequence.RunFailed` drives the existing pause menu's
-"PROTECTED ZONE BREACHED" / "Retry Level" result. MonoBehaviours never inspect enemy entities.
-Scene retry restores authored state; `GameRestartSystem` also resets breach/selection state
-alongside its existing wave teardown. Level transitions consume stale failure signals.
+`GauntletFailureRegistry`, publishing the breaching enemy's position for the results camera.
+`GauntletSequence.RunFailed` drives the existing results menu and its simulation pause.
+Scene retry restores authored state. `GameRestartSystem` clears the breach count, attacker
+selection and camera subject alongside its existing wave teardown. Level transitions consume stale failure signals.
 
 **Crowd Punch > Levels > Build Protected Point Gauntlet 18** rebuilds only this level and
 registers it, preserving the dedicated threshold/cap settings while reapplying the layout and
