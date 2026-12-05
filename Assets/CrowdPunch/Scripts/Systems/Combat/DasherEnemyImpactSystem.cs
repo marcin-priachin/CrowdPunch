@@ -244,6 +244,15 @@ namespace CrowdPunch.Systems.Combat
                 targetLaunch.FallbackChain = EnemyLaunchTransition.GetFallbackChain(source, lifetime, sourceLaunch);
                 targetLaunch.FeedbackChainDepth = math.min(64, sourceLaunch.FeedbackChainDepth + 1);
                 launches[target] = targetLaunch;
+                if (em.HasComponent<LinkedPairEndpoint>(target))
+                {
+                    var endpoint = em.GetComponentData<LinkedPairEndpoint>(target);
+                    if (endpoint.Pair != Entity.Null)
+                    {
+                        endpoint.BodySwing = LinkedPairLaunchResolution.CreateBodySwing(targetLaunch.LaunchSequence, incoming);
+                        em.SetComponentData(target, endpoint);
+                    }
+                }
                 if (targetLaunch.Owner == EnemyLaunchOwner.Player)
                 {
                     if (mushroomImpacts.TryGetBuffer(target, out var impacts))

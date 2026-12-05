@@ -7,6 +7,21 @@ namespace CrowdPunch.Systems.Combat
 {
     public static class LinkedPairGeometry
     {
+        internal const float MinimumSwingRadius = .25f;
+        internal const float FullSwing = 2f * math.PI;
+        internal const float MaximumSwingStep = .35f;
+
+        internal static float2 SwingTangent(float2 offset) => math.normalizesafe(new float2(-offset.y, offset.x));
+
+        internal static float SwingDirection(float2 offset, float2 punch)
+            => math.dot(SwingTangent(offset), punch) < -.001f ? -1f : 1f;
+
+        internal static float2 RotateSwingOffset(float2 offset, float radians)
+        {
+            math.sincos(radians, out float sin, out float cos);
+            return new float2(offset.x * cos - offset.y * sin, offset.x * sin + offset.y * cos);
+        }
+
         public static float3 Closest(float3 a, float3 b, float3 p)
         {
             float2 edge = b.xz - a.xz;

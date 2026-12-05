@@ -1,5 +1,6 @@
 using CrowdPunch.Components;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace CrowdPunch.Systems.Combat
 {
@@ -29,6 +30,9 @@ namespace CrowdPunch.Systems.Combat
 
         private static bool SameRecord(in LinkedPairEndpoint a, in LinkedPairEndpoint b)
             => a.Pair != Entity.Null && a.Pair == b.Pair;
+
+        public static LinkedPairBodySwing CreateBodySwing(uint sequence, float3 direction)
+            => new LinkedPairBodySwing { LaunchSequence = sequence, Direction = direction.xz, Pending = true };
 
         public static Entity FlyingLeader(in LinkedPair pair, in EnemyLaunchState a, in EnemyLaunchState b)
         {

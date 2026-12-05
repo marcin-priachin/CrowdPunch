@@ -817,7 +817,7 @@ Two normal endpoints have independent Baseline health from their spawn profile a
 
 Status: Must
 
-A punch (including dash-punch), qualifying incoming launched body, or explosion launches each endpoint it hits independently. Each endpoint retains its own momentum, damage, launch ownership and recovery. A flying body passes through its own partner without a hit. Bodies keep existing collision-chain and target-specific interactions, aim assistance and initial-direction preview against other enemies.
+A punch (including dash-punch), qualifying incoming launched body, or explosion launches each endpoint it hits independently. When a punch or qualifying launched-body hit leaves one endpoint flying, that endpoint swings around its intact partner. The incoming hit direction chooses the swing direction, and the untouched partner keeps moving normally. The swing can make one revolution before returning to ordinary flight. Cover, loss of momentum or an independently launched partner can interrupt it. Each endpoint retains its own damage, launch ownership and recovery. A flying body passes through its own partner without a hit. Bodies keep existing collision-chain and target-specific interactions. The punch preview shows the swing arc when applicable, using the aim-assisted direction to choose the side.
 
 ### LINK-003 - Link Contact And Cover
 

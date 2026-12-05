@@ -54,7 +54,7 @@ namespace CrowdPunch.Systems.Combat
                 SnakeHeads = SystemAPI.GetComponentLookup<SnakeHead>(true),
                 Commitments = SystemAPI.GetComponentLookup<CommittedLaunchFlight>(),
                 AuthoritativePaths = SystemAPI.GetComponentLookup<AuthoritativeLaunchPath>(),
-                PairEndpoints = SystemAPI.GetComponentLookup<LinkedPairEndpoint>(true),
+                PairEndpoints = SystemAPI.GetComponentLookup<LinkedPairEndpoint>(),
                 SnakeSegments = SystemAPI.GetComponentLookup<SnakeSegment>(),
                 Armors = SystemAPI.GetComponentLookup<EnemyArmor>(),
                 Barricades = SystemAPI.GetComponentLookup<Barricade>(true),
@@ -124,7 +124,7 @@ namespace CrowdPunch.Systems.Combat
             public BufferLookup<AlienSpikeBurstHistory> SpikeHistory;
             [ReadOnly] public ComponentLookup<EnemyLifetime> Lifetimes;
             [ReadOnly] public ComponentLookup<SnakeHead> SnakeHeads;
-            [ReadOnly] public ComponentLookup<LinkedPairEndpoint> PairEndpoints;
+            public ComponentLookup<LinkedPairEndpoint> PairEndpoints;
             public ComponentLookup<SnakeSegment> SnakeSegments;
             public ComponentLookup<EnemyArmor> Armors;
             [ReadOnly] public ComponentLookup<Barricade> Barricades;
@@ -471,10 +471,18 @@ namespace CrowdPunch.Systems.Combat
                 targetState.LastPropagationImpulse = estimatedImpulse;
                 LaunchStateLookup[target] = targetState;
                 CorrectPropagatedDirection(source, target);
-                if (targetState.Owner != EnemyLaunchOwner.Player
-                    || !(MushroomImpacts.HasBuffer(target) || SporellaBursts.HasComponent(target))) return;
+                bool linked = PairEndpoints.TryGetComponent(target, out var endpoint) && endpoint.Pair != Entity.Null;
+                bool shooter = targetState.Owner == EnemyLaunchOwner.Player
+                    && (MushroomImpacts.HasBuffer(target) || SporellaBursts.HasComponent(target));
+                if (!linked && !shooter) return;
                 float3 normal = source == collision.EntityA ? collision.Normal : -collision.Normal;
                 float3 incoming = IncomingVelocity(source, target, sourceState, normal, estimatedImpulse);
+                if (linked)
+                {
+                    endpoint.BodySwing = LinkedPairLaunchResolution.CreateBodySwing(targetState.LaunchSequence, incoming);
+                    PairEndpoints[target] = endpoint;
+                }
+                if (!shooter) return;
                 if (MushroomImpacts.TryGetBuffer(target, out var impacts))
                 {
                     impacts.Add(new MushroomBeamImpact

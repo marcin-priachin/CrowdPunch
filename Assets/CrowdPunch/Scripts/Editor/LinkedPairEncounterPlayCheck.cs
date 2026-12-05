@@ -40,7 +40,10 @@ namespace CrowdPunch.Editor
             if (playerHealth != null) { playerHealth.gameObject.SetActive(true); playerHealth.Restore(playerHealth.MaxHealth); }
             var em = world.EntityManager; em.CompleteAllTrackedJobs();
             using var sq = em.CreateEntityQuery(typeof(EnemyWaveSequence)); using var pq = em.CreateEntityQuery(typeof(LinkedPair));
-            if (stage == 10 && flow.RunComplete) { Require(pq.CalculateEntityCount() == 0, "Record survived unload"); Record("PASS final completion and scene cleanup"); running = false; EditorApplication.isPaused = true; return; }
+            if (stage == 10 && (flow.RunComplete || flow.CurrentLevelIndex > 26)) {
+                Require(pq.CalculateEntityCount() == 0, "Record survived unload"); Record("PASS encounter completion and scene cleanup");
+                running = false; EditorApplication.isPaused = true; return;
+            }
             if (sq.CalculateEntityCount() != 1) return;
             var sequence = sq.GetSingleton<EnemyWaveSequence>(); using var records = pq.ToEntityArray(Allocator.Temp);
             using var eq = em.CreateEntityQuery(new EntityQueryDesc { All = new[] { ComponentType.ReadOnly<EnemyWaveOwnership>() }, None = new[] { ComponentType.ReadOnly<RespawnRequest>() } });
@@ -54,10 +57,10 @@ namespace CrowdPunch.Editor
                 target = Entity.Null;
                 foreach (var e in bodies) if (!em.HasComponent<LinkedPairEndpoint>(e)) { target = e; break; }
                 Require(target != Entity.Null, "No Baseline body");
-                Move(em, p.A, new float3(-10, 0, 0)); Move(em, p.B, new float3(-10, 0, -4)); Move(em, target, new float3(-10, 0, 3));
+                Move(em, p.A, new float3(-10, 0, 0)); Move(em, p.B, new float3(-14, 0, 0)); Move(em, target, new float3(-10.5f, 0, 2));
                 var pose = em.GetComponentData<LocalTransform>(p.A).Position;
                 Require(PunchResolution.TryApply(em, p.A, new PunchSpecification { Origin = pose - math.forward(), Direction = math.forward(),
-                    Range = 2, Radius = .5f, Strength = 22, Damage = 0,
+                    Range = 2, Radius = .5f, Strength = 40, Damage = 0,
                     Cause = EnemyLaunchCause.PlayerPunch, AffectActive = 1 }), "Initial punch failed");
                 Record("PASS exact 1 pair + 6 Baselines and baked Goblin endpoints"); Next(world, 1);
             } else if (stage == 1) {
@@ -67,15 +70,18 @@ namespace CrowdPunch.Editor
                 var hit = em.GetComponentData<EnemyLaunchState>(target);
                 if (hit.LastPropagationImpulse <= 0 && world.Time.ElapsedTime - stepAt < 1.5) return;
                 Require(hit.LastPropagationImpulse > 0 && hit.Owner == EnemyLaunchOwner.Player, "Real endpoint-body collision did not propagate");
-                Record("PASS independent flight and real body solver propagation");
                 float3 position = em.GetComponentData<LocalTransform>(p.B).Position;
                 initialSpan = em.GetComponentData<LocalTransform>(p.A).Position.xz - position.xz;
+                Require(initialSpan.y > .3f && math.abs(math.length(initialSpan) - 4f) < .75f,
+                    "Punched endpoint did not travel around the partner at tether radius");
+                Record("PASS punch swings the hit endpoint around its partner and propagates through a real body collision");
                 Require(PunchResolution.TryApply(em, p.B, new PunchSpecification { Origin = position - new float3(1, 0, 0), Direction = new float3(1, 0, 0),
                     Range = 2, Radius = .5f, Strength = 15, Damage = 0,
                     Cause = EnemyLaunchCause.PlayerPunch, AffectActive = 1 }), "Punch on the partner failed"); Next(world, 2);
             } else if (stage == 2) {
                 if (world.Time.ElapsedTime - stepAt < .15) return;
                 var p = em.GetComponentData<LinkedPair>(pair); Require(p.Leader == p.B, "Latest independently launched endpoint did not lead");
+                Require(p.Swing.Endpoint == Entity.Null, "Swing continued after both endpoints launched");
                 float2 span = em.GetComponentData<LocalTransform>(p.A).Position.xz - em.GetComponentData<LocalTransform>(p.B).Position.xz;
                 Require(math.abs(math.normalizesafe(span).x - math.normalizesafe(initialSpan).x) > .05f, "Tether angle did not change");
                 Record("PASS launching the second endpoint changes tether ownership and angle");
@@ -95,8 +101,32 @@ namespace CrowdPunch.Editor
                 if (em.HasComponent<EnemySpawnAnimation>(p.A) && em.IsComponentEnabled<EnemySpawnAnimation>(p.A)) return;
                 Require(p.Phase == EnemyLaunchPhase.Active && em.GetBuffer<LinkedPairClock>(records[0]).Length == 0, "Retry retained flight/clock");
                 Require(em.GetComponentData<Health>(p.A).Current == em.GetComponentData<Health>(p.A).Max && em.GetComponentData<Health>(p.B).Current == em.GetComponentData<Health>(p.B).Max, "Retry missing health");
-                Record("PASS retry restores intact healthy pairs and clears clocks"); Defeat(em, bodies); Next(world, 6);
+                Record("PASS retry restores intact healthy pairs and clears clocks");
+                pair = records[0];
+                target = Entity.Null;
+                foreach (var e in bodies) if (!em.HasComponent<LinkedPairEndpoint>(e)) { target = e; break; }
+                Require(target != Entity.Null, "No Baseline body after retry");
+                Move(em, p.A, new float3(-10, 0, 0));
+                Move(em, p.B, new float3(-14, 0, 0));
+                float3 sourcePosition = new float3(-10, 0, -3);
+                Move(em, target, sourcePosition);
+                Require(PunchResolution.TryApply(em, target, new PunchSpecification {
+                    Origin = sourcePosition - math.forward(), Direction = math.forward(),
+                    Range = 2, Radius = .5f, Strength = 50, Cause = EnemyLaunchCause.PlayerPunch, AffectActive = 1
+                }), "Punch on the incoming Baseline failed");
+                Next(world, 6);
             } else if (stage == 6) {
+                var p = em.GetComponentData<LinkedPair>(pair);
+                var launch = em.GetComponentData<EnemyLaunchState>(p.A);
+                float2 span = em.GetComponentData<LocalTransform>(p.A).Position.xz - em.GetComponentData<LocalTransform>(p.B).Position.xz;
+                if ((p.Swing.Endpoint != p.A || span.y < .3f) && world.Time.ElapsedTime - stepAt < 1.5) return;
+                Require(launch.LastCause == EnemyLaunchCause.EnemyCollision && launch.Owner == EnemyLaunchOwner.Player
+                    && p.Swing.Endpoint == p.A && span.y >= .3f, "Incoming launched body did not swing the hit endpoint");
+                Require(em.GetComponentData<EnemyLaunchState>(p.B).Phase == EnemyLaunchPhase.Active,
+                    "Launch propagated to the untouched partner");
+                Record("PASS a launched Baseline swings the hit endpoint around its moving partner");
+                Defeat(em, bodies); Next(world, 7);
+            } else if (stage == 7) {
                 if (sequence.CurrentWaveIndex != 1 || sequence.Phase != EnemyWaveRuntimePhase.AwaitingActivation || records.Length != 2 || bodies.Length != 16) return;
                 Defeat(em, bodies); Next(world, 10);
             }
