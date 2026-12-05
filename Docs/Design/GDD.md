@@ -153,10 +153,15 @@ Status: Must
 
 An ordinary campaign clear opens the Full Stack Ringside Rail results screen. Identify the chapter and level by number and stack Next Level, Retry, Level Select, and Main Menu in that order. Next Level advances when the next encounter is loadable. Chapter completion shows Continue and chapter selection. Final campaign completion offers replay access. Completing a replay returns to level selection with Retry and Next Level available when loadable, and never lowers progress. Transitions remain short, clear previous encounter state, and place the player at the authored entry point. During chapter-by-chapter development, unlocks may refer to future content, but unavailable scenes must never be loaded or mistaken for full campaign completion.
 
+Trigger level completion when the last required enemy or boss reaches zero health, or the
+authored objective completes. Wave clears require the full enemy allocation and any explicit
+objective conditions, such as persistent-zone expiry (WIZARD-007). Game Runtime Settings
+exposes a separate end-screen delay in real-time seconds for gauntlets, objectives, and bosses.
+Each defaults to zero for immediate results.
 On a campaign clear, briefly slow the arena and ease the camera toward the last defeated enemy,
 the defeated boss, or the completed objective. Place that subject in the part of the viewport
 visible beside the results rail. Keep the results controls available during the shot, then
-hold the paused view. Replays show the shot before the full-screen level selection results.
+hold the paused view. Replays show the results rail during the shot, then open full-screen level selection.
 Expose slowdown and camera framing controls in Game Runtime Settings.
 Offer an option to orbit the finishing subject at the configured shot distance to bring the player into the exposed arena.
 Keep launched motion smooth during the slowdown.
@@ -433,7 +438,7 @@ Crowd supply increases at each boss health stage, treating the existing full pop
 
 Status: Must
 
-Boss death immediately ends hostile combat, cancels attacks and replenishment including pending allocations, neutralizes survivors/effects, then presents a short victory before campaign completion. No survivor clear is required. Retry restores full player/boss health, flight, anchors, histories, cover clocks, rail state and supply. Scene exit cleans all encounter state. Provide in-world active/paused/spent/damaged feedback.
+Boss death immediately ends hostile combat, cancels attacks and replenishment including pending allocations, neutralizes survivors/effects, and triggers the campaign victory presentation (LOOP-006). No survivor clear is required. Retry restores full player/boss health, flight, anchors, histories, cover clocks, rail state and supply. Scene exit cleans all encounter state. Provide in-world active/paused/spent/damaged feedback.
 
 The final boss uses the shared boss health bar (INFO-007). Keep the pulsing cyan ground ring for vulnerability. Use authored Wraith animations for flight, attack preparation and follow-through, hit reactions and defeat. Preserve the prefab proportions and Full Cel body shading. Accent attack and landing resolutions with local camera impulses and distinct effects. Show orbiting stars and stronger cyan bindings during the initial stun, and warm impact bursts at contacts that damage the boss.
 
@@ -2498,7 +2503,7 @@ and use the authored Sporella model, textures, and clips in Full Cel with shared
 ownership cues (VISION-005/006).
 
 When a projectile defeats Sporella, play its authored Die animation before
-pooling. The final clear screen lets the animation play before pausing the game.
+pooling. The final clear screen can open during the animation (LOOP-006).
 
 ### SPORELLA-004 - Legacy Gauntlet_34
 

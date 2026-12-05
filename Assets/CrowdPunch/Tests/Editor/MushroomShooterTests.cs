@@ -280,7 +280,7 @@ namespace CrowdPunch.Tests
 
         [TestCase(15f)]
         [TestCase(30f)]
-        public void Mushroom003_LaunchSweepFinishesAfterEmitterRemovalBeforeWaveClear(float halfAngle)
+        public void Mushroom003_LaunchSweepContinuesAfterEmitterRemovalAndWaveClear(float halfAngle)
         {
             var shooter = Shooter();
             var tuning = MushroomShooterSettings.Default;
@@ -318,7 +318,7 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<Health>(right).Current, Is.EqualTo(5f));
             world.SetTime(new TimeData(now + .13d, .016f));
             completion.Update();
-            Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before));
+            Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before + 1));
 
             Beam(.14f); // Cross expiry between physics steps.
             Assert.That(math.distance(beams.GetSingleton<MushroomBeam>().Direction, Ray(halfAngle)), Is.LessThan(.0001f));
@@ -332,7 +332,7 @@ namespace CrowdPunch.Tests
 
         [TestCase(false)]
         [TestCase(true)]
-        public void LethalBeamWaitsForDefeatAnimationBeforeLevelClear(bool launched)
+        public void Loop006_LethalBeamClearsBeforeDefeatPlaybackAndPooling(bool launched)
         {
             var target = Body(new float3(0f, .95f, 4f), true);
             em.AddComponentData(target, new EnemyLandingAnimation { Duration = .8f });
@@ -360,30 +360,28 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<EnemyDamageState>(target).PlayDefeatAnimation, Is.EqualTo(1));
 
             var count = world.GetOrCreateSystem<EnemyWaveDefeatCountSystem>();
+            count.Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<EnemyWaveSequence>(sequence).UndefeatedCount, Is.Zero);
+            var completion = world.GetOrCreateSystemManaged<GauntletCompletionSystem>();
+            uint before = GauntletCompletionRegistry.Sequence;
+            completion.Update();
+            Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before + 1));
+            Assert.That(em.Exists(beam), Is.True);
+
             if (launched)
             {
                 Assert.That(em.GetComponentData<EnemyLaunchState>(target).Phase, Is.EqualTo(EnemyLaunchPhase.Launched));
-                count.Update(world.Unmanaged);
-                Assert.That(em.GetComponentData<EnemyWaveSequence>(sequence).UndefeatedCount, Is.EqualTo(1));
                 Beam(.3f);
                 Assert.That(em.Exists(beam), Is.False);
                 em.CreateSingleton(new EnemyLaunchSettings { UsefulMomentumSpeed = 1f });
                 world.GetOrCreateSystem<EnemyRecoverySystem>().Update(world.Unmanaged);
             }
             Assert.That(em.GetComponentData<EnemyLaunchState>(target).Phase, Is.EqualTo(EnemyLaunchPhase.Defeated));
-            count.Update(world.Unmanaged);
-            Assert.That(em.GetComponentData<EnemyWaveSequence>(sequence).UndefeatedCount, Is.Zero);
             world.GetOrCreateSystem<DefeatedEnemyLifecycleSystem>().Update(world.Unmanaged);
             var respawn = em.GetComponentData<RespawnRequest>(target);
             Assert.That(respawn.PoolNotBefore, Is.EqualTo(now + .8d).Within(.0001d));
 
             em.SetComponentEnabled<EnemyWaveEncounterComplete>(sequence, true);
-            var completion = world.GetOrCreateSystemManaged<GauntletCompletionSystem>();
-            uint before = GauntletCompletionRegistry.Sequence;
-            world.SetTime(new TimeData(now + .4d, .02f));
-            completion.Update();
-            Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before));
-            world.SetTime(new TimeData(now + .82d, .02f));
             completion.Update();
             Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before + 1));
         }

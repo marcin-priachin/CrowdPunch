@@ -562,7 +562,7 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
-        public void FinalProjectileDefeatAllowsDieBeforeReportingCompletion()
+        public void Loop006_FinalProjectileDefeatReportsCompletionWhileDieIsPending()
         {
             var sporella = Shooter();
             Move(sporella, new float3(0, .94f, 4f));
@@ -585,7 +585,7 @@ namespace CrowdPunch.Tests
             var completion = world.GetOrCreateSystemManaged<GauntletCompletionSystem>();
             uint reported = GauntletCompletionRegistry.Sequence;
             completion.Update();
-            Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(reported));
+            Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(reported + 1));
 
             world.SetTime(new TimeData(now + dieDuration + .02d, .02f));
             completion.Update();

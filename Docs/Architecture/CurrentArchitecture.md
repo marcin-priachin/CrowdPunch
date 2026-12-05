@@ -128,9 +128,8 @@ counterattacks take their centerline from incoming velocity before reflection or
 propagation steering. The ranged attack state holds movement until the burst
 finishes. Lethal hits wait for the planted burst before defeat. Fired
 projectiles have their own lifetime. Retry clears projectiles,
-and retry or respawn resets each Sporella's burst state and history. The clear
-screen waits for the authored Die clip on ordinary defeats, including projectile
-defeats without prior launch.
+and retry or respawn resets each Sporella's burst state and history. The final clear
+can appear before the authored Die clip finishes. Pooling still waits for the clip.
 
 Clearance and flight sweep a sphere along each shot's straight line.
 Sporella shares Mushroom's non-launching body projectile damage gates and player hit bridge.
@@ -1255,8 +1254,8 @@ Boss death immediately suppresses hostile player damage through
 pending spawn reservations, pairs and remaining hostile effects through an ECB,
 including Mushroom beams, Alien Spike projectiles and Sporella projectiles.
 Spawn systems reject the defeated owner. `GauntletCompletionSystem` gives finale
-victory precedence over anchor and wave states, reporting completion after the
-short victory animation. The presentation bridge clears damage suppression on
+victory precedence over anchor and wave states, reporting completion on the first
+presentation update after the lethal hit. The presentation bridge clears damage suppression on
 retry or scene exit.
 
 `FinalePresentationSystem` publishes pose, phase, warning and resolved footprints, stun progress, health and anchor status. Each accepted hit advances a damage cue containing the contact point and the impact or explosion type. The scene presentation uses that snapshot for pooled attack and damage effects and sends distance-weighted impulses through the shared camera-motion setting, without reading entities. The Wraith plays authored clips through a finale-owned Animator controller. Cyan bindings and orbiting stars mark the initial stun, while the cyan ground ring marks the full vulnerable window. A temporary look-height offset on the existing camera frames the flying boss and is restored on scene exit. Cyan/amber/dark rings show active/paused/spent anchors. Main-scene presentation and the ECS SubScene are saved under `Scenes/Campaign/Campaign_81`.
@@ -3386,6 +3385,8 @@ enabled pooling requests, including normals that leave defeat bounds while reple
 enabled and therefore bypass terminal launch state. The normal respawn path already reverses
 that ownership count on return. An out-of-bounds pooled normal now permits completion if its
 elite dies before it returns, instead of leaving a permanently positive undefeated count.
+The respawn system also reads current wave counts before honoring an elite-wave respawn due
+on the same step as the last lethal hit (LOOP-006).
 
 `GamePrePhysicsGroup` observes `GameRestartRegistry.Sequence` and a rebuild request from
 `GameRestartSystem` after actual cleanup. Either skips one gameplay fixed-step update so the
@@ -3727,9 +3728,9 @@ Lethal projectiles and launched bodies record a defeat animation request in `Ene
 `DefeatedEnemyLifecycleSystem` reserves the baked clip even for victims with no launch history.
 A victim already in flight completes the usual deferred-defeat lifecycle first.
 `EnemyAnimationSystem` acknowledges the final sample before `EnemyRespawnSystem` may pool the body.
-Final-wave accounting waits for projectile victims to finish their flight, and
-`GauntletCompletionSystem` lets pending defeat animations reach pooling before showing results
-(MUSHROOM-003, COMBAT-010/011, INFO-004).
+Final-wave accounting can count these victims at zero health while they are still airborne.
+Results open during the clear shot while the beam and defeat playback retain their own lifecycle
+(LOOP-006, MUSHROOM-003, COMBAT-010/011, INFO-004).
 
 **Crowd Punch > Levels > Build Mushroom Shooter Gauntlet 33** rebuilds the legacy encounter
 and registers it for Editor Level Play. Campaign build registration remains catalog-driven.
@@ -4207,7 +4208,9 @@ charge along their committed direction (PROTECT-002). Ranged
 and Wizard positioning holds selected attackers in place and otherwise preserves zone intent;
 their attack systems gate new wind-ups/casts. Dasher positioning keeps zone intent until
 selected, after which existing preparation, dash and recovery own movement. Existing navigation
-and physics velocity steering are reused. Facing follows movement while advancing. Contact
+and physics velocity steering are reused. Advancing Baselines turn toward resolved planar velocity
+at a bounded rate and hold their heading near rest. Wind-up faces the player and the committed
+charge retains its normal facing rules (PROTECT-002, INFO-004). Contact
 damage and Explosive player-contact detonation obey selection; launched impacts and area
 effects retain ordinary resolution. Committed attacks may finish after losing selection.
 
@@ -5129,10 +5132,17 @@ damage has already resolved. Blast requests and persistent trail sections snapsh
 credit so subsequent launches and pooling cannot change it.
 
 `EnemyWaveDefeatCountSystem` records eligible defeats once per life before pooling. On the
-fully spawned final defeat-gated wave of a scored encounter, it also counts deferred launched
-bodies once all remaining owned enemies have reached zero health. This updates wave accounting
-and score without writing launch, animation, or lifecycle state. The wave spawner still applies
-its authored completion gate (LOOP-006). Scoring applies to finite wave clears. Boss and objective encounters,
+fully spawned final defeat-gated wave of a scored or protected-point encounter, it also counts
+deferred defeats once all remaining owned enemies have reached zero health. This updates wave accounting
+and eligible scores without writing launch, animation, or lifecycle state.
+`GauntletCompletionSystem` can report a final defeat-gated wave once its undefeated count reaches
+zero, before the next spawner step. Authored persistent-hazard conditions are resolved by the wave
+spawner. Boss defeats and authored objective completion are reported during the same presentation
+pass, independent of supporting projectiles and pooling (LOOP-006). The registry carries the
+clear condition to `GauntletSequence`. The sequence saves campaign progress on completion and
+uses the corresponding Game Runtime Settings delay before showing results. The arena continues
+at normal speed during a configured delay, and the clear shot starts when results open.
+Scoring applies to finite wave clears. Boss and objective encounters,
 replenishing crowd and supplemental ammunition are excluded. Each credited defeat is 100 points.
 The post-physics pass snapshots each credited defeat's world position before pooling.
 `LevelScoreBridgeSystem` drains those value events once per presentation frame and forwards

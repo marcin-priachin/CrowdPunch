@@ -1,6 +1,6 @@
 using CrowdPunch.Components;
-using CrowdPunch.Configuration;
 using CrowdPunch.Systems.Groups;
+using CrowdPunch.Systems.Initialization;
 using CrowdPunch.Systems.Physics;
 using Unity.Burst;
 using Unity.Collections;
@@ -41,8 +41,7 @@ namespace CrowdPunch.Systems.Lifetime
             var scoredDefeats = SystemAPI.GetSingletonBuffer<ScoredDefeat>();
             ComponentLookup<EnemyWaveSequence> sequences = SystemAPI.GetComponentLookup<EnemyWaveSequence>();
             var health = SystemAPI.GetComponentLookup<Health>(true);
-            var damage = SystemAPI.GetComponentLookup<EnemyDamageState>(true);
-            var animations = SystemAPI.GetComponentLookup<EnemyLandingAnimation>(true);
+            var protectedPoints = SystemAPI.GetComponentLookup<ProtectedPoint>(true);
             var waves = SystemAPI.GetBufferLookup<EnemyWaveDefinition>(true);
             NativeList<Entity> pendingDefeats = default;
             NativeHashMap<Entity, int> pendingBySequence = default;
@@ -53,9 +52,8 @@ namespace CrowdPunch.Systems.Lifetime
             {
                 if (ownership.ValueRO.DefeatCounted != 0) continue;
                 bool defeated = launchState.ValueRO.Phase == EnemyLaunchPhase.Defeated;
-                bool deferred = scoreEncounter && launchState.ValueRO.Phase == EnemyLaunchPhase.Launched
-                    && health.TryGetComponent(enemy, out var hitPoints) && hitPoints.Current <= 0;
-                if (!defeated && !respawnRequest.ValueRO && !deferred) continue;
+                bool zeroHealth = health.TryGetComponent(enemy, out var hitPoints) && hitPoints.Current <= 0;
+                if (!defeated && !respawnRequest.ValueRO && !zeroHealth) continue;
 
                 Entity owner = ownership.ValueRO.Sequence;
                 if (!sequences.TryGetComponent(owner, out var sequence)
@@ -72,16 +70,10 @@ namespace CrowdPunch.Systems.Lifetime
                     continue;
                 }
 
-                int wave = sequence.CurrentWaveIndex;
-                if (sequence.Phase != EnemyWaveRuntimePhase.AwaitingActivation || wave < 0
-                    || !waves.TryGetBuffer(owner, out var definitions) || wave != definitions.Length - 1
-                    || definitions[wave].ActivationMode == (byte)EnemyWaveActivationMode.DurationElapsed)
+                if ((!scoreEncounter && !protectedPoints.HasComponent(owner))
+                    || !waves.TryGetBuffer(owner, out var definitions)
+                    || !EnemyWaveSpawnSystem.IsFinalDefeatWave(sequence, definitions))
                     continue;
-
-                // Projectile defeats finish their existing flight before the visible defeat and level clear.
-                if (damage.TryGetComponent(enemy, out var hit) && hit.PlayDefeatAnimation != 0
-                    && animations.TryGetComponent(enemy, out var animation)
-                    && (animation.Duration > 0f || animation.OrdinaryDefeatDuration > 0f)) continue;
 
                 if (!pendingDefeats.IsCreated)
                 {
@@ -100,13 +92,14 @@ namespace CrowdPunch.Systems.Lifetime
                 var ownership = owners[enemy];
                 Entity owner = ownership.Sequence;
                 var sequence = sequences[owner];
-                // Wait for every remaining enemy to reach zero before counting launched bodies.
+                // Wait for every remaining enemy to reach zero before counting deferred defeats.
                 // Until then their normal wave accounting and ammunition behavior still apply.
                 if (pendingBySequence[owner] < sequence.UndefeatedCount) continue;
                 CountDefeat(ref ownership, ref sequence);
                 owners[enemy] = ownership;
                 sequences[owner] = sequence;
-                RecordScore(state.EntityManager, enemy, ref score.ValueRW, scoredDefeats, ref subject.ValueRW);
+                if (scoreEncounter)
+                    RecordScore(state.EntityManager, enemy, ref score.ValueRW, scoredDefeats, ref subject.ValueRW);
             }
             pendingBySequence.Dispose();
             pendingDefeats.Dispose();

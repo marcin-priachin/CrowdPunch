@@ -1,6 +1,7 @@
 using CrowdPunch.Components;
 using CrowdPunch.Systems.Physics;
 using NUnit.Framework;
+using Unity.Core;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -130,6 +131,49 @@ namespace CrowdPunch.Tests
             em.CompleteAllTrackedJobs();
             Assert.That(math.distance(math.forward(em.GetComponentData<LocalTransform>(enemy).Rotation),
                 new float3(0, 0, moving ? 1 : -1)), Is.LessThan(.0001f));
+        }
+
+        [Test]
+        public void Protect002_BaselineFacesActualTravelDespiteChangingSteering()
+        {
+            using var world = new World("Protected-point Baseline facing");
+            var em = world.EntityManager;
+            em.AddComponentData(em.CreateEntity(), new PlayerSnapshot { Position = new float3(-10, 0, 0), IsAvailable = true });
+            em.CreateEntity(typeof(ProtectedPoint));
+            var enemy = em.CreateEntity(typeof(Enemy), typeof(EnemyArchetype), typeof(EnemyLaunchState),
+                typeof(EnemyContactAttemptState), typeof(DesiredMovement), typeof(LocalTransform),
+                typeof(PhysicsVelocity), typeof(RespawnRequest));
+            em.SetComponentEnabled<RespawnRequest>(enemy, false);
+            em.SetComponentData(enemy, LocalTransform.Identity);
+            var system = world.GetOrCreateSystem<EnemyFacingSystem>();
+            var travel = new float3(10, 0, 0);
+
+            for (int tick = 1; tick <= 20; tick++)
+            {
+                world.SetTime(new TimeData(tick * .02, .02f));
+                em.SetComponentData(enemy, new DesiredMovement { Direction = math.forward() * (tick % 2 == 0 ? 1 : -1), Speed = 12 });
+                em.SetComponentData(enemy, new PhysicsVelocity { Linear = travel });
+                var previous = math.forward(em.GetComponentData<LocalTransform>(enemy).Rotation);
+                system.Update(world.Unmanaged);
+                em.CompleteAllTrackedJobs();
+                var current = math.forward(em.GetComponentData<LocalTransform>(enemy).Rotation);
+                Assert.That(current.x, Is.GreaterThanOrEqualTo(previous.x - .0001f));
+                Assert.That(math.dot(previous, current), Is.GreaterThan(.99f));
+            }
+
+            var heading = em.GetComponentData<LocalTransform>(enemy).Rotation;
+            Assert.That(math.forward(heading).x, Is.EqualTo(1f).Within(.0001f));
+            Assert.That(em.GetComponentData<PhysicsVelocity>(enemy).Linear, Is.EqualTo(travel));
+
+            em.SetComponentData(enemy, new PhysicsVelocity { Linear = new float3(-.05f, 0, 0) });
+            system.Update(world.Unmanaged);
+            em.CompleteAllTrackedJobs();
+            Assert.That(em.GetComponentData<LocalTransform>(enemy).Rotation, Is.EqualTo(heading));
+
+            em.SetComponentData(enemy, new EnemyContactAttemptState { IsWindingUp = 1 });
+            system.Update(world.Unmanaged);
+            em.CompleteAllTrackedJobs();
+            Assert.That(math.forward(em.GetComponentData<LocalTransform>(enemy).Rotation).x, Is.EqualTo(-1f).Within(.0001f));
         }
 
         [Test]

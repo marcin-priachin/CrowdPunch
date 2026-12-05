@@ -149,6 +149,29 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Loop006_ClearedEliteWaveDoesNotRestoreAPendingRespawn()
+        {
+            using var world = new World("Final elite defeat and pending respawn");
+            var em = world.EntityManager;
+            em.CreateEntity(typeof(ArenaBounds));
+            var sequence = em.CreateEntity(typeof(EnemyWaveSequence));
+            em.SetComponentData(sequence, new EnemyWaveSequence { RunGeneration = 1, DefeatedCount = 2 });
+            var enemy = em.CreateEntity(typeof(Enemy), typeof(RespawnRequest), typeof(LocalTransform),
+                typeof(Health), typeof(HealthBar), typeof(EnemyDamageState), typeof(EnemyRespawnSettings),
+                typeof(PhysicsVelocity), typeof(DesiredMovement), typeof(EnemyWaveOwnership),
+                typeof(EliteWaveReplenishment));
+            em.SetComponentData(enemy, new EnemyWaveOwnership { Sequence = sequence, RunGeneration = 1, DefeatCounted = 1 });
+            em.SetComponentData(enemy, new RespawnRequest { IsPooled = 1, RespawnAt = 10d });
+            em.SetComponentData(enemy, new EnemyRespawnSettings { Enabled = 1 });
+
+            world.SetTime(new TimeData(10d, .02f));
+            world.GetOrCreateSystem<EnemyRespawnSystem>().Update(world.Unmanaged);
+
+            Assert.That(em.GetComponentData<RespawnRequest>(enemy).RespawnAt, Is.EqualTo(double.MaxValue));
+            Assert.That(em.GetComponentData<EnemyWaveSequence>(sequence).UndefeatedCount, Is.Zero);
+        }
+
+        [Test]
         public void Combat011PoolAndDustWaitForTheLastSample()
         {
             using var world = new World("Defeat dust lifetime");

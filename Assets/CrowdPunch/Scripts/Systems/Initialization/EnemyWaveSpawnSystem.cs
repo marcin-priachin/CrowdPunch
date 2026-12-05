@@ -114,7 +114,8 @@ namespace CrowdPunch.Systems.Initialization
                     bool shouldAdvance;
                     if (wave.ActivationMode == (byte)EnemyWaveActivationMode.DurationElapsed)
                         shouldAdvance = now >= sequence.NextActionAt;
-                    else if (wave.ActivationMode == (byte)EnemyWaveActivationMode.AllCurrentAndPreviousEnemiesDefeated)
+                    else if (wave.ActivationMode == (byte)EnemyWaveActivationMode.AllCurrentAndPreviousEnemiesDefeated
+                        || IsFinalDefeatWave(sequence, waves))
                         shouldAdvance = sequence.UndefeatedCount == 0;
                     else
                         shouldAdvance = sequence.DefeatedCount >= wave.TotalEnemyCount + wave.TotalEliteCount + sequence.AmmunitionSpawnedCount;
@@ -230,6 +231,14 @@ namespace CrowdPunch.Systems.Initialization
             sequence.Phase = EnemyWaveRuntimePhase.AwaitingActivation;
             if (wave.ActivationMode == (byte)EnemyWaveActivationMode.DurationElapsed)
                 sequence.NextActionAt = now + math.max(0f, wave.Duration);
+        }
+
+        internal static bool IsFinalDefeatWave(in EnemyWaveSequence sequence, DynamicBuffer<EnemyWaveDefinition> waves)
+        {
+            int wave = sequence.CurrentWaveIndex;
+            return sequence.Phase == EnemyWaveRuntimePhase.AwaitingActivation && wave >= 0
+                && wave == waves.Length - 1
+                && waves[wave].ActivationMode != (byte)EnemyWaveActivationMode.DurationElapsed;
         }
 
         private static string GetActivationDescription(EnemyWaveDefinition wave)

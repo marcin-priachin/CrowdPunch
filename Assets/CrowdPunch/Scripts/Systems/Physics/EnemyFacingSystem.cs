@@ -88,12 +88,25 @@ namespace CrowdPunch.Systems.Physics
                     velocity.Angular.y = 0;
                     return;
                 }
-                bool charging = launch.Phase == EnemyLaunchPhase.Active
-                    && Archetypes.HasComponent(entity) && Archetypes[entity].Value == EnemyArchetypeKind.Baseline
-                    && Contacts.HasComponent(entity) && Contacts[entity].IsAttempting != 0;
+                bool activeBaseline = launch.Phase == EnemyLaunchPhase.Active
+                    && Archetypes.TryGetComponent(entity, out var archetype) && archetype.Value == EnemyArchetypeKind.Baseline;
+                var contact = activeBaseline && Contacts.TryGetComponent(entity, out var attempt) ? attempt : default;
+                bool charging = contact.IsAttempting != 0;
                 if (!launched && ((!PlayerAvailable && !charging) ||
                     (launch.Phase != EnemyLaunchPhase.Active && launch.Phase != EnemyLaunchPhase.Recovering)))
                     return;
+                if (Defending && activeBaseline && !charging && contact.IsWindingUp == 0)
+                {
+                    // Separation and route changes can reverse the steering command before the body turns.
+                    const float minimumTravelSpeed = .3f;
+                    const float travelTurnDegreesPerSecond = 360f;
+                    float2 travel = velocity.Linear.xz;
+                    if (math.lengthsq(travel) >= math.square(minimumTravelSpeed))
+                        transform.Rotation = TurnPlanar(transform.Rotation, travel,
+                            math.radians(travelTurnDegreesPerSecond) * DeltaTime);
+                    velocity.Angular.y = 0f;
+                    return;
+                }
                 bool committedDash = Dashers.HasComponent(entity)
                     && Dashers[entity].Phase == DasherPhase.Dashing;
                 bool committedSweep = Elites.HasComponent(entity) && Elites[entity].Phase == ElitePunchPhase.CommittedSweep;
@@ -108,10 +121,11 @@ namespace CrowdPunch.Systems.Physics
                     toward = new float3(velocity.Linear.x, 0f, velocity.Linear.z);
                     if (math.lengthsq(toward) <= .0001f && Movements.HasComponent(entity) && Movements[entity].Speed > 0)
                         toward = new float3(Movements[entity].Direction.x, 0f, Movements[entity].Direction.z);
-                    if (math.lengthsq(toward) <= .0001f) toward = Contacts[entity].CommittedDirection;
+                    if (math.lengthsq(toward) <= .0001f) toward = contact.CommittedDirection;
                     toward.y = 0f;
                 }
-                if (Defending && !launched && !committedDash && !charging && Movements.HasComponent(entity) && Movements[entity].Speed > 0)
+                if (Defending && !activeBaseline && !launched && !committedDash
+                    && Movements.HasComponent(entity) && Movements[entity].Speed > 0)
                     toward = Movements[entity].Direction;
                 if (launch.Phase == EnemyLaunchPhase.Active && hasMushroomLane
                     && math.lengthsq(lane.Direction) > .001f)
@@ -127,14 +141,20 @@ namespace CrowdPunch.Systems.Physics
                     ? math.slerp(transform.Rotation, facing, 1 - math.exp(-math.max(0, Wizards[entity].TurnSpeed) * DeltaTime)) : facing;
                 if (!launched && Dragons.HasComponent(entity))
                 {
-                    float current = math.atan2(math.forward(originalRotation).x, math.forward(originalRotation).z);
-                    float target = math.atan2(toward.x, toward.z);
-                    float delta = math.atan2(math.sin(target - current), math.cos(target - current));
                     float step = math.radians(Dragons[entity].TurnDegreesPerSecond) * DeltaTime;
                     // Use the original yaw: ordinary facing above is instantaneous for other archetypes.
-                    transform.Rotation = quaternion.RotateY(current + math.clamp(delta, -step, step));
+                    transform.Rotation = TurnPlanar(originalRotation, toward.xz, step);
                 }
                 velocity.Angular.y = 0f;
+            }
+
+            private static quaternion TurnPlanar(quaternion rotation, float2 direction, float maximumTurn)
+            {
+                float3 forward = math.forward(rotation);
+                float current = math.atan2(forward.x, forward.z);
+                float target = math.atan2(direction.x, direction.y);
+                float delta = math.atan2(math.sin(target - current), math.cos(target - current));
+                return quaternion.RotateY(current + math.clamp(delta, -maximumTurn, maximumTurn));
             }
         }
     }

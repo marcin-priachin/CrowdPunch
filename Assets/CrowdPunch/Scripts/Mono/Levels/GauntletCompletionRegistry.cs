@@ -3,6 +3,8 @@ using UnityEngine;
 
 namespace CrowdPunch.Mono.Levels
 {
+    public enum GauntletCompletionKind { Gauntlet, Objective, Boss }
+
     /// <summary>Process-local handoff from ECS encounter completion to scene flow.</summary>
     public static class GauntletCompletionRegistry
     {
@@ -10,11 +12,14 @@ namespace CrowdPunch.Mono.Levels
 
         public static LevelClearScore Score { get; private set; }
         public static Vector3? Focus { get; private set; }
+        public static GauntletCompletionKind Kind { get; private set; }
 
-        public static void ReportCompletion(LevelClearScore score = default, Vector3? focus = null)
+        public static void ReportCompletion(LevelClearScore score = default, Vector3? focus = null,
+            GauntletCompletionKind kind = GauntletCompletionKind.Gauntlet)
         {
             Score = score;
             Focus = focus;
+            Kind = kind;
             Sequence++;
         }
 

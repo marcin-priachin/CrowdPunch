@@ -146,7 +146,7 @@ namespace CrowdPunch.Mono.Camera
         }
 
         private static float ArenaEdge(float aspect, float height, CampaignScreen screen) =>
-            screen == CampaignScreen.ReplayComplete ? 0f
-                : RingsideBackdrop.ArenaEdge(aspect, height, screen == CampaignScreen.LevelComplete);
+            RingsideBackdrop.ArenaEdge(aspect, height,
+                screen == CampaignScreen.LevelComplete || screen == CampaignScreen.ReplayComplete);
     }
 }

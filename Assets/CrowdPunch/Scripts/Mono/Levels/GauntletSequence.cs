@@ -38,6 +38,7 @@ namespace CrowdPunch.Mono.Levels
         private Scene currentLevelScene;
         private uint observedCompletionSequence;
         private uint observedFailureSequence;
+        private double? endScreenAt;
         private double replayShotUntil;
         private bool transitionInProgress;
         private bool legacyMode;
@@ -69,6 +70,7 @@ namespace CrowdPunch.Mono.Levels
         public LevelClearScore LastClearScore { get; private set; }
         public bool LastClearIsBest { get; private set; }
         internal GameRuntimeSettings RuntimeSettings => gameSettings;
+        internal bool WaitingForEndScreen => endScreenAt.HasValue;
         internal bool ShowingClear => !transitionInProgress && Screen is (CampaignScreen.LevelComplete
             or CampaignScreen.ChapterComplete or CampaignScreen.CampaignComplete or CampaignScreen.ReplayComplete);
         internal bool ShowingFailure => RunFailed && !transitionInProgress && Screen == CampaignScreen.Playing;
@@ -125,6 +127,7 @@ namespace CrowdPunch.Mono.Levels
         private void OnDestroy()
         {
             transitionOverlay?.Dispose();
+            if (WaitingForEndScreen) FeedbackTimeController.EndLevelClear();
             if (!transitionInProgress) return;
             LevelEntryRegistry.Clear();
             FeedbackTimeController.SetTransition(false);
@@ -132,12 +135,22 @@ namespace CrowdPunch.Mono.Levels
 
         private void Update()
         {
-            if (currentLevelIndex < 0 || (HasCampaign && Screen != CampaignScreen.Playing)) return;
+            if (currentLevelIndex < 0 || transitionInProgress || (HasCampaign && Screen != CampaignScreen.Playing)) return;
+            if (endScreenAt is double deadline)
+            {
+                if (Time.unscaledTimeAsDouble >= deadline)
+                {
+                    endScreenAt = null;
+                    ShowCompletion();
+                }
+                return;
+            }
+
             bool encounterVictory = PlayerBridgeRegistry.TryGetBridge(out var bridge) && bridge.EncounterVictory;
             if (encounterVictory) RunFailed = false;
-            if (!encounterVictory && !transitionInProgress && PlayerDefeated)
+            if (!encounterVictory && PlayerDefeated)
                 RunFailed = true;
-            if (!transitionInProgress && observedFailureSequence != GauntletFailureRegistry.Sequence)
+            if (observedFailureSequence != GauntletFailureRegistry.Sequence)
             {
                 observedFailureSequence = GauntletFailureRegistry.Sequence;
                 RunFailed = true;
@@ -145,7 +158,7 @@ namespace CrowdPunch.Mono.Levels
             }
             if (RunFailed) return;
             uint completionSequence = GauntletCompletionRegistry.Sequence;
-            if (transitionInProgress || completionSequence == observedCompletionSequence)
+            if (completionSequence == observedCompletionSequence)
             {
                 return;
             }
@@ -158,6 +171,28 @@ namespace CrowdPunch.Mono.Levels
                 LastClearIsBest = !EditorPreview && LastClearScore.IsBetterThan(Progress.GetBestClear(levelId));
                 if (!EditorPreview)
                     LastClearIsBest = Progress.Complete(levelId, LastClearScore) && LastClearIsBest;
+            }
+
+            float delay = gameSettings == null ? 0f : GauntletCompletionRegistry.Kind switch
+            {
+                GauntletCompletionKind.Objective => gameSettings.ObjectiveEndScreenDelaySeconds,
+                GauntletCompletionKind.Boss => gameSettings.BossEndScreenDelaySeconds,
+                _ => gameSettings.GauntletEndScreenDelaySeconds
+            };
+            if (delay > 0f)
+            {
+                endScreenAt = Time.unscaledTimeAsDouble + delay;
+                // Lock in the win while the arena continues at normal speed until the clear shot.
+                FeedbackTimeController.BeginLevelClear(1f, delay);
+                return;
+            }
+            ShowCompletion();
+        }
+
+        private void ShowCompletion()
+        {
+            if (HasCampaign)
+            {
                 if (replay) Screen = CampaignScreen.ReplayComplete;
                 else if (currentLevelIndex == campaign.Count - 1) Screen = CampaignScreen.CampaignComplete;
                 else if (currentLevelIndex + 1 == campaign.ChapterEnd(campaign.ChapterFor(currentLevelIndex))) Screen = CampaignScreen.ChapterComplete;
@@ -170,6 +205,7 @@ namespace CrowdPunch.Mono.Levels
                 FeedbackTimeController.BeginLevelClear(gameSettings != null ? gameSettings.LevelClearTimeScale : .25f, slowSeconds);
                 return;
             }
+            FeedbackTimeController.EndLevelClear();
             if (levelSceneNames != null && currentLevelIndex + 1 < levelSceneNames.Length)
             {
                 StartCoroutine(LoadLevel(currentLevelIndex + 1));
@@ -191,7 +227,9 @@ namespace CrowdPunch.Mono.Levels
         public void AdvanceFromLevelClear()
         {
             int nextLevel = currentLevelIndex + 1;
-            if (Screen == CampaignScreen.LevelComplete && !transitionInProgress && CanSelect(nextLevel))
+            if (Screen == CampaignScreen.ReplayComplete)
+                SelectLevel(nextLevel);
+            else if (Screen == CampaignScreen.LevelComplete && !transitionInProgress && CanSelect(nextLevel))
                 StartCoroutine(LoadLevel(nextLevel));
         }
 
@@ -232,6 +270,7 @@ namespace CrowdPunch.Mono.Levels
         public void ReturnToMenu()
         {
             if (!HasCampaign || transitionInProgress) return;
+            endScreenAt = null;
             FeedbackTimeController.EndLevelClear();
             Screen = CampaignScreen.MainMenu;
             StartMenuPreview();
@@ -269,6 +308,7 @@ namespace CrowdPunch.Mono.Levels
             }
 
             LoadError = null;
+            endScreenAt = null;
             transitionInProgress = true;
             LoadingMenuPreview = menuPreview;
             LoadingLevelIndex = menuPreview ? -1 : levelIndex;

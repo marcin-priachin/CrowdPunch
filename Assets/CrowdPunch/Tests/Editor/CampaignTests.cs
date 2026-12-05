@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using CrowdPunch.Authoring;
 using CrowdPunch.Components;
 using CrowdPunch.Configuration;
@@ -25,6 +26,65 @@ namespace CrowdPunch.Tests
         {
             foreach(var file in new[]{path,path+".bak",path+".tmp"}) if(File.Exists(file)) File.Delete(file);
         }
+
+        [TestCase(GauntletCompletionKind.Gauntlet, 0f)]
+        [TestCase(GauntletCompletionKind.Gauntlet, .5f)]
+        [TestCase(GauntletCompletionKind.Objective, 1f)]
+        [TestCase(GauntletCompletionKind.Boss, 2f)]
+        public void Loop006_EndScreenUsesTheReportedEncounterDelay(GauntletCompletionKind kind, float delay)
+        {
+            var settings = ScriptableObject.CreateInstance<GameRuntimeSettings>();
+            var root = new GameObject("Campaign clear timing");
+            try
+            {
+                if (delay > 0f)
+                {
+                    var fields = new SerializedObject(settings);
+                    fields.FindProperty("gauntletEndScreenDelaySeconds").floatValue = .5f;
+                    fields.FindProperty("objectiveEndScreenDelaySeconds").floatValue = 1f;
+                    fields.FindProperty("bossEndScreenDelaySeconds").floatValue = 2f;
+                    fields.ApplyModifiedPropertiesWithoutUndo();
+                }
+
+                var sequence = root.AddComponent<GauntletSequence>();
+                var sequenceFields = new SerializedObject(sequence);
+                sequenceFields.FindProperty("campaign").objectReferenceValue = catalog;
+                sequenceFields.FindProperty("gameSettings").objectReferenceValue = settings;
+                sequenceFields.ApplyModifiedPropertiesWithoutUndo();
+                const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
+                var sequenceType = typeof(GauntletSequence);
+                var deadline = sequenceType.GetField("endScreenAt", privateInstance);
+                var update = sequenceType.GetMethod("Update", privateInstance);
+                sequenceType.GetField("currentLevelIndex", privateInstance).SetValue(sequence, 0);
+                sequenceType.GetField("observedFailureSequence", privateInstance).SetValue(sequence, GauntletFailureRegistry.Sequence);
+                sequenceType.GetProperty(nameof(GauntletSequence.Screen)).SetValue(sequence, CampaignScreen.Playing);
+                var progress = new CampaignProgress(path);
+                sequenceType.GetProperty(nameof(GauntletSequence.Progress)).SetValue(sequence, progress);
+
+                GauntletCompletionRegistry.ReportCompletion(kind: kind);
+                double completedAt = Time.unscaledTimeAsDouble;
+                update.Invoke(sequence, null);
+                Assert.That(progress.IsComplete(catalog.Get(0).id), Is.True);
+                if (delay > 0f)
+                {
+                    Assert.That(sequence.Screen, Is.EqualTo(CampaignScreen.Playing));
+                    Assert.That((double)deadline.GetValue(sequence),
+                        Is.InRange(completedAt + delay, Time.unscaledTimeAsDouble + delay));
+                    update.Invoke(sequence, null);
+                    Assert.That(sequence.Screen, Is.EqualTo(CampaignScreen.Playing));
+                    deadline.SetValue(sequence, Time.unscaledTimeAsDouble);
+                    update.Invoke(sequence, null);
+                }
+                Assert.That(sequence.Screen, Is.EqualTo(CampaignScreen.LevelComplete));
+                Assert.That(deadline.GetValue(sequence), Is.Null);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+                UnityEngine.Object.DestroyImmediate(settings);
+            }
+        }
+
         [TestCase(10, "Falling Giants", typeof(DinoBossAuthoring), "Sunlit Border Village", GroundHazardStyle.Default)]
         [TestCase(20, "Rolling Blob", typeof(RollingBossAuthoring), "Emberworks Foundry", GroundHazardStyle.Default)]
         [TestCase(30, "Chicken Run", typeof(ChickenBossAuthoring), "Highland Quarry and Aqueduct", GroundHazardStyle.Default)]

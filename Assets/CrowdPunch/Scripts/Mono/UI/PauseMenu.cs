@@ -90,7 +90,7 @@ namespace CrowdPunch.Mono.UI
         private void Update()
         {
             if (campaignMenu != null) { campaignMenu.Tick(pauseAction); return; }
-            if (gauntletSequence != null && gauntletSequence.TransitionInProgress)
+            if (gauntletSequence != null && (gauntletSequence.TransitionInProgress || gauntletSequence.WaitingForEndScreen))
             {
                 if (isPaused) SetPaused(false);
                 return;
