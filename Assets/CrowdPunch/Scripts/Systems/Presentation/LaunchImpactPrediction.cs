@@ -169,7 +169,8 @@ namespace CrowdPunch.Systems.Presentation
                 var body = world.Bodies[index];
                 Entity candidate = body.Entity;
                 if (candidate == source.Entity || !em.HasComponent<Enemy>(candidate)
-                    || !em.HasComponent<LocalTransform>(candidate) || !body.Collider.IsCreated || Punched(candidate, punched)) continue;
+                    || !em.HasComponent<LocalTransform>(candidate) || !body.Collider.IsCreated
+                    || EnemyLaunchTransition.IsOutOfPlay(em, candidate) || Punched(candidate, punched)) continue;
                 var targetPose = em.GetComponentData<LocalTransform>(candidate);
                 body.WorldFromBody = new RigidTransform(targetPose.Rotation, targetPose.Position); body.Scale = targetPose.Scale;
                 CastMovingBody(em, body, collider, pose, velocity, elapsed, dt, punched, strength, settings, ref hits);

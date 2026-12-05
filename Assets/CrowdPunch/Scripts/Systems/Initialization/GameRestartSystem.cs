@@ -2,6 +2,7 @@ using CrowdPunch.Components;
 using CrowdPunch.Utilities;
 using CrowdPunch.Mono.UI;
 using CrowdPunch.Systems.Groups;
+using CrowdPunch.Systems.Physics;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -170,6 +171,10 @@ namespace CrowdPunch.Systems.Initialization
                          .WithAll<Enemy>()
                          .WithEntityAccess())
             {
+                if (SystemAPI.HasComponent<RespawnRequest>(enemy))
+                    DefeatedEnemyColliderSystem.RestoreCollider(EntityManager, enemy,
+                        ref SystemAPI.GetComponentRW<RespawnRequest>(enemy).ValueRW);
+
                 if (SystemAPI.HasComponent<AuthoredEnemyInitialPosition>(enemy))
                 {
                     float3 position = SystemAPI.GetComponent<AuthoredEnemyInitialPosition>(enemy).Value;

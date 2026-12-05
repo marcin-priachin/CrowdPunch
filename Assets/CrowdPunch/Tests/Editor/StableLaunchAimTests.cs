@@ -502,9 +502,10 @@ namespace CrowdPunch.Tests
             Aim(0); Assert.That(em.GetComponentData<PunchAimAssistTarget>(source).Target, Is.EqualTo(other));
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void Player004_LaunchedEnemyLosesLockAndDoesNotMaskAnotherTarget(bool useFacingRay)
+        [TestCase(EnemyLaunchPhase.Launched, false)]
+        [TestCase(EnemyLaunchPhase.Launched, true)]
+        [TestCase(EnemyLaunchPhase.Defeated, true)]
+        public void Player004_UnavailableEnemyLosesLockAndDoesNotMaskAnotherTarget(EnemyLaunchPhase phase, bool useFacingRay)
         {
             em.SetComponentData(target, LocalTransform.FromPosition(new float3(0, 0, 4)));
             em.SetComponentData(other, LocalTransform.FromPosition(new float3(0, 0, 18)));
@@ -514,7 +515,7 @@ namespace CrowdPunch.Tests
             Aim(0);
             Assert.That(em.GetComponentData<PunchAimAssistTarget>(source).Target, Is.EqualTo(target));
 
-            em.SetComponentData(target, new EnemyLaunchState { Phase = EnemyLaunchPhase.Launched });
+            em.SetComponentData(target, new EnemyLaunchState { Phase = phase });
             Assert.That(PunchAimAssist.TryGetLockedDirection(em, source, float3.zero, out _), Is.False);
             Aim(.02);
             Assert.That(em.GetComponentData<PunchAimAssistTarget>(source).Target,
@@ -524,9 +525,10 @@ namespace CrowdPunch.Tests
             Assert.That(PunchAimAssist.IsValidTarget(em, source, target), Is.True);
         }
 
-        [TestCase(0)]
-        [TestCase(1)]
-        public void Player004_DisplayedAimCannotCommitTowardLaunchedEnemy(int hasAuthoritativePath)
+        [TestCase(EnemyLaunchPhase.Launched, 0)]
+        [TestCase(EnemyLaunchPhase.Launched, 1)]
+        [TestCase(EnemyLaunchPhase.Defeated, 1)]
+        public void Player004_DisplayedAimCannotCommitTowardUnavailableEnemy(EnemyLaunchPhase phase, int hasAuthoritativePath)
         {
             const uint revision = 1;
             em.SetComponentData(source, new PunchAimAssistTarget {
@@ -535,7 +537,7 @@ namespace CrowdPunch.Tests
             });
             Assert.That(PunchAimAssist.TryGetCommittedDirection(em, source, revision, out _, out _), Is.True);
 
-            em.SetComponentData(target, new EnemyLaunchState { Phase = EnemyLaunchPhase.Launched });
+            em.SetComponentData(target, new EnemyLaunchState { Phase = phase });
             Assert.That(PunchAimAssist.TryGetCommittedDirection(em, source, revision, out _, out _), Is.False);
         }
 

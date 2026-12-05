@@ -1,4 +1,5 @@
 using Unity.Entities;
+using Unity.Physics;
 
 namespace CrowdPunch.Components
 {
@@ -13,5 +14,6 @@ namespace CrowdPunch.Components
         public double PoolNotBefore;
         public byte WaitForDefeatAnimation;
         public byte FromPlayerPunch;
+        public PhysicsCollider SuspendedCollider;
     }
 }

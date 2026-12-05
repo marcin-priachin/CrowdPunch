@@ -2,6 +2,7 @@ using CrowdPunch.Components;
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Player;
 using CrowdPunch.Systems.Lifetime;
+using CrowdPunch.Systems.Physics;
 using CrowdPunch.Systems.Presentation;
 using NUnit.Framework;
 using Unity.Collections;
@@ -97,6 +98,8 @@ namespace CrowdPunch.Tests
             em.SetComponentEnabled<RespawnRequest>(enemy, false);
             em.SetComponentEnabled<KnockbackRecovery>(enemy, false);
             em.AddSharedComponent(enemy, new PhysicsWorldIndex());
+            using var shape = Unity.Physics.SphereCollider.Create(new SphereGeometry { Radius = .5f });
+            em.AddComponentData(enemy, new PhysicsCollider { Value = shape });
             em.AddBuffer<CollisionDamageHistory>(enemy);
             if (alienSpike)
             {
@@ -104,7 +107,10 @@ namespace CrowdPunch.Tests
                 em.SetComponentData(enemy, new PhysicsVelocity { Linear = new float3(3, 0, 4) });
             }
             world.SetTime(new TimeData(10d, 0.02f));
+            if (alienSpike) world.GetOrCreateSystem<DefeatedEnemyColliderSystem>().Update(world.Unmanaged);
             world.GetOrCreateSystem<DefeatedEnemyLifecycleSystem>().Update(world.Unmanaged);
+            world.GetOrCreateSystem<DefeatedEnemyColliderSystem>().Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<PhysicsCollider>(enemy).IsValid, Is.False);
             Assert.That(em.GetComponentData<RespawnRequest>(enemy).PoolNotBefore, Is.EqualTo(11.4d).Within(0.0001d));
             Assert.That(em.IsComponentEnabled<DeathRequest>(enemy), Is.False);
             world.SetTime(new TimeData(10.8d, 0.02f));
@@ -112,7 +118,7 @@ namespace CrowdPunch.Tests
             em.CompleteAllTrackedJobs();
             Assert.That(em.GetComponentData<RespawnRequest>(enemy).IsPooled, Is.Zero);
             Assert.That(em.GetSharedComponent<PhysicsWorldIndex>(enemy).Value, Is.Zero,
-                "The visible landing must still participate in physics.");
+                "The solver must still integrate the visible body's motion.");
             Assert.That(em.GetComponentData<LocalTransform>(enemy).Position, Is.EqualTo(new float3(2f, 1f, 3f)));
             if (alienSpike)
             {
@@ -146,6 +152,7 @@ namespace CrowdPunch.Tests
             em.CompleteAllTrackedJobs();
             Assert.That(em.IsComponentEnabled<RespawnRequest>(enemy), Is.False);
             Assert.That(em.GetSharedComponent<PhysicsWorldIndex>(enemy).Value, Is.Zero);
+            Assert.That(em.GetComponentData<PhysicsCollider>(enemy).Value, Is.EqualTo(shape));
         }
 
         [Test]
