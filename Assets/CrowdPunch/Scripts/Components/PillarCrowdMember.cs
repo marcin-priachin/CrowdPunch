@@ -5,5 +5,7 @@ namespace CrowdPunch.Components
     {
         public Entity Pillar;
         public int Slot;
+        public sbyte DetourSide;
+        public bool ReturningToRadius;
     }
 }

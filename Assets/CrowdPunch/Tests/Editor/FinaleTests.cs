@@ -5,11 +5,13 @@ using CrowdPunch.Authoring;
 using CrowdPunch.Components;
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Levels;
+using CrowdPunch.Systems.AI;
 using CrowdPunch.Systems.Combat;
 using CrowdPunch.Systems.Lifetime;
 using CrowdPunch.Systems.Physics;
 using CrowdPunch.Systems.Presentation;
 using NUnit.Framework;
+using Unity.Core;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -45,6 +47,44 @@ namespace CrowdPunch.Tests
         }
         private void Launch(EnemyLaunchOwner owner,uint sequence=1) => em.SetComponentData(source,new EnemyLaunchState {Owner=owner,Phase=EnemyLaunchPhase.Launched,LaunchSequence=sequence});
         private void Phase(FinalePhase phase) {var b=em.GetComponentData<FinaleBoss>(boss);b.Phase=phase;em.SetComponentData(boss,b);}
+
+        [Test]
+        public void Finale003_FlightDoesNotReverseOnSingleTickAndSweepUsesCommittedLane()
+        {
+            const float dt = .02f;
+            em.AddComponent<Barricade>(boss);
+            em.AddComponent<PhysicsCollider>(boss);
+            em.SetComponentData(boss, LocalTransform.FromPosition(new float3(0, 6, 0)));
+            em.SetComponentData(boss, new FinaleTuning { Health = 100, FlightHeight = 6, FlightSpeed = 9,
+                FlightOffset = 22, TurnSpeed = 1, SweepLength = 26 });
+            em.SetComponentData(boss, new FinaleBoss { Health = 100, AttackRemaining = 10 });
+            var player = em.CreateEntity(typeof(PlayerSnapshot));
+            var snapshot = new PlayerSnapshot { IsAvailable = true, Position = new float3(0, 0, -2), Forward = math.forward() };
+            em.SetComponentData(player, snapshot);
+            var cycle = world.GetOrCreateSystem<FinaleCycleSystem>();
+            for (int tick = 1; tick <= 20; tick++)
+            {
+                world.SetTime(new TimeData(tick * dt, dt));
+                cycle.Update(world.Unmanaged);
+            }
+
+            float previousZ = em.GetComponentData<LocalTransform>(boss).Position.z;
+            snapshot.Forward = -snapshot.Forward;
+            em.SetComponentData(player, snapshot);
+            cycle.Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<LocalTransform>(boss).Position.z, Is.GreaterThan(previousZ));
+
+            var state = em.GetComponentData<FinaleBoss>(boss);
+            state.Attack = FinaleAttack.Sweep;
+            state.WarningDirection = new float3(1, 0, 0);
+            em.SetComponentData(boss, state);
+            var pose = em.GetComponentData<LocalTransform>(boss);
+            cycle.Update(world.Unmanaged);
+            var step = em.GetComponentData<LocalTransform>(boss).Position - pose.Position;
+            Assert.That(step.x, Is.GreaterThan(0));
+            Assert.That(step.z, Is.LessThan(0));
+            Assert.That(math.length(step), Is.EqualTo(9f * dt).Within(.0001f));
+        }
 
         [TestCase(FinaleAttack.Slam)]
         [TestCase(FinaleAttack.Shockwave)]

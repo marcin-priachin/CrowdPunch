@@ -128,6 +128,39 @@ namespace CrowdPunch.Tests
             Select(); Assert.That(em.GetBuffer<ProtectedPointAttacker>(objective).Length, Is.Zero);
         }
 
+        [Test] public void Protect002_BaselineKeepsZoneRouteWhenAttackSlotChangesDuringCooldown()
+        {
+            var point = em.GetComponentData<ProtectedPoint>(objective);
+            point.MaximumPlayerAttackers = 1;
+            em.SetComponentData(objective, point);
+            var baseline = Enemy(2);
+            var neighbor = Enemy(2.05f);
+            em.SetComponentData(baseline, new EnemyContactDamageSettings { AttemptDistance = 5, AttemptWindUpDuration = .2f });
+            em.SetComponentData(baseline, new EnemyContactAttemptState { SecondsRemaining = 1 });
+            em.CreateEntity(typeof(ArenaBounds));
+            em.CreateEntity(typeof(EnemyCrowdPressureSettings));
+            var chase = world.GetOrCreateSystem<EnemyChaseSystem>();
+
+            Select();
+            Assert.That(em.GetBuffer<ProtectedPointAttacker>(objective)[0].Enemy, Is.EqualTo(baseline));
+            chase.Update(world.Unmanaged); em.CompleteAllTrackedJobs();
+            var route = em.GetComponentData<NavigationIntent>(baseline);
+            Assert.That(route.Destination.xz, Is.EqualTo(point.Center));
+
+            em.SetComponentData(neighbor, LocalTransform.FromPosition(new float3(1.95f, 0, 0)));
+            Select();
+            Assert.That(em.GetBuffer<ProtectedPointAttacker>(objective)[0].Enemy, Is.EqualTo(neighbor));
+            chase.Update(world.Unmanaged); em.CompleteAllTrackedJobs();
+            Assert.That(em.GetComponentData<NavigationIntent>(baseline), Is.EqualTo(route));
+
+            em.SetComponentData(neighbor, LocalTransform.FromPosition(new float3(2.05f, 0, 0)));
+            em.SetComponentData(baseline, default(EnemyContactAttemptState));
+            Select();
+            chase.Update(world.Unmanaged); em.CompleteAllTrackedJobs();
+            Assert.That(em.GetComponentData<EnemyContactAttemptState>(baseline).IsWindingUp, Is.EqualTo(1));
+            Assert.That(em.GetComponentData<NavigationIntent>(baseline).Mode, Is.EqualTo(NavigationMode.Hold));
+        }
+
         [Test] public void Protect002_UnselectedExplosiveUsesZoneDespiteContactRangeException()
         {
             var e = Enemy(1); em.SetComponentData(e, new EnemyArchetype { Value = EnemyArchetypeKind.Explosive });

@@ -1223,6 +1223,10 @@ The campaign now has 81 stable IDs and nine chapters. `CampaignCatalog.chapterSt
 
 `FinaleBoss`/`FinaleTuning` own the flying, falling, downed, takeoff and defeated states. The boss is an ECS solid using the established Barricade geometry/aim/impact pipeline, without Enemy, dynamic mass or launch state. `FinaleCycleSystem` runs before ordinary pre-physics work; only its downed phase exposes the solid collider. The boss remains stationary during vulnerability. `FinaleAreaAttack` resolves committed warning geometry against the player snapshot and crowd, respecting armor and paired launches, with boss-owned launch attribution. It never targets installations.
 
+`FinaleBoss` retains a filtered flight goal during ordinary pursuit (FINALE-003).
+`FinaleCycleSystem` eases toward that goal within the authored flight speed, while a
+telegraphed sweep flies toward its committed lane using the existing approach speed.
+
 Four `FinaleAnchor` entities reuse covered targets, shell/core resolution, physical rail docking and hit-count targets. `FinaleHitResolution` gates all objective entry points by flight phase and player launch ownership. Completion changes the boss phase immediately, so later events in the same chain cannot queue another downing. Shell resolution retains its distinct impact and blast events and direct-punch core exception. Cover clocks and rail interpolation stop while paused. The fourth used anchor resets the complete set only when takeoff finishes. `FinaleEncounterReset` restores both encounter and anchor state on retry.
 
 Boss body impacts use swept Barricade contact detection; blasts use the existing explosion resolver. `FinaleHit` records separate impact/blast identities, pruned when their source or launch no longer exists. Grounded-body reflection keeps launch velocity magnitude, clears homing, and redirects player-facing rebounds sideways out of the contact face. `PunchAimAssist` excludes paused anchors and invulnerable boss phases.
@@ -4198,7 +4202,8 @@ reach; Ranged/Wizard use engagement range and Dashers use their preparation band
 Armored enemies cannot take slots. Selection is O(enemies * configured cap), with no all-pairs query.
 
 `EnemyChaseSystem` reuses separation and writes the zone destination for unselected enemies.
-Selected melee retains normal contact cadence; committed Baseline attempts finish. Ranged
+Selected Baselines keep that route during contact cooldown, hold during wind-up and then
+charge along their committed direction (PROTECT-002). Ranged
 and Wizard positioning holds selected attackers in place and otherwise preserves zone intent;
 their attack systems gate new wind-ups/casts. Dasher positioning keeps zone intent until
 selected, after which existing preparation, dash and recovery own movement. Existing navigation
@@ -4464,8 +4469,9 @@ one `PillarCrowdMember`, `BossCrowdMember` and `EnemyWaveOwnership`. It counts p
 launched occupants too, so firing bodies cannot create unlimited replacements.
 `PillarCrowdPositioningSystem` runs after ordinary chase intent and before navigation,
 preserves ordinary crowd goals, speeds, contact cadence and separation when they fit within
-the pillar radius. Outside goals are clipped to that circle; displaced Active bodies return
-to its nearest inner edge. Small arc waypoints avoid crossing through the upright shaft.
+the pillar radius. Outside goals are clipped to that circle; displaced Active bodies keep
+returning until they reach the inner edge. `PillarCrowdMember` retains the chosen detour
+side while the route crosses the upright shaft (PILLAR-006).
 Local bodies participate in the ordinary crowd's chase-pressure allocation. The shared
 `EnemyMovementSystem` removes outward radial motor velocity at the local boundary, keeping
 tangential and inward movement. Launched/Recovering motion is untouched; consumed pillars

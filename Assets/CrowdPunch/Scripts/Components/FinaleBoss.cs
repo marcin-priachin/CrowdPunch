@@ -12,6 +12,8 @@ namespace CrowdPunch.Components
         public FinaleAttack Attack;
         public float Remaining, AttackRemaining, Health;
         public float3 Landing, TransitionStart, WarningCenter, WarningDirection, TetherOrigin;
+        public float3 FlightGoal;
+        public bool HasFlightGoal;
         public int Stage, SpentCount, AttackIndex, GroundAttackIndex;
         public uint AttackSequence;
         public uint ResolvedAttackSequence;

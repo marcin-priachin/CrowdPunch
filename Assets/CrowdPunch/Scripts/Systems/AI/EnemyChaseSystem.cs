@@ -272,13 +272,12 @@ namespace CrowdPunch.Systems.AI
 
                 bool committed = archetype.Value == EnemyArchetypeKind.Baseline
                     && (contactAttempt.IsAttempting != 0 || contactAttempt.IsWindingUp != 0);
-                if (Defending && !IsPressureEnemy(entity) && !committed)
+                bool pressureEnemy = IsPressureEnemy(entity);
+                if (Defending && !pressureEnemy && !committed)
                 {
                     EnemyContactCommitment.Cancel(entity, contactSettings, ref contactAttempt);
-                    float3 destination = new float3(Objective.Center.x, transform.Position.y, Objective.Center.y);
-                    desiredMovement.Direction = math.normalizesafe(math.normalizesafe(destination - transform.Position) + separation);
-                    desiredMovement.Speed = Objective.Failed ? 0 : movementSettings.MoveSpeed;
-                    navigation = NavigationIntent.Travel(destination, desiredMovement.Speed, 0, separation);
+                    AdvanceOnProtectedPoint(transform.Position, separation, movementSettings.MoveSpeed,
+                        ref desiredMovement, ref navigation);
                     return;
                 }
 
@@ -316,7 +315,7 @@ namespace CrowdPunch.Systems.AI
                     navigation = NavigationIntent.Travel(destination, speed, .75f, separation);
                     return;
                 }
-                if (IsPressureEnemy(entity) || explosiveInContactRange || Defending && committed
+                if (pressureEnemy || explosiveInContactRange || Defending && committed
                     || groupOrders && (order.Role == EnemyCrowdRole.Pursuit || committed) || directContact)
                 {
                     var surround = SurroundOrders.HasComponent(entity) ? SurroundOrders[entity] : default;
@@ -334,6 +333,14 @@ namespace CrowdPunch.Systems.AI
                     if (usesCommitment && contactAttempt.IsWindingUp != 0)
                     {
                         desiredMovement = default;
+                        return;
+                    }
+
+                    // PROTECT-002: selection grants an attack slot while the Baseline continues toward the zone.
+                    if (Defending && baseline && contactAttempt.IsAttempting == 0)
+                    {
+                        AdvanceOnProtectedPoint(transform.Position, separation, movementSettings.MoveSpeed,
+                            ref desiredMovement, ref navigation);
                         return;
                     }
                     float3 target = directContact || explosiveInContactRange || contactAttempt.IsAttempting != 0
@@ -417,6 +424,15 @@ namespace CrowdPunch.Systems.AI
                         : movementSettings.WanderSpeed;
                 navigation = NavigationIntent.Travel(wanderDestination.Position, desiredMovement.Speed, arrivalDistance,
                     separation * separationBlend, NavigationGoalKind.Coverage);
+            }
+
+            private void AdvanceOnProtectedPoint(float3 position, float3 separation, float speed,
+                ref DesiredMovement movement, ref NavigationIntent navigation)
+            {
+                float3 destination = new float3(Objective.Center.x, position.y, Objective.Center.y);
+                movement.Direction = math.normalizesafe(math.normalizesafe(destination - position) + separation);
+                movement.Speed = Objective.Failed ? 0f : speed;
+                navigation = NavigationIntent.Travel(destination, movement.Speed, 0f, separation);
             }
 
             private bool IsPressureEnemy(Entity entity)

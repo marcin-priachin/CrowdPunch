@@ -30,16 +30,7 @@ namespace CrowdPunch.Systems.AI
                 if (b.Phase == FinalePhase.Defeated) { b.Remaining -= dt; continue; }
                 if (b.Phase == FinalePhase.Flying)
                 {
-                    float3 direction = math.normalizesafe(new float3(player.Forward.x,0,player.Forward.z),new float3(0,0,1));
-                    float3 goal = player.Position + direction*t.FlightOffset;
-                    goal.y = t.FlightHeight; goal.xz = math.clamp(goal.xz,-38,38);
-                    if (b.Attack == FinaleAttack.Sweep) goal = b.WarningCenter + b.WarningDirection*t.SweepLength*.5f + new float3(0,t.FlightHeight+1,0);
-                    float3 delta = goal-pose.ValueRO.Position;
-                    pose.ValueRW.Position += math.normalizesafe(delta)*math.min(math.length(delta),t.FlightSpeed*dt);
-                    float3 facing = math.normalizesafe(new float3(delta.x,0,delta.z),direction);
-                    quaternion wanted = quaternion.LookRotationSafe(facing,math.up());
-                    float angle = math.acos(math.min(1,math.abs(math.dot(pose.ValueRO.Rotation.value,wanted.value))))*2;
-                    pose.ValueRW.Rotation = math.slerp(pose.ValueRO.Rotation,wanted,math.min(1,t.TurnSpeed*dt/math.max(.0001f,angle)));
+                    Fly(ref b, t, player, dt, ref pose.ValueRW);
                 }
                 else if (b.Phase == FinalePhase.Falling)
                 {
@@ -89,6 +80,52 @@ namespace CrowdPunch.Systems.AI
                     b.AttackRemaining=t.WarningSeconds[b.Stage-1];
                 }
             }
+        }
+
+        private static void Fly(ref FinaleBoss boss, in FinaleTuning tuning, in PlayerSnapshot player, float dt,
+            ref LocalTransform pose)
+        {
+            const float followResponse = 4f;
+            bool sweeping = boss.Attack == FinaleAttack.Sweep;
+            float3 goal;
+            if (sweeping)
+            {
+                boss.HasFlightGoal = false;
+                goal = boss.WarningCenter + boss.WarningDirection * tuning.SweepLength * .5f
+                    + new float3(0f, tuning.FlightHeight + 1f, 0f);
+            }
+            else
+            {
+                if (!player.IsAvailable)
+                {
+                    boss.HasFlightGoal = false;
+                    return;
+                }
+
+                float2 forward = math.normalizesafe(player.Forward.xz, new float2(0f, 1f));
+                float3 target = new float3(0f, tuning.FlightHeight, 0f);
+                target.xz = math.clamp(player.Position.xz + forward * tuning.FlightOffset, -38f, 38f);
+                // Filter the destination so a short facing reversal cannot flip the flight path.
+                if (!boss.HasFlightGoal)
+                {
+                    boss.FlightGoal = pose.Position;
+                    boss.HasFlightGoal = true;
+                }
+                boss.FlightGoal = math.lerp(boss.FlightGoal, target, 1f - math.exp(-followResponse * dt));
+                goal = boss.FlightGoal;
+            }
+
+            float3 delta = goal - pose.Position;
+            float distance = math.length(delta);
+            float step = tuning.FlightSpeed * dt;
+            // Ease into a moving follow goal. A committed sweep retains its full approach speed.
+            if (!sweeping) step = math.min(step, distance * (1f - math.exp(-followResponse * dt)));
+            pose.Position += math.normalizesafe(delta) * math.min(distance, step);
+            if (math.lengthsq(delta.xz) < .01f) return;
+
+            quaternion wanted = quaternion.LookRotationSafe(new float3(delta.x, 0f, delta.z), math.up());
+            float angle = math.acos(math.min(1f, math.abs(math.dot(pose.Rotation.value, wanted.value)))) * 2f;
+            pose.Rotation = math.slerp(pose.Rotation, wanted, math.min(1f, tuning.TurnSpeed * dt / math.max(.0001f, angle)));
         }
 
         private static void ResolveAttack(EntityManager em, Entity entity, ref FinaleBoss boss,

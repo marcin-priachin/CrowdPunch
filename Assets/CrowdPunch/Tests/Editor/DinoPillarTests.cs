@@ -224,14 +224,14 @@ namespace CrowdPunch.Tests
             em.SetComponentData(pillar,new FallingPillar { Boss=boss }); em.SetComponentData(boss,new DinoBoss { Phase=DinoPhase.Defeated }); system.Update(world.Unmanaged);
             Assert.AreEqual(0,em.GetComponentData<EnemyRespawnSettings>(body).Enabled);
         }
-        [TestCase(NavigationMode.Travel)] [TestCase(NavigationMode.Committed)]
+        [TestCase(NavigationMode.Travel)] [TestCase(NavigationMode.Committed)] [TestCase(NavigationMode.Hold)]
         public void Pillar006_LocalCrowdKeepsOrdinaryMovementInsideRadius(NavigationMode mode)
         {
             em.AddComponentData(body,new PillarCrowdMember { Pillar=pillar });
             em.AddComponentData(body,new EnemyMovementSettings { MoveSpeed=4 }); em.AddComponent<DesiredMovement>(body); em.AddComponent<NavigationIntent>(body);
             em.SetComponentData(body,LocalTransform.FromPosition(new float3(3,.5f,0)));
-            var expected=new NavigationIntent { Destination=new float3(3,.5f,1),Speed=7,ArrivalDistance=.25f,Mode=mode,Separation=new float3(0,0,.2f) };
-            var desired=new DesiredMovement { Direction=math.forward(),Speed=7 };
+            var expected=mode==NavigationMode.Hold ? default : new NavigationIntent { Destination=new float3(3,.5f,1),Speed=7,ArrivalDistance=.25f,Mode=mode,Separation=new float3(0,0,.2f) };
+            var desired=mode==NavigationMode.Hold ? default : new DesiredMovement { Direction=math.forward(),Speed=7 };
             em.SetComponentData(body,expected); em.SetComponentData(body,desired);
             world.GetOrCreateSystem<PillarCrowdPositioningSystem>().Update(world.Unmanaged);
             Assert.AreEqual(expected,em.GetComponentData<NavigationIntent>(body));
@@ -239,11 +239,41 @@ namespace CrowdPunch.Tests
         }
         [Test] public void Pillar006_LocalGoalsClipToRadiusAndDetourAroundUprightShaft()
         {
-            var goal=PillarCrowdPositioningSystem.Destination(pt,bt,new float3(3,.5f,0),new float3(12,.5f,1),false);
+            var member = new PillarCrowdMember();
+            var position = new float3(3, .5f, 0);
+            var goal=PillarCrowdPositioningSystem.Destination(pt,bt,position,new float3(12,.5f,1),false,ref member);
             Assert.AreEqual(bt.PillarCrowdRadius,math.length(goal.xz),.001f);
-            var detour=PillarCrowdPositioningSystem.Destination(pt,bt,new float3(3,.5f,0),new float3(-3,.5f,0),true);
-            Assert.Greater(math.abs(detour.z),.5f);
+            var detour=PillarCrowdPositioningSystem.Destination(pt,bt,position,new float3(-3,.5f,.05f),true,ref member);
+            Assert.Greater(detour.z,.5f);
             Assert.LessOrEqual(math.length(detour.xz),bt.PillarCrowdRadius);
+            var crossed=PillarCrowdPositioningSystem.Destination(pt,bt,position,new float3(-3,.5f,-.05f),true,ref member);
+            Assert.Greater(crossed.z,.5f);
+            var direct=PillarCrowdPositioningSystem.Destination(pt,bt,position,new float3(3,.5f,-1),true,ref member);
+            Assert.That(direct.z,Is.EqualTo(-1));
+            Assert.That(member.DetourSide,Is.Zero);
+        }
+        [Test] public void Pillar006_CrowdKeepsReturningUntilItReachesTheInnerEdge()
+        {
+            em.AddComponentData(body, new PillarCrowdMember { Pillar = pillar });
+            em.AddComponentData(body, new EnemyMovementSettings { MoveSpeed = 4 });
+            em.AddComponent<DesiredMovement>(body);
+            em.AddComponent<NavigationIntent>(body);
+            var positioning = world.GetOrCreateSystem<PillarCrowdPositioningSystem>();
+            var outward = NavigationIntent.Travel(new float3(6, .5f, 0), 4, .25f, float3.zero);
+
+            foreach (float x in new[] { 4.05f, 3.9f })
+            {
+                em.SetComponentData(body, LocalTransform.FromPosition(new float3(x, .5f, 0)));
+                em.SetComponentData(body, outward);
+                positioning.Update(world.Unmanaged);
+                Assert.That(em.GetComponentData<NavigationIntent>(body).Destination.x, Is.EqualTo(3.6f).Within(.001f));
+            }
+
+            em.SetComponentData(body, LocalTransform.FromPosition(new float3(3.7f, .5f, 0)));
+            em.SetComponentData(body, outward);
+            positioning.Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<PillarCrowdMember>(body).ReturningToRadius, Is.False);
+            Assert.That(em.GetComponentData<NavigationIntent>(body).Destination.x, Is.EqualTo(4f).Within(.001f));
         }
         [Test] public void Pillar006_BoundaryKeepsTangentialAndInwardVelocity()
         {
@@ -280,7 +310,13 @@ namespace CrowdPunch.Tests
                 em.AddBuffer<EnemyWaveProfile>(sequence).Add(new EnemyWaveProfile { Profile=new EnemySpawnProfile { EnemyPrefab=prefab,
                     Archetype=EnemyArchetypeKind.Baseline,SpawnClearance=.5f,Health=new Health { Current=100,Max=100 } } });
                 var system=world.GetOrCreateSystem<PillarCrowdSupplySystem>(); system.Update(world.Unmanaged);
-                using var members=em.CreateEntityQuery(typeof(PillarCrowdMember)); Assert.AreEqual(count,members.CalculateEntityCount());
+                // New enemies already occupy their slots while their spawn warnings keep them disabled.
+                using var members=em.CreateEntityQuery(new EntityQueryDesc
+                {
+                    All = new[] { ComponentType.ReadOnly<PillarCrowdMember>() },
+                    Options = EntityQueryOptions.IncludeDisabledEntities
+                });
+                Assert.AreEqual(count,members.CalculateEntityCount());
                 using var locals=members.ToEntityArray(Allocator.Temp);
                 foreach(var e in locals)
                 { em.SetComponentData(e,new EnemyLaunchState { Phase=EnemyLaunchPhase.Launched }); em.SetComponentEnabled<RespawnRequest>(e,true); }
