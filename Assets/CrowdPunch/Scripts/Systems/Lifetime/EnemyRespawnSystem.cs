@@ -70,7 +70,7 @@ namespace CrowdPunch.Systems.Lifetime
 
                 if (respawnRequest.ValueRO.IsPooled == 0)
                 {
-                    // Pending bodies still collide while their defeat animation plays (COMBAT-018).
+                    // Maintain the grounded defeat animation and slide with contacts suspended.
                     if (SystemAPI.HasComponent<EnemyGroundConstraint>(enemy))
                     {
                         var ground = SystemAPI.GetComponentRW<EnemyGroundConstraint>(enemy);
@@ -236,8 +236,8 @@ namespace CrowdPunch.Systems.Lifetime
                         SystemAPI.GetBuffer<GroundHazardWaypoint>(enemy).Clear();
                     }
                     respawnRequest.ValueRW.IsPooled = 1;
-                    // Keep the visible landing response in physics, then remove hidden bodies
-                    // before the next build. Coincident pooled colliders otherwise create O(n^2) contacts.
+                    DefeatedEnemyColliderSystem.RestoreCollider(state.EntityManager, enemy, ref respawnRequest.ValueRW);
+                    // Remove hidden bodies before the next build to avoid coincident pooled contacts.
                     if (state.EntityManager.HasComponent<PhysicsWorldIndex>(enemy))
                         commands.SetSharedComponent(enemy, new PhysicsWorldIndex(PooledPhysicsWorldIndex));
                     respawnRequest.ValueRW.RespawnAt = respawnSettings.ValueRO.Enabled != 0

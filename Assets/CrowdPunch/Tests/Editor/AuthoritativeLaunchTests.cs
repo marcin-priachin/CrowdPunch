@@ -216,6 +216,59 @@ namespace CrowdPunch.Tests
             PhysicsStep(); world.GetOrCreateSystem<PresentationBridgeSystem>().Update(world.Unmanaged);
         }
 
+        [Test]
+        public void Combat010_011_LaunchPassesThroughDefeatedEnemyAndPropagatesToLivingEnemy()
+        {
+            Entity defeated = Body(new float3(0, 0, 2), colliders[0], true);
+            Entity living = Body(new float3(0, 0, 4), colliders[0], true);
+            em.SetComponentData(defeated, new Health { Max = 100 });
+            em.SetComponentData(defeated, new EnemyLaunchState { Phase = EnemyLaunchPhase.Launched });
+            var suspendCollider = world.GetOrCreateSystem<DefeatedEnemyColliderSystem>();
+            suspendCollider.Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<PhysicsCollider>(defeated).IsValid, Is.True);
+
+            em.SetComponentData(defeated, new EnemyLaunchState { Phase = EnemyLaunchPhase.Defeated });
+            em.SetComponentEnabled<DeathRequest>(defeated, true);
+            var launch = new EnemyLaunchState();
+            EnemyLaunchTransition.Begin(ref launch, EnemyLaunchCause.PlayerPunch, 12f);
+            em.SetComponentData(source, launch);
+            em.SetComponentData(source, new PhysicsVelocity { Linear = math.forward() * 12f });
+            var collisions = world.GetOrCreateSystem<EnemyLaunchCollisionSystem>();
+            for (int step = 0; step < 24; step++)
+            {
+                suspendCollider.Update(world.Unmanaged);
+                PhysicsStep();
+                collisions.Update(world.Unmanaged);
+            }
+
+            Assert.That(em.GetComponentData<LocalTransform>(source).Position.z, Is.GreaterThan(2.5f));
+            Assert.That(em.GetComponentData<LocalTransform>(defeated).Position.z, Is.EqualTo(2f));
+            Assert.That(em.GetComponentData<EnemyLaunchState>(living).Phase, Is.EqualTo(EnemyLaunchPhase.Launched));
+        }
+
+        [Test]
+        public void Combat010_CommittedLaunchDropsReboundWhenContactIsDefeated()
+        {
+            Entity shooter = Body(new float3(0, 0, 3), colliders[0], true);
+            em.AddComponentData(shooter, new SporellaSettings { FireInPlaceOnHit = true });
+            Preview();
+            Punch();
+            bool plannedRebound = false;
+            foreach (var point in em.GetBuffer<CommittedLaunchPathPoint>(source))
+                plannedRebound |= point.Value.Surface == shooter;
+            Assert.That(plannedRebound, Is.True);
+
+            em.SetComponentData(shooter, new EnemyLaunchState { Phase = EnemyLaunchPhase.Defeated });
+            em.SetComponentEnabled<DeathRequest>(shooter, true);
+            for (int step = 0; step < 30 && em.IsComponentEnabled<AuthoritativeLaunchPath>(source); step++)
+                Step();
+
+            Assert.That(em.IsComponentEnabled<AuthoritativeLaunchPath>(source), Is.False);
+            Assert.That(em.GetComponentData<PhysicsVelocity>(source).Linear.z, Is.GreaterThan(0f));
+            for (int step = 0; step < 10; step++) PhysicsStep();
+            Assert.That(em.GetComponentData<LocalTransform>(source).Position.z, Is.GreaterThan(3.5f));
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void CommittedLaunchReboundsFromAPlantedShooterWithoutPushingIt(bool sporella)
@@ -290,6 +343,7 @@ namespace CrowdPunch.Tests
             float3 expected = em.GetComponentData<AuthoritativeLaunchPath>(source).ScheduledPosition;
             world.GetOrCreateSystem<BarricadeImpactSystem>().Update(world.Unmanaged);
             world.GetOrCreateSystem<PillarToppleSystem>().Update(world.Unmanaged);
+            world.GetOrCreateSystem<DefeatedEnemyColliderSystem>().Update(world.Unmanaged);
             PhysicsStep();
             world.GetOrCreateSystem<BossCollisionSystem>().Update(world.Unmanaged);
             world.GetOrCreateSystem<ChickenCollisionSystem>().Update(world.Unmanaged);

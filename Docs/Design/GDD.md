@@ -717,6 +717,8 @@ Status: Must
 
 Ordinary enemies have current and maximum health. Valid damage reduces current health, clamped at zero. An enemy at zero health enters `Defeated`, no longer acts, attacks, receives ordinary damage, becomes launched, or participates as an active target, and is removed through the established pooling lifecycle. Numerical health and damage values are provisional tuning rather than final balance requirements.
 
+Aim assistance ignores defeated enemies, and their bodies do not block launched enemies or create collision contacts while awaiting pooling.
+
 ### COMBAT-011 — Deferred Defeat While Launched
 
 Status: Must

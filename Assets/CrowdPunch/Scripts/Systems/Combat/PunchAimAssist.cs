@@ -142,7 +142,7 @@ namespace CrowdPunch.Systems.Combat
             var aim = em.GetComponentData<PunchAimAssistTarget>(source);
             bool hasPath = aim.PreviewHasAuthoritativePath != 0;
             if (aim.PreviewRevision != revision || math.lengthsq(aim.PreviewDirection) < .001f
-                || IsLaunched(em, aim.PreviewTarget)
+                || IsLaunchedOrOutOfPlay(em, aim.PreviewTarget)
                 || !hasPath && aim.PreviewTarget != Entity.Null && (!IsValidTarget(em, source, aim.PreviewTarget)
                     || CommittedLaunchPlan.Generation(em, aim.PreviewTarget) != aim.PreviewTargetGeneration)) return false;
             direction = aim.PreviewDirection;
@@ -150,10 +150,11 @@ namespace CrowdPunch.Systems.Combat
             return true;
         }
 
-        public static bool IsLaunched(EntityManager manager, Entity target)
+        public static bool IsLaunchedOrOutOfPlay(EntityManager em, Entity target)
         {
-            return manager.HasComponent<EnemyLaunchState>(target)
-                && manager.GetComponentData<EnemyLaunchState>(target).Phase == EnemyLaunchPhase.Launched;
+            return EnemyLaunchTransition.IsOutOfPlay(em, target)
+                || em.HasComponent<EnemyLaunchState>(target)
+                && em.GetComponentData<EnemyLaunchState>(target).Phase == EnemyLaunchPhase.Launched;
         }
 
         public static bool IsValidTarget(EntityManager manager, Entity source, Entity target)

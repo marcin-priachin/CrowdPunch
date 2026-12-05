@@ -51,7 +51,8 @@ namespace CrowdPunch.Systems.Lifetime
                 {
                     ForcePoolAt = elapsedTime + (elite && landingDuration > 0d ? landingDuration : MaximumDefeatTravelSeconds),
                     PoolNotBefore = elapsedTime + landingDuration,
-                    WaitForDefeatAnimation = (byte)(landingDuration > 0d ? 1 : 0)
+                    WaitForDefeatAnimation = (byte)(landingDuration > 0d ? 1 : 0),
+                    SuspendedCollider = respawnRequest.ValueRO.SuspendedCollider
                 };
                 respawnRequestEnabled.ValueRW = true;
                 deathRequestEnabled.ValueRW = false;

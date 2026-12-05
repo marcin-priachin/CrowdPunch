@@ -98,13 +98,11 @@ namespace CrowdPunch.Systems.Physics
                 {
                     if (hit.Entity == source || AuthoritativeLaunchPlan.CrowdBody(em, hit.Entity)
                         || em.HasComponent<CoverEnclosure>(hit.Entity)
+                        || EnemyLaunchTransition.IsOutOfPlay(em, hit.Entity)
                         || SnakeProjectileCollision.IgnoresOwner(em, source, hit.Entity)
                         || hit.Material.CollisionResponse == CollisionResponsePolicy.None
                         || hit.Material.CollisionResponse == CollisionResponsePolicy.RaiseTriggerEvents
                         || em.HasComponent<Barricade>(hit.Entity) && em.GetComponentData<Barricade>(hit.Entity).HitsRemaining <= 0)
-                        continue;
-                    if (IsElite(em, hit.Entity) && (em.GetComponentData<EnemyLaunchState>(hit.Entity).Phase == EnemyLaunchPhase.Defeated
-                        || em.HasComponent<RespawnRequest>(hit.Entity) && em.IsComponentEnabled<RespawnRequest>(hit.Entity)))
                         continue;
                     float3 travel = goal - pose.ValueRO.Position;
                     float3 relativeTravel = travel - (UsesCurrentPose(em, hit.Entity) && em.HasComponent<PhysicsVelocity>(hit.Entity)
@@ -134,10 +132,10 @@ namespace CrowdPunch.Systems.Physics
                 path.ValueRW.ScheduledPosition = goal;
                 path.ValueRW.ReachedPoint = reached ? (byte)1 : (byte)0;
                 path.ValueRW.ExpectedContact = expected ? (byte)1 : (byte)0;
-                // The Elite can leave the saved contact point during the shot. Release along
-                // the incoming direction instead of playing a rebound with no live surface.
+                // Release along the incoming direction if a saved contact is gone.
                 path.ValueRW.ReleaseAfterStep = blocked || reached && !expected
-                    && (IsElite(em, end.Surface) || em.HasBuffer<MushroomBodyHit>(end.Surface)
+                    && (EnemyLaunchTransition.IsOutOfPlay(em, end.Surface)
+                        || IsElite(em, end.Surface) || em.HasBuffer<MushroomBodyHit>(end.Surface)
                         || EnemyLaunchTransition.SporellaResistsBodyImpact(em, end.Surface)) ? (byte)1 : (byte)0;
                 path.ValueRW.ExitVelocity = reached
                     ? index + 1 < points.Length ? AuthoritativeLaunchPlan.ExitVelocity(end, points[index + 1].Value) : end.Velocity
