@@ -1,6 +1,7 @@
 using CrowdPunch.Components;
 using CrowdPunch.Utilities;
 using CrowdPunch.Systems.Groups;
+using CrowdPunch.Systems.Physics;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -69,6 +70,17 @@ namespace CrowdPunch.Systems.Lifetime
 
                 if (respawnRequest.ValueRO.IsPooled == 0)
                 {
+                    // Pending bodies still collide while their defeat animation plays (COMBAT-018).
+                    if (SystemAPI.HasComponent<EnemyGroundConstraint>(enemy))
+                    {
+                        var ground = SystemAPI.GetComponentRW<EnemyGroundConstraint>(enemy);
+                        if (ground.ValueRO.HasGround != 0)
+                        {
+                            ground.ValueRW.SnapRequested = 1;
+                            EnemyGroundProjection.Apply(ref ground.ValueRW, ref transform.ValueRW, ref physicsVelocity.ValueRW);
+                        }
+                    }
+
                     if (elapsedTime < respawnRequest.ValueRO.PoolNotBefore
                         && SystemAPI.HasComponent<AlienSpikeTuning>(enemy))
                     {

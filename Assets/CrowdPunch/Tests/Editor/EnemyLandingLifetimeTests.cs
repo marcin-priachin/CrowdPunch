@@ -43,6 +43,44 @@ namespace CrowdPunch.Tests
 
         [TestCase(false)]
         [TestCase(true)]
+        public void Combat018VisibleDefeatKeepsTheGroundedHeightAndHorizontalMomentum(bool detonated)
+        {
+            using var world = new World("Defeat ground constraint");
+            var em = world.EntityManager;
+            em.CreateEntity(typeof(ArenaBounds));
+            var enemy = em.CreateEntity(typeof(Enemy), typeof(RespawnRequest), typeof(DeathRequest),
+                typeof(EnemyLaunchState), typeof(EnemyLandingAnimation), typeof(LocalTransform),
+                typeof(Health), typeof(HealthBar), typeof(EnemyDamageState), typeof(EnemyRespawnSettings),
+                typeof(PhysicsVelocity), typeof(KnockbackRecovery), typeof(DesiredMovement), typeof(EnemyGroundConstraint));
+            em.SetComponentData(enemy, new EnemyLaunchState { Phase = EnemyLaunchPhase.Defeated });
+            em.SetComponentData(enemy, new EnemyGroundConstraint { HasGround = 1, Height = .75f });
+            em.SetComponentData(enemy, new EnemyLandingAnimation { Duration = .17f, OrdinaryDefeatDuration = 1.33f });
+            if (detonated) em.AddComponentData(enemy, new ExplosiveEnemyState { HasExploded = 1 });
+            em.SetComponentEnabled<RespawnRequest>(enemy, false);
+
+            var defeat = world.GetOrCreateSystem<DefeatedEnemyLifecycleSystem>();
+            var respawn = world.GetOrCreateSystem<EnemyRespawnSystem>();
+            world.SetTime(new TimeData(10, .02f));
+            defeat.Update(world.Unmanaged);
+
+            // Exercise the first defeat step and another step after a solver displacement.
+            for (int step = 0; step < 2; step++)
+            {
+                world.SetTime(new TimeData(10 + step * .02, .02f));
+                em.SetComponentData(enemy, LocalTransform.FromPosition(new float3(2f + step, 2f, 3f)));
+                em.SetComponentData(enemy, new PhysicsVelocity { Linear = new float3(3f, 4f, -5f) });
+                respawn.Update(world.Unmanaged);
+
+                Assert.That(em.GetComponentData<LocalTransform>(enemy).Position,
+                    Is.EqualTo(new float3(2f + step, .75f, 3f)));
+                Assert.That(em.GetComponentData<PhysicsVelocity>(enemy).Linear, Is.EqualTo(new float3(3f, 0f, -5f)));
+                Assert.That(em.GetComponentData<EnemyGroundConstraint>(enemy).IsLocked, Is.EqualTo(1));
+                Assert.That(em.GetComponentData<RespawnRequest>(enemy).IsPooled, Is.Zero);
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
         public void Combat011DefeatedBodyStaysVisibleDuringImpact(bool alienSpike)
         {
             using var world = new World("Landing lifetime test");
