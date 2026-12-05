@@ -7,6 +7,17 @@ namespace CrowdPunch.Systems.Combat
 {
     internal static class LaunchAimPrediction
     {
+        public static float3 ObstructionPoint(EntityManager em, Entity target, float3 start, float3 end)
+        {
+            if (em.HasComponent<PillarTuning>(target))
+            {
+                // PILLAR-006: the floor meets the pillar pivot. Check visibility to its shaft at launch height.
+                var pillar = em.GetComponentData<PillarTuning>(target);
+                end.y = math.clamp(start.y, pillar.InitialPosition.y, pillar.InitialPosition.y + pillar.Height);
+            }
+            return end;
+        }
+
         public static float3 Displacement(float3 velocity, float seconds, float maximumDistance)
         {
             float3 delta = new float3(velocity.x, 0f, velocity.z) * math.max(0f, seconds);

@@ -302,7 +302,8 @@ namespace CrowdPunch.Systems.Presentation
             float3 start, float3 end, ref NativeList<RaycastHit> rays, NativeHashSet<Entity> removed = default)
         {
             rays.Clear();
-            world.CastRay(new RaycastInput { Start = start, End = end, Filter = CollisionFilter.Default }, ref rays);
+            world.CastRay(new RaycastInput { Start = start,
+                End = LaunchAimPrediction.ObstructionPoint(em, target, start, end), Filter = CollisionFilter.Default }, ref rays);
             foreach (var hit in rays)
                 if (hit.Entity != source && hit.Entity != target && !em.HasComponent<Enemy>(hit.Entity)
                     && (!removed.IsCreated || !removed.Contains(hit.Entity))

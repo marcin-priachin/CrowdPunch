@@ -627,6 +627,56 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<EnemyLaunchState>(source).HomingTarget, Is.EqualTo(Entity.Null));
         }
 
+        [TestCase(0f)]
+        [TestCase(2f)]
+        public void Pillar006_AimAndHomingSeeShaftAboveFloor(float lateralOffset)
+        {
+            var start = new float3(0, .75f, 0);
+            var pivot = new float3(lateralOffset, -.1f, 8);
+            em.SetComponentData(source, LocalTransform.FromPosition(start));
+            em.SetComponentData(target, new EnemyLaunchState { Phase = EnemyLaunchPhase.Launched });
+            em.SetComponentData(other, new EnemyLaunchState { Phase = EnemyLaunchPhase.Launched });
+            using var shaft = Unity.Physics.BoxCollider.Create(new BoxGeometry { Center = new float3(0, 9, 0),
+                Size = new float3(3, 18, 3), Orientation = quaternion.identity });
+            using var floorShape = Unity.Physics.BoxCollider.Create(new BoxGeometry { Size = new float3(30, 2, 30),
+                Orientation = quaternion.identity });
+            using var wallShape = Unity.Physics.BoxCollider.Create(new BoxGeometry { Size = new float3(6, 3, .5f),
+                Orientation = quaternion.identity });
+            Entity pillar = em.CreateEntity(typeof(FallingPillar), typeof(PillarTuning), typeof(LocalTransform), typeof(PhysicsCollider));
+            em.SetComponentData(pillar, new PillarTuning { InitialPosition = pivot, Height = 18, Width = 3 });
+            em.SetComponentData(pillar, LocalTransform.FromPosition(pivot));
+            em.SetComponentData(pillar, new PhysicsCollider { Value = shaft });
+            Entity floor = em.CreateEntity(typeof(LocalTransform), typeof(PhysicsCollider));
+            em.SetComponentData(floor, LocalTransform.FromPosition(new float3(0, -1, 0)));
+            em.SetComponentData(floor, new PhysicsCollider { Value = floorShape });
+            SetCollisionBodies(pillar, floor);
+
+            PreviewYaw(0);
+            Aim(0);
+            Assert.That(em.GetComponentData<PunchAimAssistTarget>(source).Target, Is.EqualTo(pillar));
+            using var rayHits = new NativeList<Unity.Physics.RaycastHit>(Allocator.Temp);
+            var rays = rayHits;
+            Assert.That(LaunchImpactPrediction.Obstructed(em, physics.CollisionWorld, source, pillar,
+                start, pivot, ref rays), Is.False);
+            em.SetComponentData(source, new EnemyLaunchState { Phase = EnemyLaunchPhase.Launched,
+                HomingTarget = pillar, HomingSecondsRemaining = .25f });
+            em.SetComponentData(source, new PhysicsVelocity { Linear = new float3(0, 0, 10) });
+            var homing = world.GetOrCreateSystem<EnemyLaunchHomingSystem>();
+            homing.Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<EnemyLaunchState>(source).HomingTarget, Is.EqualTo(pillar));
+
+            Entity wall = em.CreateEntity(typeof(LocalTransform), typeof(PhysicsCollider));
+            em.SetComponentData(wall, LocalTransform.FromPosition(new float3(0, 1, 4)));
+            em.SetComponentData(wall, new PhysicsCollider { Value = wallShape });
+            SetCollisionBodies(pillar, floor, wall);
+            Aim(.02);
+            Assert.That(em.GetComponentData<PunchAimAssistTarget>(source).Target, Is.EqualTo(Entity.Null));
+            Assert.That(LaunchImpactPrediction.Obstructed(em, physics.CollisionWorld, source, pillar,
+                start, pivot, ref rays), Is.True);
+            homing.Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<EnemyLaunchState>(source).HomingTarget, Is.EqualTo(Entity.Null));
+        }
+
         [Test]
         public void Player004_ObstructionPreventsAcquisitionAndStopsHoming()
         {

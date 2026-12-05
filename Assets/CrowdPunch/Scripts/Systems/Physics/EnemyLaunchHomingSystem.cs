@@ -76,8 +76,10 @@ namespace CrowdPunch.Systems.Physics
                 if (hasPhysics && !committed)
                 {
                     var collector = new LaunchObstructionCollector { Source = source, Target = target, Enemies = enemies };
+                    float3 end = LaunchAimPrediction.ObstructionPoint(state.EntityManager, target,
+                        transform.ValueRO.Position, transforms[target].Position);
                     if (physics.CollisionWorld.CastRay(new RaycastInput { Start = transform.ValueRO.Position,
-                        End = committed ? flight.AimPoint : transforms[target].Position, Filter = CollisionFilter.Default }, ref collector))
+                        End = end, Filter = CollisionFilter.Default }, ref collector))
                     { LaunchAimPrediction.StopHoming(ref launch.ValueRW); continue; }
                 }
 

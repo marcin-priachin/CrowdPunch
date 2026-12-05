@@ -207,8 +207,10 @@ namespace CrowdPunch.Systems.Combat
         {
             if (target == Entity.Null || !em.HasComponent<LocalTransform>(target)) return false;
             var collector = visibility; collector.Source = source; collector.Target = target;
+            float3 end = LaunchAimPrediction.ObstructionPoint(em, target, start,
+                em.GetComponentData<LocalTransform>(target).Position);
             return !world.CastRay(new RaycastInput { Start = start,
-                End = em.GetComponentData<LocalTransform>(target).Position, Filter = CollisionFilter.Default }, ref collector);
+                End = end, Filter = CollisionFilter.Default }, ref collector);
         }
 
         private static Entity RayTarget(EntityManager em, CollisionWorld world, Entity source, float3 start,
