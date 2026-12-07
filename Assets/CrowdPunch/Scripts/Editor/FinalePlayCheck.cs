@@ -66,9 +66,10 @@ namespace CrowdPunch.Editor
             if(step==0) {
                 Require(flow.EditorPreview && flow.CurrentLevelIndex==80,"Level Play preview did not select 81");
                 Require(anchors.Length==4,"Four baked anchors required");
-                if(enemies.Length<35 || !HasActiveShooter<MushroomShooterSettings>(em,enemies)) return;
-                Record("PASS level 81 baked, four anchors, all initial supply instantiated: "+enemies.Length+" physical bodies.");
-                Record("PASS stage 1 Mushroom Shooter active.");
+                if(!OpeningSupplyReady(em,enemies)) return;
+                Require(b.Stage==1 && b.Health==t.Health,"Opening roster must appear at full boss health");
+                Record("PASS level 81 baked, four anchors, opening supply instantiated: "+enemies.Length+" physical bodies.");
+                Record("PASS stage 1 Ranged, Mushroom Shooter, Alien Spike and Sporella active.");
                 frames.Clear(); mask=0; Next(1);
             }
             else if(step==1) {
@@ -133,7 +134,7 @@ namespace CrowdPunch.Editor
                 Record("PASS fourth-use reset restores all four installations."); player.ApplyDamage(player.MaxHealth*2); Next(7);
             }
             else if(step==7 && flow.RunFailed) {flow.RestartCurrentLevel(); Next(8);}
-            else if(step==8 && !flow.RunFailed && b.Health==t.Health && enemies.Length>=35 && EditorApplication.timeSinceStartup-since>2) {
+            else if(step==8 && !flow.RunFailed && b.Health==t.Health && OpeningSupplyReady(em,enemies)) {
                 Require(b.Phase==FinalePhase.Flying && b.SpentCount==0 && b.Stage==1,"Retry state wrong");
                 Require(player.CurrentHealth==player.MaxHealth,"Retry health wrong");
                 Record("PASS player-death retry restores full player/boss health, flight, anchors and supply.");
@@ -141,28 +142,29 @@ namespace CrowdPunch.Editor
             }
             else if(step==9) {
                 SampleFrame();
-                if(EditorApplication.timeSinceStartup-since<12 || !HasActiveShooter<AlienSpikeTuning>(em,enemies)) return;
+                if(EditorApplication.timeSinceStartup-since<12) return;
                 Require(b.Stage==2,"Second health stage not applied");
                 Require(enemies.Count(e=>!em.HasComponent<SnakeSegment>(e)&&!em.HasComponent<LinkedPairEndpoint>(e))==42
                     && enemies.Count(e=>em.HasComponent<LinkedPairEndpoint>(e))<=2,"Stage 2 slot cap must be 44 including the recyclable pair");
                 Record("PASS stage 2 replenishing slot population: 44 roots, up to 50 physical bodies.");
-                Record("PASS stage 2 Alien Spike active.");
                 b.Health=t.Health*.2f; em.SetComponentData(boss,b); frames.Clear(); Next(11);
             }
             else if(step==11) {
                 SampleFrame();
-                if(EditorApplication.timeSinceStartup-since<12 || !HasActiveShooter<SporellaSettings>(em,enemies)) return;
+                if(EditorApplication.timeSinceStartup-since<12) return;
                 Require(b.Stage==3,"Third health stage not applied");
                 Require(enemies.Count(e=>!em.HasComponent<SnakeSegment>(e)&&!em.HasComponent<LinkedPairEndpoint>(e))==58
                     && enemies.Count(e=>em.HasComponent<LinkedPairEndpoint>(e))<=2,"Stage 3 slot cap must remain 60 including the recyclable pair");
                 Record("Stage 3 population: "+enemies.Length+"; editor frame samples "+frames.Count+", mean ms "+frames.Average().ToString("F2")+", p95 ms "+frames.OrderBy(x=>x).ElementAt((int)(frames.Count*.95f)).ToString("F2"));
-                Record("PASS stage 3 Sporella active.");
                 b.Phase=FinalePhase.Downed; em.SetComponentData(boss,b);
                 projectile=enemies.First(e=>!em.HasComponent<SnakeSegment>(e)); Launch(em,projectile,999);
                 FinaleHitResolution.Damage(em,boss,projectile,999999,false,em.GetComponentData<LocalTransform>(boss).Position); Next(10);
             }
             else if(step==10 && flow.Screen==CampaignScreen.CampaignComplete) {
-                Require(enemies.Length==0,"Survivors were not neutralized");
+                Require(b.Neutralized!=0 && enemies.All(e=>em.HasComponent<RespawnRequest>(e)
+                    && em.IsComponentEnabled<RespawnRequest>(e) && em.HasComponent<EnemyRespawnSettings>(e)
+                    && em.GetComponentData<EnemyRespawnSettings>(e).Enabled==0),
+                    "Victory retained a combat-active enemy or a replenishing slot");
                 Require(b.Attack==FinaleAttack.None,"Attack survived victory");
                 using var effects=em.CreateEntityQuery(new EntityQueryDesc {Any=new[]{
                     ComponentType.ReadOnly<MushroomBeam>(),ComponentType.ReadOnly<AlienSpikeProjectile>(),ComponentType.ReadOnly<SporellaProjectile>()
@@ -172,6 +174,13 @@ namespace CrowdPunch.Editor
                 Record("PASS controlled finale probe complete. Human duration, readability and difficulty playtest remains."); Stop();
             }
         }
+        private static bool OpeningSupplyReady(EntityManager em, NativeArray<Entity> enemies) =>
+            enemies.Count(e=>!em.HasComponent<SnakeSegment>(e)&&!em.HasComponent<LinkedPairEndpoint>(e))==32
+            && HasActiveShooter<RangedEnemySettings>(em,enemies)
+            && HasActiveShooter<MushroomShooterSettings>(em,enemies)
+            && HasActiveShooter<AlienSpikeTuning>(em,enemies)
+            && HasActiveShooter<SporellaSettings>(em,enemies);
+
         private static bool HasActiveShooter<T>(EntityManager em,NativeArray<Entity> enemies) where T:unmanaged,IComponentData
         {
             foreach(var enemy in enemies)

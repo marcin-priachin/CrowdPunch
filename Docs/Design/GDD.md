@@ -244,9 +244,9 @@ pressure encounters, stagger periodic activation, and retain connected safe rout
 safe spawning and objective shooting space. Enemy-created hazards count toward
 readability pressure. Preserve BARRICADE-009's final-sector layouts/hazards and quieter
 pre-boss encounters. Chapter targets and affected encounters are recorded in
-[Campaign80Proposal.md](Campaign80Proposal.md). The finale introduces all three new
-specialists through substitutions within its existing 37/50/66 physical-body budgets,
-preserving anchor ammunition and without added blanket ground danger.
+[Campaign80Proposal.md](Campaign80Proposal.md). FINALE-006 defines the finale's
+opening specialist roster and stage budgets. The finale preserves anchor
+ammunition and keeps anchor approaches clear of blanket ground danger.
 
 Level 5 has 6B+1M, then 6B+2R+1M after clearance. Level 8 has 22B+7R+3M,
 34B+9R+5M, 44B+13R+7M and 50B+15R+7M (216 total). Level 9 has 16B+6R,
@@ -430,9 +430,9 @@ Only the downed vulnerability window accepts player-owned body, chain and associ
 
 Status: Must
 
-Replenish a bounded crowd throughout the fight, including every current enemy type over time. Keep reliable Baselines and Exploders near unfinished anchors and useful ammunition during downings. Account for two endpoints per LinkedPair and physical Snake tail bodies. Finale-owned population, per-type caps, stage recipes, delays and spawn banks are editable; shared ordinary profiles remain unchanged. OQ-001 hardware/FPS targets remain unresolved.
+Replenish a bounded crowd throughout the fight, with guaranteed opening-stage slots for every current non-boss enemy type. Keep reliable Baselines and Exploders near unfinished anchors and useful ammunition during downings. Account for two endpoints per LinkedPair and physical Snake tail bodies. Finale-owned population, per-type caps, stage recipes, delays and spawn banks are editable. Shared ordinary profiles remain unchanged. OQ-001 hardware/FPS targets remain unresolved.
 
-Crowd supply increases at each boss health stage, treating the existing full population as the final-stage maximum. Starting tuning reserves 37, 50 and 66 physical bodies respectively. Each anchor bank grows from 4 Baselines/1 Exploder to 6/1, then 8/2; specialist additions remain staged. This phase scaling was requested on 2026-10-14.
+Crowd supply increases at each boss health stage, with caps of 40, 50 and 66 physical bodies. Each anchor bank grows from 4 Baselines/1 Exploder to 6/1, then 8/2. Ranged, Alien Spike and Sporella arrive in succession during the opening stage. The later stages increase existing types. See [Final Encounter](FinalEncounter.md#crowd-and-ammunition) for the exact counts.
 
 ### FINALE-007 - Victory, Retry And Feedback
 

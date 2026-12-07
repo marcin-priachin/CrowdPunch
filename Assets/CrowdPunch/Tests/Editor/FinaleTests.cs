@@ -257,27 +257,34 @@ namespace CrowdPunch.Tests
                 Assert.That(anchors.Count(a=>a.GetComponent<TrackObjectAuthoring>()!=null),Is.EqualTo(1));
                 Assert.That(anchors.Count(a=>a.GetComponent<BarricadeAuthoring>().cover!=null),Is.EqualTo(1));
                 var supplies=UnityEngine.Object.FindObjectsByType<EnemyWaveSequenceAuthoring>(FindObjectsSortMode.None);
-                Assert.That(supplies.Length,Is.EqualTo(16)); Assert.That(supplies.All(a=>a.finaleBoss!=null && a.barricade==null),Is.True);
+                Assert.That(supplies.Length,Is.EqualTo(19)); Assert.That(supplies.All(a=>a.finaleBoss!=null && a.barricade==null),Is.True);
                 Assert.That(supplies.All(a=>a.Waves.Count==1 && a.Waves[0].ReplenishWhileBossLives),Is.True);
                 Assert.That(supplies.Count(a=>a.GetComponent<FinaleSupplyAuthoring>().localAmmunition),Is.EqualTo(12));
-                var specialists=supplies.Where(a=>{
-                    var supply=a.GetComponent<FinaleSupplyAuthoring>();
+                var specialists = supplies.Where(sequence => {
+                    var supply = sequence.GetComponent<FinaleSupplyAuthoring>();
                     return !supply.localAmmunition && !supply.pairOnly;
-                }).OrderBy(a=>a.GetComponent<FinaleSupplyAuthoring>().minimumStage).ToArray();
-                string[][] stageProfiles={
-                    new[]{"MushroomShooterSpawnSettings","EnemyDasherSpawnSettings","ArmoredEnemySpawnSettings","WizardEnemySpawnSettings",
-                        "TrailEnemySpawnSettings","DragonEnemySpawnSettings","SnakeEnemySpawnSettings","NinjaEnemySpawnSettings"},
-                    new[]{"RangedEnemySpawnSettings","AlienSpikeEnemySpawnSettings","ArmoredEnemySpawnSettings","NinjaEnemySpawnSettings"},
-                    new[]{"RangedEnemySpawnSettings","EnemyDasherSpawnSettings","SporellaSpawnSettings"}
+                }).ToDictionary(sequence => sequence.Waves.Single().name);
+                var recipes = new (string Name, int Stage, int Delay, int Elites, string[] Profiles)[]
+                {
+                    ("Specialists_Stage_1", 1, 5, 1, new[]{"MushroomShooterSpawnSettings","EnemyDasherSpawnSettings",
+                        "ArmoredEnemySpawnSettings","WizardEnemySpawnSettings","TrailEnemySpawnSettings",
+                        "DragonEnemySpawnSettings","SnakeEnemySpawnSettings","NinjaEnemySpawnSettings"}),
+                    ("Opening_Ranged", 1, 7, 0, new[]{"RangedEnemySpawnSettings"}),
+                    ("Opening_Alien_Spike", 1, 9, 0, new[]{"AlienSpikeEnemySpawnSettings"}),
+                    ("Opening_Sporella", 1, 11, 0, new[]{"SporellaSpawnSettings"}),
+                    ("Specialists_Stage_2", 2, 5, 0, new[]{"EnemyDasherSpawnSettings","ArmoredEnemySpawnSettings"}),
+                    ("Specialists_Stage_3", 3, 5, 1, new[]{"EnemySpawnSettings","RangedEnemySpawnSettings","NinjaEnemySpawnSettings"})
                 };
-                Assert.That(specialists.Length,Is.EqualTo(stageProfiles.Length));
-                for(int i=0;i<specialists.Length;i++) {
-                    var wave=specialists[i].Waves.Single();
-                    Assert.That(specialists[i].GetComponent<FinaleSupplyAuthoring>().minimumStage,Is.EqualTo(i+1));
-                    Assert.That(wave.Enemies.Select(e=>e.Settings.name),Is.EquivalentTo(stageProfiles[i]));
+                Assert.That(specialists.Count, Is.EqualTo(recipes.Length));
+                foreach (var recipe in recipes) {
+                    var sequence = specialists["CP81_" + recipe.Name];
+                    var wave = sequence.Waves.Single();
+                    Assert.That(sequence.GetComponent<FinaleSupplyAuthoring>().minimumStage, Is.EqualTo(recipe.Stage));
+                    Assert.That(wave.Enemies.Select(e=>e.Settings.name), Is.EquivalentTo(recipe.Profiles));
                     Assert.That(wave.Enemies.All(e=>e.MinimumCount==1 && e.Weight==0 && e.Settings.EnemyPrefab!=null),Is.True);
-                    Assert.That(wave.EliteEnemies.Single().Count,Is.EqualTo(1));
-                    Assert.That(wave.DelayBeforeWave,Is.EqualTo(5));
+                    Assert.That(wave.EliteEnemies.Sum(e=>e.Count), Is.EqualTo(recipe.Elites));
+                    Assert.That(wave.EliteEnemies.All(e=>e.Settings.name == "EliteEnemySpawnSettings" && e.Settings.EnemyPrefab != null), Is.True);
+                    Assert.That(wave.DelayBeforeWave, Is.EqualTo(recipe.Delay));
                     Assert.That(wave.BossReplenishDelay,Is.EqualTo(7));
                     Assert.That(wave.ArmoredAmmunitionProfile,Is.Null);
                     Assert.That(wave.WizardAmmunitionProfile,Is.Null);
@@ -285,8 +292,11 @@ namespace CrowdPunch.Tests
                 foreach(int stage in new[]{1,2,3}) {
                     int population=supplies.Where(a=>a.GetComponent<FinaleSupplyAuthoring>().minimumStage<=stage)
                         .Sum(a=>CampaignEnemyRevisionTests.PhysicalPopulation(a.Waves[0]));
-                    Assert.That(population,Is.EqualTo(new[]{37,50,66}[stage-1]),"FINALE-006 phase "+stage);
+                    Assert.That(population,Is.EqualTo(new[]{40,50,66}[stage-1]),"FINALE-006 phase "+stage);
                 }
+                var pairSupply = supplies.Single(a=>a.GetComponent<FinaleSupplyAuthoring>().pairOnly);
+                Assert.That(pairSupply.GetComponent<FinaleSupplyAuthoring>().minimumStage, Is.EqualTo(1));
+                Assert.That(pairSupply.Waves.Single().LinkedPairCount, Is.EqualTo(1));
                 foreach(var bank in supplies.Where(a=>a.GetComponent<FinaleSupplyAuthoring>().localAmmunition)
                     .GroupBy(a=>a.GetComponent<FinaleSupplyAuthoring>().bank)) {
                     Assert.That(bank.Count(),Is.EqualTo(3));

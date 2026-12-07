@@ -1230,13 +1230,14 @@ Four `FinaleAnchor` entities reuse covered targets, shell/core resolution, physi
 
 Boss body impacts use swept Barricade contact detection; blasts use the existing explosion resolver. `FinaleHit` records separate impact/blast identities, pruned when their source or launch no longer exists. Grounded-body reflection keeps launch velocity magnitude, clears homing, and redirects player-facing rebounds sideways out of the contact face. `PunchAimAssist` excludes paused anchors and invulnerable boss phases.
 
-Sixteen finale-owned wave sequences reserve up to 37, 50 and 66 physical
+Nineteen finale-owned wave sequences reserve up to 40, 50 and 66 physical
 bodies across the three health stages. Each of four anchor banks starts with
 four Baselines and one Exploder, adds two Baselines in stage 2, then adds two
-Baselines and one Exploder in stage 3. LOOP-011 adds one Mushroom Shooter,
-Alien Spike and Sporella in successive specialist groups through slot
-substitution. The shared LinkedPair opens in stage 1. Stage 3 reserves 60 root
-enemies and up to six Snake segments.
+Baselines and one Exploder in stage 3. All 15 non-boss types have guaranteed
+stage 1 slots (FINALE-006). Ranged, Alien Spike and Sporella use independent
+stage 1 sequences with seven-, nine- and eleven-second initial delays.
+The shared LinkedPair also opens in stage 1. Stage 3 reserves 60 root enemies
+and up to six Snake segments.
 
 The additive sequences use `FinaleSupply.MinimumStage` to gate replenishment
 slots. Retry returns to the first-stage supply. Individual slots respawn

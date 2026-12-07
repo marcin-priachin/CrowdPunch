@@ -70,21 +70,22 @@ After the initial stun, alternate circular wing sweeps and radial shockwaves. Bo
 
 ## Crowd and ammunition
 Continuous bounded replenishment throughout the active fight, with victory awarded
-for defeating the boss. All 15 enemy types appear over time, including Mushroom
-Shooter, Alien Spike and Sporella. New health stages add to the existing supply.
+for defeating the boss. All 15 non-boss enemy types have guaranteed slots in
+stage 1. New health stages add to the existing supply.
 
 | Stage | Specialist slots added | Cumulative supply at each anchor bank | Arena physical-body cap |
 | --- | --- | --- | --- |
-| 1 | One each of Mushroom Shooter, Dasher, Elite, Armored, Wizard, Trail, Dragon, Snake and Ninja | 4 Baselines + 1 Exploder | 37 |
-| 2 | One each of Ranged, Alien Spike, Elite, Armored and Ninja | 6 Baselines + 1 Exploder | 50 |
-| 3 | One each of Ranged, Dasher, Elite and Sporella | 8 Baselines + 2 Exploders | 66 |
+| 1 | One each of Mushroom Shooter, Dasher, Elite, Armored, Wizard, Trail, Dragon, Snake, Ninja, Ranged, Alien Spike and Sporella | 4 Baselines + 1 Exploder | 40 |
+| 2 | One Dasher and one Armored | 6 Baselines + 1 Exploder | 50 |
+| 3 | One each of Baseline, Ranged, Elite and Ninja | 8 Baselines + 2 Exploders | 66 |
 
 The shared LinkedPair slot starts in stage 1. Caps include two LinkedPair
 endpoints and six Snake tail segments. Each specialist group uses the existing
-north and south banks, a five-second initial delay once its health stage
-opens, and seven-second per-slot replacements. Anchor banks use their existing
-two-second initial delay and three-second replacements. The three shooter
-substitutions use existing specialist slots and leave anchor approaches open.
+north and south banks. The stage groups open after five seconds, with the
+additional stage 1 Ranged, Alien Spike and Sporella slots opening after seven,
+nine and eleven seconds respectively. All specialist slots use seven-second
+per-slot replacements. Anchor banks use a two-second initial delay and
+three-second replacements.
 
 Keep reliable launchable Baselines and Exploders near unfinished installations. Do not allow elimination, boss area attacks, spatial distribution or specialist composition to make an anchor impossible to complete. Continue supplying suitable bodies during downed windows so boss damage remains achievable.
 

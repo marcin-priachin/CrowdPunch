@@ -107,6 +107,7 @@ namespace CrowdPunch.Editor
                 var specialistBanks = new[]{Range(0,36,28,8),Range(0,-30,24,8)};
                 for(int stage=1;stage<=3;stage++)
                     CreateFinaleSupply(boss,"Specialists Stage "+stage,FinaleSpecialistWave(stage,specialistBanks),stage,false,Vector3.zero);
+                AuthorFinaleOpeningSpecialists(boss, specialistBanks, LoadCampaignProfiles());
                 var pair=CreateFinaleSupply(boss,"Linked Pair",new Wave{Name="Linked Pair",LinkedPairs=1,Delay=6,Ranges=new[]{Range(0,28,28,8)}},1,false,Vector3.zero);
                 pair.GetComponent<FinaleSupplyAuthoring>().pairOnly=true;
                 AuthorFinalePhaseSupply(boss);
@@ -156,20 +157,25 @@ namespace CrowdPunch.Editor
                 if(boss==null) throw new InvalidOperationException("Finale boss is missing.");
                 ApplyFinaleSpecialistWaves(boss);
                 AuthorFinalePhaseSupply(boss);
-                if(scene.isDirty && !EditorSceneManager.SaveScene(scene))
+                if(!EditorSceneManager.SaveScene(scene))
                     throw new InvalidOperationException("Could not save the finale supply scene.");
                 AssetDatabase.SaveAssets();
-            } finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
+            } finally {
+                if (setup.Any(entry => entry.isLoaded && entry.isActive))
+                    EditorSceneManager.RestoreSceneManagerSetup(setup);
+                else
+                    EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            }
         }
 
         private static Wave FinaleSpecialistWave(int stage, EnemyWaveSettings.SpawnRectangle[] banks)
         {
-            // LOOP-011/FINALE-006: substitute a duplicate ordinary slot per stage without adding bodies.
+            // FINALE-006: guarantee specialist counts and keep the final 66-body maximum.
             var wave = stage switch
             {
                 1 => new Wave { Mushroom=1, D=1, E=1, A=1, Wizard=1, Trail=1, Dragon=1, Snake=1, Ninja=1 },
-                2 => new Wave { R=1, AlienSpike=1, E=1, A=1, Ninja=1 },
-                3 => new Wave { R=1, D=1, E=1, Sporella=1 },
+                2 => new Wave { D=1, A=1 },
+                3 => new Wave { B=1, R=1, E=1, Ninja=1 },
                 _ => throw new ArgumentOutOfRangeException(nameof(stage))
             };
             wave.Delay = 5;
@@ -180,7 +186,7 @@ namespace CrowdPunch.Editor
         private static void ApplyFinaleSpecialistWaves(FinaleBossAuthoring boss)
         {
             var supplies = UnityEngine.Object.FindObjectsByType<FinaleSupplyAuthoring>(FindObjectsSortMode.None)
-                .Where(supply => !supply.localAmmunition && !supply.pairOnly)
+                .Where(supply => supply.name.StartsWith("Finale supply - Specialists Stage ", StringComparison.Ordinal))
                 .OrderBy(supply => supply.minimumStage).ToArray();
             if (supplies.Length != 3)
                 throw new InvalidOperationException("Three finale specialist supplies are required.");
@@ -189,14 +195,15 @@ namespace CrowdPunch.Editor
             {
                 var encounter = supplies[i].GetComponent<EnemyWaveSequenceAuthoring>();
                 var path = FinaleData + $"CP81_Specialists_Stage_{i+1}.asset";
-                if (supplies[i].minimumStage != i+1 || encounter == null || encounter.finaleBoss != boss
+                if (supplies[i].minimumStage != i+1 || supplies[i].localAmmunition || supplies[i].pairOnly
+                    || encounter == null || encounter.finaleBoss != boss
                     || encounter.Waves.Count != 1 || AssetDatabase.GetAssetPath(encounter.Waves[0]) != path)
                     throw new InvalidOperationException($"Missing or unexpected finale specialist supply for stage {i+1}.");
                 waves[i] = encounter.Waves[0];
             }
 
             var profiles = LoadCampaignProfiles();
-            foreach (int index in new[] { 1, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14 })
+            foreach (int index in new[] { 0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14 })
                 if (profiles[index].EnemyPrefab == null)
                     throw new InvalidOperationException($"Missing prefab for {profiles[index].name}.");
             for (int i = 0; i < waves.Length; i++)
@@ -204,6 +211,39 @@ namespace CrowdPunch.Editor
                 var recipe = FinaleSpecialistWave(i+1, waves[i].SpawnRectangles.ToArray());
                 var wave = WaveAsset(waves[i].name, recipe, profiles, FinaleData);
                 ConfigureFinaleSupplyWave(wave, false);
+            }
+            AuthorFinaleOpeningSpecialists(boss, waves[0].SpawnRectangles.ToArray(), profiles);
+        }
+
+        private static void AuthorFinaleOpeningSpecialists(FinaleBossAuthoring boss,
+            EnemyWaveSettings.SpawnRectangle[] banks, EnemySpawnSettings[] profiles)
+        {
+            // Independent sequences stagger first arrivals and replenish each reserved slot during the fight.
+            var recipes = new[]
+            {
+                new Wave { Name="Opening Ranged", R=1, Delay=7, Ranges=banks },
+                new Wave { Name="Opening Alien Spike", AlienSpike=1, Delay=9, Ranges=banks },
+                new Wave { Name="Opening Sporella", Sporella=1, Delay=11, Ranges=banks }
+            };
+            var sequences = UnityEngine.Object.FindObjectsByType<EnemyWaveSequenceAuthoring>(FindObjectsSortMode.None);
+            foreach (var recipe in recipes)
+            {
+                var existing = sequences.SingleOrDefault(sequence => sequence.name == "Finale supply - " + recipe.Name);
+                if (existing == null)
+                {
+                    CreateFinaleSupply(boss, recipe.Name, recipe, 1, false, Vector3.zero);
+                    continue;
+                }
+
+                var supply = existing.GetComponent<FinaleSupplyAuthoring>();
+                string assetName = "CP81_" + recipe.Name.Replace(' ', '_');
+                if (supply == null || supply.minimumStage != 1 || supply.pairOnly || supply.localAmmunition
+                    || existing.finaleBoss != boss || existing.Waves.Count != 1
+                    || AssetDatabase.GetAssetPath(existing.Waves[0]) != FinaleData + assetName + ".asset")
+                    throw new InvalidOperationException($"Unexpected finale supply for {recipe.Name}.");
+
+                recipe.Ranges = existing.Waves[0].SpawnRectangles.ToArray();
+                ConfigureFinaleSupplyWave(WaveAsset(assetName, recipe, profiles, FinaleData), false);
             }
         }
 

@@ -1,5 +1,20 @@
 # Final encounter verification
 
+## Opening roster and stage counts (2026-12-07)
+
+FINALE-006 uses 40, 50 and 66 physical-body caps. The saved scene reserves all
+15 non-boss types in stage 1. Ranged, Alien Spike and Sporella have separate
+opening sequences with 7-, 9- and 11-second initial delays. The focused Unity
+Edit Mode run passed 27 tests, including the slot counts and each anchor bank's
+Baseline and Exploder supply. Unity compilation and the .NET build passed.
+
+The baked Level Play preview instantiated all 15 types at full boss health
+with 40 physical bodies. The controlled probe passed the retry, later stage
+slot counts, victory neutralization and projectile cleanup checks. At the end
+of a 692-frame stage-three Editor sample, 62 bodies were present. Mean frame
+time was 17.35 ms and p95 was 22.11 ms. Difficulty and duration remain for a
+manual balance playthrough.
+
 ## Chapter 9 roster revision (2026-11-17)
 
 The saved stage groups add Mushroom Shooter, Alien Spike and Sporella in

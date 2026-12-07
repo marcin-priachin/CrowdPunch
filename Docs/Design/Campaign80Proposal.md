@@ -30,7 +30,7 @@ wave-clear encounters, excluding introductions and ammunition-dependent support.
 | 6 / 51-60 | Preserve Dragon 52. Modest Shooter/Sporella support at 53/54. Dragon/Sporella then Spike/Exploder at 55; alternate combinations at 58; 59 stays light. | 40-50% | 3-4 in pressure encounters, 5-6 at 58; clear rail corners. |
 | 7 / 61-70 | Preserve Snake 61. Shooter/Trail at 63; Snake/Sporella then Spike/Exploder at 65; limited Shooter/Dragon at 67. Change dominant threats between sectors at 68. | 35-45% | 3-5 in pressure encounters, 6 at 68; retain tail and rail access. |
 | 8 / 71-80 | Preserve Ninja 71. Shooter support at 72; Ninja/Sporella and Armor/Spike at 73; distinct normal mixtures at defenses 75/77. All archetypes across successive groups at 78; keep 76/79 as relief. | 35-45% | 4-5 in pressure encounters, 6-8 across 78; connected safe routes. |
-| 9 / 81 | Include the three shooters in staged specialist supply by substitution within existing 37/50/66 physical-body budgets. Preserve reliable Baseline/Exploder anchor and downing ammunition. | Objective-dependent | No additional blanket ground danger around anchors. |
+| 9 / 81 | Guarantee every non-boss type in the opening stage with 40/50/66 physical-body budgets. Preserve reliable Baseline/Exploder anchor and downing ammunition. | Objective-dependent | No additional blanket ground danger around anchors. |
 
 First encounters retain one clear-to-advance checkpoint and no static hazards:
 
@@ -355,13 +355,12 @@ footprints and stay clear of spawn banks.
 
 ### Chapter 9 authored supply
 
-Bring Down the Sky (81) adds one Mushroom Shooter in health stage 1, one Alien
-Spike in stage 2 and one Sporella in stage 3. The three substitutions use existing
-specialist slots. Earlier slots remain active in each later stage. Including
-the LinkedPair and six Snake tail segments, the stage caps are 37/50/66 physical
-bodies. Each anchor bank retains its Baseline/Exploder supply of 4/1, 6/1 and
-8/2 per successive stage. The same spawn banks and replenishment clocks serve
-both flight and downing. Victory ends supply and clears the new shooter effects.
+Bring Down the Sky (81) guarantees all 15 non-boss enemy types in health stage 1.
+Earlier slots remain active in each later stage. Including the LinkedPair and
+six Snake tail segments, the stage caps are 40/50/66 physical bodies. Each
+anchor bank supplies 4/1, 6/1 and 8/2 Baselines/Exploders per successive stage.
+See [Final Encounter](FinalEncounter.md#crowd-and-ammunition) for the recipes
+and starting delays. Victory ends supply and clears the shooter effects.
 
 ### Implementation and remaining work
 
