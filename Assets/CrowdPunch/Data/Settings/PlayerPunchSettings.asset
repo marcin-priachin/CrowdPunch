@@ -23,16 +23,16 @@ MonoBehaviour:
   missCooldown: 0.5
   usePlayerDirectionOnly: 0
   directionPositionWeight: 0
-  aimAssistRange: 22
-  aimAssistMaximumAngleDegrees: 24
-  aimAssistReleaseAngleDegrees: 50
+  aimAssistRange: 999999
+  aimAssistMaximumAngleDegrees: 12
+  aimAssistReleaseAngleDegrees: 25
   aimAssistSwitchDelay: 0.25
   aimAssistSwitchScoreMargin: 0.2
   aimAssistIntentAngleDegrees: 6
   aimAssistIntentMinimumTurnDegrees: 3
   aimAssistIntentMemorySeconds: 0.2
   aimAssistIntentSwitchDelay: 0.04
-  aimAssistDistanceWeight: 0.35
+  aimAssistDistanceWeight: 0
   hitIndication: 1
   trajectoryRenderToFirstContact: 1
   trajectoryDotDiameter: 0.22
