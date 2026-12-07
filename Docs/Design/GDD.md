@@ -53,11 +53,11 @@ along the whole trail, following the supplied Asterix visual references. Do not 
 Expose line opacity, thickness, blur, spacing, count, brightness and tint, including editable
 opacity/thickness/blur/spacing curves and a tint gradient along the trail. Profiles default to
 flat multipliers so the default strokes remain uniform; designers may deliberately vary them.
-Use a shared, configurable palette for launch ownership accents. The defaults match the Chicken
-shot, with amber for player ownership and violet for enemy or boss ownership. Apply ownership tint to every launch speed line
-and to existing layers of the affected enemy effects. Launches without player, enemy or boss
-ownership use the authored line color, which defaults to white.
-An ownership tint identifies origin and leaves player hazard eligibility to the combat rules.
+Use one configurable Player Owned Projectile Tint for player-owned shots and their impacts,
+Mushroom Shooter beams, Linked Pair tethers, dragon flames, Trail enemy ground trails, and
+Wizard spore zones. Other attacks keep their authored colors. Launch speed lines use their
+authored color for all launches. The tint identifies origin and leaves player hazard eligibility
+to the combat rules.
 
 Accentuate new launches and re-punches with a short cream-white departure puff and curved
 backward speed strokes, a temporary opacity/brightness boost to the existing speed lines,
@@ -1277,7 +1277,7 @@ An intentional dash passes through enemies without damaging, knocking back, laun
 
 Status: Must
 
-A player punch takes priority over every Dasher phase and immediately starts a player-owned dash in the launch direction. Player-owned propagated launches also start this dash. The roll, sound, speed, distance budget, obstruction reaction and recovery match the intentional dash. A player-ownership VFX accent distinguishes it. It retains the shared `Launched` lifecycle for ownership, chain credit, deferred defeat and COMBAT-015. Its swept contacts deal the configured launched-Dasher damage and knockback, launch eligible ordinary targets with inherited ownership, and preserve the dash through them. Elite and boss damage retain their existing eligibility. Enemy- and boss-owned launches retain the ordinary launch lifecycle and their existing Dasher impact rules.
+A player punch takes priority over every Dasher phase and immediately starts a player-owned dash in the launch direction. Player-owned propagated launches also start this dash. The roll, sound, speed, distance budget, obstruction reaction, recovery and particle colors match the intentional dash. It retains the shared `Launched` lifecycle for ownership, chain credit, deferred defeat and COMBAT-015. Its swept contacts deal the configured launched-Dasher damage and knockback, launch eligible ordinary targets with inherited ownership, and preserve the dash through them. Elite and boss damage retain their existing eligibility. Enemy- and boss-owned launches retain the ordinary launch lifecycle and their existing Dasher impact rules.
 
 ### ENEMY-008 — Dasher Baseline Rules
 
@@ -1454,7 +1454,8 @@ Use `Fly Idle`, `Fly Forward In Place`, `Fly Take Damage`, `Fly Spin Attack` for
 presentation and `Fly Die` for defeat. Loop `Fly Projectile Upward` continuously through
 telegraph and active casting, interrupting for launch/recovery. Root motion stays disabled
 and ECS movement remains authoritative. The area attack resembles a green-gold spore cloud
-with drifting pollen, a soft warning and a denser active cloud. Preserve a readable full-radius
+with drifting pollen, a soft warning and a denser active cloud. Player-owned impact zones use
+Player Owned Projectile Tint on the mist, pollen, ground disc and ring. Preserve a readable full-radius
 ground disc and clear ring; overlapping ground zones blend additively. Cloud decoration stays
 inside the damage footprint and does not obscure crowd silhouettes.
 No new HUD or normal-enemy health bars.
@@ -1509,7 +1510,7 @@ A dedicated settings asset exposes enemy damage from launched sections only or b
 
 Status: Must
 
-Both trail types share one visual style, show the full damaging width and fade toward expiry. Tint the fill and rim of normal sections with the enemy ownership color. Launched sections use the color of the stored launch owner, falling back to their authored color for neutral ownership. Use `Assets/Squid Baby Cute Series/Prefabs/Squid Baby White.prefab` at its authored scale, with animations from that pack's FBX folder and the established Full Cel shading. Use authored animations for movement, damage, launch, recovery and defeat instead of scripted body tint, shaking or scale changes. Enable Spawn From Ground and use the supplied Spawn animation (model amendment requested 2026-10-25). Keep every animated pose, including Spawn, at least a configurable 0.1 metres above the ground at the current model scale, using visual translation only (clearance amendment requested 2026-10-25). Animation choices remain delegated. Add no individual normal-enemy health bars or other HUD elements.
+Both trail types share one visual style, show the full damaging width and fade toward expiry. Use Player Owned Projectile Tint on the fill and rim of sections emitted during a player-owned launch. Other sections use their authored normal or launch color. Use `Assets/Squid Baby Cute Series/Prefabs/Squid Baby White.prefab` at its authored scale, with animations from that pack's FBX folder and the established Full Cel shading. Use authored animations for movement, damage, launch, recovery and defeat instead of scripted body tint, shaking or scale changes. Enable Spawn From Ground and use the supplied Spawn animation (model amendment requested 2026-10-25). Keep every animated pose, including Spawn, at least a configurable 0.1 metres above the ground at the current model scale, using visual translation only (clearance amendment requested 2026-10-25). Animation choices remain delegated. Add no individual normal-enemy health bars or other HUD elements.
 
 Keep the Trail enemy's ground shadow visible over its trail.
 
@@ -1871,9 +1872,8 @@ clips as the player, retargeted to the Chicken rig and applied only to its lower
 Use authored animation for boss feedback rather than
 scripted tint, shaking or squash. Ranged-enemy and boss projectiles share an arcane visual family
 to match their wizard models: compact cyan comets for ranged enemies, larger violet/gold orbiting
-orbs for this boss. A returned boss orb gains a warm danger accent and remains harmful to the player.
-Use the upper-center health bar from INFO-007 and retain dangerous projectile
-ownership colors. A dedicated boss settings asset exposes health/damage, stage
+orbs for this boss. A returned boss orb gains the configured player-owned projectile tint and remains harmful to the player.
+Use the upper-center health bar from INFO-007. A dedicated boss settings asset exposes health/damage, stage
 thresholds/patterns, wind-up/spacing/pauses, rush/proximity, stagger/protection and projectile tuning.
 Initial numbers, arena size and minor model presentation are delegated to implementation/playtesting.
 
@@ -2364,7 +2364,7 @@ launch sequence. A fresh punch can trigger it again independently of player dist
 
 Status: Must
 
-Enemy violet normal shots pass through enemies and damage the player. Amber burst shots can
+Enemy violet normal shots pass through enemies and damage the player. Player-tinted burst shots can
 also damage eligible enemies and credit their initiating player punch. Swept contact
 consumes each shot at its nearest eligible target or solid obstruction. The emitter ignores its
 own shots. Ordinary spike damage preserves movement and flight. Intact armor
@@ -2439,7 +2439,7 @@ from this beam. Preserve movement and flight when applying its damage, along
 with armor, boss, and objective gates that require a launched-body hit. Lethal
 beam hits play the victim's authored defeat animation before pooling, after
 any remaining flight (COMBAT-010/011). Allow the animation to play before the
-level-clear transition. Use the shared ownership colors and the authored No Root
+level-clear transition. Use Player Owned Projectile Tint for player-owned beams and their impacts. Use the authored No Root
 Mushroom Shooter clips and textures in Full Cel (VISION-005/006).
 
 ### MUSHROOM-004 - Legacy Gauntlet_33

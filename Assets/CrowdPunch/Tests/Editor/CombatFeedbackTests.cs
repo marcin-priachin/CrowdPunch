@@ -15,6 +15,38 @@ namespace CrowdPunch.Tests
 {
     public sealed class CombatFeedbackTests
     {
+        [TestCase(EnemyLaunchOwner.None)]
+        [TestCase(EnemyLaunchOwner.Environment)]
+        [TestCase(EnemyLaunchOwner.Enemy)]
+        [TestCase(EnemyLaunchOwner.Boss)]
+        public void Vision005_NonPlayerAttacksKeepAuthoredColors(EnemyLaunchOwner owner)
+        {
+            var color = new Color(.8f, .2f, .1f, .6f);
+            var accent = CombatOwnershipTint.AttackAccent(owner, null);
+            Assert.That(CombatOwnershipTint.Blend(color, accent, .9f), Is.EqualTo(color));
+            Assert.That(CombatOwnershipTint.PlayerTintWeight(owner), Is.Zero);
+        }
+
+        [Test]
+        public void Vision005_PlayerAttacksUseProjectilePickerForMeshesAndShaders()
+        {
+            var library = ScriptableObject.CreateInstance<CombatVfxLibrary>();
+            try
+            {
+                library.PlayerOwnedProjectileTint = new Color(.3f, .7f, .2f, .1f);
+                var tint = new Color(.3f, .7f, .2f);
+                Assert.That(CombatOwnershipTint.AttackAccent(EnemyLaunchOwner.Player, library), Is.EqualTo(tint));
+                Assert.That(CombatOwnershipTint.PlayerTintWeight(EnemyLaunchOwner.Player), Is.EqualTo(1f));
+                int property = Shader.PropertyToID("_PlayerProjectileTint");
+                var actual = new MaterialPropertyBlock();
+                var expected = new MaterialPropertyBlock();
+                expected.SetColor(property, tint);
+                CombatOwnershipTint.SetShaderTint(actual, library);
+                Assert.That(actual.GetColor(property), Is.EqualTo(expected.GetColor(property)));
+            }
+            finally { Object.DestroyImmediate(library); }
+        }
+
         [TestCase(16f / 9f)]
         [TestCase(4f / 3f)]
         public void Loop006_ClearCameraProjectsSubjectIntoExposedArena(float aspect)
@@ -352,13 +384,8 @@ namespace CrowdPunch.Tests
                 system.Update(world.Unmanaged);
                 var trail = go.GetComponentInChildren<TrailRenderer>();
                 var authoredTrailColor = trail.startColor;
-                var library = Resources.Load<CombatVfxLibrary>("CombatVfxLibrary");
-                var properties = new MaterialPropertyBlock();
-                var expected = new MaterialPropertyBlock();
-                int tint = Shader.PropertyToID("_OwnershipTint");
-                expected.SetColor(tint, CombatOwnershipTint.Accent(EnemyLaunchOwner.Boss, library));
-                trail.GetPropertyBlock(properties);
-                Assert.That(properties.GetColor(tint), Is.EqualTo(expected.GetColor(tint)));
+                Assert.That(Vector4.Distance(authoredTrailColor, settings.TrailColor), Is.LessThan(.008f),
+                    "The trail renderer stores authored colors at 8-bit precision.");
                 Assert.That(trail.transform.position, Is.EqualTo(new Vector3(3, 7, 7)),
                     "A floating model's trail must follow its visible centre, not the capsule centre.");
                 Assert.That(trail.startWidth, Is.EqualTo(3).Within(.001f));
@@ -408,17 +435,12 @@ namespace CrowdPunch.Tests
                 EnemyLaunchTransition.Begin(ref flight, EnemyLaunchCause.PlayerPunch, 10);
                 em.SetComponentData(enemy, flight);
                 system.Update(world.Unmanaged);
-                trail.GetPropertyBlock(properties);
-                expected.SetColor(tint, CombatOwnershipTint.Accent(EnemyLaunchOwner.Player, library));
-                Assert.That(properties.GetColor(tint), Is.EqualTo(expected.GetColor(tint)),
-                    "Re-punching uses the current flight owner's configured color.");
                 Assert.That(trail.startColor, Is.EqualTo(authoredTrailColor));
 
                 EnemyLaunchTransition.Begin(ref flight, EnemyLaunchCause.EnvironmentImpact, 10);
                 em.SetComponentData(enemy, flight);
                 system.Update(world.Unmanaged);
-                trail.GetPropertyBlock(properties);
-                Assert.That(properties.GetColor(tint).a, Is.Zero, "A neutral flight clears the prior tint.");
+                Assert.That(trail.startColor, Is.EqualTo(authoredTrailColor));
             }
             finally
             {

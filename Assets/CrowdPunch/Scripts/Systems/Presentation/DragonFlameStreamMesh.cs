@@ -37,10 +37,10 @@ namespace CrowdPunch.Systems.Presentation
             if (cone.Profile.Length <= .001f) return;
             int first = vertices.Length;
             vertices.ResizeUninitialized(first + ConeSize); uv.ResizeUninitialized(first + ConeSize);
-            // Pack the owner per source into the existing UV stream to retain a single draw.
+            // Pack the tint weight per source into the existing UV stream to retain a single draw.
             new BuildStreamJob {
                 Cone = cone, Reaches = reaches, Directions = directions, Time = time, First = first, OutletLift = outletLift,
-                Accent = CombatOwnershipTint.ShaderIndex(cone.Launch.Owner),
+                Accent = CombatOwnershipTint.PlayerTintWeight(cone.Launch.Owner),
                 Vertices = vertices.AsArray(), Uv = uv.AsArray()
             }.Run();
         }
@@ -128,7 +128,7 @@ namespace CrowdPunch.Systems.Presentation
             mesh.SetIndices(triangles.AsArray().GetSubArray(0, indexCount), MeshTopology.Triangles, 0, false);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
-            CombatOwnershipTint.SetShaderPalette(colors, library);
+            CombatOwnershipTint.SetShaderTint(colors, library);
             Graphics.DrawMesh(mesh, Matrix4x4.identity, material, 0, null, 0, colors, ShadowCastingMode.Off, false);
         }
 

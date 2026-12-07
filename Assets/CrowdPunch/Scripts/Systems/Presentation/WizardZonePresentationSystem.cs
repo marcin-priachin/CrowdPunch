@@ -66,11 +66,11 @@ namespace CrowdPunch.Systems.Presentation
                 float pulse = .85f + .15f * math.sin((float)now * 9);
                 bool active = hazard.Active != 0;
                 var style = active ? activeStyle : warningStyle;
-                var fill = style.FillColor;
+                var accent = CombatOwnershipTint.AttackAccent(hazard.TriggerOwner, library);
+                var fill = CombatOwnershipTint.Blend(style.FillColor, accent, 1f);
                 fill.a *= pulse;
                 properties.SetColor("_Color", fill);
-                var accent = CombatOwnershipTint.Accent(hazard.TriggerOwner, library);
-                properties.SetColor("_RingColor", CombatOwnershipTint.Blend(style.RingColor, accent, .9f));
+                properties.SetColor("_RingColor", CombatOwnershipTint.Blend(style.RingColor, accent, 1f));
                 properties.SetFloat("_Ring", math.saturate(style.RingOpacity));
                 var position = (Vector3)hazard.Position;
                 Graphics.DrawMesh(disc, Matrix4x4.TRS(position, Quaternion.identity, Vector3.one * hazard.Radius),
@@ -82,6 +82,7 @@ namespace CrowdPunch.Systems.Presentation
                 Vector4 clip = new Vector4(position.x,position.z,radius,1);
                 float seed = position.x * .31f + position.z * .71f;
                 float opacity = active ? 1 : .22f;
+                var cloudColor = CombatOwnershipTint.Blend(new Color(.53f, .64f, .18f, .42f * opacity), accent, 1f);
                 for (int i=0;i<library.CloudsPerZone;i++)
                 {
                     float angle = i * 2.399963f + (float)now * .12f + seed;
@@ -90,10 +91,12 @@ namespace CrowdPunch.Systems.Presentation
                     Vector3 centre = position + new Vector3(math.cos(angle)*distance,.35f+cycle*.8f,math.sin(angle)*distance);
                     float size = math.min(.95f,radius*.3f) * (.75f + cycle*.35f);
                     float fade = math.sin(cycle*math.PI);
-                    clouds.Billboard(centre,camera.transform.right,camera.transform.up,size,
-                        new Color(.53f,.64f,.18f,.42f*opacity*fade),clip);
+                    var color = cloudColor;
+                    color.a *= fade;
+                    clouds.Billboard(centre,camera.transform.right,camera.transform.up,size,color,clip);
                 }
-                DrawPollen(hazard, camera.transform, clip, now, opacity);
+                var pollenColor = CombatOwnershipTint.Blend(new Color(1f, .93f, .43f, opacity), accent, 1f);
+                DrawPollen(hazard, camera.transform, clip, now, pollenColor);
             }
             if (library != null) { clouds.Draw(library.SporeCloud); pollen.Draw(library.Pollen); }
         }
@@ -170,7 +173,7 @@ namespace CrowdPunch.Systems.Presentation
             return bounds;
         }
 
-        private void DrawPollen(in WizardZone zone, Transform camera, Vector4 clip, double now, float opacity)
+        private void DrawPollen(in WizardZone zone, Transform camera, Vector4 clip, double now, Color pollenColor)
         {
             var ground = (Vector3)zone.Position;
             Vector3 crown = default;
@@ -220,7 +223,9 @@ namespace CrowdPunch.Systems.Presentation
 
                 float size = math.min(zone.Radius * .22f, (.105f + .035f * math.sin(i)) * (1f - .35f * cycle));
                 float fade = math.smoothstep(0f, .06f, cycle) * (1f - math.smoothstep(.78f, 1f, cycle));
-                pollen.Billboard(centre, right, up, size, new Color(1f, .93f, .43f, opacity * fade), clip);
+                var color = pollenColor;
+                color.a *= fade;
+                pollen.Billboard(centre, right, up, size, color, clip);
             }
         }
 

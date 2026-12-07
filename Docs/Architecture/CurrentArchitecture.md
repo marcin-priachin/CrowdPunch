@@ -410,22 +410,19 @@ Verification is recorded in `Docs/Verification/BaselineCrowdTactics.md`.
 
 ## Combat ownership tints (VISION-005, INFO-004, COMBAT-014/015)
 
-The `Ownership Colors` section of `CombatVfxLibrary.asset` supplies the player and
-enemy/boss palette to all owned effects. The defaults match the Chicken shot's amber and
-violet. Inspector edits take effect on the next presentation update. The
-combat feedback bridge passes the current ECS launch owner to the pooled trail property
-block. The shader tints every speed line while retaining its authored profiles. Dragon
-carries the launched owner in the existing flame stream UVs, and the
-flying Linked Pair reads its leader's current owner. The standard Dragon burst and the
-grounded tether use their authored colors.
+`Player Owned Projectile Tint` in `CombatVfxLibrary.asset` supplies the color for returned
+Archmage orbs, player-owned Alien Spike and Sporella shots, Mushroom Shooter beams and
+their impacts. The Archmage orb receives the color in its ECS base and emission properties,
+which the projectile bridge passes to the flight effects.
 
-The Trail fill and rim use the launch owner stored at section emission. Normal Trail sections
-use the enemy color for presentation. A detached Wizard zone captures its
-triggering owner from the Wizard's flight or the incoming body. Its existing ring uses
-that tint while the green spore cloud and damage rules remain independent of the trigger.
-Unowned and environmental effects use the authored colors. All tints are applied through
-existing meshes, shader properties or renderers (DRAGON-003, LINK-002/003, TRAIL-002/006,
-WIZARD-005/006, CHICKEN-004/007).
+The same picker colors the Linked Pair tether when its flying leader is player-owned and
+the dragon's flame when the dragon is in a player-owned launch. The Trail fill and rim use
+the launch owner stored at section emission. A detached Wizard zone captures the triggering
+owner from the Wizard's flight or the incoming body and uses it to tint the ground fill, ring,
+mist and pollen. The dragon and Trail meshes carry the per-attack tint weight
+in UVs for their batched draws. All non-player attacks, launched body speed lines and Dasher
+streak particles use authored colors (DRAGON-003, LINK-002/003, TRAIL-002/006, WIZARD-005/006,
+CHICKEN-004/007).
 
 ## Launch accents (2026-10-28, VISION-004/005/006)
 
@@ -809,8 +806,7 @@ from 1x to 3x through the telegraph clock; the committed dash keeps the continuo
 and 3x speed, including obstruction redirects. These are presentation rates only.
 The Dasher audio pool consumes roll samples from the telegraph bridge. The intentional dash
 ramps to full intensity and the 3x roll rate during preparation. Player-owned launches play the
-same full-intensity roll and motion immediately and color the existing speed streaks with the
-shared player accent. Enemy- and boss-owned launches use the base-rate roll and shared defeat/rise
+same full-intensity roll and motion immediately. Enemy- and boss-owned launches use the base-rate roll and shared defeat/rise
 recovery. Four voices cover the nearest audible Dashers (ENEMY-005/007, VISION-005).
 
 `DasherMovementSystem` applies both committed dashes after combat impulses. A new player launch
@@ -3722,7 +3718,7 @@ Both resolve in
 post-physics, expire after the configured hold, and clean up on restart or arena
 unload. `ProjectileVisualBridgeSystem` copies the resolved endpoints and ownership to the
 Mushroom presentation mesh. It draws the warning as one translucent violet strip.
-Active beams use the shared ownership palette with a bright core and a feathered glow.
+Active beams use the player projectile tint or the normal beam's authored violet, with a bright core and a feathered glow.
 Two depth-tested crossed quads per beam bound the glow to the resolved endpoint and radius.
 Reduced Effects dims the glow and keeps the beam readable (MUSHROOM-001..003, VISION-005/006).
 
@@ -4947,8 +4943,8 @@ expire with the section that owns the gradient blob.
 
 Projectile emission uses the existing cores, tips and trails (VISION-005/006).
 The cel forward pass enables orb emission independently of the lightmap flags.
-The Archmage orb writes per-instance emission from the same violet or warm danger
-colour as its base tint. The Mushroom Shooter boosts only its active beam core,
+The Archmage orb writes per-instance emission from the same violet or configured player
+projectile colour as its base tint. The Mushroom Shooter boosts only its active beam core,
 and detached Snake flight particles use a brightness override on their pooled renderer.
 The linked pair's baked appearance boosts the strand core RGB and retains its authored
 opacity and ownership tint in the existing tether mesh (LINK-006).
@@ -4991,10 +4987,10 @@ droplets through the existing 12-slot impact pool and eight-bursts-per-frame lim
 Minimum-altitude fallback and lifetime cleanup are silent. Player collision-layer and
 invulnerability handling remain in their existing damage path.
 
-Ranged wizard comets are cyan. The larger wizard boss orbs are violet/gold and gain warm
-embers on return to signal continuing player danger. Comet and boss orb trails and head
-halos use the ECS render tint from the visible core, including the boss orb's warm return.
-Redirect bursts and contacts use the shared player ownership tint (CHICKEN-007, VISION-005/006).
+Ranged wizard comets are cyan. The larger wizard boss orbs are violet/gold. Comet and
+boss orb trails and head halos use the ECS render tint from the visible core. Returning
+orb cores, embers, redirect bursts and contacts use the player-owned projectile tint
+(CHICKEN-007, VISION-005/006).
 
 `ProjectileVisualBridgeSystem` runs in GamePresentationGroup and copies opaque identity/version
 keys, sequence, kind, position, velocity, radius, launch age, return state and available core

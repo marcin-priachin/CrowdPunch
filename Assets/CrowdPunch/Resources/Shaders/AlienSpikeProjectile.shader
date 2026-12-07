@@ -2,7 +2,7 @@ Shader "CrowdPunch/Alien Spike Projectile"
 {
     Properties
     {
-        _BaseColor ("Ownership Color", Color) = (1, 1, 1, 1)
+        _BaseColor ("Player Owned Projectile Tint", Color) = (1, 1, 1, 1)
         [NoScaleOffset] _Gradient ("Tip to Base", 2D) = "white" {}
         [HideInInspector] _PlayerOwned ("Player Owned", Float) = 0
     }
@@ -47,13 +47,13 @@ Shader "CrowdPunch/Alien Spike Projectile"
 
             half4 Frag(Varyings input) : SV_Target
             {
-                half3 tint = SAMPLE_TEXTURE2D(_Gradient, sampler_Gradient, float2(input.gradientPosition, 0.5)).rgb;
+                half3 authored = SAMPLE_TEXTURE2D(_Gradient, sampler_Gradient, float2(input.gradientPosition, 0.5)).rgb;
                 // Preserve the gradient's value while letting the player accent supply the hue.
-                half value = max(tint.r, max(tint.g, tint.b));
-                tint = lerp(tint, value.xxx, _PlayerOwned);
+                half value = max(authored.r, max(authored.g, authored.b));
+                half3 tint = lerp(authored, value * _BaseColor.rgb, _PlayerOwned);
                 half tip = 1 - smoothstep(.08, .42, input.gradientPosition);
-                half3 tipEmission = _BaseColor.rgb * (1.35h * tip * tip);
-                return half4(tint * _BaseColor.rgb * (1 + 2.5 * tip) + tipEmission, 1);
+                half3 tipEmission = lerp(authored, _BaseColor.rgb, _PlayerOwned) * (1.35h * tip * tip);
+                return half4(tint * (1 + 2.5 * tip) + tipEmission, 1);
             }
             ENDHLSL
         }

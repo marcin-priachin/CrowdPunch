@@ -22,7 +22,7 @@ namespace CrowdPunch.Systems.Presentation
         private readonly List<Vector3> vertices = new List<Vector3>();
         private readonly List<Color> colors = new List<Color>();
         private readonly List<Vector4> capsules = new List<Vector4>();
-        private readonly List<Vector2> ownership = new List<Vector2>();
+        private readonly List<Vector2> tintWeights = new List<Vector2>();
         private readonly List<int> triangles = new List<int>();
 
         protected override void OnCreate()
@@ -30,7 +30,6 @@ namespace CrowdPunch.Systems.Presentation
             mesh = new Mesh { name = "Ground trail capsules", indexFormat = IndexFormat.UInt32 };
             mesh.MarkDynamic();
             properties = new MaterialPropertyBlock();
-            properties.SetFloat("_UseOwnershipTint", 1);
         }
 
         protected override void OnUpdate()
@@ -44,7 +43,7 @@ namespace CrowdPunch.Systems.Presentation
             vertices.Clear();
             colors.Clear();
             capsules.Clear();
-            ownership.Clear();
+            tintWeights.Clear();
             triangles.Clear();
             double now = SystemAPI.Time.ElapsedTime;
             foreach (var sectionRef in SystemAPI.Query<RefRO<TrailSection>>())
@@ -58,8 +57,7 @@ namespace CrowdPunch.Systems.Presentation
                 var tint = section.Color;
                 float freshOpacity = math.lerp(.78f, .98f, math.saturate(tint.w));
                 var color = new Color(tint.x, tint.y, tint.z, math.lerp(.55f, freshOpacity, freshness));
-                var visualOwner = section.Launched != 0 ? section.Owner : EnemyLaunchOwner.Enemy;
-                float accent = CombatOwnershipTint.ShaderIndex(visualOwner);
+                float accent = section.Launched != 0 ? CombatOwnershipTint.PlayerTintWeight(section.Owner) : 0f;
                 AddCapsule(section, color, new Vector2(accent, 0));
             }
             mesh.Clear();
@@ -67,10 +65,10 @@ namespace CrowdPunch.Systems.Presentation
             mesh.SetVertices(vertices);
             mesh.SetColors(colors);
             mesh.SetUVs(0, capsules);
-            mesh.SetUVs(1, ownership);
+            mesh.SetUVs(1, tintWeights);
             mesh.SetTriangles(triangles, 0);
             if (library == null) library = Resources.Load<CombatVfxLibrary>("CombatVfxLibrary");
-            CombatOwnershipTint.SetShaderPalette(properties, library);
+            CombatOwnershipTint.SetShaderTint(properties, library);
             Graphics.DrawMesh(mesh, Matrix4x4.identity, material, 0, null, 0, properties, ShadowCastingMode.Off, false);
         }
 
@@ -105,8 +103,8 @@ namespace CrowdPunch.Systems.Presentation
             vertices.Add(center + side);
             colors.Add(color);
             colors.Add(color);
-            ownership.Add(accent);
-            ownership.Add(accent);
+            tintWeights.Add(accent);
+            tintWeights.Add(accent);
             capsule.y = -capsule.w;
             capsules.Add(capsule);
             capsule.y = capsule.w;

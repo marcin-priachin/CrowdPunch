@@ -7,8 +7,7 @@ Shader "CrowdPunch/VFX/Dragon Flame Stream"
         _OuterColor("Orange edge", Color) = (1,.16,.015,1)
         _MiddleColor("Yellow flame", Color) = (1,.56,.035,1)
         _CoreColor("Hot cream core", Color) = (1,.91,.43,1)
-        _PlayerAccent("Player launch accent", Color) = (1,.55,.16,1)
-        _EnemyAccent("Enemy launch accent", Color) = (.78,.35,1,1)
+        [HideInInspector] _PlayerProjectileTint("Player owned projectile tint", Color) = (.7122642,.9956071,1,1)
         _FlowSpeed("Outward flow", Float) = 1.6
         _Brightness("Brightness", Range(0,2)) = 1.15
         [HideInInspector] _GroundFlame("Ground flame", Float) = 0
@@ -28,7 +27,7 @@ Shader "CrowdPunch/VFX/Dragon Flame Stream"
             TEXTURE2D(_NoiseMap); SAMPLER(sampler_NoiseMap);
             TEXTURE2D(_SwirlMap); SAMPLER(sampler_SwirlMap);
             CBUFFER_START(UnityPerMaterial)
-                half4 _OuterColor, _MiddleColor, _CoreColor, _PlayerAccent, _EnemyAccent;
+                half4 _OuterColor, _MiddleColor, _CoreColor, _PlayerProjectileTint;
                 float _FlowSpeed, _Brightness, _GroundFlame;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 uv : TEXCOORD0; };
@@ -58,7 +57,7 @@ Shader "CrowdPunch/VFX/Dragon Flame Stream"
                 float plumeCore = (1 - smoothstep(.08, .95, i.uv.y)) * (1 - smoothstep(.13, .86, lateral));
                 float plumeHeat = .47 + plumeCore * .39 + i.uv.w * .05 + (noise - .5) * .09 + (swirl - .5) * .04;
                 heat = lerp(heat, plumeHeat, _GroundFlame);
-                half3 accent = lerp(_PlayerAccent.rgb, _EnemyAccent.rgb, step(1.5, i.uv.z));
+                half3 accent = _PlayerProjectileTint.rgb;
                 half tint = step(.5, i.uv.z);
                 half3 outer = lerp(_OuterColor.rgb, accent * .7, tint * .85);
                 half3 middle = lerp(_MiddleColor.rgb, accent, tint * .55);

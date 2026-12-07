@@ -57,7 +57,7 @@ namespace CrowdPunch.Systems.Presentation
                 b = FacingHand(bh.Left, bh.Right, centerA);
                 bool launched = p.Phase == EnemyLaunchPhase.Launched;
                 var accent = launched
-                    ? CombatOwnershipTint.Accent(SystemAPI.GetComponent<EnemyLaunchState>(p.Leader).Owner, library)
+                    ? CombatOwnershipTint.AttackAccent(SystemAPI.GetComponent<EnemyLaunchState>(p.Leader).Owner, library)
                     : Color.clear;
                 DrawStreams(a, b, view, tuning.ValueRO.MaximumLength, appearance, launched, accent, time, p.A.Index);
             }

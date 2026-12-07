@@ -2,6 +2,7 @@ using System.IO;
 using System.Linq;
 using CrowdPunch.Authoring;
 using CrowdPunch.Components;
+using CrowdPunch.Configuration;
 using CrowdPunch.Editor;
 using CrowdPunch.Systems.Presentation;
 using NUnit.Framework;
@@ -267,7 +268,7 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
-        public void Chicken007_ProjectileEmissionMatchesBothDangerColors()
+        public void Chicken007_ReturnedProjectileUsesConfiguredTintForCoreAndEmission()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/CrowdPunch/Data/ChickenBoss/ChickenProjectile.prefab");
             Assert.That(prefab.GetComponent<MeshRenderer>().sharedMaterial.IsKeywordEnabled("_PROJECTILE_EMISSION"), Is.True);
@@ -279,13 +280,25 @@ namespace CrowdPunch.Tests
             var violet = em.GetComponentData<URPMaterialPropertyEmissionColor>(shot).Value;
             Assert.That(violet.z, Is.GreaterThan(1f));
             Assert.That(violet.z, Is.GreaterThan(violet.x));
-            em.SetComponentData(shot, new ChickenProjectile { Redirected = 1 });
-            system.Update(world.Unmanaged);
-            var warm = em.GetComponentData<URPMaterialPropertyEmissionColor>(shot).Value;
-            Assert.That(warm.x, Is.GreaterThan(1f));
-            Assert.That(warm.z, Is.LessThan(warm.x));
-            var tint = em.GetComponentData<URPMaterialPropertyBaseColor>(shot).Value;
-            Assert.That(warm.xyz, Is.EqualTo(tint.xyz * ChickenPresentationSystem.ProjectileEmission));
+            var library = Resources.Load<CombatVfxLibrary>("CombatVfxLibrary");
+            var original = library.PlayerOwnedProjectileTint;
+            try
+            {
+                library.PlayerOwnedProjectileTint = new Color(.2f, .8f, .4f);
+                system.Update(world.Unmanaged);
+                Assert.That(em.GetComponentData<URPMaterialPropertyEmissionColor>(shot).Value, Is.EqualTo(violet));
+
+                em.SetComponentData(shot, new ChickenProjectile { Redirected = 1 });
+                system.Update(world.Unmanaged);
+                var tint = em.GetComponentData<URPMaterialPropertyBaseColor>(shot).Value;
+                var emission = em.GetComponentData<URPMaterialPropertyEmissionColor>(shot).Value;
+                Assert.That(tint, Is.EqualTo(new float4(.2f, .8f, .4f, 1f)));
+                Assert.That(emission.xyz, Is.EqualTo(tint.xyz * ChickenPresentationSystem.ProjectileEmission));
+            }
+            finally
+            {
+                library.PlayerOwnedProjectileTint = original;
+            }
         }
     }
 }
