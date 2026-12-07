@@ -63,10 +63,59 @@ namespace CrowdPunch.Tests
             return entity;
         }
 
+        private CombatSpriteMesh Batch(string name)
+            => (CombatSpriteMesh)typeof(WizardZonePresentationSystem).GetField(name, Private).GetValue(system);
+
         private List<Vector3> Vertices(string name)
+            => (List<Vector3>)typeof(CombatSpriteMesh).GetField("vertices", Private).GetValue(Batch(name));
+
+        [TestCase(EnemyLaunchOwner.None)]
+        [TestCase(EnemyLaunchOwner.Boss)]
+        public void Wizard006PlayerOwnedZoneTintsEveryLayerAtItsAuthoredOpacity(EnemyLaunchOwner originalOwner)
         {
-            var batch = typeof(WizardZonePresentationSystem).GetField(name, Private).GetValue(system);
-            return (List<Vector3>)batch.GetType().GetField("vertices", Private).GetValue(batch);
+            library.PlayerOwnedProjectileTint = new Color(.125f, .375f, .875f);
+            var entity = Zone(Vector3.forward * 20);
+            var zone = world.EntityManager.GetComponentData<WizardZone>(entity);
+            zone.TriggerOwner = originalOwner;
+            world.EntityManager.SetComponentData(entity, zone);
+            system.Update();
+
+            var properties = (MaterialPropertyBlock)typeof(WizardZonePresentationSystem)
+                .GetField("properties", Private).GetValue(system);
+            var authoredFill = properties.GetColor("_Color");
+            var authoredRing = properties.GetColor("_RingColor");
+            var authoredClouds = Batch("clouds").Mesh.colors;
+            var authoredPollen = Batch("pollen").Mesh.colors;
+            Assert.That(authoredFill.g, Is.GreaterThan(authoredFill.r));
+            Assert.That(authoredRing.g, Is.GreaterThan(authoredRing.r));
+            Assert.That(authoredClouds, Is.Not.Empty);
+            Assert.That(authoredPollen, Is.Not.Empty);
+            Assert.That(authoredClouds[0].g, Is.GreaterThan(authoredClouds[0].r));
+            Assert.That(authoredPollen[0].r, Is.GreaterThan(authoredPollen[0].b));
+
+            zone.TriggerOwner = EnemyLaunchOwner.Player;
+            world.EntityManager.SetComponentData(entity, zone);
+            system.Update();
+            var expected = new MaterialPropertyBlock();
+            expected.SetColor("_Color", library.PlayerOwnedProjectileTint);
+            var indicatorTint = expected.GetColor("_Color");
+            AssertTint(properties.GetColor("_Color"), authoredFill, indicatorTint);
+            AssertTint(properties.GetColor("_RingColor"), authoredRing, indicatorTint);
+
+            var clouds = Batch("clouds").Mesh.colors;
+            var pollen = Batch("pollen").Mesh.colors;
+            Assert.That(clouds.Length, Is.EqualTo(authoredClouds.Length));
+            Assert.That(pollen.Length, Is.EqualTo(authoredPollen.Length));
+            for (int i = 0; i < clouds.Length; i++)
+                AssertTint(clouds[i], authoredClouds[i], library.PlayerOwnedProjectileTint);
+            for (int i = 0; i < pollen.Length; i++)
+                AssertTint(pollen[i], authoredPollen[i], library.PlayerOwnedProjectileTint);
+        }
+
+        private static void AssertTint(Color actual, Color original, Color tint)
+        {
+            tint.a = original.a;
+            Assert.That(Vector4.Distance(actual, tint), Is.LessThan(.0001f));
         }
 
         [Test]

@@ -46,7 +46,7 @@ namespace CrowdPunch.Systems.Presentation
                     float progress = dash.ValueRO.Phase == DasherPhase.Dashing ? 1f
                         : math.saturate(1f - dash.ValueRO.SecondsRemaining / duration);
                     bridge.ReceiveDasherTelegraph(id, position,
-                        math.normalizesafe(dash.ValueRO.LockedDirection, math.forward()), progress, playerDash);
+                        math.normalizesafe(dash.ValueRO.LockedDirection, math.forward()), progress);
                     bridge.ReceiveDasherRoll(id, position, math.lerp(1f, 3f, progress), progress);
                 }
             }

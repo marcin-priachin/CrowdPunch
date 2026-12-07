@@ -27,7 +27,7 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
-        public void Enemy007DasherBridgeUsesSameRollForBothDashesAndAddsOwnership()
+        public void Enemy007DasherBridgeUsesSameRollForBothDashes()
         {
             using var world = new World("Dasher effect phases");
             var em = world.EntityManager;
@@ -37,9 +37,8 @@ namespace CrowdPunch.Tests
             PlayerBridgeRegistry.TryGetBridge(out var previous);
             PlayerBridgeRegistry.Register(bridge);
             int samples = 0; float progress = -1;
-            bool playerOwned = false;
             float rollSpeed = 0, rollIntensity = 0;
-            bridge.DasherTelegraphReceived += (_, __, ___, value, owned) => { samples++; progress = value; playerOwned = owned; };
+            bridge.DasherTelegraphReceived += (_, __, ___, value) => { samples++; progress = value; };
             bridge.DasherRollReceived += (_, __, speed, intensity) => { rollSpeed = speed; rollIntensity = intensity; };
             try
             {
@@ -65,7 +64,6 @@ namespace CrowdPunch.Tests
                 em.SetComponentData(enemy, new EnemyLaunchState { Phase = EnemyLaunchPhase.Launched, Owner = EnemyLaunchOwner.Player });
                 system.Update(world.Unmanaged);
                 Assert.That(samples, Is.EqualTo(3));
-                Assert.That(playerOwned, Is.True);
                 Assert.That(progress, Is.EqualTo(1));
                 Assert.That(rollSpeed, Is.EqualTo(3));
                 Assert.That(rollIntensity, Is.EqualTo(1));
@@ -97,10 +95,8 @@ namespace CrowdPunch.Tests
                 Assert.That(layers.Length, Is.EqualTo(2));
                 float initialRate = effect.emission.rateOverTimeMultiplier;
                 Color original = layers[1].main.startColor.color;
-                pool.Begin(); pool.Show(1, new Vector3(4, 1, 2), Vector3.right, 1, playerOwned: true); pool.End();
-                Color owned = layers[1].main.startColor.color;
-                Assert.That(owned, Is.Not.EqualTo(original));
-                Assert.That(owned.a, Is.EqualTo(original.a));
+                pool.Begin(); pool.Show(1, new Vector3(4, 1, 2), Vector3.right, 1); pool.End();
+                Assert.That(layers[1].main.startColor.color, Is.EqualTo(original));
                 Assert.That(effect.emission.rateOverTimeMultiplier, Is.GreaterThan(initialRate));
                 Assert.That(Vector3.Distance(effect.transform.position, new Vector3(4, .1f, 2)), Is.LessThan(.0001f));
                 Assert.That(effect.transform.localScale, Is.EqualTo(Vector3.one));
@@ -161,17 +157,17 @@ namespace CrowdPunch.Tests
                 int capacity = presentation.FlightCapacity;
                 bridge.BeginProjectileVisuals(); bridge.EndProjectileVisuals();
                 Assert.That(presentation.ActiveFlightCount, Is.Zero);
-                var returnedTint = new Color(1f, .42f, .08f);
+                var returnedTint = library.PlayerOwnedProjectileTint;
                 bridge.BeginProjectileVisuals();
                 bridge.ReceiveProjectileVisual(new ProjectileVisualSample { Key = 2000,
-                    Kind = ProjectileVisualKind.Boss, Radius = .04f, Sequence = 2, Redirected = true, CoreTint = returnedTint });
+                    Kind = ProjectileVisualKind.Boss, Radius = .04f, Sequence = 2, Redirected = true });
                 bridge.EndProjectileVisuals();
                 var orbTrail = root.Find("Archmage orb streak").GetComponent<LineRenderer>();
-                Assert.That(orbTrail.widthMultiplier * orbTrail.widthCurve.Evaluate(0), Is.EqualTo(.08f).Within(.0001f),
-                    "Redirecting a small shot must preserve its diameter without a minimum trail width.");
+                Assert.That(orbTrail.widthMultiplier, Is.EqualTo(.08f).Within(.0001f),
+                    "The authored orb plume curve must scale from the actual shot diameter.");
                 var expectedReturnTint = new Vector4(returnedTint.r, returnedTint.g, returnedTint.b, .94f);
                 Assert.That(Vector4.Distance(orbTrail.startColor, expectedReturnTint), Is.LessThan(.008f),
-                    "A returned orb trail must carry the same warm danger tint as the orb.");
+                    "A returned orb trail must use the configured projectile tint.");
                 Assert.That(presentation.ActiveFlightCount, Is.EqualTo(1));
                 Assert.That(presentation.FlightCapacity, Is.EqualTo(capacity));
                 presentation.enabled = false;

@@ -2,9 +2,7 @@ Shader "CrowdPunch/EnemyTrail"
 {
     Properties
     {
-        [HideInInspector] _UseOwnershipTint("Use ownership tint", Float) = 0
-        [HideInInspector] _PlayerAccent("Player launch accent", Color) = (1,.55,.16,1)
-        [HideInInspector] _EnemyAccent("Enemy launch accent", Color) = (.78,.35,1,1)
+        [HideInInspector] _PlayerProjectileTint("Player owned projectile tint", Color) = (.7122642,.9956071,1,1)
     }
     SubShader
     {
@@ -19,15 +17,14 @@ Shader "CrowdPunch/EnemyTrail"
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                half4 _PlayerAccent, _EnemyAccent;
-                half _UseOwnershipTint;
+                half4 _PlayerProjectileTint;
             CBUFFER_END
             struct Input
             {
                 float4 vertex : POSITION;
                 half4 color : COLOR;
                 float4 capsule : TEXCOORD0;
-                float2 ownership : TEXCOORD1;
+                float2 tintWeight : TEXCOORD1;
             };
 
             struct Output
@@ -36,7 +33,7 @@ Shader "CrowdPunch/EnemyTrail"
                 half4 color : COLOR;
                 float4 capsule : TEXCOORD0;
                 float2 world : TEXCOORD1;
-                half ownership : TEXCOORD2;
+                half tintWeight : TEXCOORD2;
             };
 
             Output vert(Input i)
@@ -46,7 +43,7 @@ Shader "CrowdPunch/EnemyTrail"
                 o.color = i.color;
                 o.capsule = i.capsule;
                 o.world = TransformObjectToWorld(i.vertex.xyz).xz;
-                o.ownership = i.ownership.x;
+                o.tintWeight = i.tintWeight.x;
                 return o;
             }
 
@@ -78,9 +75,7 @@ Shader "CrowdPunch/EnemyTrail"
                 half bubble = (1.0 - smoothstep(bubbleRadius, bubbleRadius + .03, bubbleDistance)) *
                     smoothstep(bubbleRadius - .06, bubbleRadius - .02, bubbleDistance);
 
-                half3 tint = i.color.rgb;
-                if (_UseOwnershipTint > .5 && i.ownership > .5)
-                    tint = i.ownership > 1.5 ? _EnemyAccent.rgb : _PlayerAccent.rgb;
+                half3 tint = lerp(i.color.rgb, _PlayerProjectileTint.rgb, i.tintWeight);
                 half3 body = lerp(tint * .76, tint, smoothstep(-.45, -.2, swirl));
                 body = lerp(body, tint * .52, rim * .65);
                 half highlight = saturate(wetEdge * .22 + sheen * .48 + bubble * .64);

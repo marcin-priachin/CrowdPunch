@@ -21,6 +21,7 @@ namespace CrowdPunch.Mono.Player
             public ProjectileVisualKind Kind;
             public ulong Key;
             public uint Sequence;
+            public Color FlightTint;
             public bool Active, Seen, Overflow;
         }
         private Slot[] slots;
@@ -45,7 +46,8 @@ namespace CrowdPunch.Mono.Player
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private static readonly int HighlightColor = Shader.PropertyToID("_HighlightColor");
         private static readonly int Glow = Shader.PropertyToID("_Glow");
-        private static readonly Color BossReturnEmbers = new Color(1f, .48f, .14f, .7f);
+        private static readonly Color NormalMushroomBeamColor = new(.69838f, 0f, 1f);
+        private static readonly Color NormalSporellaSeedColor = new(.69838f, 0f, 1f);
         private const float LaunchAccentSeconds = .14f;
         private const float ReturnAccentSeconds = .18f;
         private uint restart;
@@ -173,13 +175,25 @@ namespace CrowdPunch.Mono.Player
             var pixels = texture.GetRawTextureData<Color32>();
             for (int i = 0; i < pixels.Length; i++)
             {
-                uint color = ramp.Colors[i];
-                pixels[i] = new Color32((byte)color, (byte)(color >> 8), (byte)(color >> 16), 255);
+                pixels[i] = UnpackSpikeColor(ramp.Colors[i]);
             }
             texture.Apply(false, true);
             spikeGradients.Add(ramp.Hash, texture);
             return texture;
         }
+
+        private static Color32 UnpackSpikeColor(uint color)
+            => new((byte)color, (byte)(color >> 8), (byte)(color >> 16), 255);
+
+        private static Color AuthoredFlightTint(in ProjectileVisualSample sample) => sample.Kind switch
+        {
+            ProjectileVisualKind.AlienSpike when sample.SpikeColorGradient.IsCreated
+                => UnpackSpikeColor(sample.SpikeColorGradient.Value.Colors[0]),
+            ProjectileVisualKind.SporellaEnemy => NormalSporellaSeedColor,
+            ProjectileVisualKind.Boss => new Color(.7f, .22f, 1f),
+            ProjectileVisualKind.Ranged => new Color(.3f, .92f, 1f),
+            _ => Color.white
+        };
 
         private void Begin()
         {
@@ -204,7 +218,8 @@ namespace CrowdPunch.Mono.Player
             }
             if (sample.Kind == ProjectileVisualKind.MushroomBeam)
             {
-                var color = CombatOwnershipTint.Accent(sample.Redirected ? EnemyLaunchOwner.Player : EnemyLaunchOwner.Enemy, library);
+                Color color = sample.Redirected
+                    ? CombatOwnershipTint.PlayerProjectileColor(library) : NormalMushroomBeamColor;
                 mushroomLanes.AddBeam(sample, color, reducedEffects);
                 return;
             }
@@ -250,8 +265,10 @@ namespace CrowdPunch.Mono.Player
                 : 0f;
             Quaternion rotation = Quaternion.LookRotation(
                 sample.Velocity.sqrMagnitude > .001f ? sample.Velocity : Vector3.forward);
-            Color flightTint = sample.CoreTint ?? CombatOwnershipTint.Accent(
-                sample.Redirected ? EnemyLaunchOwner.Player : EnemyLaunchOwner.Enemy, library);
+            Color flightTint = sample.CoreTint ?? (sample.Redirected
+                ? CombatOwnershipTint.PlayerProjectileColor(library) : AuthoredFlightTint(sample));
+            bool tintChanged = slot.FlightTint != flightTint;
+            slot.FlightTint = flightTint;
             if (slot.Core != null)
             {
                 slot.Core.transform.SetPositionAndRotation(sample.Position, rotation);
@@ -275,9 +292,9 @@ namespace CrowdPunch.Mono.Player
                 slot.Spike.transform.SetPositionAndRotation(sample.Position, rotation);
                 float side = 1f - accent * .30f;
                 slot.Spike.transform.localScale = new Vector3(side, side, 1f + accent) * (diameter * 1.45f);
-                if (newLaunch)
+                if (newLaunch || tintChanged)
                 {
-                    spikeTint.SetColor(BaseColor, flightTint);
+                    spikeTint.SetColor(BaseColor, sample.Redirected ? flightTint : Color.white);
                     spikeTint.SetFloat("_PlayerOwned", sample.Redirected ? 1f : 0f);
                     spikeTint.SetTexture("_Gradient", SpikeGradient(sample));
                     slot.Spike.SetPropertyBlock(spikeTint);
@@ -290,14 +307,16 @@ namespace CrowdPunch.Mono.Player
                 slot.Flight.transform.localScale = comet
                     ? new Vector3(1f - accent * .25f, 1f - accent * .25f, 1f + accent) * diameter
                     : Vector3.one * diameter;
+                if (sample.Kind == ProjectileVisualKind.Boss && (newLaunch || tintChanged))
+                {
+                    var particles = slot.Flight.main;
+                    var emberTint = new Color(flightTint.r, flightTint.g, flightTint.b, .7f);
+                    particles.startColor = sample.Redirected
+                        ? new ParticleSystem.MinMaxGradient(emberTint) : library.BossFlight.main.startColor;
+                }
                 if (newLaunch)
                 {
                     slot.Flight.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-                    if (sample.Kind == ProjectileVisualKind.Boss)
-                    {
-                        var particles = slot.Flight.main;
-                        particles.startColor = sample.Redirected ? BossReturnEmbers : library.BossFlight.main.startColor;
-                    }
                     slot.Flight.Play(true);
                 }
             }
@@ -365,8 +384,8 @@ namespace CrowdPunch.Mono.Player
 
             if (kind is ProjectileVisualKind.AlienSpike or ProjectileVisualKind.SporellaEnemy)
                 position += direction.normalized * .08f; // Keep the splash ring in front of the struck surface.
-            Color? accent = owner == EnemyLaunchOwner.None ? null : CombatOwnershipTint.Accent(owner, library);
-            pool.Show(position, direction, scale, accent);
+            Color accent = CombatOwnershipTint.AttackAccent(owner, library);
+            pool.Show(position, direction, scale, accent.a > 0f ? accent : null);
         }
         private void Update()
         {
