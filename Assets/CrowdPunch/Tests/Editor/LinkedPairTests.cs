@@ -61,11 +61,14 @@ namespace CrowdPunch.Tests
             Damage(1.1); Assert.That(q.GetSingletonBuffer<LinkedPairPlayerHit>().Length, Is.Zero);
             Damage(1.51); Assert.That(q.GetSingletonBuffer<LinkedPairPlayerHit>().Length, Is.EqualTo(1)); Assert.That(Hp, Is.EqualTo(100));
         }
-        [TestCase(EnemyLaunchOwner.Player)] [TestCase(EnemyLaunchOwner.Boss)] [TestCase(EnemyLaunchOwner.Enemy)]
-        public void Link003_FlyingLinkDamagesPlayerUnderEveryOwner(EnemyLaunchOwner owner) {
+        [TestCase(EnemyLaunchOwner.Player, false, 0)] [TestCase(EnemyLaunchOwner.Player, true, 1)]
+        [TestCase(EnemyLaunchOwner.Boss, false, 1)] [TestCase(EnemyLaunchOwner.Enemy, false, 1)]
+        public void Combat019_FlyingLinkUsesCurrentLeaderOwnership(EnemyLaunchOwner owner, bool damagePlayer, int expectedHits) {
             Launch(a); var l = em.GetComponentData<EnemyLaunchState>(a); l.Owner = owner; em.SetComponentData(a, l);
-            em.SetComponentData(player, new PlayerSnapshot { Radius = 1, IsAvailable = true }); Damage();
-            using var q = em.CreateEntityQuery(typeof(LinkedPairPlayerHit)); Assert.That(q.GetSingletonBuffer<LinkedPairPlayerHit>().Length, Is.EqualTo(1));
+            em.SetComponentData(player, new PlayerSnapshot { Radius = 1, IsAvailable = true, PlayerOwnedAttacksDamagePlayer = damagePlayer });
+            Damage();
+            using var q = em.CreateEntityQuery(typeof(LinkedPairPlayerHit));
+            Assert.That(q.GetSingletonBuffer<LinkedPairPlayerHit>().Length, Is.EqualTo(expectedHits));
         }
         [TestCase(LinkedPairResponse.DamageAndLaunch, EnemyLaunchPhase.Launched)]
         [TestCase(LinkedPairResponse.DamageAndPush, EnemyLaunchPhase.Active)]

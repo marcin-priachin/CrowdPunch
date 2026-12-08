@@ -425,25 +425,27 @@ namespace CrowdPunch.Tests
             Assert.That(AlienSpikeBurstRecording.TryRecord(history, propagated), Is.False);
         }
 
-        [TestCase(false, false, 0, 8)]
-        [TestCase(false, true, 0, 0)]
-        [TestCase(true, false, 15, 0)]
-        [TestCase(true, true, 0, 0)]
-        public void SweptContactResolvesNearestEligibleTargetOrCover(bool owned, bool cover,
-            float expectedEnemyDamage, float expectedPlayerDamage)
+        [TestCase(false, false, false, 0, 8, 2.5f)]
+        [TestCase(false, true, false, 0, 0, 1.5f)]
+        [TestCase(true, false, false, 15, 0, 3.5f)]
+        [TestCase(true, false, true, 0, 15, 2.5f)]
+        [TestCase(true, true, true, 0, 0, 1.5f)]
+        public void Combat019_SweptSpikeContactResolvesNearestEligibleTargetOrCover(bool owned, bool cover,
+            bool damagePlayer, float expectedEnemyDamage, float expectedPlayerDamage, float impactX)
         {
             var enemy = Enemy();
             var wall = em.CreateEntity();
             if (cover) BuildPhysics(new[] { enemy, wall }, new[] { 4f, 2f });
             else BuildPhysics(new[] { enemy }, new[] { 4f });
-            em.SetComponentData(player, new PlayerSnapshot { IsAvailable = true, Radius = .5f, Position = new float3(8, 1, 0) });
+            em.SetComponentData(player, new PlayerSnapshot { IsAvailable = true, Radius = .5f, Position = new float3(3, 1, 0),
+                PlayerOwnedAttacksDamagePlayer = damagePlayer });
             int bursts = 0;
             bridge.ProjectileBurstReceived += (kind, point, normal, _, owner) =>
             {
                 bursts++;
                 Assert.That(kind, Is.EqualTo(ProjectileVisualKind.AlienSpike));
                 Assert.That(owner, Is.EqualTo(owned ? EnemyLaunchOwner.Player : EnemyLaunchOwner.Enemy));
-                Assert.That(point.x, Is.EqualTo(cover ? 1.5f : owned ? 3.5f : 7.5f).Within(.03f));
+                Assert.That(point.x, Is.EqualTo(impactX).Within(.03f));
                 Assert.That(normal.x, Is.LessThan(-.9f));
             };
             var projectile = Fire(owned);
@@ -451,7 +453,7 @@ namespace CrowdPunch.Tests
             Assert.That(em.Exists(projectile), Is.False);
             Assert.That(bursts, Is.EqualTo(1), "SPIKE-003: one burst at the first solid or eligible contact.");
             Assert.That(em.GetComponentData<Health>(enemy).Current, Is.EqualTo(20 - expectedEnemyDamage));
-            Assert.That(playerDamage, Is.EqualTo(expectedPlayerDamage));
+            Assert.That(playerDamage, Is.EqualTo(expectedPlayerDamage).Within(.0001f));
             Assert.That(em.GetComponentData<PhysicsVelocity>(enemy).Linear, Is.EqualTo(new float3(1, 0, 0)));
         }
 

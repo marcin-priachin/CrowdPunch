@@ -75,7 +75,8 @@ namespace CrowdPunch.Systems.Combat
                     velocity.Linear += Push(c.Position, cone.Body, cone.Profile.EnemyPush);
                     em.SetComponentData(c.Entity, velocity);
                 }
-                if (player.IsAvailable && DragonFlameGeometry.Exposed(cone, player.Position, player.Radius, world, enemies, cone.Tuning.GroundY + .25f) &&
+                if (player.CanBeHitByAttack(cone.Launch.Owner) &&
+                    DragonFlameGeometry.Exposed(cone, player.Position, player.Radius, world, enemies, cone.Tuning.GroundY + .25f) &&
                     Tick(clocks, Entity.Null, 0, now, tuning.ValueRO.HitInterval))
                     hits.Add(new DragonPlayerHit { Damage = cone.Profile.PlayerDamage, Push = Push(player.Position, cone.Body, cone.Profile.PlayerPush) });
                 for (int i = clocks.Length - 1; i >= 0; i--)

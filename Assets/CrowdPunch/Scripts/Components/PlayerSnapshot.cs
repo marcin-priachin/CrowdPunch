@@ -4,7 +4,7 @@ using Unity.Mathematics;
 namespace CrowdPunch.Components
 {
     /// <summary>
-    /// ECS-readable snapshot of the MonoBehaviour player state.
+    /// ECS-readable snapshot of the MonoBehaviour player state and baked attack damage setting.
     /// </summary>
     public struct PlayerSnapshot : IComponentData
     {
@@ -14,5 +14,9 @@ namespace CrowdPunch.Components
         public float Radius;
         public uint CollisionLayer;
         public bool IsAvailable;
+        public bool PlayerOwnedAttacksDamagePlayer;
+
+        public bool CanBeHitByAttack(EnemyLaunchOwner owner) =>
+            IsAvailable && (owner != EnemyLaunchOwner.Player || PlayerOwnedAttacksDamagePlayer);
     }
 }

@@ -81,7 +81,7 @@ namespace CrowdPunch.Systems.Combat
                         EnemyDamageResolution.ApplyPending(em, target, now, section.Owner, section.Source, section.ChainDepth, section.SourceLifetime);
                     }
                 }
-                if (player.IsAvailable && TrailGeometry.Overlaps(section, player.Position, player.Radius) &&
+                if (player.CanBeHitByAttack(section.Owner) && TrailGeometry.Overlaps(section, player.Position, player.Radius) &&
                     Tick(timers, Entity.Null, 0, now, math.max(section.TickInterval, section.PlayerProtection)))
                     hits.Add(new TrailPlayerHit { Damage = section.Damage });
             }

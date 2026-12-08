@@ -56,8 +56,8 @@ flat multipliers so the default strokes remain uniform; designers may deliberate
 Use one configurable Player Owned Projectile Tint for player-owned shots and their impacts,
 Mushroom Shooter beams, Linked Pair tethers, dragon flames, Trail enemy ground trails, and
 Wizard spore zones. Other attacks keep their authored colors. Launch speed lines use their
-authored color for all launches. The tint identifies origin and leaves player hazard eligibility
-to the combat rules.
+authored color for all launches. The tint identifies ownership for the player attack damage
+setting (COMBAT-019).
 
 Accentuate new launches and re-punches with a short cream-white departure puff and curved
 backward speed strokes, a temporary opacity/brightness boost to the existing speed lines,
@@ -812,6 +812,18 @@ Status: Must
 
 Enemy spacing and arena-wide distribution use an authored movement volume that is independent from the authored out-of-bounds defeat volume. Leaving the spacing volume does not itself defeat an enemy; leaving the defeat volume requests pooling for respawning enemies or terminal defeat for fixed encounter enemies. The two volumes may use different centers and sizes so launched bodies can travel beyond the ordinary crowd area before being removed.
 
+### COMBAT-019 - Player-Colored Attack Damage
+
+Status: Must
+
+Game Runtime Settings exposes **Player Owned Attacks Damage Player** under **Player**, disabled by default.
+When disabled, player-owned shots and returned orbs pass through the player, and player-owned beams,
+flames, tethers, trails and spore zones apply no player effects. When enabled, these attacks use their
+normal player damage, protection and contact rules. A redirected Mushroom Shooter beam uses
+the Shooter's ranged player damage and protection and can hit the player once during the sweep.
+Enemy-owned attacks retain their usual player contact rules. Launched bodies and independent
+explosions retain their own damage rules (COMBAT-015).
+
 ## Linked Pair Enemy
 
 ### LINK-001 - Flexible Paired Attack
@@ -830,7 +842,7 @@ A punch (including dash-punch), qualifying incoming launched body, or explosion 
 
 Status: Must
 
-The walking, launched and recovering link damages the player regardless of launch ownership. First contact is immediate, followed by interval ticks. One per-pair, per-victim clock controls all link hits, including bypass of ordinary player hit invulnerability. Endpoint-body damage keeps its ordinary rules against other targets. Fast sweeps must not tunnel through victims. Solid obstacles block link damage. Walking endpoints reposition to clear the connection. During flight, only launched endpoints receive tension or snag braking. Constraints must never pull bodies through solids.
+The walking, launched and recovering link damages the player subject to COMBAT-019. First contact is immediate, followed by interval ticks. One per-pair, per-victim clock controls all link hits, including bypass of ordinary player hit invulnerability. Endpoint-body damage keeps its ordinary rules against other targets. Fast sweeps must not tunnel through victims. Solid obstacles block link damage. Walking endpoints reposition to clear the connection. During flight, only launched endpoints receive tension or snag braking. Constraints must never pull bodies through solids.
 
 ### LINK-004 - Launched Link Enemy Responses
 
@@ -1387,7 +1399,7 @@ bodies ignore this avoidance. Avoidance cannot move a committed stationary caste
 Status: Must
 
 Cast zones follow their caster and affect the player only. Detached impact zones affect
-the player, normal enemies, Elites and other Wizards. Use cylindrical XZ overlap including
+the player when eligible under COMBAT-019, normal enemies, Elites and other Wizards. Use cylindrical XZ overlap including
 target physical radius, ignoring cover and height. Exclude the source, BossParts and
 puzzle/environment objects from impact-zone effects. Intact armor is immune. Exploder
 impact-zone damage alone never requests detonation. Recovering enemies remain impact targets.
@@ -1432,7 +1444,7 @@ player damage/timing/force and visuals.
 Unlike a cast zone, an impact zone also damages and pushes eligible enemies using the
 existing enemy settings.
 It remains independent through source recovery, recasting or death, while preserving source
-immunity. Ordinary impact damage and the zone entry hit both apply; global player protection
+immunity. Ordinary impact damage and any eligible zone entry hit both apply; global player protection
 from the collision cannot suppress the zone hit or its creation. Scene exit/restart clears zones.
 
 ### WIZARD-006 - Readability And Animation
@@ -1495,7 +1507,7 @@ Only moving Active or Launched Trail enemies produce sections. Stationary, Recov
 
 Status: Must
 
-Trail overlap uses XZ distance and target radius, ignoring target height. Trail deals damage only, without push, slow or launch. First eligible contact damages immediately; continued contact ticks at the configured interval. Every target shares one cooldown per source lifetime across all sections, including normal and launched sections. Exit/reentry retains that cooldown; overlapping sections cannot multiply damage. Different sources stack independently. Player protection is trail-specific; ordinary invulnerability and dash do not block trail damage.
+Trail overlap uses XZ distance and target radius, ignoring target height. Trail deals damage only, without push, slow or launch. First eligible contact damages immediately; continued contact ticks at the configured interval. Every target shares one cooldown per source lifetime across all sections, including normal and launched sections. Exit/reentry retains that cooldown; overlapping sections cannot multiply damage. Different sources stack independently. Player protection is trail-specific; ordinary invulnerability and dash do not block trail damage. Player-owned sections follow COMBAT-019.
 
 ### TRAIL-004 - Eligibility And Credit
 
@@ -1833,8 +1845,8 @@ Status: Must
 
 Before and after redirection, shots damage and launch ordinary enemies and continue through them.
 Each enemy can be hit once per projectile launch. Preserve armor and launch eligibility rules.
-Projectiles and every launched-body chain remain dangerous to the player regardless of ownership.
-Player contact consumes a shot even when player protection rejects damage. A returned shot is
+Projectiles follow COMBAT-019. Launched-body chains remain dangerous to the player under COMBAT-015.
+Eligible player contact consumes a shot even when player protection rejects damage. A returned shot is
 consumed on boss contact whether or not boss invulnerability permits damage.
 
 After a launched enemy physically strikes the Chicken, deflect any player-bound rebound
@@ -1875,7 +1887,7 @@ clips as the player, retargeted to the Chicken rig and applied only to its lower
 Use authored animation for boss feedback rather than
 scripted tint, shaking or squash. Ranged-enemy and boss projectiles share an arcane visual family
 to match their wizard models: compact cyan comets for ranged enemies, larger violet/gold orbiting
-orbs for this boss. A returned boss orb gains the configured player-owned projectile tint and remains harmful to the player.
+orbs for this boss. A returned boss orb gains the configured player-owned projectile tint and follows COMBAT-019.
 Use the upper-center health bar from INFO-007. A dedicated boss settings asset exposes health/damage, stage
 thresholds/patterns, wind-up/spacing/pauses, rush/proximity, stagger/protection and projectile tuning.
 Initial numbers, arena size and minor model presentation are delegated to implementation/playtesting.
@@ -2279,8 +2291,8 @@ trail, lingering burn, independent flame aim assistance or new HUD.
 
 Status: Must
 
-All active flames can damage the player regardless of source launch ownership, dash
-or ordinary hit invulnerability. Enemy modes are Player-owned launches only (default,
+Active flames can damage the player subject to COMBAT-019, bypassing dash and
+ordinary hit invulnerability. Enemy modes are Player-owned launches only (default,
 including propagated launches), any launched ownership, or both bursts and launches.
 Immediate first-contact damage repeats on one shared-interval clock per source/victim
 lifetime. Exit/reentry and normal-to-launched transitions do not reset that clock;
@@ -2368,7 +2380,8 @@ launch sequence. A fresh punch can trigger it again independently of player dist
 Status: Must
 
 Enemy violet normal shots pass through enemies and damage the player. Player-tinted burst shots can
-also damage eligible enemies and credit their initiating player punch. Swept contact
+also damage eligible enemies and credit their initiating player punch. They follow COMBAT-019
+for player contact. Swept contact
 consumes each shot at its nearest eligible target or solid obstruction. The emitter ignores its
 own shots. Ordinary spike damage preserves movement and flight. Intact armor
 absorbs the shot without losing a stage. Boss and puzzle target eligibility remains unchanged.
@@ -2432,13 +2445,13 @@ The optional Fire In Place On Hit setting plants the Shooter for the impact
 sweep when punched by the player or struck by a launched enemy. The Shooter turns
 to follow the beam. A launched enemy reflects off the planted Shooter like a wall,
 and a rebound aimed directly toward the player turns aside. The impact still deals
-its normal damage, and the sweep keeps its enemy-only damage rules.
+its normal damage, and the sweep follows COMBAT-019.
 If the hit is lethal, the planted Shooter finishes turning before entering defeat.
 While lining up a punch on a planted Shooter, show the sweep centerline to
 the arena edge. Enemies neither steer this aim nor end the indicator.
 Use the same width, range, and cover rules. It pierces eligible enemies other than the emitter, dealing
-player-owned damage (default 5) once per enemy. Only enemies can take damage
-from this beam. Preserve movement and flight when applying its damage, along
+player-owned damage (default 5) once per enemy. Apply player damage as specified in COMBAT-019.
+Preserve movement and flight when applying its enemy damage, along
 with armor, boss, and objective gates that require a launched-body hit. Lethal
 beam hits play the victim's authored defeat animation before pooling, after
 any remaining flight (COMBAT-010/011). Allow the animation to play before the
@@ -2509,7 +2522,7 @@ Both kinds of projectile ignore player punches and continue on their original fl
 Enemy shots pass enemies harmlessly. Impact shots stop on the
 first eligible enemy they damage. Player-owned projectiles credit the player without launching
 targets. Preserve armor, boss, and objective gates. Both kinds stop at solid
-cover or arena walls and can hurt the player under standard damage and invulnerability rules.
+cover or arena walls. Apply player damage and invulnerability rules on eligible contact under COMBAT-019.
 Each stopping hit replaces the projectile with a splash at contact.
 Sweep the traveled path
 and use the authored Sporella model, textures, and clips in Full Cel with shared

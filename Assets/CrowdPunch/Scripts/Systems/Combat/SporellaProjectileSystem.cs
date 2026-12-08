@@ -66,7 +66,7 @@ namespace CrowdPunch.Systems.Combat
                 bool skipEmitter = !lifetimes.TryGetComponent(shot.Emitter, out var emitterLife)
                     || emitterLife.Generation == shot.EmitterLifetime;
                 float stopAt = 1f;
-                bool playerHit = player.IsAvailable
+                bool playerHit = player.CanBeHitByAttack(owner)
                     && (shot.PlayerLayers & player.CollisionLayer) != 0
                     && MushroomShotGeometry.SweepPlayer(start, displacement, player.Position, playerRadius, out stopAt);
                 if (!playerHit) stopAt = 1f;

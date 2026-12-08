@@ -24,7 +24,10 @@ namespace CrowdPunch.Bakers
                 IsRunning = authoring.Settings.StartRunning,
                 ElapsedSeconds = 0f
             });
-            AddComponent<PlayerSnapshot>(entity);
+            AddComponent(entity, new PlayerSnapshot
+            {
+                PlayerOwnedAttacksDamagePlayer = authoring.Settings.PlayerOwnedAttacksDamagePlayer
+            });
             AddComponent<PlayerHealthSnapshot>(entity);
             AddComponent(entity, authoring.Settings.CrowdPressure);
             AddComponent(entity, new ObjectiveDamageSettings

@@ -53,7 +53,7 @@ namespace CrowdPunch.Systems.Combat
                 {
                     var history = em.GetBuffer<BodyProjectileHit>(entity);
                     float3 muzzle = TrackMuzzle(em, ref beam);
-                    ResolveLaunchBeam(ref beam, muzzle, entity, world, enemies, bounds, ground, em, history, bridge, now, ref hits);
+                    ResolveLaunchBeam(ref beam, muzzle, entity, world, enemies, bounds, ground, em, history, player, bridge, now, ref hits);
                     if (beam.InPlace && em.HasComponent<MushroomWarningLane>(beam.Emitter))
                     {
                         var lane = em.GetComponentData<MushroomWarningLane>(beam.Emitter);
@@ -75,19 +75,7 @@ namespace CrowdPunch.Systems.Combat
                         owner: beam.Owner, playSound: false);
                 beam.CoverContact = blocked ? cover.Entity : Entity.Null;
 
-                if (!beam.HitPlayer && player.IsAvailable && (beam.PlayerLayers & player.CollisionLayer) != 0
-                    && MushroomShotGeometry.SweepPlayer(beam.Origin, beam.Direction * beam.Range, player.Position,
-                        beam.Radius + math.max(0f, player.Radius), out float fraction)
-                    && (!blocked || fraction < end))
-                {
-                    beam.HitPlayer = true;
-                    bridge?.ReceiveEnemyHit(beam.Damage, beam.PlayerInvincibility, float3.zero);
-                    float3 center = beam.Origin + beam.Direction * (beam.Range * fraction);
-                    float3 normal = math.normalizesafe(center - player.Position, -beam.Direction);
-                    bridge?.ReceiveProjectileBurst(ProjectileVisualKind.MushroomBeam,
-                        player.Position + normal * math.max(0f, player.Radius), normal, 1.2f,
-                        beam.Owner, playSound: false);
-                }
+                ResolvePlayerHit(ref beam, player, end, bridge);
             }
             commands.Playback(em);
             hits.Dispose();
@@ -119,12 +107,13 @@ namespace CrowdPunch.Systems.Combat
 
         private static void ResolveLaunchBeam(ref MushroomBeam beam, float3 muzzle, Entity entity, in CollisionWorld world,
             ComponentLookup<Enemy> enemies, in Aabb bounds, float ground, EntityManager em,
-            DynamicBuffer<BodyProjectileHit> history, PlayerEcsBridge bridge, double now, ref NativeList<ColliderCastHit> hits)
+            DynamicBuffer<BodyProjectileHit> history, in PlayerSnapshot player, PlayerEcsBridge bridge, double now,
+            ref NativeList<ColliderCastHit> hits)
         {
             if (beam.SweepHalfAngle <= 0f)
             {
                 beam.Origin = muzzle;
-                ResolvePlayerRay(ref beam, entity, world, enemies, ground, em, history, bridge, now, ref hits);
+                ResolveLaunchRay(ref beam, entity, world, enemies, ground, em, history, player, bridge, now, ref hits);
                 return;
             }
 
@@ -134,7 +123,15 @@ namespace CrowdPunch.Systems.Combat
             // Keep adjacent casts overlapping even at the farthest reachable collider.
             float2 extent = math.max(math.abs(bounds.Min.xz - previousMuzzle.xz), math.abs(bounds.Max.xz - previousMuzzle.xz));
             extent = math.max(extent, math.max(math.abs(bounds.Min.xz - muzzle.xz), math.abs(bounds.Max.xz - muzzle.xz)));
-            float reach = math.min(beam.Range, math.length(extent));
+            float reach = math.length(extent);
+            if (CanHitPlayer(beam, player))
+            {
+                // The GameObject player is outside the ECS collision world's bounds.
+                float playerReach = math.max(math.distance(player.Position.xz, previousMuzzle.xz),
+                    math.distance(player.Position.xz, muzzle.xz)) + math.max(0f, player.Radius);
+                reach = math.max(reach, playerReach);
+            }
+            reach = math.min(beam.Range, reach);
             float arcRadius = reach + (beam.InPlace ? math.length(beam.StationaryMuzzleOffset.xz) : 0f);
             float arcLength = (progress - previous) * 2f * beam.SweepHalfAngle * arcRadius;
             float travel = math.distance(muzzle, previousMuzzle);
@@ -148,14 +145,14 @@ namespace CrowdPunch.Systems.Combat
                 beam.Direction = math.mul(quaternion.RotateY(angle), beam.LaunchDirection);
                 beam.Origin = beam.InPlace ? MushroomShotGeometry.StationaryMuzzle(beam, beam.Direction)
                     : math.lerp(previousMuzzle, muzzle, fraction);
-                ResolvePlayerRay(ref beam, entity, world, enemies, ground, em, history, bridge, now, ref hits);
+                ResolveLaunchRay(ref beam, entity, world, enemies, ground, em, history, player, bridge, now, ref hits);
             }
             beam.SweepProgress = progress;
         }
 
-        private static void ResolvePlayerRay(ref MushroomBeam beam, Entity entity, in CollisionWorld world,
+        private static void ResolveLaunchRay(ref MushroomBeam beam, Entity entity, in CollisionWorld world,
             ComponentLookup<Enemy> enemies, float ground, EntityManager em, DynamicBuffer<BodyProjectileHit> history,
-            PlayerEcsBridge bridge, double now, ref NativeList<ColliderCastHit> hits)
+            in PlayerSnapshot player, PlayerEcsBridge bridge, double now, ref NativeList<ColliderCastHit> hits)
         {
             hits.Clear();
             world.SphereCastAll(beam.Origin, beam.Radius, beam.Direction, beam.Range, ref hits,
@@ -175,6 +172,7 @@ namespace CrowdPunch.Systems.Combat
             }
             beam.CoverContact = contact;
             beam.Length = beam.Range * end;
+            ResolvePlayerHit(ref beam, player, end, bridge);
             foreach (var hit in hits)
             {
                 if (contact != Entity.Null && hit.Fraction >= end) break;
@@ -184,6 +182,28 @@ namespace CrowdPunch.Systems.Combat
                     bridge?.ReceiveProjectileBurst(ProjectileVisualKind.MushroomBeam, hit.Position, hit.SurfaceNormal,
                         .9f, beam.Owner);
             }
+        }
+
+        private static bool CanHitPlayer(in MushroomBeam beam, in PlayerSnapshot player) =>
+            !beam.HitPlayer && player.CanBeHitByAttack(beam.Owner) && (beam.PlayerLayers & player.CollisionLayer) != 0;
+
+        private static void ResolvePlayerHit(ref MushroomBeam beam, in PlayerSnapshot player, float coverFraction,
+            PlayerEcsBridge bridge)
+        {
+            if (!CanHitPlayer(beam, player)) return;
+
+            float radius = math.max(0f, player.Radius);
+            float3 displacement = beam.Direction * beam.Range;
+            if (!MushroomShotGeometry.SweepPlayer(beam.Origin, displacement, player.Position, beam.Radius + radius, out float fraction)
+                || (beam.CoverContact != Entity.Null && fraction >= coverFraction))
+                return;
+
+            beam.HitPlayer = true;
+            bridge?.ReceiveEnemyHit(beam.PlayerDamage, beam.PlayerInvincibility, float3.zero);
+            float3 center = beam.Origin + displacement * fraction;
+            float3 normal = math.normalizesafe(center - player.Position, -beam.Direction);
+            bridge?.ReceiveProjectileBurst(ProjectileVisualKind.MushroomBeam, player.Position + normal * radius,
+                normal, 1.2f, beam.Owner, playSound: false);
         }
 
         private static bool CanContinueFiring(EntityManager em, Entity emitter)

@@ -35,7 +35,8 @@ namespace CrowdPunch.Systems.Combat
             if (length <= .000001f) return contact;
             world.SphereCastCustom(start, shot.Tuning.Radius, displacement / length, length, ref contact,
                 CollisionFilter.Default, QueryInteraction.IgnoreTriggers);
-            if (player.IsAvailable && start.y <= player.Position.y + player.Radius + shot.Tuning.Radius
+            var owner = contact.PlayerOwned ? EnemyLaunchOwner.Player : EnemyLaunchOwner.Enemy;
+            if (player.CanBeHitByAttack(owner) && start.y <= player.Position.y + player.Radius + shot.Tuning.Radius
                 && ChickenProjectileSystem.Sweep(start, start + displacement, player.Position,
                     player.Radius + shot.Tuning.Radius, out float fraction)
                 && (fraction < contact.MaxFraction || contact.Kind == AlienSpikeContactKind.None))

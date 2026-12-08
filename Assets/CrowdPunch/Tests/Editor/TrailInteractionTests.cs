@@ -151,6 +151,20 @@ namespace CrowdPunch.Tests
             em.SetComponentEnabled<ExternalImpulse>(enemy, false);
             return enemy;
         }
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Combat019_PlayerOwnedTrailOnlyTicksAgainstEligiblePlayer(bool damagePlayer)
+        {
+            var trail = em.GetComponentData<TrailSection>(section);
+            trail.Owner = EnemyLaunchOwner.Player;
+            trail.Launched = 1;
+            em.SetComponentData(section, trail);
+            em.SetComponentData(player, new PlayerSnapshot { IsAvailable = true, Radius = .5f, PlayerOwnedAttacksDamagePlayer = damagePlayer });
+            Step(0);
+            using var hits = em.CreateEntityQuery(typeof(TrailPlayerHit));
+            Assert.That(hits.GetSingletonBuffer<TrailPlayerHit>().Length, Is.EqualTo(damagePlayer ? 1 : 0));
+            Assert.That(Hp, Is.EqualTo(96));
+        }
         [Test] public void Trail003_PlayerProtectionIsPerSourceAndIndependentOfEnemyTimer()
         {
             em.SetComponentData(player, new PlayerSnapshot { IsAvailable = true, Radius = .5f });
