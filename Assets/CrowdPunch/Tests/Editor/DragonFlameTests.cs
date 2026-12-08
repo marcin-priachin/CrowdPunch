@@ -121,13 +121,19 @@ namespace CrowdPunch.Tests
         }
         [Test] public void Dragon003_ReusedVictimHasIndependentLifetimeClock()
         { Damage(); float first = Hp; em.SetComponentData(target, new EnemyLifetime { Generation = 2 }); Damage(.01); Assert.That(Hp, Is.EqualTo(first - tuning.Launched.EnemyDamage)); }
-        [TestCase(EnemyLaunchOwner.None)] [TestCase(EnemyLaunchOwner.Player)] [TestCase(EnemyLaunchOwner.Boss)]
-        public void Dragon003_PlayerIsAlwaysVulnerableAndHasOwnClock(EnemyLaunchOwner owner)
+        [TestCase(EnemyLaunchOwner.None, false, true)]
+        [TestCase(EnemyLaunchOwner.Player, false, false)]
+        [TestCase(EnemyLaunchOwner.Player, true, true)]
+        [TestCase(EnemyLaunchOwner.Boss, false, true)]
+        public void Combat019_FlameUsesPlayerEligibilityAndOwnClock(EnemyLaunchOwner owner, bool damagePlayer, bool expectHit)
         {
             SourceLaunch(EnemyLaunchPhase.Launched, owner);
-            em.SetComponentData(player, new PlayerSnapshot { IsAvailable = true, Radius = 1, Position = new float3(0, -40, 3) });
+            em.SetComponentData(player, new PlayerSnapshot { IsAvailable = true, Radius = 1, Position = new float3(0, -40, 3),
+                PlayerOwnedAttacksDamagePlayer = damagePlayer });
             Damage(); using var q = em.CreateEntityQuery(typeof(DragonPlayerHit)); var hits = q.GetSingletonBuffer<DragonPlayerHit>();
-            Assert.That(hits.Length, Is.EqualTo(1)); Assert.That(hits[0].Damage, Is.EqualTo(tuning.Launched.PlayerDamage));
+            Assert.That(hits.Length, Is.EqualTo(expectHit ? 1 : 0));
+            if (!expectHit) return;
+            Assert.That(hits[0].Damage, Is.EqualTo(tuning.Launched.PlayerDamage));
             Assert.That(hits[0].Push.z, Is.GreaterThan(0)); Damage(.1); Assert.That(q.GetSingletonBuffer<DragonPlayerHit>().Length, Is.Zero);
         }
         [Test] public void Dragon004_LethalLaunchedVictimPreservesTrajectoryAndOwnership()

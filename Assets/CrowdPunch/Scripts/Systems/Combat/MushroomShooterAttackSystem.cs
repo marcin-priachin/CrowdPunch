@@ -62,7 +62,9 @@ namespace CrowdPunch.Systems.Combat
                 float duration = tuning.BeamDuration > 0f ? tuning.BeamDuration : MushroomShooterSettings.Default.BeamDuration;
                 var beam = new MushroomBeam
                 {
-                    Arena = arena, Emitter = entity, Radius = radius, Range = range, StartedAt = now, ExpiresAt = now + duration
+                    Arena = arena, Emitter = entity, Radius = radius, Range = range, StartedAt = now, ExpiresAt = now + duration,
+                    PlayerDamage = ranged.ProjectileDamage, PlayerInvincibility = ranged.PlayerInvincibilitySeconds,
+                    PlayerLayers = ranged.ProjectilePlayerLayers
                 };
                 bool firedInPlace = false;
                 foreach (var impact in impacts)
@@ -186,9 +188,6 @@ namespace CrowdPunch.Systems.Combat
                 beam.Origin = lane.Origin;
                 beam.Direction = lane.Direction;
                 beam.Owner = EnemyLaunchOwner.Enemy;
-                beam.Damage = ranged.ProjectileDamage;
-                beam.PlayerInvincibility = ranged.PlayerInvincibilitySeconds;
-                beam.PlayerLayers = ranged.ProjectilePlayerLayers;
                 Emit(commands, beam, audio);
                 attack.ProjectilesSpawned++;
                 SetCooldown(entity, ranged, ref attack);

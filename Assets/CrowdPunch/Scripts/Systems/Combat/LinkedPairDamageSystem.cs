@@ -66,14 +66,16 @@ namespace CrowdPunch.Systems.Combat
                 if (!LinkedPairLaunchResolution.TryGet(em, pair.A, out _, out _) || !em.IsEnabled(pair.A) || !em.IsEnabled(pair.B)) continue;
                 float3 a = em.GetComponentData<LocalTransform>(pair.A).Position, b = em.GetComponentData<LocalTransform>(pair.B).Position;
                 float3 oldA = pair.HasPrevious != 0 ? pair.PreviousA : a, oldB = pair.HasPrevious != 0 ? pair.PreviousB : b;
-                if (player.IsAvailable && LinkedPairGeometry.Sweep(oldA, oldB, a, b, player.Position - player.Velocity * dt,
+                var launchA = em.GetComponentData<EnemyLaunchState>(pair.A);
+                var launchB = em.GetComponentData<EnemyLaunchState>(pair.B);
+                Entity leader = LinkedPairLaunchResolution.FlyingLeader(pair, launchA, launchB);
+                var source = leader == pair.A ? launchA : launchB;
+                var owner = leader == Entity.Null ? EnemyLaunchOwner.None : source.Owner;
+                if (player.CanBeHitByAttack(owner) && LinkedPairGeometry.Sweep(oldA, oldB, a, b, player.Position - player.Velocity * dt,
                     player.Position, t.Width * .5f + player.Radius, world, enemies, out var playerContact, out _) &&
                     LinkedPairGeometry.Tick(clocks, Entity.Null, 0, now, t.TickInterval))
                     hits.Add(new LinkedPairPlayerHit { Damage = t.PlayerDamage, Position = playerContact });
-                Entity leader = LinkedPairLaunchResolution.FlyingLeader(pair,
-                    em.GetComponentData<EnemyLaunchState>(pair.A), em.GetComponentData<EnemyLaunchState>(pair.B));
                 if (leader != Entity.Null) {
-                    var source = em.GetComponentData<EnemyLaunchState>(leader);
                     float3 flightDirection = math.normalizesafe(em.GetComponentData<PhysicsVelocity>(leader).Linear, math.forward());
                     float reach = padding + t.Width * .5f;
                     float2 lo = math.min(math.min(a.xz, b.xz), math.min(oldA.xz, oldB.xz)) - reach;

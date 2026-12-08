@@ -26,15 +26,13 @@ namespace CrowdPunch.Systems.InputBridge
             Entity playerStateEntity = SystemAPI.GetSingletonEntity<PlayerSnapshot>();
             bool canAct = !bridge.PlayerDefeated && !FeedbackTimeController.IsLevelClear;
 
-            SystemAPI.SetComponent(playerStateEntity, new PlayerSnapshot
-            {
-                Position = bridge.Position,
-                Velocity = bridge.Velocity,
-                Forward = bridge.Forward,
-                Radius = bridge.Radius,
-                CollisionLayer = bridge.CollisionLayer,
-                IsAvailable = canAct
-            });
+            ref var player = ref SystemAPI.GetComponentRW<PlayerSnapshot>(playerStateEntity).ValueRW;
+            player.Position = bridge.Position;
+            player.Velocity = bridge.Velocity;
+            player.Forward = bridge.Forward;
+            player.Radius = bridge.Radius;
+            player.CollisionLayer = bridge.CollisionLayer;
+            player.IsAvailable = canAct;
             SystemAPI.SetComponent(playerStateEntity, new PlayerHealthSnapshot
             {
                 Current = bridge.CurrentHealth,

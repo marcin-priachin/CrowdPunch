@@ -233,15 +233,16 @@ namespace CrowdPunch.Tests
             Assert.That(playerHits, Is.Zero);
         }
 
-        [TestCase(SporellaShotKind.EnemyShot)]
-        [TestCase(SporellaShotKind.ImpactShot)]
-        public void EnemyAndImpactShotsRespectEligibilityAndCanHitPlayer(SporellaShotKind kind)
+        [TestCase(SporellaShotKind.EnemyShot, false)]
+        [TestCase(SporellaShotKind.ImpactShot, false)]
+        [TestCase(SporellaShotKind.ImpactShot, true)]
+        public void Combat019_SporellaShotsRespectPlayerAndEnemyEligibility(SporellaShotKind kind, bool damagePlayer)
         {
             var origin = new float3(0, .94f, 0);
             float3 direction = math.forward();
             var first = Body(origin + direction * 2f, true);
             var second = Body(origin + direction * 5f, true);
-            MovePlayer(origin + direction * 8f);
+            MovePlayer(origin + direction * 8f, damagePlayer);
             RebuildPhysics();
             var splashes = new List<Vector3>();
             bridge.ProjectileBurstReceived += (_, point, _, _, _) => splashes.Add(point);
@@ -258,9 +259,11 @@ namespace CrowdPunch.Tests
 
             if (!impact) return;
             Shot(origin, math.forward(), kind);
-            MovePlayer(origin + direction * 1f);
+            MovePlayer(origin + direction * 1f, damagePlayer);
             Tick<SporellaProjectileSystem>(1f);
-            Assert.That(playerHits, Is.EqualTo(1));
+            Assert.That(playerHits, Is.EqualTo(damagePlayer ? 1 : 0));
+            Assert.That(HealthOf(first), Is.EqualTo(damagePlayer ? 20f : 10f),
+                "A harmless shot crosses the player and still hits the first enemy.");
         }
 
         [TestCase(SporellaShotKind.EnemyShot)]
@@ -673,8 +676,9 @@ namespace CrowdPunch.Tests
         }
 
         private void Move(Entity entity, float3 position) => em.SetComponentData(entity, LocalTransform.FromPosition(position));
-        private void MovePlayer(float3 position) => em.SetComponentData(player,
-            new PlayerSnapshot { Position = position, IsAvailable = true, Radius = .5f, CollisionLayer = 1 });
+        private void MovePlayer(float3 position, bool damagePlayer = false) => em.SetComponentData(player,
+            new PlayerSnapshot { Position = position, IsAvailable = true, Radius = .5f, CollisionLayer = 1,
+                PlayerOwnedAttacksDamagePlayer = damagePlayer });
         private float3 PositionOf(Entity entity) => em.GetComponentData<LocalTransform>(entity).Position;
         private float HealthOf(Entity entity) => em.GetComponentData<Health>(entity).Current;
         private int CountShots()

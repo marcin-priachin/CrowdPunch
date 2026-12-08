@@ -511,9 +511,12 @@ namespace CrowdPunch.Tests
             }
         }
 
-        [TestCase(1f, EnemyLaunchPhase.Active)]
-        [TestCase(5f, EnemyLaunchPhase.Defeated)]
-        public void Mushroom003_InPlacePunchDealsDamageAndSweepsWithoutALaunch(float damage, EnemyLaunchPhase phase)
+        [TestCase(1f, EnemyLaunchPhase.Active, false, false)]
+        [TestCase(1f, EnemyLaunchPhase.Active, true, false)]
+        [TestCase(1f, EnemyLaunchPhase.Active, true, true)]
+        [TestCase(5f, EnemyLaunchPhase.Defeated, true, false)]
+        public void Combat019_InPlacePunchSweepsAndOnlyHitsEligiblePlayer(float damage, EnemyLaunchPhase phase,
+            bool damagePlayer, bool cover)
         {
             var shooter = Shooter(new float3(0f, .95f, 2f));
             EnableInPlaceFire(shooter);
@@ -548,6 +551,12 @@ namespace CrowdPunch.Tests
             Assert.That(initial.FollowEmitter, Is.False);
             Assert.That(initial.Origin, Is.EqualTo(new float3(0f, .95f, 2f)));
 
+            MovePlayer(new float3(0f, .95f, 8f), damagePlayer);
+            if (cover)
+            {
+                Body(new float3(0f, .95f, 5f), false);
+                RebuildCollision();
+            }
             Move(shooter, new float3(10f, .95f, 2f));
             Attack(.25f);
             Beam(.01f);
@@ -556,6 +565,12 @@ namespace CrowdPunch.Tests
             Assert.That(finished.Direction.x, Is.EqualTo(math.sin(math.radians(15f))).Within(.0001f));
             Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase, Is.EqualTo(EnemyLaunchPhase.Active));
             Beam(.02f);
+            Assert.That(playerHits, Is.EqualTo(damagePlayer && !cover ? 1 : 0));
+            if (playerHits > 0)
+            {
+                Assert.That(playerDamage, Is.EqualTo(10f));
+                Assert.That(playerProtection, Is.EqualTo(.5f));
+            }
             Attack(.02f);
             Assert.That(AttackOf(shooter).Phase, Is.EqualTo(RangedAttackPhase.Cooldown));
             Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase, Is.EqualTo(phase));
@@ -838,7 +853,7 @@ namespace CrowdPunch.Tests
             {
                 Arena = arena, Emitter = shooter, Owner = EnemyLaunchOwner.Enemy, Origin = origin,
                 Direction = direction, Radius = .55f, Range = 45, ExpiresAt = now + .25,
-                Damage = 10, PlayerInvincibility = .5f, PlayerLayers = 1
+                PlayerDamage = 10, PlayerInvincibility = .5f, PlayerLayers = 1
             });
             return entity;
         }
@@ -859,8 +874,9 @@ namespace CrowdPunch.Tests
         }
 
         private void Move(Entity entity, float3 position) => em.SetComponentData(entity, LocalTransform.FromPosition(position));
-        private void MovePlayer(float3 position) => em.SetComponentData(player,
-            new PlayerSnapshot { Position = position, IsAvailable = true, Radius = .5f, CollisionLayer = 1 });
+        private void MovePlayer(float3 position, bool damagePlayer = false) => em.SetComponentData(player,
+            new PlayerSnapshot { Position = position, IsAvailable = true, Radius = .5f, CollisionLayer = 1,
+                PlayerOwnedAttacksDamagePlayer = damagePlayer });
         private void Phase(Entity entity, EnemyLaunchPhase phase) => em.SetComponentData(entity, new EnemyLaunchState { Phase = phase });
         private RangedAttackState AttackOf(Entity entity) => em.GetComponentData<RangedAttackState>(entity);
         private MushroomWarningLane Lane(Entity entity) => em.GetComponentData<MushroomWarningLane>(entity);

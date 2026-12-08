@@ -41,6 +41,7 @@ namespace CrowdPunch.Systems.Presentation
             points.Add(position);
             float horizon = math.min(math.max(0f, maximumSeconds), tuning.Lifetime);
             float elapsed = 0f;
+            bool canHitPlayer = player.CanBeHitByAttack(EnemyLaunchOwner.Player);
             for (int step = 0; step < steps && elapsed < horizon; step++)
             {
                 float dt = math.min(timestep, horizon - elapsed);
@@ -60,7 +61,7 @@ namespace CrowdPunch.Systems.Presentation
                     float3 end = position + projectile.Velocity * remaining * wall;
                     float stop = 1f;
                     bool consumed = false, bossHit = false;
-                    if (player.IsAvailable && ChickenProjectileSystem.Sweep(position, end, player.Position,
+                    if (canHitPlayer && ChickenProjectileSystem.Sweep(position, end, player.Position,
                         tuning.ProjectileRadius + player.Radius, out float playerAt))
                     { stop = playerAt; consumed = true; }
                     if (ChickenProjectileSystem.Sweep(position, end, bossPosition,

@@ -8,7 +8,7 @@ namespace CrowdPunch.Components
         public Entity Arena, Emitter, CoverContact;
         public float3 Origin, Direction;
         public float Radius, Range, Length;
-        public float Damage, PlayerInvincibility;
+        public float Damage, PlayerDamage, PlayerInvincibility;
         public double ExpiresAt;
         public double StartedAt;
         public float3 LaunchDirection;

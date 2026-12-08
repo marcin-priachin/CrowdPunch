@@ -182,11 +182,12 @@ namespace CrowdPunch.Tests
         }
 
         [TestCase(false)] [TestCase(true)]
-        public void Chicken004_DottedForecastEndsOnPlayerOrReturnedBoss(bool playerContact)
+        public void Combat019_ReturnedOrbAndForecastUseSamePlayerEligibility(bool playerContact)
         {
             t.ReturnSpeed=20; t.Lifetime=5; em.SetComponentData(boss,t);
-            em.SetComponentData(player,new PlayerSnapshot { Position=new float3(0,.7f,5),Radius=.5f,IsAvailable=playerContact });
-            var shot=Shot(new float3(0,.7f,0),float3.zero);
+            em.SetComponentData(player,new PlayerSnapshot { Position=new float3(0,.7f,5),Radius=.5f,IsAvailable=true,
+                PlayerOwnedAttacksDamagePlayer=playerContact });
+            var shot=Shot(new float3(0,.7f,0),math.forward()*t.ReturnSpeed,redirected:1);
             using var points=new NativeList<float3>(Allocator.Temp);
             using var impacts=new NativeList<LaunchTrajectoryImpact>(Allocator.Temp);
             ChickenProjectileTrajectoryPrediction.Trace(em,shot,new float3(0,.7f,0),new float3(0,0,1),default,
@@ -194,6 +195,10 @@ namespace CrowdPunch.Tests
             float expected=playerContact?5-t.ProjectileRadius-.5f:10-t.ProjectileRadius-t.BodyRadius;
             Assert.AreEqual(expected,points[points.Length-1].z,.001f);
             Assert.AreEqual(playerContact?0:1,impacts.Length);
+            world.SetTime(new TimeData(11,1));
+            Projectiles();
+            Assert.That(em.Exists(shot), Is.False);
+            Assert.That(em.GetBuffer<ChickenHit>(boss).Length, Is.EqualTo(playerContact ? 0 : 1));
         }
 
         [Test]

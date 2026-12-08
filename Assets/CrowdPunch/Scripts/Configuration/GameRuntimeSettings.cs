@@ -39,6 +39,8 @@ namespace CrowdPunch.Configuration
         [Header("Player")]
         [Tooltip("Reject all player damage and damage-hit reactions, including hazards that bypass ordinary hit invulnerability. Objective failures still apply.")]
         [SerializeField] private bool playerInvincible;
+        [Tooltip("Allow player-colored projectiles, beams, trails, spore zones, flames and tethers to hurt the player.")]
+        [SerializeField] private bool playerOwnedAttacksDamagePlayer;
         [Header("Destructible Objectives")]
         [Tooltip("Gameplay seconds of invincibility after a damaging hit to a gate, rotating-cover target, shell or core. Zero disables it.")]
         [SerializeField, Min(0f)] private float objectiveHitInvincibilitySeconds = ObjectiveDamageSettings.DefaultHitInvincibilitySeconds;
@@ -125,6 +127,7 @@ namespace CrowdPunch.Configuration
         public Vector2 LevelClearCameraFraming => new Vector2(Mathf.Clamp01(levelClearCameraFraming.x), Mathf.Clamp01(levelClearCameraFraming.y));
         public float LevelClearCameraSubjectHeight => levelClearCameraSubjectHeight;
         public bool PlayerInvincible => playerInvincible;
+        public bool PlayerOwnedAttacksDamagePlayer => playerOwnedAttacksDamagePlayer;
         public float ObjectiveHitInvincibilitySeconds => Mathf.Max(0f, objectiveHitInvincibilitySeconds);
         public EnemyCrowdPressureSettings CrowdPressure => new EnemyCrowdPressureSettings
         {

@@ -81,6 +81,23 @@ namespace CrowdPunch.Tests
         private float Health(Entity e) => em.GetComponentData<Health>(e).Current;
         private void Mode(WizardForceMode mode) { settings.ForceMode = mode; var z = em.GetComponentData<WizardZone>(zone); z.Settings = settings; em.SetComponentData(zone, z); }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Combat019_PlayerOwnedSporeZoneOnlyTracksEligiblePlayer(bool damagePlayer)
+        {
+            var impact = em.GetComponentData<WizardZone>(zone);
+            impact.Settings.ImpactRadius = 4;
+            impact.Trigger.Owner = EnemyLaunchOwner.Player;
+            em.SetComponentData(zone, impact);
+            em.SetComponentData(playerEntity, new PlayerSnapshot
+            {
+                IsAvailable = true, Radius = .5f, PlayerOwnedAttacksDamagePlayer = damagePlayer
+            });
+            Step(0);
+            Assert.That(em.GetBuffer<WizardZoneTarget>(zone).Length, Is.EqualTo(damagePlayer ? 2 : 1));
+            Assert.That(Health(target), Is.EqualTo(100 - settings.EnemyDamage));
+        }
+
         [Test] public void Wizard003_CastAndImpactUseIndependentRadii()
         {
             em.DestroyEntity(zone);

@@ -80,7 +80,7 @@ namespace CrowdPunch.Systems.Combat
                         if (Tick(targets, target, now, zone.Settings.TickInterval, 0)) HitEnemy(em, target, position, zone, now);
                     }
                 }
-                if (player.IsAvailable && Overlaps(zone.Position, zone.Radius, player.Position, player.Radius)
+                if (player.CanBeHitByAttack(zone.Trigger.Owner) && Overlaps(zone.Position, zone.Radius, player.Position, player.Radius)
                     && Tick(targets, Entity.Null, now, zone.Settings.TickInterval, zone.Settings.PlayerInvulnerability))
                 {
                     float strength = zone.Settings.ForceMode == WizardForceMode.DamageOnly ? 0 :

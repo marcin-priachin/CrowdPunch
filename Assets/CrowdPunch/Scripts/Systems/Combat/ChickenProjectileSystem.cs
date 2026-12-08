@@ -33,12 +33,13 @@ namespace CrowdPunch.Systems.Combat
                 float3? impactPosition = null;
                 bool hasBridge = PlayerBridgeRegistry.TryGetBridge(out var bridge);
                 var burstOwner = p.Redirected != 0 ? EnemyLaunchOwner.Player : EnemyLaunchOwner.None;
+                bool canHitPlayer = player.CanBeHitByAttack(burstOwner);
                 for(int segment=0;segment<=t.BounceLimit && remaining>.000001f;segment++)
                 {
                     float fraction=WallFraction(position,p.Velocity*remaining,t,out float3 normal);
                     float3 end=position+p.Velocity*remaining*fraction;
                     float stop=1; bool playerHit=false,bossHit=false;
-                    if(player.IsAvailable && Sweep(position,end,player.Position,t.ProjectileRadius+player.Radius,out float playerAt))
+                    if(canHitPlayer && Sweep(position,end,player.Position,t.ProjectileRadius+player.Radius,out float playerAt))
                     { stop=playerAt; playerHit=true; }
                     var bossPose=em.GetComponentData<LocalTransform>(p.Boss).Position;
                     if(p.Redirected!=0 && Sweep(position,end,bossPose,t.ProjectileRadius+t.BodyRadius,out float bossAt) && bossAt<stop)
