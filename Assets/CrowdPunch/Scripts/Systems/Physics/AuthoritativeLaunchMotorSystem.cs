@@ -102,7 +102,7 @@ namespace CrowdPunch.Systems.Physics
                         || SnakeProjectileCollision.IgnoresOwner(em, source, hit.Entity)
                         || hit.Material.CollisionResponse == CollisionResponsePolicy.None
                         || hit.Material.CollisionResponse == CollisionResponsePolicy.RaiseTriggerEvents
-                        || em.HasComponent<Barricade>(hit.Entity) && em.GetComponentData<Barricade>(hit.Entity).HitsRemaining <= 0)
+                        || BarricadeHitResolution.IsBroken(em, hit.Entity))
                         continue;
                     float3 travel = goal - pose.ValueRO.Position;
                     float3 relativeTravel = travel - (UsesCurrentPose(em, hit.Entity) && em.HasComponent<PhysicsVelocity>(hit.Entity)

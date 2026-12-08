@@ -25,9 +25,14 @@ namespace CrowdPunch.Systems.Combat
         {
             var em = state.EntityManager;
             double now = SystemAPI.Time.ElapsedTime;
-            bool hasIntactWall = false;
-            foreach (var wall in SystemAPI.Query<RefRO<Barricade>>()) hasIntactWall |= wall.ValueRO.HitsRemaining > 0;
-            if (!hasIntactWall) return;
+            bool hasSolidWall = false;
+            foreach (var (_, entity) in SystemAPI.Query<RefRO<Barricade>>().WithEntityAccess())
+            {
+                if (BarricadeHitResolution.IsBroken(em, entity)) continue;
+                hasSolidWall = true;
+                break;
+            }
+            if (!hasSolidWall) return;
             float invincibilitySeconds = SystemAPI.TryGetSingleton<ObjectiveDamageSettings>(out var objectiveSettings)
                 ? objectiveSettings.HitInvincibilitySeconds : ObjectiveDamageSettings.DefaultHitInvincibilitySeconds;
             foreach (var history in SystemAPI.Query<DynamicBuffer<BarricadeHitHistory>>())
@@ -122,7 +127,7 @@ namespace CrowdPunch.Systems.Combat
                         if (hit.Entity == source || math.abs(hit.SurfaceNormal.y) > .7f || hit.Fraction >= fraction) continue;
                         if (SnakeProjectileCollision.IgnoresOwner(em,source,hit.Entity)
                             || LinkedPairLaunchResolution.ArePartners(em, source, hit.Entity)) continue;
-                        if (em.HasComponent<Barricade>(hit.Entity) && em.GetComponentData<Barricade>(hit.Entity).HitsRemaining <= 0) continue;
+                        if (BarricadeHitResolution.IsBroken(em, hit.Entity)) continue;
                         float3 relativeIncoming = incoming - TrackDisplacement(em, hit.Entity, SystemAPI.Time.DeltaTime)
                             / math.max(.0001f, SystemAPI.Time.DeltaTime);
                         if (math.dot(relativeIncoming, hit.SurfaceNormal) >= -.001f) continue;
@@ -185,7 +190,7 @@ namespace CrowdPunch.Systems.Combat
                     && em.GetComponentData<ExplosiveEnemyState>(source).HasExploded == 0)
                     ExplosionResolutionSystem.RequestDetonation(em, source, EnemyLaunchTransition.CaptureChain(em, source, launch.ValueRO));
 
-                if (em.GetComponentData<Barricade>(closest.Entity).HitsRemaining > 0)
+                if (!BarricadeHitResolution.IsBroken(em, closest.Entity))
                 {
                     float3 normal = math.normalizesafe(new float3(closest.SurfaceNormal.x, 0, closest.SurfaceNormal.z));
                     em.GetBuffer<BarricadeRebound>(closest.Entity).Add(new BarricadeRebound {

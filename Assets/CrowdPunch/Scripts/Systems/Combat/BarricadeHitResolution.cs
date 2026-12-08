@@ -8,6 +8,11 @@ namespace CrowdPunch.Systems.Combat
 {
     internal static class BarricadeHitResolution
     {
+        // TRACK-004 / FINALE-002: docking spends the objective but leaves its collider in place.
+        public static bool IsBroken(EntityManager em, Entity target)
+            => em.HasComponent<Barricade>(target) && em.GetComponentData<Barricade>(target).HitsRemaining <= 0
+                && !(em.HasComponent<TrackObjectState>(target) && em.GetComponentData<TrackObjectState>(target).Locked != 0);
+
         public static int RemainingAfterHit(int remaining, bool accepted, bool alreadyRecorded)
             => remaining > 0 && accepted && !alreadyRecorded ? remaining - 1 : remaining;
 

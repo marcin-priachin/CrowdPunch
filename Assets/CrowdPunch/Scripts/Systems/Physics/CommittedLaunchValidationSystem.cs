@@ -40,7 +40,7 @@ namespace CrowdPunch.Systems.Physics
                     if (flight.ValueRO.NextRebound < rebounds.Length) surface = rebounds[flight.ValueRO.NextRebound].Value.Surface;
                 }
                 bool invalidSurface = surface != Entity.Null && (!state.EntityManager.Exists(surface)
-                    || SystemAPI.HasComponent<Barricade>(surface) && SystemAPI.GetComponent<Barricade>(surface).HitsRemaining <= 0);
+                    || BarricadeHitResolution.IsBroken(state.EntityManager, surface));
                 if (flight.ValueRO.SecondsRemaining <= 0f || invalidSurface
                     || flight.ValueRO.HasAimPoint != 0 && (!CommittedLaunchPlan.ValidTarget(state.EntityManager, source,
                         flight.ValueRO.Target, flight.ValueRO.TargetGeneration)

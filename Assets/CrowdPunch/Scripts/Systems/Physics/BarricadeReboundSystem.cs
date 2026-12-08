@@ -18,7 +18,8 @@ namespace CrowdPunch.Systems.Physics
             {
                 foreach (var contact in rebounds)
                 {
-                    if (wall.ValueRO.HitsRemaining <= 0 || !SystemAPI.HasComponent<EnemyLaunchState>(contact.Source)) continue;
+                    if (BarricadeHitResolution.IsBroken(state.EntityManager, target)
+                        || !SystemAPI.HasComponent<EnemyLaunchState>(contact.Source)) continue;
                     var launch = SystemAPI.GetComponent<EnemyLaunchState>(contact.Source);
                     if (launch.Phase != EnemyLaunchPhase.Launched || launch.LaunchSequence != contact.LaunchSequence) continue;
                     var transform = SystemAPI.GetComponent<LocalTransform>(contact.Source);

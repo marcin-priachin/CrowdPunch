@@ -64,7 +64,7 @@ namespace CrowdPunch.Systems.Physics
                 if (path.ValueRO.ReleaseAfterStep != 0)
                 {
                     bool reflected = em.HasComponent<RotatingCover>(surface)
-                        || em.HasComponent<Barricade>(surface) && em.GetComponentData<Barricade>(surface).HitsRemaining > 0;
+                        || em.HasComponent<Barricade>(surface) && !BarricadeHitResolution.IsBroken(em, surface);
                     desired = reflected ? velocity.ValueRO.Linear : path.ValueRO.IncomingVelocity;
                 }
                 if (surface != Entity.Null && SystemAPI.TryGetSingleton<PlayerSnapshot>(out var player) && player.IsAvailable)

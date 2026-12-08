@@ -972,6 +972,58 @@ namespace CrowdPunch.Tests
             return gate;
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Finale002_Track004_DockedCartBlocksDirectLaunch(bool dockBeforePreview)
+        {
+            const float contactZ = 2.05f;
+            var cart = Gate();
+            var collider = em.GetComponentData<PhysicsCollider>(cart).Value;
+            var track = new TrackObject { Start = new float3(30, 0, 3.05f), Direction = new float3(-1, 0, 0),
+                Length = 30, RequiredNetHits = 1, SlideDuration = .4f };
+            em.SetComponentData(cart, LocalTransform.FromPosition(track.Start));
+            em.AddComponentData(cart, track);
+            em.AddComponentData(cart, new TrackObjectState { TargetStep = 1, Moving = 1,
+                Elapsed = track.SlideDuration, NextDistance = track.Length });
+            em.AddComponentData(cart, PhysicsMass.CreateKinematic(collider.Value.MassProperties));
+            em.AddComponent<PhysicsVelocity>(cart);
+
+            var boss = em.CreateEntity(typeof(FinaleBoss), typeof(FinaleTuning), typeof(LocalTransform));
+            em.SetComponentData(boss, new FinaleBoss { Phase = FinalePhase.Flying });
+            em.AddComponentData(cart, new FinaleAnchor { Boss = boss });
+            var arrival = world.GetOrCreateSystem<TrackObjectArrivalSystem>();
+
+            if (dockBeforePreview) arrival.Update(world.Unmanaged);
+            Preview();
+            var forecast = em.GetBuffer<DisplayedLaunchPathPoint>(source, true);
+            bool forecastContact = false;
+            foreach (var point in forecast)
+                forecastContact |= point.Value.Surface == cart;
+            Assert.That(forecastContact, Is.EqualTo(dockBeforePreview));
+            Punch();
+            if (!dockBeforePreview) arrival.Update(world.Unmanaged);
+
+            bool contacted = false;
+            for (int i = 0; i < 30 && em.IsComponentEnabled<AuthoritativeLaunchPath>(source); i++)
+            {
+                Step();
+                Assert.That(em.GetComponentData<LocalTransform>(source).Position.z, Is.LessThanOrEqualTo(contactZ + .002f));
+                if (em.GetComponentData<AuthoritativeLaunchPath>(source).Contact != cart) continue;
+                contacted = true;
+                Assert.That(em.GetComponentData<PhysicsVelocity>(source).Linear.z, Is.LessThan(0));
+                break;
+            }
+            Assert.That(contacted, Is.True);
+            Assert.That(em.IsComponentEnabled<AuthoritativeLaunchPath>(source), Is.EqualTo(dockBeforePreview));
+            Assert.That(em.GetComponentData<Barricade>(cart).HitsRemaining, Is.Zero);
+            Assert.That(em.GetComponentData<Barricade>(cart).HitSequence, Is.Zero);
+            Assert.That(em.GetComponentData<PhysicsCollider>(cart).Value, Is.EqualTo(collider));
+            var motion = em.GetComponentData<TrackObjectState>(cart);
+            Assert.That(motion.Locked, Is.EqualTo(1));
+            Assert.That(motion.Moving, Is.Zero);
+            Assert.That(motion.Distance, Is.EqualTo(track.Length));
+        }
+
         private Entity RotatingTarget(float angle, out Entity cover, out Entity enclosure)
         {
             float3 center = new float3(0,0,8);

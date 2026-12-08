@@ -214,7 +214,7 @@ namespace CrowdPunch.Systems.Presentation
                             || hit.Material.CollisionResponse == CollisionResponsePolicy.None
                             || SnakeProjectileCollision.IgnoresOwner(em, source.Entity, hit.Entity)
                             || LinkedPairLaunchResolution.ArePartners(em, source.Entity, hit.Entity)
-                            || em.HasComponent<Barricade>(hit.Entity) && em.GetComponentData<Barricade>(hit.Entity).HitsRemaining <= 0)
+                            || BarricadeHitResolution.IsBroken(em, hit.Entity))
                             continue;
                         float3 targetVelocity = LaunchImpactPrediction.Velocity(em, hit.Entity, punched, source.Speed);
                         if (math.dot(velocity - targetVelocity, hit.SurfaceNormal) >= -.001f) continue;
@@ -408,6 +408,8 @@ namespace CrowdPunch.Systems.Presentation
         {
             // PLAYER-003: solidity still bends the path, but immunity must not advertise an effective hit.
             if (em.HasComponent<DinoBoss>(target) || SnakeHitRules.Protected(em, target)) return false;
+            if (em.HasComponent<TrackObjectState>(target) && em.GetComponentData<TrackObjectState>(target).Locked != 0)
+                return false;
             if (em.HasComponent<RollingBoss>(target)
                 && !RollingDamageResolution.CanReceiveDamage(em.GetComponentData<RollingBoss>(target), em.World.Time.ElapsedTime))
                 return false;

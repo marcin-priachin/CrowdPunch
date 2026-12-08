@@ -101,7 +101,7 @@ namespace CrowdPunch.Systems.Presentation
                         || LinkedPairLaunchResolution.ArePartners(em, source.Entity, hit.Entity)) continue;
                     float3 targetVelocity = Velocity(em, hit.Entity, punched, strength);
                     if (math.dot(velocity - targetVelocity, hit.SurfaceNormal) >= -.001f) continue;
-                    if (em.HasComponent<Barricade>(hit.Entity) && em.GetComponentData<Barricade>(hit.Entity).HitsRemaining <= 0) continue;
+                    if (BarricadeHitResolution.IsBroken(em, hit.Entity)) continue;
                     if (hit.Fraction == fraction && hit.Entity.Index >= closest.Entity.Index) continue;
                     closest = hit; fraction = hit.Fraction;
                 }
