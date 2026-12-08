@@ -159,10 +159,11 @@ When a lethal committed launch reaches its displayed endpoint, it starts defeat 
 remaining horizontal velocity. The pending-pool lifecycle damps the grounded slide while
 the authored defeat animation plays (COMBAT-018).
 
-`EnemyLaunchCollisionSystem` records qualifying player-owned contacts before it propagates the
-launch or queues damage. Each Spike keeps its own history, keyed by the initiating punch across
-propagated bodies. For a player-owned launch without a punch sequence, the key is the source
-entity, lifetime and launch sequence. The post-physics emission system drains pending bursts even
+`EnemyLaunchCollisionSystem` and `DasherEnemyImpactSystem` record qualifying player-owned
+contacts before they propagate the launch or queue damage (SPIKE-002). Each Spike keeps its own
+history, keyed by the initiating punch across propagated bodies. For a player-owned launch
+without a punch sequence, the key is the source entity, lifetime and launch sequence. The
+post-physics emission system runs after both contact systems and drains pending bursts even
 when the impact defeats the emitter. A shot carries its emitter, wave and scoring provenance.
 
 Spike shots sweep a sphere through Unity Physics and compare its nearest eligible contact to the

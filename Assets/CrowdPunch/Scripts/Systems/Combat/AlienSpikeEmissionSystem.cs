@@ -10,7 +10,8 @@ namespace CrowdPunch.Systems.Combat
 {
     [BurstCompile]
     [UpdateInGroup(typeof(GamePostPhysicsGroup))]
-    [UpdateAfter(typeof(EnemyLaunchCollisionSystem)), UpdateBefore(typeof(AlienSpikeProjectileSystem))]
+    [UpdateAfter(typeof(EnemyLaunchCollisionSystem)), UpdateAfter(typeof(DasherEnemyImpactSystem))]
+    [UpdateBefore(typeof(AlienSpikeProjectileSystem))]
     public partial struct AlienSpikeEmissionSystem : ISystem
     {
         public void OnCreate(ref SystemState state) => state.RequireForUpdate<AlienSpikeTuning>();

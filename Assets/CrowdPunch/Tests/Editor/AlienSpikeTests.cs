@@ -197,6 +197,83 @@ namespace CrowdPunch.Tests
             Assert.That(volley.Remaining, Is.EqualTo(3));
         }
 
+        [TestCase(EnemyLaunchOwner.Player, 20f, 1)]
+        [TestCase(EnemyLaunchOwner.Player, 5f, 1)]
+        [TestCase(EnemyLaunchOwner.Enemy, 5f, 0)]
+        public void Spike002_AcceptedDasherSweepEmitsInSameStep(EnemyLaunchOwner owner, float spikeHealth, int expectedBursts)
+        {
+            const uint punchSequence = 56;
+            const float impactDamage = 10f;
+            var spike = Enemy(spikeHealth);
+            var pose = LocalTransform.FromPosition(new float3(2f, 1f, 3f));
+            em.AddComponentData(spike, pose);
+            em.AddComponentData(spike, new EnemyContactDamageSettings { ContactRadius = .5f });
+            em.AddComponent<KnockbackResponse>(spike);
+            em.AddComponent<AlienSpikeVolley>(spike);
+            em.AddComponentData(spike, new AlienSpikeTuning
+            {
+                Shot = new AlienSpikeShotTuning { Radius = .13f, Speed = 9f, Lifetime = 2f }
+            });
+            em.AddBuffer<AlienSpikeSocket>(spike).Add(new AlienSpikeSocket
+            {
+                IdleTip = new float3(.4f, 0f, 0f), IdleDirection = new float2(1f, 0f)
+            });
+            em.AddBuffer<AlienSpikeBurst>(spike);
+            em.AddBuffer<AlienSpikeBurstHistory>(spike);
+
+            var dasher = Enemy();
+            em.AddComponentData(dasher, LocalTransform.FromPosition(new float3(2f, 1f, 6f)));
+            em.AddComponentData(dasher, new EnemyContactDamageSettings { ContactRadius = .5f });
+            em.AddComponentData(dasher, new EnemyLifetime { Generation = 3 });
+            em.AddComponentData(dasher, new DasherSettings { LaunchedEnemyDamage = impactDamage });
+            em.AddComponentData(dasher, new DasherState
+            {
+                Phase = DasherPhase.Dashing, NormalizedLaunchSequence = 8,
+                PreviousPosition = new float3(2f, 1f, 0f), PreservedLaunchedVelocity = new float3(0f, 0f, 20f)
+            });
+            em.AddBuffer<DasherHitHistory>(dasher);
+            em.SetComponentData(dasher, new EnemyLaunchState
+            {
+                Phase = EnemyLaunchPhase.Launched, Owner = owner, LaunchSequence = 8,
+                OriginatingPunchSequence = owner == EnemyLaunchOwner.Player ? punchSequence : 0,
+                FeedbackChainDepth = 2
+            });
+
+            var postPhysics = world.GetOrCreateSystemManaged<GamePostPhysicsGroup>();
+            postPhysics.AddSystemToUpdateList(world.GetOrCreateSystem<AlienSpikeEmissionSystem>());
+            postPhysics.AddSystemToUpdateList(world.GetOrCreateSystem<DasherEnemyImpactSystem>());
+            postPhysics.SortSystems();
+            postPhysics.Update();
+
+            Assert.That(em.GetComponentData<EnemyLaunchState>(spike).Phase, Is.EqualTo(EnemyLaunchPhase.Launched));
+            Assert.That(em.IsComponentEnabled<DamageRequest>(spike), Is.True);
+            var damage = em.GetComponentData<DamageRequest>(spike);
+            Assert.That(damage.Amount, Is.EqualTo(impactDamage));
+            if (owner == EnemyLaunchOwner.Player && spikeHealth <= impactDamage)
+                Assert.That(damage.DefeatPunchSequence, Is.EqualTo(punchSequence));
+
+            using var shots = em.CreateEntityQuery(typeof(AlienSpikeProjectile));
+            Assert.That(shots.CalculateEntityCount(), Is.EqualTo(expectedBursts));
+            Assert.That(em.GetBuffer<AlienSpikeBurstHistory>(spike).Length, Is.EqualTo(expectedBursts));
+            if (expectedBursts == 0) return;
+
+            var shot = shots.GetSingleton<AlienSpikeProjectile>();
+            Assert.That(shot.Emitter, Is.EqualTo(spike));
+            Assert.That(shot.Source, Is.EqualTo(dasher));
+            Assert.That(shot.SourceLifetime, Is.EqualTo(3u));
+            Assert.That(shot.LaunchSequence, Is.EqualTo(8u));
+            Assert.That(shot.PunchSequence, Is.EqualTo(punchSequence));
+            Assert.That(shot.ChainDepth, Is.EqualTo(3));
+            Assert.That(shot.PlayerOwned, Is.EqualTo(1));
+
+            var recovered = em.GetComponentData<EnemyLaunchState>(spike);
+            recovered.Phase = EnemyLaunchPhase.Recovering;
+            em.SetComponentData(spike, recovered);
+            postPhysics.Update();
+            Assert.That(shots.CalculateEntityCount(), Is.EqualTo(1));
+            Assert.That(em.GetComponentData<DamageRequest>(spike).Amount, Is.EqualTo(impactDamage));
+        }
+
         [Test]
         public void QueuedImpactEmitsFromItsRecordedPoseEvenAfterLethalImpact()
         {

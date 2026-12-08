@@ -44,6 +44,8 @@ namespace CrowdPunch.Systems.Combat
             var commitments = SystemAPI.GetComponentLookup<CommittedLaunchFlight>();
             var stationaryMushrooms = SystemAPI.GetBufferLookup<MushroomBodyHit>(true);
             var mushroomImpacts = SystemAPI.GetBufferLookup<MushroomBeamImpact>();
+            var spikeBursts = SystemAPI.GetBufferLookup<AlienSpikeBurst>();
+            var spikeHistory = SystemAPI.GetBufferLookup<AlienSpikeBurstHistory>();
             var launchSettings = SystemAPI.HasSingleton<EnemyLaunchSettings>() ? SystemAPI.GetSingleton<EnemyLaunchSettings>() : default;
             var feedbacks = SystemAPI.GetComponentLookup<EnemyImpactFeedback>();
             double elapsed = SystemAPI.Time.ElapsedTime;
@@ -114,13 +116,13 @@ namespace CrowdPunch.Systems.Combat
                     if (SnakeHitRules.Protected(state.EntityManager, target)) continue;
                     float combinedRadius = math.max(0f, sourceRadius.ValueRO.ContactRadius)
                         + math.max(0f, radii[target].ContactRadius);
-                    if (target != wall && DistanceSqToSegment(transforms[target].Position, start, end) > combinedRadius * combinedRadius) continue;
-                    ResolveImpact(em, source, target, end, incoming,
-                        transforms[target].Position, dash.ValueRO, settings.ValueRO, history,
+                    var targetPose = transforms[target];
+                    if (target != wall && DistanceSqToSegment(targetPose.Position, start, end) > combinedRadius * combinedRadius) continue;
+                    ResolveImpact(em, source, target, end, incoming, targetPose, dash.ValueRO, settings.ValueRO, history,
                         ref launches, ref tiers, ref enemyTiers, ref health, ref damageRequests, ref impulses,
                         ref explosiveStates, ref detonationRequests, ref feedbacks, elapsed,
                         ref armors, ref armorSettings, ref armorHistory, ref velocities, launchSettings, ref commitments,
-                        stationaryMushrooms, mushroomImpacts);
+                        stationaryMushrooms, mushroomImpacts, spikeBursts, spikeHistory);
                 }
                 if (wall != Entity.Null && velocities.TryGetComponent(source, out var velocity))
                 {
@@ -139,7 +141,7 @@ namespace CrowdPunch.Systems.Combat
         }
 
         private static void ResolveImpact(EntityManager em, Entity source, Entity target,
-            float3 sourcePosition, float3 incoming, float3 targetPosition, DasherState dash,
+            float3 sourcePosition, float3 incoming, in LocalTransform targetPose, DasherState dash,
             DasherSettings settings, DynamicBuffer<DasherHitHistory> history,
             ref ComponentLookup<EnemyLaunchState> launches, ref ComponentLookup<KnockbackResponse> tiers,
             ref ComponentLookup<EnemyTier> enemyTiers,
@@ -151,8 +153,10 @@ namespace CrowdPunch.Systems.Combat
             ref BufferLookup<ArmorHitHistory> armorHistory,
             ref ComponentLookup<Unity.Physics.PhysicsVelocity> velocities, EnemyLaunchSettings launchSettings,
             ref ComponentLookup<CommittedLaunchFlight> commitments, BufferLookup<MushroomBodyHit> stationaryMushrooms,
-            BufferLookup<MushroomBeamImpact> mushroomImpacts)
+            BufferLookup<MushroomBeamImpact> mushroomImpacts, BufferLookup<AlienSpikeBurst> spikeBursts,
+            BufferLookup<AlienSpikeBurstHistory> spikeHistory)
         {
+            float3 targetPosition = targetPose.Position;
             EnemyLaunchState targetLaunch = launches[target];
             if (targetLaunch.Phase != EnemyLaunchPhase.Active && targetLaunch.Phase != EnemyLaunchPhase.Recovering) return;
             uint sequence = launches[source].LaunchSequence;
@@ -208,6 +212,10 @@ namespace CrowdPunch.Systems.Combat
                 }
             }
             var sourceLaunch = launches[source];
+            if (sourceLaunch.Owner == EnemyLaunchOwner.Player && spikeBursts.TryGetBuffer(target, out var bursts))
+                AlienSpikeBurstRecording.Queue(bursts, spikeHistory[target], targetPose, source, sourceLaunch,
+                    CommittedLaunchPlan.Generation(em, source));
+
             bool mushroomInPlace = stationaryMushrooms.HasBuffer(target);
             bool sporellaInPlace = EnemyLaunchTransition.SporellaResistsBodyImpact(em, target);
             bool firesInPlace = mushroomInPlace || sporellaInPlace;

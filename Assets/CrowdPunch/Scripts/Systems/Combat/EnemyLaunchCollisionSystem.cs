@@ -442,15 +442,8 @@ namespace CrowdPunch.Systems.Combat
 
             private void RecordSpikeBurst(Entity spike, Entity source, in EnemyLaunchState launch, uint lifetime)
             {
-                if (!SpikeBursts.HasBuffer(spike)) return;
-                var contact = new AlienSpikeBurst
-                {
-                    Source = source, LaunchSequence = launch.LaunchSequence, SourceLifetime = lifetime,
-                    PunchSequence = launch.OriginatingPunchSequence, ChainDepth = launch.FeedbackChainDepth + 1
-                };
-                if (!AlienSpikeBurstRecording.TryRecord(SpikeHistory[spike], contact)) return;
-                contact.Pose = TransformLookup[spike];
-                SpikeBursts[spike].Add(contact);
+                if (SpikeBursts.TryGetBuffer(spike, out var bursts))
+                    AlienSpikeBurstRecording.Queue(bursts, SpikeHistory[spike], TransformLookup[spike], source, launch, lifetime);
             }
 
             private void PropagateLaunch(Entity source, Entity target, CollisionEvent collision, float estimatedImpulse)
