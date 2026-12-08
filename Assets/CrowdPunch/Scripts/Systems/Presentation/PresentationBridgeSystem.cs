@@ -31,7 +31,7 @@ namespace CrowdPunch.Systems.Presentation
             collisionStates = new NativeHashMap<Entity, CollisionPreviewState>(32, Allocator.Persistent);
             trajectoryScratch = new LaunchTrajectoryScratch(Allocator.Persistent);
             correctionCandidates = new EntityQueryBuilder(Allocator.Temp)
-                .WithAll<LocalTransform>().WithAny<Enemy, Barricade>().Build(ref state);
+                .WithAll<LocalTransform>().WithAny<Enemy, Barricade, FallingPillar>().Build(ref state);
         }
 
         public void OnDestroy(ref SystemState state)

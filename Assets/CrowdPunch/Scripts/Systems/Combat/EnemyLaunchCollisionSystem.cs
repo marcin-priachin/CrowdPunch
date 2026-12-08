@@ -32,7 +32,7 @@ namespace CrowdPunch.Systems.Combat
         {
             EnemyLaunchSettings settings = SystemAPI.GetSingleton<EnemyLaunchSettings>();
             EntityQuery correctionCandidateQuery = SystemAPI.QueryBuilder()
-                .WithAll<LocalTransform>().WithAny<Enemy, Barricade>()
+                .WithAll<LocalTransform>().WithAny<Enemy, Barricade, FallingPillar>()
                 .Build();
             var damage = new CollisionDamageQueue
             {
@@ -58,6 +58,10 @@ namespace CrowdPunch.Systems.Combat
                 SnakeSegments = SystemAPI.GetComponentLookup<SnakeSegment>(),
                 Armors = SystemAPI.GetComponentLookup<EnemyArmor>(),
                 Barricades = SystemAPI.GetComponentLookup<Barricade>(true),
+                Pillars = SystemAPI.GetComponentLookup<FallingPillar>(true),
+                PillarTunings = SystemAPI.GetComponentLookup<PillarTuning>(true),
+                FinaleAnchors = SystemAPI.GetComponentLookup<FinaleAnchor>(true),
+                FinaleBosses = SystemAPI.GetComponentLookup<FinaleBoss>(true),
                 ArmorSettings = SystemAPI.GetComponentLookup<EnemyArmorSettings>(true),
                 ArmorHistory = SystemAPI.GetBufferLookup<ArmorHitHistory>(),
                 MassLookup = SystemAPI.GetComponentLookup<PhysicsMass>(true),
@@ -128,6 +132,10 @@ namespace CrowdPunch.Systems.Combat
             public ComponentLookup<SnakeSegment> SnakeSegments;
             public ComponentLookup<EnemyArmor> Armors;
             [ReadOnly] public ComponentLookup<Barricade> Barricades;
+            [ReadOnly] public ComponentLookup<FallingPillar> Pillars;
+            [ReadOnly] public ComponentLookup<PillarTuning> PillarTunings;
+            [ReadOnly] public ComponentLookup<FinaleAnchor> FinaleAnchors;
+            [ReadOnly] public ComponentLookup<FinaleBoss> FinaleBosses;
             [ReadOnly] public ComponentLookup<EnemyArmorSettings> ArmorSettings;
             public BufferLookup<ArmorHitHistory> ArmorHistory;
             [ReadOnly] public ComponentLookup<PhysicsMass> MassLookup;
@@ -510,19 +518,15 @@ namespace CrowdPunch.Systems.Combat
                             || SnakeSegments.HasComponent(candidate) && SnakeSegments[candidate].Head == segment.Head
                                 && SnakeSegments[candidate].Generation == segment.Generation)) continue;
                     }
-                    if (SnakeHitRules.Protected(candidate, SnakeHeads, SnakeSegments)) continue;
-                    bool wall = Barricades.HasComponent(candidate) && Barricades[candidate].HitsRemaining > 0;
-                    if (IsUnavailable(candidate)
-                        || !wall && (!LaunchStateLookup.HasComponent(candidate) || !HealthLookup.HasComponent(candidate))) continue;
-
-                    EnemyLaunchState candidateLaunch = wall ? default : LaunchStateLookup[candidate];
-                    if (!wall && ((candidateLaunch.Phase != EnemyLaunchPhase.Active
-                         && candidateLaunch.Phase != EnemyLaunchPhase.Recovering)
-                        || HealthLookup[candidate].Current <= 0f)) continue;
+                    if (SnakeHitRules.Protected(candidate, SnakeHeads, SnakeSegments) || IsUnavailable(candidate)
+                        || !CanCorrectToward(candidate)) continue;
 
                     var obstruction = new LaunchObstructionCollector { Source = launchedTarget, Target = candidate, Enemies = EnemyLookup };
+                    float3 end = TransformLookup[candidate].Position;
+                    if (PillarTunings.TryGetComponent(candidate, out var tuning))
+                        end = LaunchAimPrediction.PillarObstructionPoint(tuning, launchedPosition, end);
                     if (World.CollisionWorld.CastRay(new RaycastInput { Start = launchedPosition,
-                        End = TransformLookup[candidate].Position, Filter = CollisionFilter.Default }, ref obstruction)) continue;
+                        End = end, Filter = CollisionFilter.Default }, ref obstruction)) continue;
                     best = candidate;
                     bestDot = dot;
                     bestDistanceSq = distanceSq;
@@ -537,6 +541,21 @@ namespace CrowdPunch.Systems.Combat
                 velocity.Linear = LaunchAimPrediction.CorrectVelocity(velocity.Linear, launchedPosition, TransformLookup[best].Position,
                     targetVelocity, PropagationAimMaximumAngleDegrees, LeadSeconds, LeadMaximumDistance);
                 VelocityLookup[launchedTarget] = velocity;
+            }
+
+            private bool CanCorrectToward(Entity candidate)
+            {
+                if (Pillars.TryGetComponent(candidate, out var pillar)) return PunchAimAssist.CanTargetPillar(pillar);
+                if (Barricades.TryGetComponent(candidate, out var barricade))
+                {
+                    bool anchorActive = !FinaleAnchors.TryGetComponent(candidate, out var anchor)
+                        || FinaleBosses.TryGetComponent(anchor.Boss, out var anchorBoss) && FinaleHitResolution.Active(anchor, anchorBoss);
+                    bool isFinaleBoss = FinaleBosses.TryGetComponent(candidate, out var boss);
+                    return PunchAimAssist.CanTargetBarricade(barricade, anchorActive, isFinaleBoss, boss);
+                }
+                return LaunchStateLookup.TryGetComponent(candidate, out var launch)
+                    && (launch.Phase == EnemyLaunchPhase.Active || launch.Phase == EnemyLaunchPhase.Recovering)
+                    && HealthLookup.TryGetComponent(candidate, out var health) && health.Current > 0f;
             }
 
             private void TryQueueDamage(Entity source, Entity target, CollisionEvent contact, float estimatedImpulse)

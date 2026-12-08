@@ -10,11 +10,14 @@ namespace CrowdPunch.Systems.Combat
         public static float3 ObstructionPoint(EntityManager em, Entity target, float3 start, float3 end)
         {
             if (em.HasComponent<PillarTuning>(target))
-            {
-                // PILLAR-006: the floor meets the pillar pivot. Check visibility to its shaft at launch height.
-                var pillar = em.GetComponentData<PillarTuning>(target);
-                end.y = math.clamp(start.y, pillar.InitialPosition.y, pillar.InitialPosition.y + pillar.Height);
-            }
+                return PillarObstructionPoint(em.GetComponentData<PillarTuning>(target), start, end);
+            return end;
+        }
+
+        public static float3 PillarObstructionPoint(in PillarTuning pillar, float3 start, float3 end)
+        {
+            // PILLAR-006: the floor meets the pillar pivot. Check visibility to its shaft at launch height.
+            end.y = math.clamp(start.y, pillar.InitialPosition.y, pillar.InitialPosition.y + pillar.Height);
             return end;
         }
 

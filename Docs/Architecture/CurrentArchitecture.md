@@ -2660,6 +2660,11 @@ revision. A hidden direct arrow does not commit an undisplayed direction.
 
 `LaunchAimPrediction` shares horizontal travel-time lead, maximum displacement and
 angle rules. `EnemyLaunchState.HomingSecondsRemaining` budgets each launch.
+Direct aim, collision propagation, the chain preview, and homing share objective
+eligibility through `PunchAimAssist`. Upright pillars and intact barricades are
+eligible. Finale anchors also require an unspent anchor and a flying boss, and
+the finale boss body is eligible while downed (PILLAR-006, BARRICADE-004,
+FINALE-002/005). Pillar visibility checks aim at the shaft at launch height.
 Homing preserves speed/Y velocity and ends on timeout, invalid target, cone departure
 or obstruction. `EnemyLaunchCollisionSystem` clears incoming guidance on meaningful
 horizontal solver contacts before propagation, then gives the newly launched body

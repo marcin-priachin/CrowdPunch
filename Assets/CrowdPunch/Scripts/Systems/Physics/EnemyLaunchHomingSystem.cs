@@ -34,9 +34,6 @@ namespace CrowdPunch.Systems.Physics
             var commitments = SystemAPI.GetComponentLookup<CommittedLaunchFlight>(true);
 
             ComponentLookup<LocalTransform> transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
-            ComponentLookup<EnemyLaunchState> launchStates = SystemAPI.GetComponentLookup<EnemyLaunchState>(true);
-            ComponentLookup<Health> health = SystemAPI.GetComponentLookup<Health>(true);
-            ComponentLookup<RespawnRequest> respawns = SystemAPI.GetComponentLookup<RespawnRequest>(true);
             var segments = SystemAPI.GetComponentLookup<SnakeSegment>(true);
 
             foreach ((RefRO<LocalTransform> transform, RefRW<EnemyLaunchState> launch,
@@ -55,19 +52,7 @@ namespace CrowdPunch.Systems.Physics
                 if (launch.ValueRO.HomingSecondsRemaining <= 0f || settings.LaunchHomingDegreesPerSecond <= 0f
                     || !transforms.HasComponent(target)
                     || segments.HasComponent(source) && SnakeContactSystem.Excludes(segments[source], target, segments)
-                    || Combat.SnakeHitRules.Protected(state.EntityManager, target))
-                { LaunchAimPrediction.StopHoming(ref launch.ValueRW); continue; }
-                bool livingBoss = SystemAPI.HasComponent<BossEncounter>(target)
-                    && SystemAPI.GetComponent<BossEncounter>(target).Cycle != BossCycle.Defeated;
-                livingBoss |= SystemAPI.HasComponent<ChickenBoss>(target)
-                    && SystemAPI.GetComponent<ChickenBoss>(target).Phase != ChickenPhase.Defeated;
-                bool intactBarricade = SystemAPI.HasComponent<Barricade>(target)
-                    && SystemAPI.GetComponent<Barricade>(target).HitsRemaining > 0;
-                livingBoss |= SystemAPI.HasComponent<RollingBoss>(target)
-                    && Combat.RollingDamageResolution.CanTarget(SystemAPI.GetComponent<RollingBoss>(target),SystemAPI.GetComponent<RollingTuning>(target));
-                bool uprightPillar = SystemAPI.HasComponent<FallingPillar>(target)
-                    && SystemAPI.GetComponent<FallingPillar>(target).Phase == PillarPhase.Upright;
-                if (!livingBoss && !intactBarricade && !uprightPillar && !IsValidTarget(target, transforms, launchStates, health, respawns))
+                    || !PunchAimAssist.IsValidTarget(state.EntityManager, source, target))
                 { LaunchAimPrediction.StopHoming(ref launch.ValueRW); continue; }
 
                 float3 offset = (committed ? flight.AimPoint : transforms[target].Position) - transform.ValueRO.Position;
@@ -95,20 +80,6 @@ namespace CrowdPunch.Systems.Physics
                 launch.ValueRW.HomingSecondsRemaining = math.max(0f, launch.ValueRO.HomingSecondsRemaining - dt);
                 if (launch.ValueRO.HomingSecondsRemaining <= 0f) LaunchAimPrediction.StopHoming(ref launch.ValueRW);
             }
-        }
-
-        private static bool IsValidTarget(Entity target,
-            ComponentLookup<LocalTransform> transforms,
-            ComponentLookup<EnemyLaunchState> launchStates,
-            ComponentLookup<Health> health,
-            ComponentLookup<RespawnRequest> respawns)
-        {
-            if (target == Entity.Null || !transforms.HasComponent(target)
-                || !launchStates.HasComponent(target) || !health.HasComponent(target)
-                || respawns.HasComponent(target) && respawns.IsComponentEnabled(target)) return false;
-            EnemyLaunchPhase phase = launchStates[target].Phase;
-            return health[target].Current > 0f
-                && (phase == EnemyLaunchPhase.Active || phase == EnemyLaunchPhase.Recovering);
         }
     }
 

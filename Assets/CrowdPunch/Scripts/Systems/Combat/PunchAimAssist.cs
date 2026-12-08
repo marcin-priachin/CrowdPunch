@@ -163,16 +163,11 @@ namespace CrowdPunch.Systems.Combat
             if (SnakeProjectileCollision.IgnoresOwner(manager,source,target)
                 || LinkedPairLaunchResolution.ArePartners(manager, source, target)) return false;
             if (target != Entity.Null && manager.HasComponent<DinoBoss>(target)) return false;
-            if (target != Entity.Null && manager.HasComponent<FallingPillar>(target))
-                return manager.GetComponentData<FallingPillar>(target).Phase == PillarPhase.Upright;
+            if (TryGetObjectiveEligibility(manager, target, out bool eligible)) return eligible;
             if (target != Entity.Null && manager.HasComponent<RollingBoss>(target))
                 return RollingDamageResolution.CanTarget(manager.GetComponentData<RollingBoss>(target),manager.GetComponentData<RollingTuning>(target));
             if (target != Entity.Null && manager.HasComponent<ChickenBoss>(target))
                 return manager.GetComponentData<ChickenBoss>(target).Phase != ChickenPhase.Defeated;
-            if (target != Entity.Null && manager.HasComponent<Barricade>(target))
-                return manager.GetComponentData<Barricade>(target).HitsRemaining > 0
-                    && FinaleHitResolution.Active(manager,target)
-                    && (!manager.HasComponent<FinaleBoss>(target) || manager.GetComponentData<FinaleBoss>(target).Phase==FinalePhase.Downed);
             if (target != Entity.Null && manager.HasComponent<BossEncounter>(target))
                 return manager.GetComponentData<BossEncounter>(target).Cycle != BossCycle.Defeated;
             if (target == Entity.Null || target == source || !manager.Exists(target)
@@ -186,6 +181,31 @@ namespace CrowdPunch.Systems.Combat
             return (phase == EnemyLaunchPhase.Active || phase == EnemyLaunchPhase.Recovering)
                 && manager.GetComponentData<Health>(target).Current > 0f;
         }
+
+        public static bool TryGetObjectiveEligibility(EntityManager manager, Entity target, out bool eligible)
+        {
+            if (manager.HasComponent<FallingPillar>(target))
+            {
+                eligible = CanTargetPillar(manager.GetComponentData<FallingPillar>(target));
+                return true;
+            }
+            if (manager.HasComponent<Barricade>(target))
+            {
+                bool isFinaleBoss = manager.HasComponent<FinaleBoss>(target);
+                var boss = isFinaleBoss ? manager.GetComponentData<FinaleBoss>(target) : default;
+                eligible = CanTargetBarricade(manager.GetComponentData<Barricade>(target),
+                    FinaleHitResolution.Active(manager, target), isFinaleBoss, boss);
+                return true;
+            }
+            eligible = false;
+            return false;
+        }
+
+        // PILLAR-006, BARRICADE-004, FINALE-002/005: acquisition and flight share these objective rules.
+        public static bool CanTargetPillar(in FallingPillar pillar) => pillar.Phase == PillarPhase.Upright;
+
+        public static bool CanTargetBarricade(in Barricade barricade, bool anchorActive, bool isFinaleBoss, in FinaleBoss boss) =>
+            barricade.HitsRemaining > 0 && anchorActive && (!isFinaleBoss || boss.Phase == FinalePhase.Downed);
 
         public static bool IsWithinAssistLimits(EntityManager manager, Entity target, float3 sourcePosition,
             float3 committedDirection, float range, float maximumAngleDegrees)

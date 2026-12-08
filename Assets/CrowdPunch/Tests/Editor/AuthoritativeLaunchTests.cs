@@ -216,6 +216,91 @@ namespace CrowdPunch.Tests
             PhysicsStep(); world.GetOrCreateSystem<PresentationBridgeSystem>().Update(world.Unmanaged);
         }
 
+        [TestCase(PillarPhase.Upright, true)]
+        [TestCase(PillarPhase.Falling, false)]
+        [TestCase(PillarPhase.Waiting, false)]
+        [TestCase(PillarPhase.Consumed, false)]
+        public void Pillar006_AimAndCollisionChainUseTheSamePillarAvailability(PillarPhase phase, bool eligible)
+        {
+            var position = new float3(.65f, -1, 5);
+            var shaft = Unity.Physics.BoxCollider.Create(new BoxGeometry { Center = 2 * math.up(),
+                Orientation = quaternion.identity, Size = new float3(.5f, 4, .5f) });
+            var floor = Unity.Physics.BoxCollider.Create(new BoxGeometry {
+                Orientation = quaternion.identity, Size = new float3(20, 1, 20) });
+            colliders.Add(shaft);
+            colliders.Add(floor);
+            Body(new float3(0, -1.45f, 0), floor, false);
+            Entity pillar = Body(position, shaft, false);
+            em.AddComponentData(pillar, new FallingPillar { Phase = phase });
+            em.AddComponentData(pillar, new PillarTuning { InitialPosition = position, Height = 4 });
+            AssertObjectiveGuidance(pillar, eligible);
+        }
+
+        [TestCase(FinalePhase.Flying, false, true)]
+        [TestCase(FinalePhase.Falling, false, false)]
+        [TestCase(FinalePhase.Downed, false, false)]
+        [TestCase(FinalePhase.TakingOff, false, false)]
+        [TestCase(FinalePhase.Flying, true, false)]
+        public void Finale002_AimAndCollisionChainUseTheSameAnchorAvailability(FinalePhase phase, bool spent, bool eligible)
+        {
+            var boss = em.CreateEntity(typeof(FinaleBoss));
+            em.SetComponentData(boss, new FinaleBoss { Phase = phase });
+            var anchor = Body(new float3(.65f, 0, 5), colliders[0], false);
+            em.AddComponentData(anchor, new FinaleAnchor { Boss = boss, Spent = spent ? (byte)1 : (byte)0 });
+            em.AddComponentData(anchor, new Barricade { HitsRemaining = 2 });
+            AssertObjectiveGuidance(anchor, eligible);
+        }
+
+        [TestCase(FinalePhase.Flying, false)]
+        [TestCase(FinalePhase.Downed, true)]
+        public void Finale005_AimAndCollisionChainUseTheSameBossAvailability(FinalePhase phase, bool eligible)
+        {
+            var boss = Body(new float3(.65f, 0, 5), colliders[0], false);
+            em.AddComponentData(boss, new FinaleBoss { Phase = phase });
+            em.AddComponentData(boss, new Barricade { HitsRemaining = 2 });
+            AssertObjectiveGuidance(boss, eligible);
+        }
+
+        private void AssertObjectiveGuidance(Entity objective, bool eligible)
+        {
+            Entity expected = eligible ? objective : Entity.Null;
+            PhysicsStep();
+            world.GetOrCreateSystem<PunchAimAssistSystem>().Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<PunchAimAssistTarget>(source).Target, Is.EqualTo(expected), "Direct target acquisition");
+
+            // Put contact inside the next fixed step so the solver transfers forward momentum.
+            Entity chained = Body(new float3(0, 0, 1.1f), colliders[0], true);
+            var punch = new EnemyLaunchState();
+            EnemyLaunchTransition.Begin(ref punch, EnemyLaunchCause.PlayerPunch, 20);
+            em.SetComponentData(source, punch);
+            em.SetComponentData(source, new PhysicsVelocity { Linear = math.forward() * 12f });
+            var collisions = world.GetOrCreateSystem<EnemyLaunchCollisionSystem>();
+            EnemyLaunchState launch = default;
+            for (int step = 0; step < 20 && launch.Phase != EnemyLaunchPhase.Launched; step++)
+            {
+                PhysicsStep();
+                collisions.Update(world.Unmanaged);
+                launch = em.GetComponentData<EnemyLaunchState>(chained);
+            }
+
+            Assert.That(launch.Owner, Is.EqualTo(EnemyLaunchOwner.Player));
+            Assert.That(launch.LastPropagationImpulse, Is.GreaterThan(0));
+            var velocity = em.GetComponentData<PhysicsVelocity>(chained);
+            Assert.That(velocity.Linear.z, Is.GreaterThan(.1f));
+            Assert.That(launch.HomingTarget, Is.EqualTo(expected), "Propagated target acquisition");
+            Assert.That(velocity.Linear.x > .0001f, Is.EqualTo(eligible));
+
+            // Revalidate an existing lock as if it was acquired before the objective changed phase.
+            launch.HomingTarget = objective;
+            launch.HomingSecondsRemaining = .25f;
+            em.SetComponentData(chained, launch);
+            velocity.Linear.x = 0f;
+            em.SetComponentData(chained, velocity);
+            world.GetOrCreateSystem<EnemyLaunchHomingSystem>().Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<EnemyLaunchState>(chained).HomingTarget, Is.EqualTo(expected), "Homing revalidation");
+            Assert.That(em.GetComponentData<PhysicsVelocity>(chained).Linear.x > .0001f, Is.EqualTo(eligible));
+        }
+
         [TestCase(EnemyLaunchCause.PlayerPunch)]
         [TestCase(EnemyLaunchCause.Explosion)]
         public void Combat010_011_LaunchPassesThroughDefeatedEnemyAndPropagatesToLivingEnemy(EnemyLaunchCause cause)
