@@ -18,6 +18,7 @@ MonoBehaviour:
   initialCount: 100
   radius: 100
   respawnEnabled: 0
+  spawnFromGround: 0
   defeatAnimationFramesToSkip: 0
   moveSpeed: 8
   wanderSpeed: 1.5
@@ -34,7 +35,7 @@ MonoBehaviour:
   separationWeight: 1.4
   archetypeSeparationOverrides: []
   maxHealth: 5
-  contactDamagePercent: 0
+  contactDamagePercent: 0.05
   contactPushStrength: 0
   contactInvincibilitySeconds: 0.5
   contactRadius: 0.45
@@ -53,6 +54,8 @@ MonoBehaviour:
   initialAttackDelay: 1.5
   initialDelayVariation: 1.5
   windUpDuration: 0.75
+  projectileLaunchFrame: 10
+  firingAnimationLastFrame: 25
   cooldown: 3
   cooldownVariation: 1.5
   projectileDamage: 10
@@ -68,6 +71,28 @@ MonoBehaviour:
   projectilePlayerLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  mushroomShooter:
+    TravelRange: 45
+    Height: 0.95
+    BeamDuration: 0.25
+    LaunchSweepHalfAngle: 15
+    EnemyDamage: 5
+    FireInPlaceOnHit: 0
+  sporella:
+    ImpactBurstMode: 0
+    ImpactDirection: 0
+    FireInPlaceOnHit: 0
+    InPlaceSweepHalfAngle: 15
+    InPlaceSweepSpeedMultiplier: 1
+    ShotsPerPass: 3
+    SweepPasses: 2
+    ShotInterval: 0.18
+    Windup: 0.65
+    ForwardSpeed: 14
+    SweepHalfWidth: 1.5
+    Range: 26
+    Height: 0.94
+    EnemyDamage: 10
   explosionRadius: 5
   explosionDamage: 20
   normalEnemyKnockbackForce: 16
@@ -143,6 +168,9 @@ MonoBehaviour:
   elitePlayerPush: 8
   elitePlayerInvincibilityDuration: 0.5
   eliteWindUpDuration: 0
+  eliteEnemyLaunchFrame: 12
+  eliteSweepAnimationLastFrame: 30
+  eliteSweepAnimationFrameRate: 30
   eliteEnableTelegraph: 0
   eliteTelegraphDuration: 0.25
   armorStaggerDuration: 0.3
@@ -179,4 +207,5 @@ MonoBehaviour:
     MovementMode: 0
     ForceMode: 1
     AlwaysReserveRadius: 0
+    AnimationGroundClearance: 0.1
   trailSettings: {fileID: 0}
