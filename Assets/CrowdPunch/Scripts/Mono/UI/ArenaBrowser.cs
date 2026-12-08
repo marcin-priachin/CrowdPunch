@@ -115,6 +115,7 @@ namespace CrowdPunch.Mono.UI
             for (int i = 0; i < count; i++)
             {
                 int levelIndex = start + i;
+                int levelNumber = i + 1;
                 var level = sequence.Campaign.Get(levelIndex);
                 bool playable = sequence.CanSelect(levelIndex);
                 bool cleared = sequence.Progress.IsComplete(level.id);
@@ -123,13 +124,13 @@ namespace CrowdPunch.Mono.UI
                 bool scored = cleared && best.IsScored;
                 string score = scored ? $"{best.Points:N0}" : cleared ? "CLEARED" : status;
                 var row = rows[i];
-                row.Number.text = $"{levelIndex + 1:00}";
+                row.Number.text = $"{levelNumber:00}";
                 row.Show(levelIndex == index, score, cleared || playable, scored);
                 if (levelIndex == index)
                 {
                     string selected = scored ? $"{score} pts" : score;
                     string action = playable ? cleared ? "Replay" : "Play" : level.Available ? "Locked" : "Unavailable";
-                    view.ShowSelection(index, selected, action, playable, scored);
+                    view.ShowSelection(levelNumber, selected, action, playable, scored);
                 }
             }
             LinkNavigation();
