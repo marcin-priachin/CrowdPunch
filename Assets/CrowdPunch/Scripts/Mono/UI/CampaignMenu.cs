@@ -256,7 +256,7 @@ namespace CrowdPunch.Mono.UI
                     bool campaignComplete = sequence.Screen == CampaignScreen.CampaignComplete;
                     int chapter = sequence.Campaign.ChapterFor(sequence.CurrentLevelIndex);
                     ringside.Heading(campaignComplete ? "CAMPAIGN COMPLETE" : $"CHAPTER {chapter + 1:00} COMPLETE",
-                        $"LEVEL {sequence.CurrentLevelIndex + 1:00}", result: true);
+                        LevelTag(includeChapter: campaignComplete), result: true);
                     ShowClearScore(65);
                     bool nextAvailable = sequence.CanSelect(sequence.CurrentLevelIndex + 1);
                     if (!campaignComplete)
@@ -327,8 +327,17 @@ namespace CrowdPunch.Mono.UI
             if (!string.IsNullOrEmpty(sequence.LoadError)) Description(sequence.LoadError, 64);
         }
 
-        private string LevelTag() => sequence.CurrentLevelIndex < 0 ? string.Empty
-            : $"CHAPTER {sequence.Campaign.ChapterFor(sequence.CurrentLevelIndex) + 1:00} / LEVEL {sequence.CurrentLevelIndex + 1:00}";
+        private string LevelTag(bool includeChapter = true)
+        {
+            int levelIndex = sequence.CurrentLevelIndex;
+            if (levelIndex < 0) return string.Empty;
+
+            var catalog = sequence.Campaign;
+            int chapter = catalog.ChapterFor(levelIndex);
+            int levelNumber = levelIndex - catalog.ChapterStart(chapter) + 1;
+            string levelTag = $"LEVEL {levelNumber:00}";
+            return includeChapter ? $"CHAPTER {chapter + 1:00} / {levelTag}" : levelTag;
+        }
 
         private void Description(string text, float height) =>
             RingsideUi.Label(ringside.Content, text, 26, height, RingsideUi.Sky);

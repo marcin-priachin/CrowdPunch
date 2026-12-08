@@ -126,9 +126,9 @@ namespace CrowdPunch.Mono.UI
             rightHeader.gameObject.SetActive(total > RowsPerColumn);
         }
 
-        internal void ShowSelection(int index, string value, string action, bool playable, bool scored)
+        internal void ShowSelection(int levelNumber, string value, string action, bool playable, bool scored)
         {
-            selectionTitle.text = $"LEVEL {index + 1:00}" + (scored ? " / BEST SCORE" : string.Empty);
+            selectionTitle.text = $"LEVEL {levelNumber:00}" + (scored ? " / BEST SCORE" : string.Empty);
             selectionValue.text = value;
             play.Number.text = action;
             play.SetAction(playable, primary: true);
