@@ -1,5 +1,6 @@
 using CrowdPunch.Components;
 using CrowdPunch.Systems.Groups;
+using CrowdPunch.Utilities;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -276,7 +277,10 @@ namespace CrowdPunch.Systems.AI
                 if (Defending && !pressureEnemy && !committed)
                 {
                     EnemyContactCommitment.Cancel(entity, contactSettings, ref contactAttempt);
+                    if (archetype.Value == EnemyArchetypeKind.Baseline)
+                        contactAttempt.SecondsRemaining = math.max(0f, contactAttempt.SecondsRemaining - math.max(0f, DeltaTime));
                     AdvanceOnProtectedPoint(transform.Position, separation, movementSettings.MoveSpeed,
+                        archetype.Value == EnemyArchetypeKind.Dasher,
                         ref desiredMovement, ref navigation);
                     return;
                 }
@@ -339,7 +343,7 @@ namespace CrowdPunch.Systems.AI
                     // PROTECT-002: selection grants an attack slot while the Baseline continues toward the zone.
                     if (Defending && baseline && contactAttempt.IsAttempting == 0)
                     {
-                        AdvanceOnProtectedPoint(transform.Position, separation, movementSettings.MoveSpeed,
+                        AdvanceOnProtectedPoint(transform.Position, separation, movementSettings.MoveSpeed, false,
                             ref desiredMovement, ref navigation);
                         return;
                     }
@@ -426,11 +430,13 @@ namespace CrowdPunch.Systems.AI
                     separation * separationBlend, NavigationGoalKind.Coverage);
             }
 
-            private void AdvanceOnProtectedPoint(float3 position, float3 separation, float speed,
+            private void AdvanceOnProtectedPoint(float3 position, float3 separation, float speed, bool keepForwardProgress,
                 ref DesiredMovement movement, ref NavigationIntent navigation)
             {
                 float3 destination = new float3(Objective.Center.x, position.y, Objective.Center.y);
-                movement.Direction = math.normalizesafe(math.normalizesafe(destination - position) + separation);
+                float3 toward = math.normalizesafe(destination - position);
+                movement.Direction = math.normalizesafe(keepForwardProgress
+                    ? NavigationGeometry.SteerAlongRoute(toward.xz, separation) : toward + separation);
                 movement.Speed = Objective.Failed ? 0f : speed;
                 navigation = NavigationIntent.Travel(destination, movement.Speed, 0f, separation);
             }
@@ -473,7 +479,7 @@ namespace CrowdPunch.Systems.AI
                 EnemyContactDamageSettings settings,
                 ref EnemyContactAttemptState state)
             {
-                if (state.IsAttempting == 0 && distanceToPlayer > math.max(0f, settings.AttemptDistance))
+                if (state.IsAttempting == 0 && !EnemyContactCommitment.IsInRange(distanceToPlayer, settings))
                 {
                     return;
                 }

@@ -19,6 +19,12 @@ namespace CrowdPunch.Components
         public float AttemptWindUpDuration;
         public float AttemptSpeedMultiplier;
         public float AttemptSeparationWeight;
+
+        public readonly float ContactDistanceSq(float playerRadius)
+        {
+            float distance = playerRadius + math.max(0f, ContactRadius);
+            return distance * distance;
+        }
     }
 
     /// <summary>Per-enemy cadence for brief attempts to leave the surround ring and contact the player.</summary>

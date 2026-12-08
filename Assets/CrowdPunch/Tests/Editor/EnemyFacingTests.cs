@@ -133,10 +133,11 @@ namespace CrowdPunch.Tests
                 new float3(0, 0, moving ? 1 : -1)), Is.LessThan(.0001f));
         }
 
-        [Test]
-        public void Protect002_BaselineFacesActualTravelDespiteChangingSteering()
+        [TestCase(EnemyArchetypeKind.Baseline)]
+        [TestCase(EnemyArchetypeKind.Dasher)]
+        public void Protect002_AdvancingEnemyFacesActualTravelDespiteChangingSteering(EnemyArchetypeKind archetype)
         {
-            using var world = new World("Protected-point Baseline facing");
+            using var world = new World("Protected-point travel facing");
             var em = world.EntityManager;
             em.AddComponentData(em.CreateEntity(), new PlayerSnapshot { Position = new float3(-10, 0, 0), IsAvailable = true });
             em.CreateEntity(typeof(ProtectedPoint));
@@ -145,6 +146,9 @@ namespace CrowdPunch.Tests
                 typeof(PhysicsVelocity), typeof(RespawnRequest));
             em.SetComponentEnabled<RespawnRequest>(enemy, false);
             em.SetComponentData(enemy, LocalTransform.Identity);
+            em.SetComponentData(enemy, new EnemyArchetype { Value = archetype });
+            if (archetype == EnemyArchetypeKind.Dasher)
+                em.AddComponent<DasherState>(enemy);
             var system = world.GetOrCreateSystem<EnemyFacingSystem>();
             var travel = new float3(10, 0, 0);
 
@@ -170,7 +174,11 @@ namespace CrowdPunch.Tests
             em.CompleteAllTrackedJobs();
             Assert.That(em.GetComponentData<LocalTransform>(enemy).Rotation, Is.EqualTo(heading));
 
-            em.SetComponentData(enemy, new EnemyContactAttemptState { IsWindingUp = 1 });
+            em.SetComponentData(enemy, default(DesiredMovement));
+            if (archetype == EnemyArchetypeKind.Dasher)
+                em.SetComponentData(enemy, new DasherState { Phase = DasherPhase.Preparing, LockedDirection = new float3(-1, 0, 0) });
+            else
+                em.SetComponentData(enemy, new EnemyContactAttemptState { IsWindingUp = 1 });
             system.Update(world.Unmanaged);
             em.CompleteAllTrackedJobs();
             Assert.That(math.forward(em.GetComponentData<LocalTransform>(enemy).Rotation).x, Is.EqualTo(-1f).Within(.0001f));

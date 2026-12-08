@@ -89,8 +89,7 @@ namespace CrowdPunch.Systems.Combat
                     continue;
                 }
 
-                float contactRadius = player.Radius + math.max(0f, contact.ValueRO.ContactRadius);
-                if (math.distancesq(transform.ValueRO.Position.xz, player.Position.xz) <= contactRadius * contactRadius)
+                if (math.distancesq(transform.ValueRO.Position.xz, player.Position.xz) <= contact.ValueRO.ContactDistanceSq(player.Radius))
                 {
                     RequestDetonation(EntityManager, entity, 0);
                 }

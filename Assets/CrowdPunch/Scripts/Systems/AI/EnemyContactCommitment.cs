@@ -7,6 +7,14 @@ namespace CrowdPunch.Systems.AI
     /// <summary>Baseline contact cadence: prepare, commit a direction, then return to the surround ring.</summary>
     public static class EnemyContactCommitment
     {
+        internal static bool CanStart(float distance, float deltaTime, in EnemyContactDamageSettings settings,
+            in EnemyContactAttemptState state) =>
+            state.IsAttempting == 0 && state.IsWindingUp == 0
+            && state.SecondsRemaining <= math.max(0f, deltaTime) && IsInRange(distance, settings);
+
+        internal static bool IsInRange(float distance, in EnemyContactDamageSettings settings) =>
+            distance <= math.max(0f, settings.AttemptDistance);
+
         public static void Cancel(Entity entity, in EnemyContactDamageSettings settings, ref EnemyContactAttemptState state)
         {
             if (state.IsAttempting == 0 && state.IsWindingUp == 0) return;
@@ -20,7 +28,7 @@ namespace CrowdPunch.Systems.AI
         public static void Tick(Entity entity, float distance, float3 directionToPlayer, float deltaTime,
             in EnemyContactDamageSettings settings, ref EnemyContactAttemptState state)
         {
-            if (state.IsAttempting == 0 && distance > math.max(0f, settings.AttemptDistance))
+            if (state.IsAttempting == 0 && !IsInRange(distance, settings))
             {
                 Cancel(entity, settings, ref state);
                 return;

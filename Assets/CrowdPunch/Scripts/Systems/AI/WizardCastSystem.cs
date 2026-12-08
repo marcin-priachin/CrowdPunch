@@ -21,6 +21,22 @@ namespace CrowdPunch.Systems.AI
             math.max(.001f, s.EngagementRange - s.CastRadius)) + s.ApproachBonus *
             math.saturate(approachSpeed / math.max(.001f, s.FullApproachSpeed)));
 
+        internal static bool IsCheckDue(in WizardSettings settings, in WizardCastState cast, float deltaTime) =>
+            (cast.Phase == WizardCastPhase.Checking && settings.CastWheneverInRange)
+            || (cast.Phase is WizardCastPhase.Checking or WizardCastPhase.Cooldown && cast.Remaining <= deltaTime);
+
+        internal static bool RollCast(in WizardSettings settings, uint randomState, float3 towardWizard,
+            float3 playerVelocity, out uint nextRandomState)
+        {
+            nextRandomState = randomState;
+            if (settings.CastWheneverInRange) return true;
+            var random = new Random(math.max(1u, randomState));
+            float approach = math.dot(playerVelocity, math.normalizesafe(towardWizard));
+            bool start = random.NextFloat() < Chance(settings, math.length(towardWizard), approach);
+            nextRandomState = random.state;
+            return start;
+        }
+
         public void OnUpdate(ref SystemState state)
         {
             var player = SystemAPI.GetSingleton<PlayerSnapshot>();
@@ -66,22 +82,21 @@ namespace CrowdPunch.Systems.AI
                     }
                 }
                 if (cast.Phase == WizardCastPhase.Checking &&
-                    (s.CastWheneverInRange || cast.Remaining <= 0) && player.IsAvailable
-                    && (!defending || ProtectedPointAttacker.Contains(attackers, entity)))
+                    IsCheckDue(s, cast, 0f) && player.IsAvailable)
                 {
                     float3 towardWizard = pose.ValueRO.Position - player.Position; towardWizard.y = 0;
                     float distance = math.length(towardWizard);
                     if (distance <= s.EngagementRange)
                     {
-                        bool start = s.CastWheneverInRange;
-                        if (!start)
+                        bool start = RollCast(s, cast.RandomState, towardWizard, player.Velocity, out uint nextRandomState);
+                        bool canStart = !defending || ProtectedPointAttacker.Contains(attackers, entity);
+                        // Failed checks advance even without a slot so the same failed roll cannot block later casts.
+                        if (!s.CastWheneverInRange && (!start || canStart))
                         {
-                            var random = new Random(math.max(1u, cast.RandomState));
-                            float approach = math.dot(player.Velocity, math.normalizesafe(towardWizard));
-                            start = random.NextFloat() < Chance(s, distance, approach);
-                            cast.RandomState = random.state; cast.Remaining = math.max(.001f, s.CheckInterval);
+                            cast.RandomState = nextRandomState;
+                            cast.Remaining = math.max(.001f, s.CheckInterval);
                         }
-                        if (start)
+                        if (start && canStart)
                         {
                             cast.Phase = WizardCastPhase.Telegraph; cast.Remaining = math.max(0, s.TelegraphDuration);
                             cast.MovingZone = WizardZoneCreation.Create(commands, state.EntityManager, entity,

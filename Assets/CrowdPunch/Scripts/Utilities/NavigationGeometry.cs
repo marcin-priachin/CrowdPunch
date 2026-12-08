@@ -4,6 +4,12 @@ namespace CrowdPunch.Utilities
 {
     public static class NavigationGeometry
     {
+        internal static float3 SteerAlongRoute(float2 direction, float3 separation)
+        {
+            var forward = new float3(direction.x, 0f, direction.y);
+            return forward + separation - forward * math.min(0f, math.dot(forward, separation));
+        }
+
         public static int Cell(ref NavigationGridBlob g, float2 p)
         {
             int2 c = (int2)math.floor((p - g.Minimum) / g.CellSize);

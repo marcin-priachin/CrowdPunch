@@ -95,7 +95,9 @@ namespace CrowdPunch.Systems.Physics
                 if (!launched && ((!PlayerAvailable && !charging) ||
                     (launch.Phase != EnemyLaunchPhase.Active && launch.Phase != EnemyLaunchPhase.Recovering)))
                     return;
-                if (Defending && activeBaseline && !charging && contact.IsWindingUp == 0)
+                bool hasDasher = Dashers.TryGetComponent(entity, out var dash);
+                bool dasherTravel = hasDasher && launch.Phase == EnemyLaunchPhase.Active && dash.Phase == DasherPhase.Positioning;
+                if (Defending && (dasherTravel || activeBaseline && !charging && contact.IsWindingUp == 0))
                 {
                     // Separation and route changes can reverse the steering command before the body turns.
                     const float minimumTravelSpeed = .3f;
@@ -107,11 +109,10 @@ namespace CrowdPunch.Systems.Physics
                     velocity.Angular.y = 0f;
                     return;
                 }
-                bool committedDash = Dashers.HasComponent(entity)
-                    && Dashers[entity].Phase == DasherPhase.Dashing;
+                bool committedDash = hasDasher && dash.Phase == DasherPhase.Dashing;
                 bool committedSweep = Elites.HasComponent(entity) && Elites[entity].Phase == ElitePunchPhase.CommittedSweep;
                 float3 toward = committedDash
-                    ? Dashers[entity].LockedDirection
+                    ? dash.LockedDirection
                     : launched ? velocity.Linear : PlayerPosition - transform.Position;
                 toward.y = 0f;
                 if (!launched && committedSweep) toward = Elites[entity].CommittedDirection;
