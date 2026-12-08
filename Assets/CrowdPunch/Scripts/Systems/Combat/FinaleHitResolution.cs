@@ -11,8 +11,11 @@ namespace CrowdPunch.Systems.Combat
         {
             if (!em.HasComponent<FinaleAnchor>(target)) return true;
             var a = em.GetComponentData<FinaleAnchor>(target);
-            return a.Spent == 0 && em.Exists(a.Boss) && em.GetComponentData<FinaleBoss>(a.Boss).Phase == FinalePhase.Flying;
+            return em.HasComponent<FinaleBoss>(a.Boss) && Active(a, em.GetComponentData<FinaleBoss>(a.Boss));
         }
+
+        public static bool Active(in FinaleAnchor anchor, in FinaleBoss boss) =>
+            anchor.Spent == 0 && boss.Phase == FinalePhase.Flying;
 
         public static bool Owned(EntityManager em, Entity source) => em.HasComponent<EnemyLaunchState>(source)
             && em.GetComponentData<EnemyLaunchState>(source).Phase == EnemyLaunchPhase.Launched

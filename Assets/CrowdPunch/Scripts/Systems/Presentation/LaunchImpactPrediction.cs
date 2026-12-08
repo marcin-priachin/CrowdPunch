@@ -285,8 +285,11 @@ namespace CrowdPunch.Systems.Presentation
                 if (SnakeProjectileCollision.IgnoresOwner(em, victim, candidate) || SnakeHitRules.Protected(em, candidate)
                     || LinkedPairLaunchResolution.ArePartners(em, victim, candidate)
                     || em.HasComponent<RespawnRequest>(candidate) && em.IsComponentEnabled<RespawnRequest>(candidate)) continue;
-                bool wall = em.HasComponent<Barricade>(candidate) && em.GetComponentData<Barricade>(candidate).HitsRemaining > 0;
-                if (!wall)
+                if (PunchAimAssist.TryGetObjectiveEligibility(em, candidate, out bool eligible))
+                {
+                    if (!eligible) continue;
+                }
+                else
                 {
                     if (!em.HasComponent<EnemyLaunchState>(candidate) || !em.HasComponent<Health>(candidate)) continue;
                     var phase = em.GetComponentData<EnemyLaunchState>(candidate).Phase;
