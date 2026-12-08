@@ -94,6 +94,7 @@ namespace CrowdPunch.Mono.Player
         {
             moveAction?.Enable();
             dashAction?.Enable();
+            if (ecsBridge != null) ecsBridge.CanApplyPunchApproach = true;
         }
 
         private void OnDisable()
@@ -147,8 +148,6 @@ namespace CrowdPunch.Mono.Player
 
             Vector3 facingDirection = cameraForward;
             Vector3 playerDisplacement = Time.deltaTime * settings.MoveSpeed * movement;
-            // Include the last dash step, even if it ends the dash before punch input runs.
-            ecsBridge.CanApplyPunchApproach = !IsDashing || dashTimeRemaining <= 0f;
             if (IsDashing && dashTimeRemaining <= 0f)
             {
                 EndDash();

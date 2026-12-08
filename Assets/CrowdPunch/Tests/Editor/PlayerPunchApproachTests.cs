@@ -1,9 +1,17 @@
+using System.Reflection;
 using CrowdPunch.Components;
+using CrowdPunch.Configuration;
+using CrowdPunch.Mono.Player;
 using CrowdPunch.Systems.Combat;
 using CrowdPunch.Systems.InputBridge;
 using NUnit.Framework;
+using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
+using UnityEditor;
+using UnityEngine;
+using BoxCollider = Unity.Physics.BoxCollider;
+using SphereCollider = Unity.Physics.SphereCollider;
 
 namespace CrowdPunch.Tests
 {
@@ -29,31 +37,103 @@ namespace CrowdPunch.Tests
             Assert.That(move.z, Is.EqualTo(expected).Within(.0001f));
         }
 
-        [Test]
-        public void Player012_StopsBeforeWallAlongTheApproachLine()
+        [TestCase(false, 4f)]
+        [TestCase(true, 1.23f)]
+        public void Player005_Player012_DashPunchApproachesWithoutSpendingDashTravel(bool blocked, float expectedApproach)
         {
             using var collider = BoxCollider.Create(new BoxGeometry
             {
                 Orientation = quaternion.identity,
-                Size = new float3(4f, 2f, .5f)
+                Size = new float3(20f, 2f, .5f)
             });
-            using var worldOwner = new PhysicsWorld(1, 0, 0);
-            var world = worldOwner;
-            var bodies = world.StaticBodies;
-            bodies[0] = new RigidBody
+            using var physicsOwner = new PhysicsWorld(blocked ? 1 : 0, 0, 0);
+            var physics = physicsOwner;
+            if (blocked)
             {
-                Collider = collider,
-                WorldFromBody = new RigidTransform(quaternion.identity, new float3(0, 1f, 2f)),
-                Scale = 1f
-            };
-            world.CollisionWorld.BuildBroadphase(ref world, .02f, float3.zero);
+                var bodies = physics.StaticBodies;
+                bodies[0] = new RigidBody
+                {
+                    Collider = collider,
+                    WorldFromBody = new RigidTransform(quaternion.identity, new float3(0, 1f, 2f)),
+                    Scale = 1f
+                };
+                physics.CollisionWorld.BuildBroadphase(ref physics, .02f, float3.zero);
+            }
 
-            var player = new PlayerSnapshot { Radius = .5f, CollisionLayer = 1u };
-            float3 move = PlayerObstacleCollisionSystem.LimitPunchApproach(
-                world.CollisionWorld, player, 0f, new float3(0, 0, 4f));
-            Assert.That(move.x, Is.Zero);
-            Assert.That(move.y, Is.Zero);
-            Assert.That(move.z, Is.EqualTo(1.23f).Within(.002f));
+            using var world = new World("Dash punch approach");
+            var manager = world.EntityManager;
+            var player = manager.CreateEntity(typeof(PlayerSnapshot), typeof(PlayerHealthSnapshot), typeof(PunchRequest));
+            manager.CreateSingleton(new PhysicsWorldSingleton { PhysicsWorld = physics });
+            var movement = world.GetOrCreateSystem<PlayerObstacleCollisionSystem>();
+
+            PlayerBridgeRegistry.TryGetBridge(out var previous);
+            var root = new GameObject("Dash punch player");
+            var settings = ScriptableObject.CreateInstance<PlayerMovementSettings>();
+            try
+            {
+                using var serialized = new SerializedObject(settings);
+                serialized.FindProperty("playerRadius").floatValue = .5f;
+                serialized.FindProperty("dashDuration").floatValue = 1f;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+
+                var controller = root.AddComponent<PlayerController>();
+                var bridge = root.GetComponent<PlayerEcsBridge>();
+                PlayerBridgeRegistry.Register(bridge);
+                ControllerField("settings").SetValue(controller, settings);
+                Tick(controller, "Awake");
+                Tick(controller, "OnEnable");
+                Tick(controller, "Start");
+                ControllerField("dashActive").SetValue(controller, true);
+                ControllerField("dashDirection").SetValue(controller, Vector3.right);
+                var dashTime = ControllerField("dashTimeRemaining");
+                dashTime.SetValue(controller, settings.DashDuration);
+                Tick(controller, "Update");
+                movement.Update(world.Unmanaged);
+                float3 dashPosition = bridge.Position;
+                float budget = (float)dashTime.GetValue(controller);
+                Assert.That(controller.IsDashing, Is.True);
+
+                bridge.PublishPunch(root.transform.position, Vector3.forward, 1f, 6f, 1f, 0f, 1f, 0f);
+                bridge.SetPunchContactPose(root.transform.position + Vector3.forward);
+                world.GetOrCreateSystem<PlayerBridgeSystem>().Update(world.Unmanaged);
+                var request = manager.GetComponentData<PunchRequest>(player);
+                Assert.That(request.HasContactPose, Is.True);
+
+                request.IsResolved = true;
+                request.ApproachDisplacement = new float3(0f, 0f, 4f);
+                manager.SetComponentData(player, request);
+                world.GetOrCreateSystem<PlayerPunchApproachSystem>().Update(world.Unmanaged);
+                Tick(controller, "LateUpdate");
+
+                float3 corrected = bridge.Position;
+                Assert.That(corrected.x, Is.EqualTo(dashPosition.x));
+                Assert.That(corrected.y, Is.EqualTo(dashPosition.y));
+                Assert.That(corrected.z, Is.EqualTo(expectedApproach).Within(.002f));
+                Assert.That((float3)root.transform.position, Is.EqualTo(corrected));
+                Assert.That(manager.GetComponentData<PlayerSnapshot>(player).Position, Is.EqualTo(corrected));
+                Assert.That(controller.IsDashing, Is.True);
+                Assert.That(controller.DashDirection, Is.EqualTo(Vector3.right));
+                Assert.That(dashTime.GetValue(controller), Is.EqualTo(budget));
+
+                float expectedStep = Mathf.Min(Time.deltaTime, budget) * settings.DashDistance / settings.DashDuration;
+                Tick(controller, "Update");
+                Assert.That(bridge.MovementStart, Is.EqualTo(corrected));
+                Assert.That(bridge.MovementEnd.x, Is.EqualTo(corrected.x + expectedStep).Within(.0001f));
+                Assert.That(bridge.MovementEnd.z, Is.EqualTo(corrected.z));
+            }
+            finally
+            {
+                PlayerBridgeRegistry.Unregister(root.GetComponent<PlayerEcsBridge>());
+                if (previous != null) PlayerBridgeRegistry.Register(previous);
+                Object.DestroyImmediate(root);
+                Object.DestroyImmediate(settings);
+            }
         }
+
+        private static FieldInfo ControllerField(string name) => typeof(PlayerController)
+            .GetField(name, BindingFlags.NonPublic | BindingFlags.Instance);
+
+        private static void Tick(PlayerController controller, string method) => typeof(PlayerController)
+            .GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(controller, null);
     }
 }
