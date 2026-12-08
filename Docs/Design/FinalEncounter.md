@@ -28,7 +28,7 @@ Exactly four installations, one of each type, arranged one in each quarter aroun
 | Anchor | Challenge and trigger |
 | --- | --- |
 | Rotating cover | Land the required launched hits on a target through a rotating opening. Completing its durability requirement overloads the anchor. Reuse established covered-target aiming, reflection and blast shielding behavior. |
-| Shell/core | Crack an explosion-only shell with the required eligible Exploder blasts, then destroy the exposed core. Direct player punches **can damage this exposed core**. Eligible player-owned launched bodies and their explosions also damage it. Breaking the shell alone does not down the boss. |
+| Shell/core | Crack an explosion-only shell with Exploder blasts that reach it. The exposed core uses the ordinary shell's Baseline health. One direct punch or one damaging impact from a player-punched enemy breaks it with campaign tuning. Eligible player-owned blasts can also damage it. Destroying the core downs the boss. |
 | Rail | Use directional launched impacts to move a block along a short rail into its socket. Physical docking triggers the anchor, not merely selecting its final destination. Reuse bidirectional progress and directional stepping. |
 | Narrow target | Hit a narrow target several times with launched enemies. Final required hit triggers the anchor. This is an aiming target, not a break-and-exit gate or a separate exit objective. |
 
@@ -38,7 +38,7 @@ A used anchor stays spent until all four have been used. There is no additional 
 
 ### Ownership and special core exception
 - Body hits on installations must come from **player-owned launches**, including chain descendants.
-- Counted explosions must come from a **player-owned launched source**. Unlaunched proximity explosions and enemy/boss-owned launches cannot advance these objectives.
+- An intact shell accepts any Exploder blast whose radius reaches it (SHELL-002), including an unlaunched proximity blast. The exposed core and other installations require a **player-owned launched source** for blast damage.
 - Direct punches do not advance covered/narrow targets, rail movement or intact shell damage.
 - **Exception:** direct player punches damage the exposed shell core.
 - Reuse applicable existing once-per-launch histories and impact/blast deduplication for hit-count targets and rail steps.
@@ -120,7 +120,7 @@ Use dedicated finale-owned settings; do not overwrite legacy objectives, other b
 | Boss stages | Exactly three, health-based |
 | Vulnerability | Fixed duration starting after landing; initial stun then grounded attacks |
 | Boss damage ownership | Player-owned bodies/chains and associated explosions |
-| Installation ownership | Player-owned launched bodies/explosions; direct-punch exposed-core exception |
+| Installation ownership | Player-owned launched bodies and explosions. Any reaching Exploder blast counts against the intact shell. Direct punches count against the exposed core. |
 | Crowd supply | Continuous bounded replenishment |
 | Duration/downings target | 6–8 minutes; approximately 6–8 downings in typical play |
 | Boss scale, collider, health, flight height/offset/turning | Prefab-authored model scale; other editable initial values remain delegated |
@@ -155,7 +155,7 @@ Verified source and serialized data:
 ### Design changes and integration limits
 The request deliberately supersedes LOOP-002's exact 80-level/eight-chapter campaign cap by appending a one-level ninth chapter. Final-completion and chapter-length assumptions need updating while preserving saves.
 
-Objective systems are reusable mechanics, not drop-in finale behavior: their current completion, replenishment, ownership and reset coupling require explicit finale integration. In particular the shell anchor's player-owned-explosion eligibility differs from the existing ordinary shell accepting any explosion. Existing rotating-cover return shots target the player; the new **boss-body rebound safeguard** applies to the grounded boss and does not silently revise rotating-cover reflection.
+Finale integration handles objective completion, replenishment, ownership and reset. The intact shell shares the ordinary shell's blast eligibility. The exposed core uses the finale's launch ownership rule. Rotating-cover return shots target the player. The **boss-body rebound safeguard** applies to the grounded boss.
 
 Respect the hybrid architecture: GameObject player/camera/UI; ECS crowd/combat/lifecycle and narrow bridges. Refresh relevant source before implementation if main has advanced. No new implementation was authored or tested during this design conversation.
 
@@ -180,7 +180,7 @@ Codex chooses all remaining numerical tuning, exact geometry/landing points, pha
 3. All four anchor types can be pursued or switched freely; completing any one pulls the boss down near that anchor and cancels pending airborne attacks.
 4. Partial progress persists; used anchors stay spent, and the full set resets only on resumed flight following use of all four.
 5. Anchors do not accept progress, queue activations or extend vulnerability during falling/downed/takeoff phases.
-6. Player-owned launched impacts/blasts advance eligible installations; other ownership does not. Exposed shell core accepts direct punches; intact shell and boss do not.
+6. Player-owned launched impacts and blasts advance eligible installations. Any reaching Exploder blast can remove a plate from the active shell. The exposed core also accepts direct punches.
 7. Landing has a clear damaging/pushing warning; takeoff is harmless. Vulnerability timer begins after landing.
 8. Downed boss first stuns, then alternates telegraphed slams/shockwaves without moving from impacts, remaining vulnerable until timer expiry.
 9. Player-owned bodies/chains/blasts damage the vulnerable boss. Bodies damage once per continuous launch; Exploders can deal impact plus blast. Normal bodies rebound without being sent directly toward the player.

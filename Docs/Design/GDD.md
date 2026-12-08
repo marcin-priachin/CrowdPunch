@@ -418,7 +418,7 @@ the committed attack direction. Movement remains independent of visual facing.
 
 Status: Must
 
-Only player-owned launched bodies, chain descendants and explosions from player-owned launched sources advance anchors. Unlaunched proximity blasts and enemy/boss-owned bodies do not count. Direct punches only damage the exposed shell core. The shell-breaking blast cannot also damage the exposed core; core body impact and explosion remain separate. Reuse applicable per-launch histories and target/rail impact-blast deduplication.
+Player-owned launched bodies, chain descendants and explosions from player-owned launched sources advance eligible anchors. An intact, active shell accepts any Exploder blast whose radius reaches it (SHELL-002), including an unlaunched proximity blast. The exposed core uses the ordinary campaign shell's Baseline health (SHELL-003). With campaign tuning, one direct punch or one damaging impact from a player-punched enemy breaks it. Launched bodies and blasts retain the player-ownership requirement. The shell-breaking blast cannot also damage the exposed core. Core body impact and explosion remain separate. Reuse applicable per-launch histories and target/rail impact-blast deduplication.
 
 ### FINALE-005 - Boss Damage And Rebound
 

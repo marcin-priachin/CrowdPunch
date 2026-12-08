@@ -30,19 +30,19 @@ namespace CrowdPunch.Systems.Combat
         public static void Explosion(EntityManager em, Entity target, float damage, double now, float3 point,
             Entity source = default, float invincibilitySeconds = ObjectiveDamageSettings.DefaultHitInvincibilitySeconds)
         {
-            if (!FinaleHitResolution.Allows(em, target, source)) return;
             var shell = em.GetComponentData<ShellTarget>(target);
             var solid = em.GetComponentData<Barricade>(target);
             if (shell.CoreHealth <= 0 || now < solid.DamageInvulnerableUntil) return;
-            // SHELL-002: one blast resolves exactly one phase, even when it breaks the shell.
+            // SHELL-002 / FINALE-004: any reaching blast can damage an intact shell while its anchor is active.
             if (shell.ExplosionsRemaining > 0)
             {
+                if (!FinaleHitResolution.Active(em, target)) return;
                 shell.ExplosionsRemaining--;
                 if (shell.ExplosionsRemaining == 0) shell.ShellBrokenAt = now;
             }
             else
             {
-                if (!(damage > 0)) return;
+                if (!(damage > 0) || !FinaleHitResolution.Allows(em, target, source)) return;
                 shell.CoreHealth = math.max(0, shell.CoreHealth - damage);
             }
             Record(em, target, ref shell, ref solid, now, point, false, invincibilitySeconds);

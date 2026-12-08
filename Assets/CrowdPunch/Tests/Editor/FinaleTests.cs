@@ -120,26 +120,86 @@ namespace CrowdPunch.Tests
         }
 
         [TestCase(EnemyLaunchOwner.Boss)] [TestCase(EnemyLaunchOwner.Enemy)] [TestCase(EnemyLaunchOwner.None)]
-        public void Finale004_RejectsNonPlayerBodyAndBlast(EnemyLaunchOwner owner)
+        public void Finale004_NonPlayerLaunchCannotDamageHitCountAnchorOrExposedCore(EnemyLaunchOwner owner)
         {
             Launch(owner); Assert.That(BarricadeHitResolution.TryHit(em,anchor,source,1,0,default),Is.False);
-            em.AddComponentData(anchor,new ShellTarget {RequiredExplosions=3,ExplosionsRemaining=3,CoreHealth=100,CoreMaxHealth=100});
+            em.AddComponentData(anchor,new ShellTarget {RequiredExplosions=3,CoreHealth=100,CoreMaxHealth=100});
             ShellHitResolution.Explosion(em,anchor,30,0,default,source);
-            Assert.That(em.GetComponentData<ShellTarget>(anchor).ExplosionsRemaining,Is.EqualTo(3));
+            Assert.That(em.GetComponentData<ShellTarget>(anchor).CoreHealth,Is.EqualTo(100));
         }
 
-        [Test] public void Finale004_ShellBlastDoesNotCrossPhaseAndDirectCorePunchCompletes()
+        [TestCase(3f, FinalePhase.Flying, false, 0)]
+        [TestCase(3.1f, FinalePhase.Flying, false, 1)]
+        [TestCase(3f, FinalePhase.Downed, false, 1)]
+        [TestCase(3f, FinalePhase.Flying, true, 1)]
+        public void Finale004_PlayerContactDetonationBreaksPlateWithinReachOfActiveShell(
+            float shellX, FinalePhase phase, bool spent, int remaining)
         {
-            em.AddComponentData(anchor,new ShellTarget {RequiredExplosions=1,ExplosionsRemaining=1,CoreHealth=30,CoreMaxHealth=30});
-            ShellHitResolution.Punch(em,anchor,100,0,default);
-            Assert.That(em.GetComponentData<ShellTarget>(anchor).CoreHealth,Is.EqualTo(30));
-            ShellHitResolution.Explosion(em,anchor,100,0,default,source);
-            Assert.That(em.GetComponentData<ShellTarget>(anchor).CoreHealth,Is.EqualTo(30));
-            Assert.That(em.GetComponentData<FinaleBoss>(boss).Phase,Is.EqualTo(FinalePhase.Flying));
-            Phase(FinalePhase.Downed); ShellHitResolution.Punch(em,anchor,100,0,default);
-            Assert.That(em.GetComponentData<ShellTarget>(anchor).CoreHealth,Is.EqualTo(30));
-            Phase(FinalePhase.Flying); ShellHitResolution.Punch(em,anchor,30,0,default);
-            Assert.That(em.GetComponentData<FinaleBoss>(boss).Phase,Is.EqualTo(FinalePhase.Falling));
+            Phase(phase);
+            var shell = new ShellTarget { RequiredExplosions = 1, ExplosionsRemaining = 1, CoreHealth = 30, CoreMaxHealth = 30 };
+            em.AddComponentData(anchor, shell);
+            em.SetComponentData(anchor, LocalTransform.FromPosition(new float3(shellX, 0, 0)));
+            em.SetComponentData(anchor, new FinaleAnchor { Boss = boss, Spent = spent ? (byte)1 : (byte)0 });
+            var wall = new Barricade { HitsRemaining = 1, Size = new float3(2f) };
+            em.SetComponentData(anchor, wall);
+
+            var ordinaryShell = em.CreateEntity(typeof(Barricade), typeof(ShellTarget), typeof(LocalTransform));
+            em.SetComponentData(ordinaryShell, shell);
+            em.SetComponentData(ordinaryShell, wall);
+            em.SetComponentData(ordinaryShell, LocalTransform.FromPosition(new float3(-3f, 0, 0)));
+
+            var player = em.CreateEntity(typeof(PlayerSnapshot));
+            em.SetComponentData(player, new PlayerSnapshot { IsAvailable = true, Position = new float3(.25f, 0, 0), Radius = .5f });
+            var exploder = em.CreateEntity(typeof(Enemy), typeof(EnemyLaunchState), typeof(LocalTransform),
+                typeof(ExplosiveEnemySettings), typeof(ExplosiveEnemyState), typeof(ExplosiveDetonationRequest),
+                typeof(EnemyContactDamageSettings), typeof(Health), typeof(DeathRequest), typeof(DamageRequest), typeof(ExternalImpulse));
+            em.SetComponentData(exploder, LocalTransform.Identity);
+            em.SetComponentData(exploder, new EnemyLaunchState { Phase = EnemyLaunchPhase.Active });
+            em.SetComponentData(exploder, new ExplosiveEnemySettings { Radius = 2f, Damage = 100 });
+            em.SetComponentEnabled<ExplosiveDetonationRequest>(exploder, false);
+
+            world.GetOrCreateSystemManaged<ExplosionResolutionSystem>().Update();
+
+            Assert.That(em.GetComponentData<ExplosiveEnemyState>(exploder).HasExploded, Is.EqualTo(1));
+            Assert.That(em.GetComponentData<ShellTarget>(ordinaryShell).ExplosionsRemaining, Is.Zero);
+            Assert.That(em.GetComponentData<ShellTarget>(anchor).ExplosionsRemaining, Is.EqualTo(remaining));
+            Assert.That(em.GetComponentData<ShellTarget>(anchor).CoreHealth, Is.EqualTo(30));
+            Assert.That(em.GetComponentData<FinaleBoss>(boss).Phase, Is.EqualTo(phase));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Finale004_ShellBreakingBlastLeavesCoreForOnePunchOrBodyImpact(bool bodyImpact)
+        {
+            const string settings = "Assets/CrowdPunch/Data/Settings/";
+            var shell = AssetDatabase.LoadAssetAtPath<ShellTargetSettings>("Assets/CrowdPunch/Data/Campaign/Settings/L81_Shell.asset");
+            var punch = AssetDatabase.LoadAssetAtPath<PlayerPunchSettings>(settings + "PlayerPunchSettings.asset");
+            em.AddComponentData(anchor, new ShellTarget { RequiredExplosions = shell.requiredExplosions,
+                ExplosionsRemaining = 1, CoreHealth = shell.coreMaxHealth, CoreMaxHealth = shell.coreMaxHealth });
+            ShellHitResolution.Punch(em, anchor, punch.Damage, 0, default);
+            Assert.That(em.GetComponentData<ShellTarget>(anchor).ExplosionsRemaining, Is.EqualTo(1));
+            ShellHitResolution.Explosion(em, anchor, 100, 0, default, source);
+            Assert.That(em.GetComponentData<ShellTarget>(anchor).CoreHealth, Is.EqualTo(shell.coreMaxHealth));
+            Assert.That(em.GetComponentData<FinaleBoss>(boss).Phase, Is.EqualTo(FinalePhase.Flying));
+
+            Phase(FinalePhase.Downed);
+            ShellHitResolution.Punch(em, anchor, punch.Damage, 0, default);
+            Assert.That(em.GetComponentData<ShellTarget>(anchor).CoreHealth, Is.EqualTo(shell.coreMaxHealth));
+            Phase(FinalePhase.Flying);
+            if (bodyImpact)
+            {
+                var tuning = AssetDatabase.LoadAssetAtPath<GameRuntimeSettings>(settings + "GameRuntimeSettings.asset");
+                var launch = new EnemyLaunchSettings { MinimumDamageImpulse = tuning.MinimumDamageImpulse,
+                    BaseCollisionDamageMultiplier = tuning.BaseCollisionDamageMultiplier,
+                    MaximumCollisionDamageMultiplier = tuning.MaximumCollisionDamageMultiplier };
+                float damage = EnemyCollisionDamage.Calculate(punch.Damage, launch.MinimumDamageImpulse, launch);
+                ShellHitResolution.Impact(em, anchor, source, 1, damage, 0, default);
+            }
+            else
+                ShellHitResolution.Punch(em, anchor, punch.Damage, 0, default);
+
+            Assert.That(em.GetComponentData<ShellTarget>(anchor).CoreHealth, Is.Zero);
+            Assert.That(em.GetComponentData<FinaleBoss>(boss).Phase, Is.EqualTo(FinalePhase.Falling));
         }
 
         [Test] public void Finale005_BossWindowOwnershipAndIndependentImpactExplosionIdentity()

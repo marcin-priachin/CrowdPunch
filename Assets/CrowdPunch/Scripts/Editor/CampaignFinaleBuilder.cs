@@ -58,8 +58,6 @@ namespace CrowdPunch.Editor
                         CopyCampaignObjective(scene,arena,initial,81,false,new Vector3(27,0,27));
                         target=initial.barricade; initial.barricade=null;
                         target.settings.eligibleLaunchSources=BarricadeLaunchSources.Player;
-                        var shell=target.GetComponent<ShellTargetAuthoring>().settings;
-                        shell.requiredExplosions=3; shell.coreMaxHealth=100; EditorUtility.SetDirty(shell);
                     }
                     else {
                         target=new GameObject(new[]{"Rotating cover anchor","Shell anchor","Rail anchor","Narrow target anchor"}[i]).AddComponent<BarricadeAuthoring>();

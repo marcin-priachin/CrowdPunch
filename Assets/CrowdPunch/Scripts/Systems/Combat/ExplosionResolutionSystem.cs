@@ -128,7 +128,6 @@ namespace CrowdPunch.Systems.Combat
             {
                 float3 point = BarricadeHitResolution.ClosestPoint(wall.ValueRO, wallTransform.ValueRO, center);
                 if (wall.ValueRO.HitsRemaining > 0 && math.distancesq(point, center) <= radiusSquared
-                    && FinaleHitResolution.Allows(EntityManager, target, explosive)
                     && BarricadeHitResolution.AllowsExplosion(EntityManager, wall.ValueRO, explosive, center))
                 {
                     if (SystemAPI.HasComponent<FinaleBoss>(target))

@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: L81_Shell
   m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Configuration.ShellTargetSettings
   requiredExplosions: 3
-  coreMaxHealth: 100
+  coreMaxHealth: 5
   exploderReplacementDelay: 4
