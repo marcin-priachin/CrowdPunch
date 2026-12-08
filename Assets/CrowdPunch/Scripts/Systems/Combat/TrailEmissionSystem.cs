@@ -41,9 +41,11 @@ namespace CrowdPunch.Systems.Combat
                 float distance = math.distance(previous.xz, position.xz);
                 bool moving = eligible && distance > math.max(.00001f, s.MinimumSpeed * SystemAPI.Time.DeltaTime);
                 if (!moving) { e.Emitting = 0; e.Anchor = position; continue; }
-                bool fresh = e.Emitting == 0 || (e.Launched != 0) != launched;
+                bool fresh = e.Emitting == 0 || (e.Launched != 0) != launched
+                    || launched && e.LaunchSequence != launch.ValueRO.LaunchSequence;
                 if (fresh) e.Anchor = previous;
                 e.Emitting = 1; e.Launched = launched ? (byte)1 : (byte)0;
+                e.LaunchSequence = launch.ValueRO.LaunchSequence;
                 float width = math.max(.01f, launched ? s.LaunchedWidth : s.NormalWidth);
                 // Spacing is bounded by radius, keeping the moving endpoint inside the last capsule.
                 if (!fresh && math.distance(e.Anchor.xz, position.xz) < math.max(.01f, math.min(s.SectionSpacing, width * .45f))) continue;

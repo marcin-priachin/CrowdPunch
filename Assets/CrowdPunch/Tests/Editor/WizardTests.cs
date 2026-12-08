@@ -182,19 +182,28 @@ namespace CrowdPunch.Tests
             var center = Enemy(float3.zero); Step(.1); Assert.That(Health(center), Is.EqualTo(92));
             Assert.That(em.GetComponentData<PhysicsVelocity>(center).Linear, Is.EqualTo(float3.zero));
         }
-        [Test] public void Wizard004_StrongForceLaunchesNormalsButPreservesExistingFlightAndOwner()
+        [TestCase(EnemyLaunchOwner.Player, EnemyLaunchOwner.Player)]
+        [TestCase(EnemyLaunchOwner.None, EnemyLaunchOwner.Enemy)]
+        [TestCase(EnemyLaunchOwner.Boss, EnemyLaunchOwner.Boss)]
+        public void Wizard004_StrongForceInheritsTriggerButPreservesExistingFlightAndOwner(
+            EnemyLaunchOwner triggerOwner, EnemyLaunchOwner expectedOwner)
         {
             Mode(WizardForceMode.StrongKnockback);
             var impact = em.GetComponentData<WizardZone>(zone);
-            impact.TriggerOwner = EnemyLaunchOwner.Player;
+            uint punchSequence = triggerOwner == EnemyLaunchOwner.Player ? 42u : 0;
+            impact.Trigger = new LaunchChainAttribution { Owner = triggerOwner, PunchSequence = punchSequence, Depth = 2 };
             em.SetComponentData(zone, impact);
             Step(0);
             var launched = em.GetComponentData<EnemyLaunchState>(target);
-            Assert.That(launched.Phase, Is.EqualTo(EnemyLaunchPhase.Launched)); Assert.That(launched.Owner, Is.EqualTo(EnemyLaunchOwner.Enemy));
-            launched.Owner = EnemyLaunchOwner.Player; launched.HomingTarget = source; em.SetComponentData(target, launched);
+            Assert.That(launched.Phase, Is.EqualTo(EnemyLaunchPhase.Launched));
+            Assert.That(launched.Owner, Is.EqualTo(expectedOwner));
+            Assert.That(launched.OriginatingPunchSequence, Is.EqualTo(punchSequence));
+            Assert.That(launched.FeedbackChainDepth, Is.EqualTo(triggerOwner == EnemyLaunchOwner.Player ? 3 : 0));
+            Assert.That(Health(target), Is.EqualTo(92));
+            launched.Owner = EnemyLaunchOwner.Environment; launched.HomingTarget = source; em.SetComponentData(target, launched);
             Step(.5); var later = em.GetComponentData<EnemyLaunchState>(target);
             Assert.That(later.LaunchSequence, Is.EqualTo(launched.LaunchSequence)); Assert.That(later.ContinuousFlight, Is.EqualTo(launched.ContinuousFlight));
-            Assert.That(later.Owner, Is.EqualTo(EnemyLaunchOwner.Player)); Assert.That(later.HomingTarget, Is.EqualTo(source));
+            Assert.That(later.Owner, Is.EqualTo(EnemyLaunchOwner.Environment)); Assert.That(later.HomingTarget, Is.EqualTo(source));
         }
         [Test] public void Wizard004_ElitePushAndCommittedDasherImmunityPreserveTheirStates()
         {
@@ -228,7 +237,7 @@ namespace CrowdPunch.Tests
             using (var commands = new EntityCommandBuffer(Allocator.Temp))
             {
                 WizardZoneCreation.Create(commands, em, source, float3.zero, settings, 0,
-                    follow: false, active: true, triggerOwner: EnemyLaunchOwner.Player);
+                    follow: false, active: true, trigger: new LaunchChainAttribution { Owner = EnemyLaunchOwner.Player });
                 commands.Playback(em);
             }
             using var query = em.CreateEntityQuery(typeof(WizardZone));
@@ -236,7 +245,7 @@ namespace CrowdPunch.Tests
             em.DestroyEntity(source);
             Step(0);
             Assert.That(Health(target), Is.EqualTo(92));
-            Assert.That(em.GetComponentData<WizardZone>(zone).TriggerOwner, Is.EqualTo(EnemyLaunchOwner.Player));
+            Assert.That(em.GetComponentData<WizardZone>(zone).Trigger.Owner, Is.EqualTo(EnemyLaunchOwner.Player));
             em.DestroyEntity(owner);
             Step(.1);
             Assert.That(em.Exists(zone), Is.False);

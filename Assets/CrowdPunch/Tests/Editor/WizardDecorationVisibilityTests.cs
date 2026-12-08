@@ -76,7 +76,7 @@ namespace CrowdPunch.Tests
             library.PlayerOwnedProjectileTint = new Color(.125f, .375f, .875f);
             var entity = Zone(Vector3.forward * 20);
             var zone = world.EntityManager.GetComponentData<WizardZone>(entity);
-            zone.TriggerOwner = originalOwner;
+            zone.Trigger.Owner = originalOwner;
             world.EntityManager.SetComponentData(entity, zone);
             system.Update();
 
@@ -93,7 +93,7 @@ namespace CrowdPunch.Tests
             Assert.That(authoredClouds[0].g, Is.GreaterThan(authoredClouds[0].r));
             Assert.That(authoredPollen[0].r, Is.GreaterThan(authoredPollen[0].b));
 
-            zone.TriggerOwner = EnemyLaunchOwner.Player;
+            zone.Trigger.Owner = EnemyLaunchOwner.Player;
             world.EntityManager.SetComponentData(entity, zone);
             system.Update();
             var expected = new MaterialPropertyBlock();

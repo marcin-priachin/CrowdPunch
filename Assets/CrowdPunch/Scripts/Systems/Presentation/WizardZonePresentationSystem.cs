@@ -66,7 +66,7 @@ namespace CrowdPunch.Systems.Presentation
                 float pulse = .85f + .15f * math.sin((float)now * 9);
                 bool active = hazard.Active != 0;
                 var style = active ? activeStyle : warningStyle;
-                var accent = CombatOwnershipTint.AttackAccent(hazard.TriggerOwner, library);
+                var accent = CombatOwnershipTint.AttackAccent(hazard.Trigger.Owner, library);
                 var fill = CombatOwnershipTint.Blend(style.FillColor, accent, 1f);
                 fill.a *= pulse;
                 properties.SetColor("_Color", fill);

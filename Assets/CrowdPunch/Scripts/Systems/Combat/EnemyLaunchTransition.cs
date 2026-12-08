@@ -1,5 +1,6 @@
 using CrowdPunch.Components;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace CrowdPunch.Systems.Combat
 {
@@ -35,6 +36,41 @@ namespace CrowdPunch.Systems.Combat
             => launch.Owner != EnemyLaunchOwner.Player || launch.OriginatingPunchSequence != 0 ? default
                 : launch.FallbackChain.Source != Entity.Null ? launch.FallbackChain
                 : new LaunchChainOrigin { Source = source, Lifetime = lifetime, Sequence = launch.LaunchSequence };
+
+        public static LaunchChainAttribution CaptureChain(Entity source, uint lifetime, in EnemyLaunchState launch)
+            => new LaunchChainAttribution
+            {
+                Owner = launch.Owner,
+                PunchSequence = launch.OriginatingPunchSequence,
+                FallbackChain = GetFallbackChain(source, lifetime, launch),
+                Depth = launch.FeedbackChainDepth
+            };
+
+        public static LaunchChainAttribution CaptureChain(EntityManager em, Entity source, in EnemyLaunchState launch)
+            => CaptureChain(source, em.HasComponent<EnemyLifetime>(source)
+                ? em.GetComponentData<EnemyLifetime>(source).Generation : 0, launch);
+
+        public static void BeginFromChain(ref EnemyLaunchState state, EnemyLaunchCause cause, float launchDamage,
+            in LaunchChainAttribution trigger)
+        {
+            bool bodyCollision = cause == EnemyLaunchCause.EnemyCollision;
+            var owner = trigger.Owner == EnemyLaunchOwner.None && !bodyCollision
+                ? EnemyLaunchOwnership.FromCause(cause) : trigger.Owner;
+            Begin(ref state, cause, launchDamage, owner, trigger.PunchSequence);
+            state.FallbackChain = trigger.FallbackChain;
+            state.FeedbackChainDepth = bodyCollision || owner == EnemyLaunchOwner.Player
+                ? math.min(64, trigger.Depth + 1) : 0;
+        }
+
+        public static void QueueLaunchAttack(EntityManager em, Entity target, float3 position, float3 direction,
+            in EnemyLaunchState launch)
+        {
+            if (launch.Owner != EnemyLaunchOwner.Player) return;
+            if (em.HasBuffer<MushroomBeamImpact>(target))
+                MushroomShooterAttackSystem.RecordLaunchHit(em.GetBuffer<MushroomBeamImpact>(target), position, direction, launch);
+            else if (em.HasComponent<SporellaImpactBurst>(target))
+                em.SetComponentData(target, SporellaImpactRecording.BodyLaunch(launch.LaunchSequence, direction));
+        }
 
         public static void Begin(ref EnemyLaunchState state, EnemyLaunchCause cause, float launchDamage)
         {

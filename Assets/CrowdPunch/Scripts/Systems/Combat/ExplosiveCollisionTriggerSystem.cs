@@ -28,6 +28,7 @@ namespace CrowdPunch.Systems.Combat
             {
                 EnemyLookup = SystemAPI.GetComponentLookup<Enemy>(true),
                 LaunchLookup = SystemAPI.GetComponentLookup<EnemyLaunchState>(true),
+                Lifetimes = SystemAPI.GetComponentLookup<EnemyLifetime>(true),
                 ExplosiveStateLookup = SystemAPI.GetComponentLookup<ExplosiveEnemyState>(true),
                 RequestLookup = SystemAPI.GetComponentLookup<ExplosiveDetonationRequest>()
             };
@@ -39,6 +40,7 @@ namespace CrowdPunch.Systems.Combat
         {
             [ReadOnly] public ComponentLookup<Enemy> EnemyLookup;
             [ReadOnly] public ComponentLookup<EnemyLaunchState> LaunchLookup;
+            [ReadOnly] public ComponentLookup<EnemyLifetime> Lifetimes;
             [ReadOnly] public ComponentLookup<ExplosiveEnemyState> ExplosiveStateLookup;
             public ComponentLookup<ExplosiveDetonationRequest> RequestLookup;
 
@@ -59,22 +61,24 @@ namespace CrowdPunch.Systems.Combat
                     return;
                 }
 
-                RequestIfAvailable(a, LaunchLookup[a], LaunchLookup[b]);
-                RequestIfAvailable(b, LaunchLookup[b], LaunchLookup[a]);
+                RequestIfAvailable(a, b, LaunchLookup[a], LaunchLookup[b]);
+                RequestIfAvailable(b, a, LaunchLookup[b], LaunchLookup[a]);
             }
 
-            private void RequestIfAvailable(Entity entity, EnemyLaunchState ownLaunch, EnemyLaunchState otherLaunch)
+            private void RequestIfAvailable(Entity entity, Entity other, EnemyLaunchState ownLaunch, EnemyLaunchState otherLaunch)
             {
                 if (ExplosiveStateLookup.HasComponent(entity)
                     && ExplosiveStateLookup[entity].HasExploded == 0
-                    && RequestLookup.HasComponent(entity) && !RequestLookup.IsComponentEnabled(entity))
+                    && RequestLookup.HasComponent(entity))
                 {
-                    RequestLookup[entity] = new ExplosiveDetonationRequest
-                    {
-                        PunchSequence = ownLaunch.Phase == EnemyLaunchPhase.Launched
-                            ? ownLaunch.OriginatingPunchSequence : otherLaunch.OriginatingPunchSequence
-                    };
-                    RequestLookup.SetComponentEnabled(entity, true);
+                    bool useOther = ownLaunch.Phase != EnemyLaunchPhase.Launched
+                        || ownLaunch.Owner != EnemyLaunchOwner.Player && otherLaunch.Phase == EnemyLaunchPhase.Launched
+                            && otherLaunch.Owner == EnemyLaunchOwner.Player;
+                    Entity source = useOther ? other : entity;
+                    var trigger = EnemyLaunchTransition.CaptureChain(source,
+                        Lifetimes.TryGetComponent(source, out var life) ? life.Generation : 0,
+                        useOther ? otherLaunch : ownLaunch);
+                    ExplosionResolutionSystem.RequestDetonation(ref RequestLookup, entity, trigger);
                 }
             }
         }

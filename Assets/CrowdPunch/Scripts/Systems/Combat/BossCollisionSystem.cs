@@ -54,7 +54,8 @@ namespace CrowdPunch.Systems.Combat
                 && em.HasComponent<EnemyLaunchState>(body)
                 && em.GetComponentData<EnemyLaunchState>(body).Phase==EnemyLaunchPhase.Launched
                 && em.GetComponentData<ExplosiveEnemyState>(body).HasExploded==0)
-                ExplosionResolutionSystem.RequestDetonation(em, body, em.GetComponentData<EnemyLaunchState>(body).OriginatingPunchSequence);
+                ExplosionResolutionSystem.RequestDetonation(em, body,
+                    EnemyLaunchTransition.CaptureChain(em, body, em.GetComponentData<EnemyLaunchState>(body)));
         }
 
         private static void Hit(EntityManager em,Contact c,EnemyLaunchSettings settings,double now)

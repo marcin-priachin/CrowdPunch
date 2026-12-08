@@ -519,7 +519,12 @@ namespace CrowdPunch.Tests
             Assert.That(em.Exists(projectile), Is.False);
             Assert.That(em.GetComponentData<Health>(exploder).Current, Is.EqualTo(expectedHealth));
             Assert.That(em.IsComponentEnabled<ExplosiveDetonationRequest>(exploder), Is.EqualTo(detonate));
-            if (detonate) Assert.That(em.GetComponentData<ExplosiveDetonationRequest>(exploder).PunchSequence, Is.EqualTo(22));
+            if (detonate)
+            {
+                var trigger = em.GetComponentData<ExplosiveDetonationRequest>(exploder).Trigger;
+                Assert.That(trigger.Owner, Is.EqualTo(EnemyLaunchOwner.Player));
+                Assert.That(trigger.PunchSequence, Is.EqualTo(22));
+            }
         }
 
         private Entity Enemy(float health = 20)
