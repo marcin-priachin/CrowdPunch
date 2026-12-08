@@ -38,6 +38,14 @@ namespace CrowdPunch.Components
         public uint Lifetime, Sequence;
     }
 
+    public struct LaunchChainAttribution
+    {
+        public EnemyLaunchOwner Owner;
+        public uint PunchSequence;
+        public LaunchChainOrigin FallbackChain;
+        public int Depth;
+    }
+
     /// <summary>
     /// ECS-owned enemy launch lifecycle. The cause and count are retained for development inspection.
     /// </summary>

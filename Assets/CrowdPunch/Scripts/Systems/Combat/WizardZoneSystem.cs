@@ -146,8 +146,9 @@ namespace CrowdPunch.Systems.Combat
                 if (s.ForceMode == WizardForceMode.StrongKnockback && strength > 0 && launch.Phase != EnemyLaunchPhase.Launched &&
                     em.GetComponentData<EnemyTier>(target).Value == EnemyCombatTier.Normal)
                 {
-                    EnemyLaunchTransition.Begin(ref launch, EnemyLaunchCause.WizardZone, s.EnemyDamage, EnemyLaunchOwner.Enemy);
+                    EnemyLaunchTransition.BeginFromChain(ref launch, EnemyLaunchCause.WizardZone, s.EnemyDamage, zone.Trigger);
                     em.SetComponentData(target, launch);
+                    EnemyLaunchTransition.QueueLaunchAttack(em, target, position, direction, launch);
                 }
             }
             // Damage remains on the shared request/deferred-defeat path. No Explosive request is issued.

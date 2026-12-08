@@ -115,7 +115,14 @@ namespace CrowdPunch.Systems.Combat
             if (shot.Tuning.ExploderMode == AlienSpikeExploderMode.DetonateOnHit
                 && em.HasComponent<ExplosiveDetonationRequest>(target))
             {
-                ExplosionResolutionSystem.RequestDetonation(em, target, shot.PunchSequence);
+                ExplosionResolutionSystem.RequestDetonation(em, target, new LaunchChainAttribution
+                {
+                    Owner = EnemyLaunchOwner.Player,
+                    PunchSequence = shot.PunchSequence,
+                    FallbackChain = shot.PunchSequence == 0
+                        ? new LaunchChainOrigin { Source = shot.Source, Lifetime = shot.SourceLifetime, Sequence = shot.LaunchSequence } : default,
+                    Depth = shot.ChainDepth
+                });
                 return;
             }
 

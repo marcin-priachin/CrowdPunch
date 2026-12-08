@@ -7,6 +7,7 @@ namespace CrowdPunch.Components
     {
         public Entity Record;
         public float3 PreviousPosition, Anchor;
+        public uint LaunchSequence;
         public byte Initialized, Emitting, Launched;
         public float ReverseRemaining, OrbitSign;
     }

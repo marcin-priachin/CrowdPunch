@@ -176,10 +176,10 @@ namespace CrowdPunch.Systems.Combat
 
             if (explosiveStates.HasComponent(target)
                 && explosiveStates[target].HasExploded == 0
-                && detonationRequests.HasComponent(target) && !detonationRequests.IsComponentEnabled(target))
+                && detonationRequests.HasComponent(target))
             {
-                detonationRequests[target] = new ExplosiveDetonationRequest { PunchSequence = launches[source].OriginatingPunchSequence };
-                detonationRequests.SetComponentEnabled(target, true);
+                var trigger = EnemyLaunchTransition.CaptureChain(em, source, launches[source]);
+                ExplosionResolutionSystem.RequestDetonation(ref detonationRequests, target, trigger);
             }
 
             KnockbackResponseTier tier = tiers[target].Tier;
@@ -235,14 +235,8 @@ namespace CrowdPunch.Systems.Combat
             }
             else if (enemyTiers.HasComponent(target) && EnemyLaunchTransition.IsLaunchable(enemyTiers[target]))
             {
-                EnemyLaunchTransition.Begin(
-                    ref targetLaunch,
-                    EnemyLaunchCause.EnemyCollision,
-                    damage,
-                    sourceLaunch.Owner, sourceLaunch.OriginatingPunchSequence);
-                uint lifetime = CommittedLaunchPlan.Generation(em, source);
-                targetLaunch.FallbackChain = EnemyLaunchTransition.GetFallbackChain(source, lifetime, sourceLaunch);
-                targetLaunch.FeedbackChainDepth = math.min(64, sourceLaunch.FeedbackChainDepth + 1);
+                var trigger = EnemyLaunchTransition.CaptureChain(em, source, sourceLaunch);
+                EnemyLaunchTransition.BeginFromChain(ref targetLaunch, EnemyLaunchCause.EnemyCollision, damage, trigger);
                 launches[target] = targetLaunch;
                 if (em.HasComponent<LinkedPairEndpoint>(target))
                 {
@@ -253,18 +247,7 @@ namespace CrowdPunch.Systems.Combat
                         em.SetComponentData(target, endpoint);
                     }
                 }
-                if (targetLaunch.Owner == EnemyLaunchOwner.Player)
-                {
-                    if (mushroomImpacts.TryGetBuffer(target, out var impacts))
-                        impacts.Add(new MushroomBeamImpact
-                        {
-                            Position = targetPosition, Direction = incoming, PunchSequence = targetLaunch.OriginatingPunchSequence,
-                            LaunchSequence = targetLaunch.LaunchSequence, ContinuousFlight = targetLaunch.ContinuousFlight,
-                            ChainDepth = targetLaunch.FeedbackChainDepth
-                        });
-                    else if (em.HasComponent<SporellaImpactBurst>(target))
-                        em.SetComponentData(target, SporellaImpactRecording.BodyLaunch(targetLaunch.LaunchSequence, incoming));
-                }
+                EnemyLaunchTransition.QueueLaunchAttack(em, target, targetPosition, incoming, targetLaunch);
             }
             if (feedbacks.HasComponent(target))
             {

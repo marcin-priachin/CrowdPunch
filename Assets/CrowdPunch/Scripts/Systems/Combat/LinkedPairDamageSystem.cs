@@ -116,21 +116,20 @@ namespace CrowdPunch.Systems.Combat
             if (launch.Phase == EnemyLaunchPhase.Defeated) return false;
             bool flying = launch.Phase == EnemyLaunchPhase.Launched;
             bool normal = EnemyLaunchTransition.IsLaunchable(tier);
+            var trigger = EnemyLaunchTransition.CaptureChain(em, leader, source);
             if (!flying) {
                 if (normal && t.Response == LinkedPairResponse.DamageAndLaunch) {
-                    EnemyLaunchTransition.Begin(ref launch, EnemyLaunchCause.EnemyCollision, source.LaunchDamage, source.Owner, source.OriginatingPunchSequence);
-                    launch.FallbackChain = EnemyLaunchTransition.GetFallbackChain(leader,
-                        em.GetComponentData<EnemyLifetime>(leader).Generation, source);
-                    launch.FeedbackChainDepth = math.min(64, source.FeedbackChainDepth + 1);
+                    EnemyLaunchTransition.BeginFromChain(ref launch, EnemyLaunchCause.EnemyCollision, source.LaunchDamage, trigger);
                     em.SetComponentData(target, launch);
                     em.SetComponentData(target, new PhysicsVelocity { Linear = direction * t.LaunchSpeed });
                     em.SetComponentEnabled<ExternalImpulse>(target, false);
+                    EnemyLaunchTransition.QueueLaunchAttack(em, target, em.GetComponentData<LocalTransform>(target).Position, direction, launch);
                 } else if (normal) {
                     var velocity = em.GetComponentData<PhysicsVelocity>(target); velocity.Linear.xz += direction.xz * t.PushSpeed; em.SetComponentData(target, velocity);
                 }
             }
             if (em.HasComponent<ExplosiveEnemyState>(target) && em.GetComponentData<ExplosiveEnemyState>(target).HasExploded == 0)
-                ExplosionResolutionSystem.RequestDetonation(em, target, source.OriginatingPunchSequence);
+                ExplosionResolutionSystem.RequestDetonation(em, target, trigger);
             if (!EnemyCollisionDamage.CanDamage(tier.Value, source.Owner)) return false;
             var damage = em.IsComponentEnabled<DamageRequest>(target) ? em.GetComponentData<DamageRequest>(target) : default;
             float previousHealth = em.GetComponentData<Health>(target).Current;

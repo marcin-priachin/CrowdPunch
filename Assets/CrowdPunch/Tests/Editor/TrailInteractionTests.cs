@@ -3,6 +3,7 @@ using CrowdPunch.Systems.AI;
 using CrowdPunch.Systems.Combat;
 using CrowdPunch.Systems.Lifetime;
 using CrowdPunch.Systems.Initialization;
+using CrowdPunch.Systems.Presentation;
 using NUnit.Framework;
 using Unity.Core;
 using Unity.Entities;
@@ -73,6 +74,82 @@ namespace CrowdPunch.Tests
             em.SetComponentData(target, new Health { Current = 4, Max = 100 }); Step(0);
             Assert.That(Hp, Is.Zero); Assert.That(em.IsComponentEnabled<ExplosiveDetonationRequest>(target), Is.False);
             Assert.That(em.GetComponentData<EnemyLaunchState>(target).Phase, Is.EqualTo(EnemyLaunchPhase.Defeated));
+        }
+
+        [TestCase(EnemyLaunchOwner.Player, 41u)]
+        [TestCase(EnemyLaunchOwner.Player, 0u)]
+        [TestCase(EnemyLaunchOwner.Boss, 0u)]
+        public void Trail006_ChainExplosionsCarryLaunchOwnershipIntoDamagingGroundTrail(EnemyLaunchOwner owner, uint punch)
+        {
+            em.DestroyEntity(section);
+            em.SetComponentData(target, LocalTransform.FromPosition(new float3(2, 0, 0)));
+            em.AddComponentData(source, new Enemy());
+            em.AddComponentData(source, LocalTransform.Identity);
+            em.AddComponentData(source, new EnemyLifetime { Generation = 1 });
+            em.AddComponentData(source, new Health { Current = 100, Max = 100 });
+            em.AddComponent<TrailEmitter>(source);
+            em.AddComponent<EnemyLaunchState>(source);
+            em.AddComponent<PhysicsVelocity>(source);
+            em.AddComponent<ExternalImpulse>(source);
+            em.AddComponent<DamageRequest>(source);
+            em.SetComponentEnabled<ExternalImpulse>(source, false);
+            em.SetComponentEnabled<DamageRequest>(source, false);
+            var trail = TrailSettings.Default;
+            trail.EnemyDamage = TrailEnemyDamageMode.LaunchedOnly;
+            em.AddComponentData(source, trail);
+            using var physics = new PhysicsWorld(0, 0, 0);
+            em.AddComponentData(em.CreateEntity(), new PhysicsWorldSingleton { PhysicsWorld = physics });
+            var emit = world.GetOrCreateSystem<TrailEmissionSystem>();
+            world.SetTime(new TimeData(0, .02f));
+            emit.Update(world.Unmanaged);
+
+            var first = CreateExploder(-6);
+            var second = CreateExploder(-3);
+            em.SetComponentData(first, new EnemyLaunchState
+            {
+                Phase = EnemyLaunchPhase.Launched, Owner = owner, OriginatingPunchSequence = punch,
+                LaunchSequence = 5, FeedbackChainDepth = owner == EnemyLaunchOwner.Player ? 1 : 0
+            });
+            BossCollisionSystem.RequestExplosiveContact(em, first);
+            world.GetOrCreateSystemManaged<ExplosionResolutionSystem>().Update();
+
+            Assert.That(em.GetComponentData<ExplosiveEnemyState>(second).HasExploded, Is.EqualTo(1));
+            var launch = em.GetComponentData<EnemyLaunchState>(source);
+            Assert.That(launch.Owner, Is.EqualTo(owner));
+            Assert.That(launch.OriginatingPunchSequence, Is.EqualTo(punch));
+            Assert.That(launch.FeedbackChainDepth, Is.EqualTo(owner == EnemyLaunchOwner.Player ? 3 : 0));
+            if (owner == EnemyLaunchOwner.Player && punch == 0)
+            {
+                Assert.That(launch.FallbackChain.Source, Is.EqualTo(first));
+                Assert.That(launch.FallbackChain.Lifetime, Is.EqualTo(7));
+                Assert.That(launch.FallbackChain.Sequence, Is.EqualTo(5));
+            }
+
+            em.SetComponentData(source, LocalTransform.FromPosition(new float3(2, 0, 0)));
+            emit.Update(world.Unmanaged);
+            using var sections = em.CreateEntityQuery(typeof(TrailSection));
+            var emitted = sections.GetSingleton<TrailSection>();
+            Assert.That(emitted.Owner, Is.EqualTo(owner));
+            Assert.That(CombatOwnershipTint.PlayerTintWeight(emitted.Owner), Is.EqualTo(owner == EnemyLaunchOwner.Player ? 1f : 0f));
+            Step(.01);
+            Assert.That(Hp, Is.EqualTo(100f - trail.LaunchedDamage));
+        }
+
+        private Entity CreateExploder(float x)
+        {
+            var enemy = em.CreateEntity(typeof(Enemy), typeof(EnemyLaunchState), typeof(EnemyLifetime),
+                typeof(ExplosiveEnemySettings), typeof(ExplosiveEnemyState), typeof(ExplosiveDetonationRequest),
+                typeof(Health), typeof(EnemyDamageState), typeof(LocalTransform),
+                typeof(DamageRequest), typeof(DeathRequest), typeof(ExternalImpulse));
+            em.SetComponentData(enemy, LocalTransform.FromPosition(new float3(x, 0, 0)));
+            em.SetComponentData(enemy, new EnemyLifetime { Generation = 7 });
+            em.SetComponentData(enemy, new Health { Current = 100, Max = 100 });
+            em.SetComponentData(enemy, new ExplosiveEnemySettings { Radius = 4, Damage = 20, NormalEnemyKnockbackForce = 10 });
+            em.SetComponentEnabled<ExplosiveDetonationRequest>(enemy, false);
+            em.SetComponentEnabled<DamageRequest>(enemy, false);
+            em.SetComponentEnabled<DeathRequest>(enemy, false);
+            em.SetComponentEnabled<ExternalImpulse>(enemy, false);
+            return enemy;
         }
         [Test] public void Trail003_PlayerProtectionIsPerSourceAndIndependentOfEnemyTimer()
         {

@@ -1326,6 +1326,8 @@ Status: Must
 
 An unexploded Explosive detonates when it collides with another enemy while either participant is `Launched`, or when it reaches the player while still `Active`. The explosion resolves immediately, deals configured damage throughout its radius, applies the configured knockback for the affected target tier, launches ordinary affected enemies through the shared launch lifecycle, may trigger other unexploded Explosives in range during the same resolution, damages and knocks back the player when in range, and defeats the exploding enemy. An Explosive can detonate only once.
 
+Blast launches and secondary detonations inherit the triggering attack's launch ownership and chain identity. A blast triggered by a direct player launch, a propagated hit, or an earlier player-owned blast produces player-owned launches. Unlaunched proximity detonations are enemy-owned.
+
 ### ENEMY-014 - Armored Normal Enemy
 
 Status: Must
@@ -1407,6 +1409,7 @@ speeds are 3/12m/s and player speeds 2/8m/s for small/strong force. Apply on eac
 entry/tick; at the center damage applies but force has no arbitrary direction. Small push
 never launches. Strong force can launch normals; Elites only receive physical push. An
 already-launched body keeps its existing launch bookkeeping while velocity changes.
+New launches from an impact zone inherit its triggering launch's ownership and chain identity.
 Committed Dashers take damage but keep their trajectory. Player dash grants no immunity.
 Lethal launched targets retain deferred death and remain force targets, with no further HP loss.
 

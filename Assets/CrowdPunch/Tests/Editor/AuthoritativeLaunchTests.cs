@@ -216,8 +216,9 @@ namespace CrowdPunch.Tests
             PhysicsStep(); world.GetOrCreateSystem<PresentationBridgeSystem>().Update(world.Unmanaged);
         }
 
-        [Test]
-        public void Combat010_011_LaunchPassesThroughDefeatedEnemyAndPropagatesToLivingEnemy()
+        [TestCase(EnemyLaunchCause.PlayerPunch)]
+        [TestCase(EnemyLaunchCause.Explosion)]
+        public void Combat010_011_LaunchPassesThroughDefeatedEnemyAndPropagatesToLivingEnemy(EnemyLaunchCause cause)
         {
             Entity defeated = Body(new float3(0, 0, 2), colliders[0], true);
             Entity living = Body(new float3(0, 0, 4), colliders[0], true);
@@ -230,7 +231,7 @@ namespace CrowdPunch.Tests
             em.SetComponentData(defeated, new EnemyLaunchState { Phase = EnemyLaunchPhase.Defeated });
             em.SetComponentEnabled<DeathRequest>(defeated, true);
             var launch = new EnemyLaunchState();
-            EnemyLaunchTransition.Begin(ref launch, EnemyLaunchCause.PlayerPunch, 12f);
+            EnemyLaunchTransition.Begin(ref launch, cause, 12f, EnemyLaunchOwner.Player, 42);
             em.SetComponentData(source, launch);
             em.SetComponentData(source, new PhysicsVelocity { Linear = math.forward() * 12f });
             var collisions = world.GetOrCreateSystem<EnemyLaunchCollisionSystem>();
@@ -243,7 +244,41 @@ namespace CrowdPunch.Tests
 
             Assert.That(em.GetComponentData<LocalTransform>(source).Position.z, Is.GreaterThan(2.5f));
             Assert.That(em.GetComponentData<LocalTransform>(defeated).Position.z, Is.EqualTo(2f));
-            Assert.That(em.GetComponentData<EnemyLaunchState>(living).Phase, Is.EqualTo(EnemyLaunchPhase.Launched));
+            var propagated = em.GetComponentData<EnemyLaunchState>(living);
+            Assert.That(propagated.Phase, Is.EqualTo(EnemyLaunchPhase.Launched));
+            Assert.That(propagated.Owner, Is.EqualTo(EnemyLaunchOwner.Player));
+            Assert.That(propagated.OriginatingPunchSequence, Is.EqualTo(42));
+        }
+
+        [TestCase(EnemyLaunchOwner.Player, 42u)]
+        [TestCase(EnemyLaunchOwner.Boss, 0u)]
+        public void Enemy013_SolverContactUsesTheIncomingLaunchToOwnTheBlast(EnemyLaunchOwner owner, uint punch)
+        {
+            var explosive = Body(new float3(0, 0, 2), colliders[0], true);
+            var nearby = Body(new float3(1.5f, 0, 2), colliders[0], true);
+            em.AddComponentData(explosive, new ExplosiveEnemySettings { Radius = 2, Damage = 10, NormalEnemyKnockbackForce = 12 });
+            em.AddComponent<ExplosiveEnemyState>(explosive);
+            em.AddComponent<ExplosiveDetonationRequest>(explosive);
+            em.SetComponentEnabled<ExplosiveDetonationRequest>(explosive, false);
+            var launch = new EnemyLaunchState();
+            EnemyLaunchTransition.Begin(ref launch, EnemyLaunchCause.EnemyCollision, 12, owner, punch);
+            em.SetComponentData(source, launch);
+            em.SetComponentData(source, new PhysicsVelocity { Linear = math.forward() * 12 });
+
+            var trigger = world.GetOrCreateSystem<ExplosiveCollisionTriggerSystem>();
+            for (int step = 0; step < 24 && !em.IsComponentEnabled<ExplosiveDetonationRequest>(explosive); step++)
+            {
+                PhysicsStep();
+                trigger.Update(world.Unmanaged);
+                em.CompleteAllTrackedJobs();
+            }
+
+            Assert.That(em.IsComponentEnabled<ExplosiveDetonationRequest>(explosive), Is.True);
+            world.GetOrCreateSystemManaged<ExplosionResolutionSystem>().Update();
+            var blasted = em.GetComponentData<EnemyLaunchState>(nearby);
+            Assert.That(blasted.LastCause, Is.EqualTo(EnemyLaunchCause.Explosion));
+            Assert.That(blasted.Owner, Is.EqualTo(owner));
+            Assert.That(blasted.OriginatingPunchSequence, Is.EqualTo(punch));
         }
 
         [Test]

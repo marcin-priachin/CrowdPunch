@@ -197,6 +197,17 @@ namespace CrowdPunch.Systems.Combat
             commands.Playback(state.EntityManager);
         }
 
+        internal static void RecordLaunchHit(DynamicBuffer<MushroomBeamImpact> impacts,
+            float3 position, float3 direction, in EnemyLaunchState launch)
+        {
+            impacts.Add(new MushroomBeamImpact
+            {
+                Position = position, Direction = direction, PunchSequence = launch.OriginatingPunchSequence,
+                LaunchSequence = launch.LaunchSequence, ContinuousFlight = launch.ContinuousFlight,
+                ChainDepth = launch.FeedbackChainDepth
+            });
+        }
+
         internal static void RecordStationaryBodyHit(DynamicBuffer<MushroomBeamImpact> impacts,
             float3 position, float3 direction, in EnemyLaunchState source)
         {

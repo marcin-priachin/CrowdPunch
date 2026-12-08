@@ -459,14 +459,9 @@ namespace CrowdPunch.Systems.Combat
                     || !EnemyLaunchTransition.IsLaunchable(TierLookup[target])) return;
                 EnemyLaunchState sourceState = LaunchStateLookup[source];
                 EnemyLaunchState targetState = LaunchStateLookup[target];
-                EnemyLaunchTransition.Begin(
-                    ref targetState,
-                    EnemyLaunchCause.EnemyCollision,
-                    sourceState.LaunchDamage,
-                    sourceState.Owner, sourceState.OriginatingPunchSequence);
-                targetState.FallbackChain = EnemyLaunchTransition.GetFallbackChain(source,
-                    Lifetimes.HasComponent(source) ? Lifetimes[source].Generation : 0, sourceState);
-                targetState.FeedbackChainDepth = math.min(64, sourceState.FeedbackChainDepth + 1);
+                var trigger = EnemyLaunchTransition.CaptureChain(source,
+                    Lifetimes.TryGetComponent(source, out var life) ? life.Generation : 0, sourceState);
+                EnemyLaunchTransition.BeginFromChain(ref targetState, EnemyLaunchCause.EnemyCollision, sourceState.LaunchDamage, trigger);
                 targetState.PropagatedLaunchCount++;
                 targetState.LastPropagationImpulse = estimatedImpulse;
                 LaunchStateLookup[target] = targetState;
@@ -485,12 +480,7 @@ namespace CrowdPunch.Systems.Combat
                 if (!shooter) return;
                 if (MushroomImpacts.TryGetBuffer(target, out var impacts))
                 {
-                    impacts.Add(new MushroomBeamImpact
-                    {
-                        Position = TransformLookup[target].Position, Direction = incoming, PunchSequence = targetState.OriginatingPunchSequence,
-                        LaunchSequence = targetState.LaunchSequence, ContinuousFlight = targetState.ContinuousFlight,
-                        ChainDepth = targetState.FeedbackChainDepth
-                    });
+                    MushroomShooterAttackSystem.RecordLaunchHit(impacts, TransformLookup[target].Position, incoming, targetState);
                 }
                 else SporellaBursts[target] = SporellaImpactRecording.BodyLaunch(targetState.LaunchSequence, incoming);
             }

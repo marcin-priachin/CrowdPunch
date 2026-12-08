@@ -83,11 +83,12 @@ namespace CrowdPunch.Systems.Combat
                     SystemAPI.SetComponent(source, cast);
                 }
                 // Capture the trigger before ordinary collision handling can change launch ownership.
-                Entity trigger = hit.Incoming != Entity.Null ? hit.Incoming : source;
-                var owner = SystemAPI.GetComponent<EnemyLaunchState>(trigger).Owner;
+                Entity triggerSource = hit.Incoming != Entity.Null ? hit.Incoming : source;
+                var trigger = EnemyLaunchTransition.CaptureChain(state.EntityManager, triggerSource,
+                    SystemAPI.GetComponent<EnemyLaunchState>(triggerSource));
                 WizardZoneCreation.Create(commands, state.EntityManager, source,
                     SystemAPI.GetComponent<LocalTransform>(source).Position, SystemAPI.GetComponent<WizardSettings>(source),
-                    SystemAPI.Time.ElapsedTime, false, true, owner);
+                    SystemAPI.Time.ElapsedTime, false, true, trigger);
             }
             commands.Playback(state.EntityManager);
         }

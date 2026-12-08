@@ -169,6 +169,7 @@ namespace CrowdPunch.Systems.Combat
             var owner=p.Redirected!=0?EnemyLaunchOwner.Player:EnemyLaunchOwner.Boss;
             EnemyLaunchTransition.Begin(ref launch,EnemyLaunchCause.BossAttack,t.ProjectileDamage,owner);
             em.SetComponentData(enemy,launch);
+            EnemyLaunchTransition.QueueLaunchAttack(em, enemy, em.GetComponentData<LocalTransform>(enemy).Position, direction, launch);
             velocity.Linear=direction*t.ProjectileLaunchSpeed; velocity.Angular=0; em.SetComponentData(enemy,velocity);
             if(em.HasComponent<DasherState>(enemy))
             { var dash=em.GetComponentData<DasherState>(enemy); dash.Phase=DasherPhase.Positioning; dash.SecondsRemaining=0; em.SetComponentData(enemy,dash); }

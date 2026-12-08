@@ -48,7 +48,7 @@ namespace CrowdPunch.Systems.Combat
                     }
 
                     requestEnabled.ValueRW = false;
-                    uint punchSequence = request.ValueRO.PunchSequence;
+                    var trigger = request.ValueRO.Trigger;
                     request.ValueRW = default;
                     if (explosiveState.ValueRO.HasExploded != 0)
                     {
@@ -56,7 +56,11 @@ namespace CrowdPunch.Systems.Combat
                     }
 
                     explosiveState.ValueRW.HasExploded = 1;
-                    ResolveExplosion(explosive, transform.ValueRO.Position, settings.ValueRO, player, punchSequence, invincibilitySeconds);
+                    var launch = SystemAPI.GetComponent<EnemyLaunchState>(explosive);
+                    if (trigger.Owner == EnemyLaunchOwner.None && launch.Phase == EnemyLaunchPhase.Launched)
+                        trigger = EnemyLaunchTransition.CaptureChain(EntityManager, explosive, launch);
+                    ResolveExplosion(explosive, transform.ValueRO.Position, settings.ValueRO, player, trigger,
+                        launch.LaunchSequence, invincibilitySeconds);
                     resolvedExplosion = true;
                 }
             } while (resolvedExplosion);
@@ -91,7 +95,7 @@ namespace CrowdPunch.Systems.Combat
 
                 if (math.distancesq(transform.ValueRO.Position.xz, player.Position.xz) <= contact.ValueRO.ContactDistanceSq(player.Radius))
                 {
-                    RequestDetonation(EntityManager, entity, 0);
+                    RequestDetonation(EntityManager, entity, new LaunchChainAttribution { Owner = EnemyLaunchOwner.Enemy });
                 }
             }
         }
@@ -100,12 +104,11 @@ namespace CrowdPunch.Systems.Combat
             Entity explosive,
             float3 center,
             ExplosiveEnemySettings settings,
-            PlayerSnapshot player, uint punchSequence, float invincibilitySeconds)
+            PlayerSnapshot player, in LaunchChainAttribution trigger, uint blastSequence, float invincibilitySeconds)
         {
             float radius = math.max(0f, settings.Radius);
             float radiusSquared = radius * radius;
 
-            uint blastSequence = SystemAPI.GetComponent<EnemyLaunchState>(explosive).LaunchSequence;
             foreach (var (rolling, rollingPose, target) in
                 SystemAPI.Query<RefRO<RollingTuning>, RefRO<LocalTransform>>().WithAll<RollingBoss>().WithEntityAccess())
             {
@@ -162,9 +165,7 @@ namespace CrowdPunch.Systems.Combat
                 }
                 float3 armorDirection = math.normalizesafe(new float3(transform.ValueRO.Position.x - center.x, 0,
                     transform.ValueRO.Position.z - center.z), new float3(0, 0, 1));
-                uint sourceSequence = SystemAPI.HasComponent<EnemyLaunchState>(explosive)
-                    ? SystemAPI.GetComponent<EnemyLaunchState>(explosive).LaunchSequence : 0;
-                var armorOutcome = ArmorHitResolution.Resolve(EntityManager, target, explosive, sourceSequence,
+                var armorOutcome = ArmorHitResolution.Resolve(EntityManager, target, explosive, blastSequence,
                     SystemAPI.Time.ElapsedTime, settings.Damage);
                 if (armorOutcome == ArmorHitOutcome.Blocked) continue;
                 if (armorOutcome == ArmorHitOutcome.Absorbed)
@@ -174,12 +175,7 @@ namespace CrowdPunch.Systems.Combat
                     EntityManager.SetComponentData(target, velocity);
                     continue;
                 }
-                QueueDamage(target, settings.Damage, punchSequence);
-                if (SystemAPI.HasComponent<ExplosiveEnemyState>(target)
-                    && SystemAPI.GetComponent<ExplosiveEnemyState>(target).HasExploded == 0)
-                {
-                    RequestDetonation(EntityManager, target, punchSequence);
-                }
+                QueueDamage(target, settings.Damage, trigger.PunchSequence);
 
                 float3 direction = transform.ValueRO.Position - center;
                 direction.y = 0f;
@@ -194,13 +190,21 @@ namespace CrowdPunch.Systems.Combat
                 if (!isElite)
                 {
                     EnemyLaunchState nextLaunchState = launchState.ValueRO;
-                    EnemyLaunchTransition.Begin(ref nextLaunchState, EnemyLaunchCause.Explosion, settings.Damage,
-                            EnemyLaunchOwnership.FromCause(EnemyLaunchCause.Explosion), punchSequence);
+                    EnemyLaunchTransition.BeginFromChain(ref nextLaunchState, EnemyLaunchCause.Explosion, settings.Damage, trigger);
                     launchState.ValueRW = nextLaunchState;
+                    EnemyLaunchTransition.QueueLaunchAttack(EntityManager, target, transform.ValueRO.Position, direction, nextLaunchState);
+                }
+
+                if (SystemAPI.HasComponent<ExplosiveEnemyState>(target)
+                    && SystemAPI.GetComponent<ExplosiveEnemyState>(target).HasExploded == 0)
+                {
+                    // Capture the new launch before another overlapping blast can replace it.
+                    var chain = isElite ? trigger : EnemyLaunchTransition.CaptureChain(EntityManager, target, launchState.ValueRO);
+                    RequestDetonation(EntityManager, target, chain);
                 }
             }
 
-            DefeatExplosive(explosive, punchSequence);
+            DefeatExplosive(explosive, trigger.PunchSequence);
             AffectPlayer(center, radiusSquared, settings, player);
             if (PlayerBridgeRegistry.TryGetBridge(out PlayerEcsBridge bridge))
             {
@@ -208,12 +212,24 @@ namespace CrowdPunch.Systems.Combat
             }
         }
 
-        internal static void RequestDetonation(EntityManager entityManager, Entity enemy, uint punchSequence)
+        internal static void RequestDetonation(EntityManager entityManager, Entity enemy, in LaunchChainAttribution trigger)
         {
-            if (entityManager.IsComponentEnabled<ExplosiveDetonationRequest>(enemy)) return;
-            entityManager.SetComponentData(enemy, new ExplosiveDetonationRequest { PunchSequence = punchSequence });
+            if (entityManager.IsComponentEnabled<ExplosiveDetonationRequest>(enemy)
+                && !PreferPlayerTrigger(entityManager.GetComponentData<ExplosiveDetonationRequest>(enemy), trigger)) return;
+            entityManager.SetComponentData(enemy, new ExplosiveDetonationRequest { Trigger = trigger });
             entityManager.SetComponentEnabled<ExplosiveDetonationRequest>(enemy, true);
         }
+
+        internal static void RequestDetonation(ref ComponentLookup<ExplosiveDetonationRequest> requests, Entity enemy,
+            in LaunchChainAttribution trigger)
+        {
+            if (requests.IsComponentEnabled(enemy) && !PreferPlayerTrigger(requests[enemy], trigger)) return;
+            requests[enemy] = new ExplosiveDetonationRequest { Trigger = trigger };
+            requests.SetComponentEnabled(enemy, true);
+        }
+
+        private static bool PreferPlayerTrigger(in ExplosiveDetonationRequest pending, in LaunchChainAttribution incoming)
+            => pending.Trigger.Owner != EnemyLaunchOwner.Player && incoming.Owner == EnemyLaunchOwner.Player;
 
         private void QueueDamage(Entity target, float amount, uint punchSequence)
         {
