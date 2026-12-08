@@ -35,7 +35,7 @@ MonoBehaviour:
   separationWeight: 1.4
   archetypeSeparationOverrides: []
   maxHealth: 5
-  contactDamagePercent: 0
+  contactDamagePercent: 0.05
   contactPushStrength: 0
   contactInvincibilitySeconds: 0.5
   contactRadius: 0.75
@@ -79,8 +79,11 @@ MonoBehaviour:
     EnemyDamage: 5
     FireInPlaceOnHit: 1
   sporella:
-    OwnershipInteractions: 0
+    ImpactBurstMode: 0
     ImpactDirection: 0
+    FireInPlaceOnHit: 0
+    InPlaceSweepHalfAngle: 15
+    InPlaceSweepSpeedMultiplier: 1
     ShotsPerPass: 3
     SweepPasses: 2
     ShotInterval: 0.18
