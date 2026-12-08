@@ -246,7 +246,7 @@ namespace CrowdPunch.Systems.Combat
                 EnemyLaunchTransition.Begin(
                     ref targetLaunch,
                     EnemyLaunchCause.EnemyCollision,
-                    damage,
+                    sourceLaunch.LaunchDamage,
                     sourceLaunch.Owner, sourceLaunch.OriginatingPunchSequence);
                 uint lifetime = CommittedLaunchPlan.Generation(em, source);
                 targetLaunch.FallbackChain = EnemyLaunchTransition.GetFallbackChain(source, lifetime, sourceLaunch);
