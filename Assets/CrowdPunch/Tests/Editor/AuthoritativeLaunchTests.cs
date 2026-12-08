@@ -499,7 +499,7 @@ namespace CrowdPunch.Tests
             Assert.That(PunchResolution.TryApply(em, source, new PunchSpecification
             {
                 Origin = new float3(0f, 0f, -1f), Direction = math.forward(), Range = 2f, Radius = 1f,
-                Strength = 5f, Cause = EnemyLaunchCause.PlayerPunch, AffectActive = 1, PunchSequence = 7,
+                Strength = 5f, Damage = 10f, Cause = EnemyLaunchCause.PlayerPunch, AffectActive = 1, PunchSequence = 7,
                 CommitDisplayedPlan = 1, HasAssistedLaunchDirection = 1, AssistedLaunchDirection = math.forward(),
                 AssistedLaunchTarget = victim, HomingDuration = 1f
             }), Is.True);
@@ -523,6 +523,7 @@ namespace CrowdPunch.Tests
                 {
                     Assert.That(inherited.Owner, Is.EqualTo(EnemyLaunchOwner.Player));
                     Assert.That(inherited.OriginatingPunchSequence, Is.EqualTo(7));
+                    Assert.That(inherited.LaunchDamage, Is.EqualTo(10f), "COMBAT-012: Propagate the originating punch damage.");
                     Assert.That(em.IsComponentEnabled<ExternalImpulse>(victim), Is.True);
                     victimHit = true;
                 }

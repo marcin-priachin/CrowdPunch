@@ -244,7 +244,7 @@ namespace CrowdPunch.Systems.Combat
             else if (enemyTiers.HasComponent(target) && EnemyLaunchTransition.IsLaunchable(enemyTiers[target]))
             {
                 var trigger = EnemyLaunchTransition.CaptureChain(em, source, sourceLaunch);
-                EnemyLaunchTransition.BeginFromChain(ref targetLaunch, EnemyLaunchCause.EnemyCollision, damage, trigger);
+                EnemyLaunchTransition.BeginFromChain(ref targetLaunch, EnemyLaunchCause.EnemyCollision, sourceLaunch.LaunchDamage, trigger);
                 launches[target] = targetLaunch;
                 if (em.HasComponent<LinkedPairEndpoint>(target))
                 {
