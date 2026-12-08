@@ -13,6 +13,10 @@ namespace CrowdPunch.Systems.Combat
     [UpdateInGroup(typeof(GamePostPhysicsGroup))]
     public partial class PlayerContactDamageSystem : SystemBase
     {
+        internal static bool HasOrdinaryContact(EnemyArchetypeKind archetype) =>
+            archetype is not (EnemyArchetypeKind.Explosive or EnemyArchetypeKind.Dasher or EnemyArchetypeKind.Wizard
+                or EnemyArchetypeKind.Trail or EnemyArchetypeKind.Ninja);
+
         protected override void OnCreate()
         {
             RequireForUpdate<PlayerSnapshot>();
@@ -51,22 +55,17 @@ namespace CrowdPunch.Systems.Combat
                 bool committed = SystemAPI.HasComponent<EnemyContactAttemptState>(entity)
                     && SystemAPI.GetComponent<EnemyContactAttemptState>(entity).IsAttempting != 0;
                 if (defending && !ProtectedPointAttacker.Contains(attackers, entity) && !committed) continue;
-                if (launchState.ValueRO.Phase != EnemyLaunchPhase.Active
-                    || archetype.ValueRO.Value == EnemyArchetypeKind.Explosive
-                    || archetype.ValueRO.Value == EnemyArchetypeKind.Dasher
-                    || archetype.ValueRO.Value == EnemyArchetypeKind.Wizard
-                    || archetype.ValueRO.Value == EnemyArchetypeKind.Trail
-                    || archetype.ValueRO.Value == EnemyArchetypeKind.Ninja)
+                if (launchState.ValueRO.Phase != EnemyLaunchPhase.Active || !HasOrdinaryContact(archetype.ValueRO.Value))
                 {
                     continue;
                 }
 
                 float3 toPlayer = playerSnapshot.Position - transform.ValueRO.Position;
 
-                float contactDistance = playerSnapshot.Radius + math.max(0f, contactSettings.ValueRO.ContactRadius);
                 float distanceSquared = math.lengthsq(toPlayer);
 
-                if (distanceSquared > contactDistance * contactDistance || distanceSquared >= closestDistanceSquared)
+                if (distanceSquared > contactSettings.ValueRO.ContactDistanceSq(playerSnapshot.Radius)
+                    || distanceSquared >= closestDistanceSquared)
                 {
                     continue;
                 }

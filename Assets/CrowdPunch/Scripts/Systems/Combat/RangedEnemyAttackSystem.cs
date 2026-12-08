@@ -19,6 +19,13 @@ namespace CrowdPunch.Systems.Combat
     {
         private const float ProjectileSpawnHeight = 1f;
 
+        internal static bool CanStart(float distance, float deltaTime, in RangedEnemySettings settings,
+            in RangedAttackState attack) =>
+            settings.ProjectilePrefab != Entity.Null && distance <= math.max(0f, settings.EngagementRange)
+            && (attack.Phase == RangedAttackPhase.Ready
+                || attack.Phase is RangedAttackPhase.InitialDelay or RangedAttackPhase.Cooldown
+                    && attack.SecondsRemaining <= deltaTime);
+
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
@@ -76,7 +83,7 @@ namespace CrowdPunch.Systems.Combat
                 attack.ValueRW.IsAttackEligible = (byte)(inRange && attack.ValueRO.Phase == RangedAttackPhase.Ready ? 1 : 0);
                 if (attack.ValueRO.Phase == RangedAttackPhase.Ready)
                 {
-                    if (inRange && settings.ValueRO.ProjectilePrefab != Entity.Null)
+                    if (inRange && CanStart(distance, 0f, settings.ValueRO, attack.ValueRO))
                     {
                         attack.ValueRW.Phase = RangedAttackPhase.WindUp;
                         attack.ValueRW.SecondsRemaining = math.max(0f, settings.ValueRO.WindUpDuration);

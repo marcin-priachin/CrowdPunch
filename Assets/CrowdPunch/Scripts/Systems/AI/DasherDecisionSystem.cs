@@ -17,6 +17,27 @@ namespace CrowdPunch.Systems.AI
     {
         [BurstCompile] public void OnCreate(ref SystemState state) => state.RequireForUpdate<PlayerSnapshot>();
 
+        internal static bool IsInPreparationRange(float distance, in DasherSettings settings) =>
+            distance >= math.min(settings.PreparationMinimumDistance, settings.PreparationMaximumDistance)
+            && distance <= math.max(settings.PreparationMinimumDistance, settings.PreparationMaximumDistance);
+
+        internal static bool IsPathSuitable(float3 origin, float3 direction, float playerDistance, in DasherSettings settings,
+            NativeArray<EnemySeparationNeighbor> enemies)
+        {
+            if (settings.AvoidancePolicy == DasherAvoidancePolicy.None) return true;
+            float end = playerDistance + (settings.AvoidancePolicy == DasherAvoidancePolicy.BetweenAndBehindPlayer
+                ? math.max(0f, settings.BehindPlayerDistance) : 0f);
+            float widthSq = settings.CorridorWidth * settings.CorridorWidth;
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                float3 offset = enemies[i].Position - origin; offset.y = 0f;
+                if (math.lengthsq(offset) < 0.0001f) continue;
+                float along = math.dot(offset, direction);
+                if (along > 0f && along < end && math.lengthsq(offset - direction * along) <= widthSq) return false;
+            }
+            return true;
+        }
+
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
@@ -87,9 +108,7 @@ namespace CrowdPunch.Systems.AI
                 float3 toward = math.normalizesafe(toPlayer);
                 if (state.Phase == DasherPhase.Positioning)
                 {
-                    float prepMin = math.min(settings.PreparationMinimumDistance, settings.PreparationMaximumDistance);
-                    float prepMax = math.max(settings.PreparationMinimumDistance, settings.PreparationMaximumDistance);
-                    if (distance >= prepMin && distance <= prepMax && IsPathSuitable(transform.Position, toward, distance, settings))
+                    if (IsInPreparationRange(distance, settings) && IsPathSuitable(transform.Position, toward, distance, settings, Enemies))
                     {
                         state.Phase = DasherPhase.Preparing;
                         state.SecondsRemaining = math.max(0f, settings.TelegraphDuration);
@@ -148,22 +167,6 @@ namespace CrowdPunch.Systems.AI
                         state.HasLockedRotation = 0;
                     }
                 }
-            }
-
-            private bool IsPathSuitable(float3 origin, float3 direction, float playerDistance, DasherSettings settings)
-            {
-                if (settings.AvoidancePolicy == DasherAvoidancePolicy.None) return true;
-                float end = playerDistance + (settings.AvoidancePolicy == DasherAvoidancePolicy.BetweenAndBehindPlayer
-                    ? math.max(0f, settings.BehindPlayerDistance) : 0f);
-                float widthSq = settings.CorridorWidth * settings.CorridorWidth;
-                for (int i = 0; i < Enemies.Length; i++)
-                {
-                    float3 offset = Enemies[i].Position - origin; offset.y = 0f;
-                    if (math.lengthsq(offset) < 0.0001f) continue;
-                    float along = math.dot(offset, direction);
-                    if (along > 0f && along < end && math.lengthsq(offset - direction * along) <= widthSq) return false;
-                }
-                return true;
             }
 
             private float3 GetSeparation(

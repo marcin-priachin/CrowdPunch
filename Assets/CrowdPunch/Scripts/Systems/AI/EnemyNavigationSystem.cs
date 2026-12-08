@@ -52,6 +52,7 @@ namespace CrowdPunch.Systems.AI
                 boundGrid = grid.Data; gridEntity = entity; queue.Clear();
             }
             double now = SystemAPI.Time.ElapsedTime;
+            bool defending = SystemAPI.TryGetSingleton<ProtectedPoint>(out var objective);
             var owners = SystemAPI.GetComponentLookup<EnemyWaveOwnership>(true);
             var rooms = SystemAPI.GetComponentLookup<BarricadeRoom>(true);
             foreach (var (intent, nav, agent, transform, launch, path, movement, enemy) in
@@ -63,7 +64,8 @@ namespace CrowdPunch.Systems.AI
                 bool active = launch.ValueRO.Phase == EnemyLaunchPhase.Active && !SystemAPI.IsComponentEnabled<RespawnRequest>(enemy);
                 if (changed || !active || settings.Enabled == 0)
                 { if (n.Initialized != 0 || n.Pending != 0 || n.NextEscapeSearchAt != 0 || path.Length > 0) { n.Reset(); path.Clear(); } if (!active || settings.Enabled == 0) continue; }
-                if (SystemAPI.HasComponent<DasherState>(enemy) && SystemAPI.GetComponent<DasherState>(enemy).Phase != DasherPhase.Positioning)
+                bool isDasher = SystemAPI.HasComponent<DasherState>(enemy);
+                if (isDasher && SystemAPI.GetComponent<DasherState>(enemy).Phase != DasherPhase.Positioning)
                 { if (n.Initialized != 0 || n.NextEscapeSearchAt != 0) { n.Reset(); path.Clear(); } continue; }
                 var goal = intent.ValueRO;
                 float2 goalMinimum = g.Minimum, goalMaximum = g.Maximum;
@@ -216,7 +218,13 @@ namespace CrowdPunch.Systems.AI
                     float braking = SystemAPI.GetComponent<EnemyMovementSettings>(enemy).BrakingAcceleration;
                     if (n.TravelState == NavigationTravelState.Direct || n.Waypoint == path.Length - 1)
                         speed = math.min(speed, math.sqrt(2 * math.max(.1f, braking) * math.max(0, math.distance(position, target) - arrival * .5f)));
-                    movement.ValueRW = SafeMovement(ref g, position, new float3(primary.x, 0, primary.y) + goal.Separation, speed, radius, settings, braking);
+                    // Separation can point a Dasher back into the crowd at a defense waypoint.
+                    bool advancingDasher = defending && isDasher && goal.Kind == NavigationGoalKind.Position
+                        && goal.Destination.xz.Equals(objective.Center);
+                    float3 steering = advancingDasher
+                        ? NavigationGeometry.SteerAlongRoute(primary, goal.Separation)
+                        : new float3(primary.x, 0, primary.y) + goal.Separation;
+                    movement.ValueRW = SafeMovement(ref g, position, steering, speed, radius, settings, braking);
                     if (movement.ValueRO.Speed == 0)
                         movement.ValueRW = SafeMovement(ref g, position, new float3(primary.x, 0, primary.y), speed, radius, settings, braking);
                     if (n.TravelState == NavigationTravelState.Direct) diagnostics.Direct++; else diagnostics.Following++;

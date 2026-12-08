@@ -12,6 +12,27 @@ namespace CrowdPunch.Tests
 {
     public sealed class NavigationSystemTests
     {
+        [Test]
+        public void Protect002_DasherSeparationKeepsProgressTowardRouteWaypoint()
+        {
+            using var blob = MakeGrid();
+            using var world = new World("Dasher defense route under crowd pressure");
+            var em = world.EntityManager;
+            Arena(em, blob);
+            var point = em.CreateEntity(typeof(ProtectedPoint));
+            em.SetComponentData(point, new ProtectedPoint { Center = new float2(5, -8), BreachThreshold = 1 });
+            var dasher = Enemy(em, -8);
+            em.AddComponent<DasherState>(dasher);
+            em.SetComponentData(dasher, NavigationIntent.Travel(new float3(5, 0, -8), 2, 0, new float3(-1.5f, 0, .6f)));
+
+            Tick(world, world.GetOrCreateSystem<EnemyNavigationSystem>(), 0);
+
+            var movement = em.GetComponentData<DesiredMovement>(dasher);
+            Assert.That(movement.Speed, Is.GreaterThan(0f));
+            Assert.That(movement.Direction.x, Is.GreaterThan(0f));
+            Assert.That(movement.Direction.z, Is.GreaterThan(0f), "Preserve lateral crowd separation.");
+        }
+
         [TestCase(EnemyLaunchPhase.Launched, NavigationMode.Travel)]
         [TestCase(EnemyLaunchPhase.Active, NavigationMode.Committed)]
         public void Vision004_PhysicalEscapeCacheClearsWhenVoluntaryTravelStops(EnemyLaunchPhase phase, NavigationMode mode)

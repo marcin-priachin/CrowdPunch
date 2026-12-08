@@ -41,7 +41,7 @@ namespace CrowdPunch.Tests
             em.SetComponentData(player, new PlayerSnapshot { IsAvailable = true, Radius = 1 });
         }
         [TearDown] public void Cleanup() => world.Dispose();
-        private Entity Enemy(float x, float z = 0)
+        private Entity Enemy(float x, float z = 0, EnemyArchetypeKind archetype = EnemyArchetypeKind.Baseline)
         {
             var e = em.CreateEntity(typeof(Enemy), typeof(LocalTransform), typeof(EnemyLaunchState), typeof(EnemyWaveOwnership),
                 typeof(EnemyContactDamageSettings), typeof(RespawnRequest), typeof(EnemyArchetype), typeof(EnemyContactAttemptState),
@@ -49,6 +49,7 @@ namespace CrowdPunch.Tests
                 typeof(EnemySeparationDistance), typeof(EnemyArchetypeSeparationDistances), typeof(NavigationAgent));
             em.SetComponentData(e, LocalTransform.FromPosition(new float3(x, 0, z)));
             em.SetComponentData(e, new EnemyWaveOwnership { Sequence = objective, RunGeneration = 1 });
+            em.SetComponentData(e, new EnemyArchetype { Value = archetype });
             em.SetComponentData(e, new EnemyContactDamageSettings { AttemptDistance = 5, ContactRadius = .5f });
             em.SetComponentData(e, new EnemyMovementSettings { MoveSpeed = 4, StoppingDistance = .5f });
             em.SetComponentEnabled<RespawnRequest>(e, false);
@@ -105,9 +106,13 @@ namespace CrowdPunch.Tests
 
         [Test] public void Protect002_SelectsClosestAcrossArchetypesAndReassignsSlots()
         {
-            var far = Enemy(4); var baseline = Enemy(1); var wizard = Enemy(2); var ranged = Enemy(3); Enemy(6);
-            em.AddComponentData(wizard, new WizardSettings { EngagementRange = 10 });
-            em.AddComponentData(ranged, new RangedEnemySettings { EngagementRange = 10 });
+            var far = Enemy(4); var baseline = Enemy(1); Enemy(6);
+            var wizard = Enemy(2, archetype: EnemyArchetypeKind.Wizard);
+            em.AddComponentData(wizard, new WizardSettings { EngagementRange = 10, CastWheneverInRange = true });
+            em.AddComponent<WizardCastState>(wizard);
+            var ranged = Enemy(3, archetype: EnemyArchetypeKind.Ranged);
+            em.AddComponentData(ranged, new RangedEnemySettings { EngagementRange = 10, ProjectilePrefab = em.CreateEntity(typeof(Prefab)) });
+            em.AddComponentData(ranged, new RangedAttackState { Phase = RangedAttackPhase.Cooldown, SecondsRemaining = .02f });
             Select();
             using (var selected = em.GetBuffer<ProtectedPointAttacker>(objective).ToNativeArray(Unity.Collections.Allocator.Temp))
                 CollectionAssert.AreEqual(new[] { baseline, wizard, ranged }, selected.Select(a => a.Enemy).ToArray());
@@ -118,8 +123,12 @@ namespace CrowdPunch.Tests
 
         [Test] public void Protect002_RangesAvailabilityAndZeroCapAreRespected()
         {
-            var wizard = Enemy(4); em.AddComponentData(wizard, new WizardSettings { EngagementRange = 2 });
-            var dash = Enemy(1); em.AddComponentData(dash, new DasherSettings { PreparationMinimumDistance = 3, PreparationMaximumDistance = 8 });
+            var wizard = Enemy(4, archetype: EnemyArchetypeKind.Wizard);
+            em.AddComponentData(wizard, new WizardSettings { EngagementRange = 2, CastWheneverInRange = true });
+            em.AddComponent<WizardCastState>(wizard);
+            var dash = Enemy(1, archetype: EnemyArchetypeKind.Dasher);
+            em.AddComponentData(dash, new DasherSettings { PreparationMinimumDistance = 3, PreparationMaximumDistance = 8 });
+            em.AddComponent<DasherState>(dash);
             var pooled = Enemy(2); em.SetComponentEnabled<RespawnRequest>(pooled, true);
             var launched = Enemy(3); em.SetComponentData(launched, new EnemyLaunchState { Phase = EnemyLaunchPhase.Launched });
             Select(); Assert.That(em.GetBuffer<ProtectedPointAttacker>(objective).Length, Is.Zero);
@@ -128,37 +137,88 @@ namespace CrowdPunch.Tests
             Select(); Assert.That(em.GetBuffer<ProtectedPointAttacker>(objective).Length, Is.Zero);
         }
 
-        [Test] public void Protect002_BaselineKeepsZoneRouteWhenAttackSlotChangesDuringCooldown()
+        [Test] public void Protect002_TrailDoesNotTakeSlotFromReadyAttacker()
+        {
+            var point = em.GetComponentData<ProtectedPoint>(objective);
+            point.MaximumPlayerAttackers = 1;
+            em.SetComponentData(objective, point);
+            Enemy(1, archetype: EnemyArchetypeKind.Trail);
+            var baseline = Enemy(4);
+            Select();
+            Assert.That(em.GetBuffer<ProtectedPointAttacker>(objective)[0].Enemy, Is.EqualTo(baseline));
+        }
+
+        [Test] public void Protect002_UnavailableAttacksYieldTheSlotToReadyAttacker()
+        {
+            var point = em.GetComponentData<ProtectedPoint>(objective);
+            point.MaximumPlayerAttackers = 1;
+            em.SetComponentData(objective, point);
+            var ranged = Enemy(1, archetype: EnemyArchetypeKind.Ranged);
+            em.AddComponentData(ranged, new RangedEnemySettings { EngagementRange = 10, ProjectilePrefab = em.CreateEntity(typeof(Prefab)) });
+            em.AddComponentData(ranged, new RangedAttackState { Phase = RangedAttackPhase.Cooldown, SecondsRemaining = 1f });
+            var wizard = Enemy(2, archetype: EnemyArchetypeKind.Wizard);
+            em.AddComponentData(wizard, new WizardSettings { EngagementRange = 10, CheckInterval = 1f });
+            em.AddComponentData(wizard, new WizardCastState { Phase = WizardCastPhase.Checking, RandomState = 123 });
+            var explosive = Enemy(3, archetype: EnemyArchetypeKind.Explosive);
+            em.AddComponent<ExplosiveEnemyState>(explosive);
+            em.AddComponent<ExplosiveDetonationRequest>(explosive);
+            em.SetComponentEnabled<ExplosiveDetonationRequest>(explosive, false);
+            var dash = Enemy(4, archetype: EnemyArchetypeKind.Dasher);
+            em.AddComponentData(dash, new DasherSettings { PreparationMaximumDistance = 8, CorridorWidth = 1,
+                AvoidancePolicy = DasherAvoidancePolicy.BetweenDasherAndPlayer });
+            em.AddComponent<DasherState>(dash);
+            var baseline = Enemy(4.5f);
+
+            Select();
+            Assert.That(em.GetBuffer<ProtectedPointAttacker>(objective)[0].Enemy, Is.EqualTo(baseline));
+            world.GetOrCreateSystem<WizardCastSystem>().Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<WizardCastState>(wizard).Remaining, Is.EqualTo(1f));
+
+            em.SetComponentData(explosive, LocalTransform.FromPosition(new float3(1.5f, 0, 0)));
+            Select();
+            Assert.That(em.GetBuffer<ProtectedPointAttacker>(objective)[0].Enemy, Is.EqualTo(explosive));
+        }
+
+        [Test] public void Protect002_BaselineCooldownAdvancesWithoutSlotAndCommittedAttackFinishes()
         {
             var point = em.GetComponentData<ProtectedPoint>(objective);
             point.MaximumPlayerAttackers = 1;
             em.SetComponentData(objective, point);
             var baseline = Enemy(2);
             var neighbor = Enemy(2.05f);
-            em.SetComponentData(baseline, new EnemyContactDamageSettings { AttemptDistance = 5, AttemptWindUpDuration = .2f });
-            em.SetComponentData(baseline, new EnemyContactAttemptState { SecondsRemaining = 1 });
+            em.SetComponentData(baseline, new EnemyContactDamageSettings { AttemptDistance = 5, AttemptWindUpDuration = .2f,
+                AttemptDuration = .25f, AttemptSpeedMultiplier = 1f });
+            em.SetComponentData(baseline, new EnemyContactAttemptState { SecondsRemaining = .03f });
             em.CreateEntity(typeof(ArenaBounds));
             em.CreateEntity(typeof(EnemyCrowdPressureSettings));
             var chase = world.GetOrCreateSystem<EnemyChaseSystem>();
 
             Select();
-            Assert.That(em.GetBuffer<ProtectedPointAttacker>(objective)[0].Enemy, Is.EqualTo(baseline));
+            Assert.That(em.GetBuffer<ProtectedPointAttacker>(objective)[0].Enemy, Is.EqualTo(neighbor));
             chase.Update(world.Unmanaged); em.CompleteAllTrackedJobs();
             var route = em.GetComponentData<NavigationIntent>(baseline);
             Assert.That(route.Destination.xz, Is.EqualTo(point.Center));
+            Assert.That(em.GetComponentData<EnemyContactAttemptState>(baseline).SecondsRemaining, Is.EqualTo(.01f).Within(.00001f));
 
-            em.SetComponentData(neighbor, LocalTransform.FromPosition(new float3(1.95f, 0, 0)));
             Select();
-            Assert.That(em.GetBuffer<ProtectedPointAttacker>(objective)[0].Enemy, Is.EqualTo(neighbor));
-            chase.Update(world.Unmanaged); em.CompleteAllTrackedJobs();
-            Assert.That(em.GetComponentData<NavigationIntent>(baseline), Is.EqualTo(route));
-
-            em.SetComponentData(neighbor, LocalTransform.FromPosition(new float3(2.05f, 0, 0)));
-            em.SetComponentData(baseline, default(EnemyContactAttemptState));
-            Select();
+            Assert.That(em.GetBuffer<ProtectedPointAttacker>(objective)[0].Enemy, Is.EqualTo(baseline));
             chase.Update(world.Unmanaged); em.CompleteAllTrackedJobs();
             Assert.That(em.GetComponentData<EnemyContactAttemptState>(baseline).IsWindingUp, Is.EqualTo(1));
             Assert.That(em.GetComponentData<NavigationIntent>(baseline).Mode, Is.EqualTo(NavigationMode.Hold));
+
+            em.SetComponentData(neighbor, default(EnemyContactAttemptState));
+            Select();
+            Assert.That(em.GetBuffer<ProtectedPointAttacker>(objective)[0].Enemy, Is.EqualTo(neighbor));
+            point.MaximumPlayerAttackers = 0;
+            em.SetComponentData(objective, point);
+            for (int tick = 0; tick < 11; tick++)
+            {
+                Select();
+                Assert.That(em.GetBuffer<ProtectedPointAttacker>(objective).Length, Is.Zero);
+                chase.Update(world.Unmanaged); em.CompleteAllTrackedJobs();
+            }
+            Assert.That(em.GetComponentData<EnemyContactAttemptState>(baseline).IsAttempting, Is.EqualTo(1));
+            Assert.That(em.GetComponentData<NavigationIntent>(baseline).Mode, Is.EqualTo(NavigationMode.Committed));
         }
 
         [Test] public void Protect002_UnselectedExplosiveUsesZoneDespiteContactRangeException()

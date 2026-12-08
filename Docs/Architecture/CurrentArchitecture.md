@@ -4202,22 +4202,25 @@ new-attack selection cap (three). Zone coordinates/size are authored in the SubS
 The three CP18 wave assets own exact composition, batches and cadence; puzzle ammunition
 supply and persistent-hazard gating are disabled. The first wave has a three-second entry delay.
 
-`ProtectedPointPrioritySystem` runs after player bridging and wave spawning, before chase
-and Wizard casting. It maintains the closest eligible in-range roots in a small sorted
-`ProtectedPointAttacker` buffer, filtered by wave owner and run generation. Distances use XZ;
-ties use entity index. Melee range is the larger of contact-attempt range and physical contact
-reach; Ranged/Wizard use engagement range and Dashers use their preparation band. Staggered
-Armored enemies cannot take slots. Selection is O(enemies * configured cap), with no all-pairs query.
+`ProtectedPointPrioritySystem` runs after player bridging and wave spawning, before chase,
+Wizard casting and Ranged attacks. It ranks the closest active roots that can start a
+slot-gated attack this tick in the `ProtectedPointAttacker` buffer. It filters by wave owner
+and run generation, ranks by XZ distance, and breaks ties by entity index. Baselines use
+contact-attempt range and cadence. Ranged and Wizard use engagement range and attack readiness.
+Dashers must be ready to prepare and pass their normal crowd corridor check. The selector
+collects corridor neighbors only when a Dasher candidate needs them. Direct contact and
+Explosive detonation require physical reach. Trail emission runs independently of the buffer.
 
 `EnemyChaseSystem` reuses separation and writes the zone destination for unselected enemies.
-Selected Baselines keep that route during contact cooldown, hold during wind-up and then
-charge along their committed direction (PROTECT-002). Ranged
-and Wizard positioning holds selected attackers in place and otherwise preserves zone intent;
-their attack systems gate new wind-ups/casts. Dasher positioning keeps zone intent until
+Baselines keep that route as their contact cooldown advances, hold during wind-up and then
+charge along their committed direction (PROTECT-002). Ranged and Wizard positioning holds
+selected and committed attackers in place and otherwise preserves zone intent. Their attack
+systems gate new wind-ups and casts. Dasher positioning keeps zone intent until
 selected, after which existing preparation, dash and recovery own movement. Existing navigation
-and physics velocity steering are reused. Advancing Baselines turn toward resolved planar velocity
-at a bounded rate and hold their heading near rest. Wind-up faces the player and the committed
-charge retains its normal facing rules (PROTECT-002, INFO-004). Contact
+and physics velocity steering are reused. Positioning Dashers keep forward progress along the
+zone route while separating laterally. Advancing Baselines and Dashers turn toward resolved
+planar velocity at a bounded rate and hold their heading near rest. Wind-up faces the player
+and committed attacks retain their usual facing rules (PROTECT-002, INFO-004). Contact
 damage and Explosive player-contact detonation obey selection; launched impacts and area
 effects retain ordinary resolution. Committed attacks may finish after losing selection.
 
