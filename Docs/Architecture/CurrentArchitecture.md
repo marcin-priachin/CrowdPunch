@@ -133,8 +133,9 @@ can appear before the authored Die clip finishes. Pooling still waits for the cl
 
 Clearance and flight sweep a sphere along each shot's straight line.
 Sporella shares Mushroom's non-launching body projectile damage gates and player hit bridge.
-Impact shots terminate on their first eligible enemy hit. Both kinds ignore player punch
-volumes and terminate at the player or solid cover, including perimeter colliders (SPORELLA-003).
+Impact shots terminate on their first eligible enemy hit, including intact armor that absorbs the seed.
+Both kinds ignore player punch volumes and terminate at the player or solid cover, including
+perimeter colliders (SPORELLA-003).
 The presentation bridge publishes flight samples and a single splash at each stopping contact.
 
 **Crowd Punch > Levels > Build Sporella Gauntlet 34** authors the prefab,

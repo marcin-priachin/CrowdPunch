@@ -2519,9 +2519,9 @@ Status: Must
 
 Enable the player-owned impact burst by default and allow it to be disabled in settings.
 Both kinds of projectile ignore player punches and continue on their original flight paths.
-Enemy shots pass enemies harmlessly. Impact shots stop on the
-first eligible enemy they damage. Player-owned projectiles credit the player without launching
-targets. Preserve armor, boss, and objective gates. Both kinds stop at solid
+Enemy shots pass enemies harmlessly. Impact shots stop on the first eligible enemy they damage
+or when intact armor absorbs the seed without losing a stage. Player-owned projectiles credit
+the player without launching targets. Preserve armor, boss, and objective gates. Both kinds stop at solid
 cover or arena walls. Apply player damage and invulnerability rules on eligible contact under COMBAT-019.
 Each stopping hit replaces the projectile with a splash at contact.
 Sweep the traveled path

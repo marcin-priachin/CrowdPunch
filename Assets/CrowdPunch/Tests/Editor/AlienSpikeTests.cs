@@ -470,16 +470,18 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
-        public void IntactArmorConsumesShotWithoutLosingAStage()
+        public void Spike003_IntactArmorConsumesShotAndShieldsEnemyBehindIt()
         {
             var armored = Enemy();
             em.AddComponentData(armored, new EnemyArmor { Stages = 2 });
-            BuildPhysics(new[] { armored }, new[] { 3f });
+            var behindArmor = Enemy();
+            BuildPhysics(new[] { armored, behindArmor }, new[] { 3f, 5f });
             var projectile = Fire(true);
             Tick();
             Assert.That(em.Exists(projectile), Is.False);
             Assert.That(em.GetComponentData<EnemyArmor>(armored).Stages, Is.EqualTo(2));
             Assert.That(em.GetComponentData<Health>(armored).Current, Is.EqualTo(20));
+            Assert.That(em.GetComponentData<Health>(behindArmor).Current, Is.EqualTo(20));
         }
 
         [TestCase(false)]

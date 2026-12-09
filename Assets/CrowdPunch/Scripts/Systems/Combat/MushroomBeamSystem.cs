@@ -177,8 +177,8 @@ namespace CrowdPunch.Systems.Combat
             {
                 if (contact != Entity.Null && hit.Fraction >= end) break;
                 if (hit.Entity == beam.Emitter) continue;
-                if (BodyProjectileDamage.TryDamage(em, hit.Entity, entity, history,
-                    beam.Damage, beam.PunchSequence, now, beam.ChainDepth))
+                if (BodyProjectileDamage.ResolveHit(em, hit.Entity, entity, history,
+                    beam.Damage, beam.PunchSequence, now, beam.ChainDepth) == BodyProjectileHitOutcome.Damaged)
                     bridge?.ReceiveProjectileBurst(ProjectileVisualKind.MushroomBeam, hit.Position, hit.SurfaceNormal,
                         .9f, beam.Owner);
             }

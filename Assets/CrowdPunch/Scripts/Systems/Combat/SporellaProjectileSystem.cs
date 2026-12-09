@@ -90,8 +90,8 @@ namespace CrowdPunch.Systems.Combat
                         if (hit.Fraction > stopAt || ((coverHit || playerHit) && hit.Fraction >= stopAt)) break;
                         if (skipEmitter && hit.Entity == shot.Emitter)
                             continue;
-                        if (!BodyProjectileDamage.TryDamage(em, hit.Entity, entity, history, shot.EnemyDamage,
-                            shot.PunchSequence, now, shot.ChainDepth)) continue;
+                        if (BodyProjectileDamage.ResolveHit(em, hit.Entity, entity, history, shot.EnemyDamage,
+                            shot.PunchSequence, now, shot.ChainDepth) == BodyProjectileHitOutcome.Ignored) continue;
                         bridge?.ReceiveProjectileBurst(visual, hit.Position, hit.SurfaceNormal, owner: owner);
                         enemyStop = true;
                         stopAt = hit.Fraction;
