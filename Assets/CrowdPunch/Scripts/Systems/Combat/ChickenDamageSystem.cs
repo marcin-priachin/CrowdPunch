@@ -23,16 +23,22 @@ namespace CrowdPunch.Systems.Combat
                         || em.HasComponent<EnemyLifetime>(old.Source) && em.GetComponentData<EnemyLifetime>(old.Source).Generation!=old.Lifetime)
                         history.RemoveAt(i);
                 }
-                foreach(var hit in hits)
+                // Give returned orbs the first chance to start protection in this fixed step.
+                for (int pass = 0; pass < 2; pass++)
                 {
-                    bool duplicate=false;
-                    foreach(var old in history) if(old.Source==hit.Source && old.Launch==hit.Launch && old.Lifetime==hit.Lifetime) { duplicate=true; break; }
-                    if(duplicate) continue;
-                    history.Add(new ChickenHitHistory { Source=hit.Source,Launch=hit.Launch,Lifetime=hit.Lifetime });
-                    if(ChickenDamageResolution.Apply(ref boss.ValueRW,ref health.ValueRW,tuning.ValueRO,hit.Damage,SystemAPI.Time.ElapsedTime))
+                    bool resolvingReturnedOrbs = pass == 0;
+                    foreach(var hit in hits)
                     {
-                        if (hit.ReturnedOrb.Pending != 0) boss.ValueRW.ReturnedOrbImpact = hit.ReturnedOrb;
-                        em.SetComponentData(entity,new PhysicsVelocity());
+                        if ((hit.ReturnedOrb.Pending != 0) != resolvingReturnedOrbs) continue;
+                        bool duplicate=false;
+                        foreach(var old in history) if(old.Source==hit.Source && old.Launch==hit.Launch && old.Lifetime==hit.Lifetime) { duplicate=true; break; }
+                        if(duplicate) continue;
+                        history.Add(new ChickenHitHistory { Source=hit.Source,Launch=hit.Launch,Lifetime=hit.Lifetime });
+                        if(ChickenDamageResolution.Apply(ref boss.ValueRW,ref health.ValueRW,tuning.ValueRO,hit.Damage,SystemAPI.Time.ElapsedTime))
+                        {
+                            if (resolvingReturnedOrbs) boss.ValueRW.ReturnedOrbImpact = hit.ReturnedOrb;
+                            em.SetComponentData(entity,new PhysicsVelocity());
+                        }
                     }
                 }
                 hits.Clear();

@@ -1862,6 +1862,8 @@ Returned shots and player-owned launched-enemy impacts, including their propagat
 damage the Chicken. Direct punches, untouched boss shots and boss-owned body impacts/chains cannot.
 Any nearby explosion can damage it, including unlaunched and boss-owned Exploders. An Exploder body
 impact and its associated blast count as one combined hit using the higher eligible damage value.
+When eligible hits reach a vulnerable Chicken in the same fixed step, resolve returned shots
+before body impacts and blasts.
 Consume protected contacts to prevent delayed repeat hits from sustained contact.
 
 ### CHICKEN-006 - Encounter And Lifecycle

@@ -66,7 +66,8 @@ the shared impulse damage curve (and Dasher boss tuning), and requests contact d
 `ExplosionResolutionSystem` also queues Chicken hits for any in-range Exploder regardless of
 launch state/owner. `ChickenDamageResolution.Queue` merges equal source/launch/lifetime events
 using maximum damage. After blasts and shots, `ChickenDamageSystem` consumes histories even
-during protection, applies health/stage changes once, cancels attacks and stops velocity on a hit.
+during protection. It resolves returned shots before other queued hits in the same fixed step
+(CHICKEN-005). Accepted hits apply health/stage changes, cancel attacks and stop velocity.
 History cleanup removes destroyed sources and obsolete launches/lifetimes. This gives an Exploder
 impact plus its associated same-step blast one combined maximum hit, without copying Gatekeeper rules.
 
