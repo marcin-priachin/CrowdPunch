@@ -96,6 +96,7 @@ namespace CrowdPunch.Systems.Combat
                     beam.Owner = EnemyLaunchOwner.Player;
                     beam.Damage = tuning.EnemyDamage;
                     beam.PunchSequence = impact.PunchSequence;
+                    beam.FallbackChain = impact.FallbackChain;
                     beam.ChainDepth = impact.ChainDepth;
                     Entity beamEntity = Emit(commands, beam, audio);
                     if (impact.InPlace)
@@ -203,7 +204,7 @@ namespace CrowdPunch.Systems.Combat
             {
                 Position = position, Direction = direction, PunchSequence = launch.OriginatingPunchSequence,
                 LaunchSequence = launch.LaunchSequence, ContinuousFlight = launch.ContinuousFlight,
-                ChainDepth = launch.FeedbackChainDepth
+                FallbackChain = launch.FallbackChain, ChainDepth = launch.FeedbackChainDepth
             });
         }
 
@@ -214,6 +215,7 @@ namespace CrowdPunch.Systems.Combat
             {
                 Position = position, Direction = direction, InPlace = true,
                 PunchSequence = source.OriginatingPunchSequence,
+                FallbackChain = source.FallbackChain,
                 ChainDepth = math.min(64, source.FeedbackChainDepth + 1)
             });
         }

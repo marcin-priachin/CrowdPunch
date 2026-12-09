@@ -112,17 +112,18 @@ namespace CrowdPunch.Systems.Combat
         {
             if (ArmorHitResolution.IsProtected(em, target)
                 || em.HasComponent<EnemyArmor>(target) && now < em.GetComponentData<EnemyArmor>(target).ProtectedUntil) return;
+            var trigger = new LaunchChainAttribution
+            {
+                Owner = EnemyLaunchOwner.Player,
+                PunchSequence = shot.PunchSequence,
+                FallbackChain = shot.PunchSequence == 0
+                    ? new LaunchChainOrigin { Source = shot.Source, Lifetime = shot.SourceLifetime, Sequence = shot.LaunchSequence } : default,
+                Depth = shot.ChainDepth
+            };
             if (shot.Tuning.ExploderMode == AlienSpikeExploderMode.DetonateOnHit
                 && em.HasComponent<ExplosiveDetonationRequest>(target))
             {
-                ExplosionResolutionSystem.RequestDetonation(em, target, new LaunchChainAttribution
-                {
-                    Owner = EnemyLaunchOwner.Player,
-                    PunchSequence = shot.PunchSequence,
-                    FallbackChain = shot.PunchSequence == 0
-                        ? new LaunchChainOrigin { Source = shot.Source, Lifetime = shot.SourceLifetime, Sequence = shot.LaunchSequence } : default,
-                    Depth = shot.ChainDepth
-                });
+                ExplosionResolutionSystem.RequestDetonation(em, target, trigger);
                 return;
             }
 
@@ -134,7 +135,7 @@ namespace CrowdPunch.Systems.Combat
             em.SetComponentData(target, damage);
             em.SetComponentEnabled<DamageRequest>(target, true);
             EnemyDamageResolution.ApplyPending(em, target, now, EnemyLaunchOwner.Player, shot.Source,
-                shot.ChainDepth, shot.SourceLifetime);
+                shot.ChainDepth, shot.SourceLifetime, trigger);
         }
     }
 }

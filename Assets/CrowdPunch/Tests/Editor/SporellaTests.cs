@@ -202,6 +202,49 @@ namespace CrowdPunch.Tests
             Assert.That(contacts[0].z, Is.EqualTo(7.55f).Within(.03f));
         }
 
+        [Test]
+        public void Enemy013_LethalSporellaSeedDetonatesAndCarriesThePunchIntoTheNextGroup()
+        {
+            var origin = new float3(0, .94f, 0);
+            var first = Body(origin + new float3(0, 0, 3), true);
+            var second = Body(origin + new float3(3, 0, 3), true);
+            var survivor = Body(origin + new float3(6, 0, 3), true);
+            foreach (var exploder in new[] { first, second })
+            {
+                em.SetComponentData(exploder, new Health { Current = 5, Max = 5 });
+                em.AddComponentData(exploder, new ExplosiveEnemySettings { Radius = 4, Damage = 10 });
+                em.AddComponent<ExplosiveEnemyState>(exploder);
+                em.AddComponent<ExplosiveDetonationRequest>(exploder);
+                em.SetComponentEnabled<ExplosiveDetonationRequest>(exploder, false);
+                em.AddComponent<ExternalImpulse>(exploder);
+            }
+            em.AddComponent<ExternalImpulse>(survivor);
+            RebuildPhysics();
+            var shot = Shot(origin, math.forward(), SporellaShotKind.ImpactShot);
+            var seed = em.GetComponentData<SporellaProjectile>(shot);
+            seed.PunchSequence = 42;
+            seed.ChainDepth = 2;
+            em.SetComponentData(shot, seed);
+
+            var group = world.GetOrCreateSystemManaged<CrowdPunch.Systems.Groups.GamePostPhysicsGroup>();
+            group.AddSystemToUpdateList(world.GetOrCreateSystemManaged<EnemyAttackDetonationSystem>());
+            group.AddSystemToUpdateList(world.GetOrCreateSystem<SporellaProjectileSystem>());
+            group.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ExplosionResolutionSystem>());
+            group.SortSystems();
+            world.SetTime(new TimeData(1, 1));
+            group.Update();
+
+            Assert.That(em.Exists(shot), Is.False);
+            Assert.That(HealthOf(first), Is.Zero);
+            Assert.That(em.GetComponentData<ExplosiveEnemyState>(first).HasExploded, Is.EqualTo(1));
+            Assert.That(em.GetComponentData<ExplosiveEnemyState>(second).HasExploded, Is.EqualTo(1));
+            var launch = em.GetComponentData<EnemyLaunchState>(survivor);
+            Assert.That(launch.Owner, Is.EqualTo(EnemyLaunchOwner.Player));
+            Assert.That(launch.OriginatingPunchSequence, Is.EqualTo(42));
+            Assert.That(launch.FeedbackChainDepth, Is.EqualTo(4));
+            Assert.That(em.GetComponentData<DamageRequest>(survivor).Amount, Is.EqualTo(10));
+        }
+
         [TestCase(0)]
         [TestCase(1)]
         [TestCase(2)]

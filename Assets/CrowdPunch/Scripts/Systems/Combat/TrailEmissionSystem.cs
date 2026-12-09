@@ -81,6 +81,7 @@ namespace CrowdPunch.Systems.Combat
                     Launched = launched ? (byte)1 : (byte)0,
                     Owner = launched ? launch.ValueRO.Owner : EnemyLaunchOwner.None,
                     OriginatingPunchSequence = launched ? launch.ValueRO.OriginatingPunchSequence : 0,
+                    FallbackChain = launched ? EnemyLaunchTransition.GetFallbackChain(entity, life.ValueRO.Generation, launch.ValueRO) : default,
                     ChainDepth = launched && launch.ValueRO.Owner == EnemyLaunchOwner.Player ? launch.ValueRO.FeedbackChainDepth : 0,
                     Color = launched ? s.LaunchedColor : s.NormalColor
                 };

@@ -151,13 +151,16 @@ namespace CrowdPunch.Systems.Combat
                     EnemyLaunchTransition.QueueLaunchAttack(em, target, position, direction, launch);
                 }
             }
-            // Damage remains on the shared request/deferred-defeat path. No Explosive request is issued.
+            bool canDetonate = zone.Trigger.Owner == EnemyLaunchOwner.Player && em.HasComponent<ExplosiveDetonationRequest>(target);
+            // Resolve earlier damage separately before testing whether this zone tick is lethal.
+            if (canDetonate) EnemyDamageResolution.ApplyPending(em, target, now);
             if (em.GetComponentData<Health>(target).Current > 0)
             {
                 var damage = em.IsComponentEnabled<DamageRequest>(target) ? em.GetComponentData<DamageRequest>(target) : default;
                 damage.Amount += math.max(0, s.EnemyDamage);
                 em.SetComponentData(target, damage); em.SetComponentEnabled<DamageRequest>(target, true);
-                EnemyDamageResolution.ApplyPending(em, target, now);
+                EnemyDamageResolution.ApplyPending(em, target, now,
+                    source: canDetonate ? zone.Source : Entity.Null, detonationTrigger: zone.Trigger);
             }
         }
     }

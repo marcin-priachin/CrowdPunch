@@ -1340,6 +1340,8 @@ An unexploded Explosive detonates when it collides with another enemy while eith
 
 Blast launches and secondary detonations inherit the triggering attack's launch ownership and chain identity. A blast triggered by a direct player launch, a propagated hit, or an earlier player-owned blast produces player-owned launches. Unlaunched proximity detonations are enemy-owned.
 
+Lethal damage from player-triggered enemy shots, Mushroom beams, Trail sections, and Wizard impact zones detonates an unexploded Exploder. The blast inherits the triggering attack's player ownership and chain identity. Alien Spike's on-hit mode can also detonate on a nonlethal hit (SPIKE-003).
+
 ### ENEMY-014 - Armored Normal Enemy
 
 Status: Must
@@ -1424,6 +1426,7 @@ already-launched body keeps its existing launch bookkeeping while velocity chang
 New launches from an impact zone inherit its triggering launch's ownership and chain identity.
 Committed Dashers take damage but keep their trajectory. Player dash grants no immunity.
 Lethal launched targets retain deferred death and remain force targets, with no further HP loss.
+Player-owned zone damage detonates Exploders on a lethal tick (ENEMY-013).
 
 ### WIZARD-005 - Launched Impact Zone
 
@@ -1513,7 +1516,7 @@ Trail overlap uses XZ distance and target radius, ignoring target height. Trail 
 
 Status: Must
 
-Intact armor is immune; elites receive damage. Boss parts and puzzle/environment objects are unaffected. Damage alone never detonates Exploders, launches targets or propagates a launch chain. Player-owned launched sections receive player kill and chain-reward credit; normal and enemy-owned launched sections receive none. Shared launched deferred-defeat rules remain in force.
+Intact armor is immune; elites receive damage. Boss parts and puzzle/environment objects are unaffected. Lethal player-owned Trail damage detonates Exploders (ENEMY-013). Other eligible targets take ordinary damage with the shared launched deferred-defeat rules. Player-owned launched sections receive player kill and chain-reward credit; normal and enemy-owned launched sections receive none.
 
 ### TRAIL-005 - Configurable Alternatives
 
@@ -2385,8 +2388,8 @@ for player contact. Swept contact
 consumes each shot at its nearest eligible target or solid obstruction. The emitter ignores its
 own shots. Ordinary spike damage preserves movement and flight. Intact armor
 absorbs the shot without losing a stage. Boss and puzzle target eligibility remains unchanged.
-Eligible Exploders consume the shot and detonate by default. The ordinary-damage option still
-consumes the shot. Detonation uses the shot's punch sequence and ordinary explosion rules.
+Eligible Exploders consume the shot and detonate on hit by default. The ordinary-damage option
+detonates only on lethal damage (ENEMY-013). Detonation uses the shot's chain and ordinary explosion rules.
 Each stopping hit, including an arena wall, replaces the projectile with a splash at contact.
 
 ### SPIKE-004 - Punch eligibility
@@ -2453,8 +2456,8 @@ Use the same width, range, and cover rules. It pierces eligible enemies other th
 player-owned damage (default 5) once per enemy. Apply player damage as specified in COMBAT-019.
 Preserve movement and flight when applying its enemy damage, along
 with armor, boss, and objective gates that require a launched-body hit. Lethal
-beam hits play the victim's authored defeat animation before pooling, after
-any remaining flight (COMBAT-010/011). Allow the animation to play before the
+beam hits detonate Exploders (ENEMY-013). Other defeated victims play their authored animation
+before pooling, after any remaining flight (COMBAT-010/011). Allow the animation to play before the
 level-clear transition. Use Player Owned Projectile Tint for player-owned beams and their impacts. Use the authored No Root
 Mushroom Shooter clips and textures in Full Cel (VISION-005/006).
 

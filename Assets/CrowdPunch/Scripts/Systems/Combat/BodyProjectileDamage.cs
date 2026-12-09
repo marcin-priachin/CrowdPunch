@@ -8,7 +8,8 @@ namespace CrowdPunch.Systems.Combat
     internal static class BodyProjectileDamage
     {
         internal static BodyProjectileHitOutcome ResolveHit(EntityManager em, Entity target, Entity shotEntity,
-            DynamicBuffer<BodyProjectileHit> history, float enemyDamage, uint punchSequence, double now, int chainDepth)
+            DynamicBuffer<BodyProjectileHit> history, float enemyDamage, uint punchSequence, double now, int chainDepth,
+            LaunchChainOrigin fallbackChain)
         {
             if (!em.HasComponent<Enemy>(target) || !em.HasComponent<EnemyTier>(target)
                 || em.GetComponentData<EnemyTier>(target).Value == EnemyCombatTier.Boss
@@ -36,7 +37,14 @@ namespace CrowdPunch.Systems.Combat
             damage.Add(enemyDamage, health.Current, punchSequence, playDefeatAnimation: true);
             em.SetComponentData(target, damage);
             em.SetComponentEnabled<DamageRequest>(target, true);
-            EnemyDamageResolution.ApplyPending(em, target, now, EnemyLaunchOwner.Player, shotEntity, chainDepth);
+            var trigger = new LaunchChainAttribution
+            {
+                Owner = EnemyLaunchOwner.Player, PunchSequence = punchSequence, Depth = chainDepth,
+                FallbackChain = punchSequence != 0 ? default : fallbackChain.Source != Entity.Null
+                    ? fallbackChain : new LaunchChainOrigin { Source = shotEntity }
+            };
+            EnemyDamageResolution.ApplyPending(em, target, now, trigger.Owner, shotEntity, chainDepth,
+                detonationTrigger: trigger);
             return BodyProjectileHitOutcome.Damaged;
         }
     }

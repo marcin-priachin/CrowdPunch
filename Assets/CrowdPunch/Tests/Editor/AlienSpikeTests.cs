@@ -506,11 +506,12 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<AlienSpikeProjectile>(entity), Is.EqualTo(before));
         }
 
-        [TestCase(AlienSpikeExploderMode.DetonateOnHit, true, 20)]
-        [TestCase(AlienSpikeExploderMode.OrdinaryDamageOnly, false, 5)]
-        public void ExploderModesBothConsumeShot(AlienSpikeExploderMode mode, bool detonate, float expectedHealth)
+        [TestCase(AlienSpikeExploderMode.DetonateOnHit, 20, true, 20)]
+        [TestCase(AlienSpikeExploderMode.OrdinaryDamageOnly, 20, false, 5)]
+        [TestCase(AlienSpikeExploderMode.OrdinaryDamageOnly, 5, true, 0)]
+        public void ExploderModesBothConsumeShot(AlienSpikeExploderMode mode, float health, bool detonate, float expectedHealth)
         {
-            var exploder = Enemy();
+            var exploder = Enemy(health);
             em.AddComponent<ExplosiveEnemyState>(exploder);
             em.AddComponent<ExplosiveDetonationRequest>(exploder);
             em.SetComponentEnabled<ExplosiveDetonationRequest>(exploder, false);

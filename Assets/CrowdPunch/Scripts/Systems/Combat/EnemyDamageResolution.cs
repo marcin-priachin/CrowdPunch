@@ -9,7 +9,7 @@ namespace CrowdPunch.Systems.Combat
         // Shared by pre-physics requests and same-step Wizard ticks before recovery.
         public static void ApplyPending(EntityManager em, Entity target, double now,
             EnemyLaunchOwner owner = EnemyLaunchOwner.None, Entity source = default, int chainDepth = 0,
-            uint sourceLifetime = 0)
+            uint sourceLifetime = 0, LaunchChainAttribution detonationTrigger = default)
         {
             if (!em.IsComponentEnabled<DamageRequest>(target)) return;
             var health = em.GetComponentData<Health>(target);
@@ -29,6 +29,16 @@ namespace CrowdPunch.Systems.Combat
                 if (armor.Stages > 0 || now < armor.ProtectedUntil) amount = 0;
             }
             health.Current = math.clamp(health.Current - amount, 0, math.max(0, health.Max));
+            bool detonates = amount > 0 && health.Current <= 0 && detonationTrigger.Owner == EnemyLaunchOwner.Player
+                && em.HasComponent<ExplosiveDetonationRequest>(target)
+                && em.HasComponent<ExplosiveEnemyState>(target)
+                && em.GetComponentData<ExplosiveEnemyState>(target).HasExploded == 0;
+            if (detonates)
+            {
+                ExplosionResolutionSystem.RequestDetonation(em, target, detonationTrigger);
+                owner = detonationTrigger.Owner;
+                chainDepth = detonationTrigger.Depth;
+            }
             damage.LastDamageReceived = amount;
             if (amount > 0)
             {
@@ -39,7 +49,7 @@ namespace CrowdPunch.Systems.Combat
                 if (health.Current <= 0)
                 {
                     damage.DefeatedAt = now;
-                    damage.DefeatPunchSequence = request.DefeatPunchSequence;
+                    damage.DefeatPunchSequence = detonates ? detonationTrigger.PunchSequence : request.DefeatPunchSequence;
                     damage.DefeatOwner = owner; damage.DefeatSource = source;
                     damage.DefeatSourceLifetime = sourceLifetime;
                     damage.DefeatChainDepth = damage.LastDamageChainDepth;
@@ -49,7 +59,9 @@ namespace CrowdPunch.Systems.Combat
                 em.SetComponentEnabled<EnemyHealthBarVisibility>(target, true);
             }
             em.SetComponentEnabled<DamageRequest>(target, false);
-            if (health.Current <= 0)
+            if (detonates)
+                damage.IsDefeatDeferred = 0;
+            else if (health.Current <= 0)
             {
                 bool deferred = launch.Phase == EnemyLaunchPhase.Launched || FinishingInPlaceAttack(em, target);
                 damage.IsDefeatDeferred = deferred ? (byte)1 : (byte)0;

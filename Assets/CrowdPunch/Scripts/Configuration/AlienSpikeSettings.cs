@@ -7,6 +7,7 @@ namespace CrowdPunch.Configuration
     public sealed class AlienSpikeSettings : ScriptableObject
     {
         public AlienSpikeVolleyMode volleyMode = AlienSpikeVolleyMode.TimerWhileMoving;
+        [Tooltip("Detonate On Hit sets off Exploders even on nonlethal burst hits. Ordinary Damage Only uses burst damage and sets off Exploders on lethal hits.")]
         public AlienSpikeExploderMode exploderMode = AlienSpikeExploderMode.DetonateOnHit;
         [Min(.01f)] public float cooldown = 3.6f;
         [Min(.01f)] public float telegraphDuration = .9f;

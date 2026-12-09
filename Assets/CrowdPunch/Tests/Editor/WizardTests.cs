@@ -192,6 +192,39 @@ namespace CrowdPunch.Tests
             em.AddComponent<ExplosiveDetonationRequest>(target); em.SetComponentEnabled<ExplosiveDetonationRequest>(target, false);
             Step(.1); Assert.That(Health(target), Is.EqualTo(92)); Assert.That(em.IsComponentEnabled<ExplosiveDetonationRequest>(target), Is.False);
         }
+        [TestCase(EnemyLaunchOwner.Player, 5, false, true)]
+        [TestCase(EnemyLaunchOwner.Player, 9, false, false)]
+        [TestCase(EnemyLaunchOwner.Player, 5, true, false)]
+        [TestCase(EnemyLaunchOwner.Enemy, 5, false, false)]
+        public void Enemy013_WizardZoneMustDealTheLethalPlayerOwnedDamage(
+            EnemyLaunchOwner owner, float health, bool earlierLethal, bool detonates)
+        {
+            var impact = em.GetComponentData<WizardZone>(zone);
+            var origin = new LaunchChainOrigin { Source = source, Lifetime = 1, Sequence = 2 };
+            impact.Trigger = new LaunchChainAttribution { Owner = owner, FallbackChain = origin, Depth = 3 };
+            em.SetComponentData(zone, impact);
+            em.AddComponent<ExplosiveEnemyState>(target);
+            em.AddComponent<ExplosiveDetonationRequest>(target);
+            em.SetComponentEnabled<ExplosiveDetonationRequest>(target, false);
+            em.SetComponentData(target, new Health { Current = health, Max = health });
+            if (earlierLethal)
+            {
+                em.SetComponentData(target, new DamageRequest { Amount = health });
+                em.SetComponentEnabled<DamageRequest>(target, true);
+            }
+
+            Step(0);
+
+            Assert.That(em.IsComponentEnabled<ExplosiveDetonationRequest>(target), Is.EqualTo(detonates));
+            if (detonates)
+            {
+                var trigger = em.GetComponentData<ExplosiveDetonationRequest>(target).Trigger;
+                Assert.That(trigger.Owner, Is.EqualTo(EnemyLaunchOwner.Player));
+                Assert.That(trigger.FallbackChain, Is.EqualTo(origin));
+                Assert.That(trigger.Depth, Is.EqualTo(3));
+            }
+        }
+
         [Test] public void Wizard004_SmallPushDoesNotLaunchAndCenterSkipsForce()
         {
             Step(0); Assert.That(em.GetComponentData<PhysicsVelocity>(target).Linear.x, Is.EqualTo(3));

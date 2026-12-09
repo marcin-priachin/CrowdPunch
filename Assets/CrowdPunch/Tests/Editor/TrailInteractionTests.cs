@@ -67,13 +67,28 @@ namespace CrowdPunch.Tests
             em.AddComponent<BossPart>(target); Step(0); Assert.That(Hp, Is.EqualTo(100));
             em.RemoveComponent<BossPart>(target); em.RemoveComponent<Enemy>(target); Step(1); Assert.That(Hp, Is.EqualTo(100));
         }
-        [Test] public void Trail004_LethalDamageDoesNotRequestExplosion()
+        [TestCase(EnemyLaunchOwner.Player, 4, true)]
+        [TestCase(EnemyLaunchOwner.Player, 5, false)]
+        [TestCase(EnemyLaunchOwner.None, 4, false)]
+        [TestCase(EnemyLaunchOwner.Boss, 4, false)]
+        public void Trail004_OnlyLethalPlayerOwnedDamageRequestsExplosion(EnemyLaunchOwner owner, float health, bool detonates)
         {
+            var trail = em.GetComponentData<TrailSection>(section);
+            trail.Owner = owner;
+            trail.OriginatingPunchSequence = owner == EnemyLaunchOwner.Player ? 42u : 0u;
+            trail.ChainDepth = 2;
+            em.SetComponentData(section, trail);
             em.AddComponent<ExplosiveEnemyState>(target); em.AddComponent<ExplosiveDetonationRequest>(target);
             em.SetComponentEnabled<ExplosiveDetonationRequest>(target, false);
-            em.SetComponentData(target, new Health { Current = 4, Max = 100 }); Step(0);
-            Assert.That(Hp, Is.Zero); Assert.That(em.IsComponentEnabled<ExplosiveDetonationRequest>(target), Is.False);
-            Assert.That(em.GetComponentData<EnemyLaunchState>(target).Phase, Is.EqualTo(EnemyLaunchPhase.Defeated));
+            em.SetComponentData(target, new Health { Current = health, Max = health }); Step(0);
+            Assert.That(Hp, Is.EqualTo(health - 4));
+            Assert.That(em.IsComponentEnabled<ExplosiveDetonationRequest>(target), Is.EqualTo(detonates));
+            if (detonates)
+            {
+                var trigger = em.GetComponentData<ExplosiveDetonationRequest>(target).Trigger;
+                Assert.That(trigger.Owner, Is.EqualTo(EnemyLaunchOwner.Player));
+                Assert.That(trigger.PunchSequence, Is.EqualTo(42));
+            }
         }
 
         [TestCase(EnemyLaunchOwner.Player, 41u)]
