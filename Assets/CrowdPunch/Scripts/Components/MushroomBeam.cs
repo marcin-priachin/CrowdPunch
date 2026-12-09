@@ -26,6 +26,7 @@ namespace CrowdPunch.Components
     public struct MushroomBeamImpact : IBufferElementData
     {
         public float3 Position, Direction;
+        public float InPlaceImpulse;
         public uint PunchSequence, LaunchSequence, ContinuousFlight;
         public int ChainDepth;
         public bool InPlace;

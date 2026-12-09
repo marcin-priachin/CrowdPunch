@@ -2444,8 +2444,10 @@ The half-angle is tunable (15 degrees by default, zero for a straight beam).
 The beam follows the muzzle during that launch. If the launch ends or is
 interrupted, finish the sweep from the last tracked muzzle position.
 The optional Fire In Place On Hit setting plants the Shooter for the impact
-sweep when punched by the player or struck by a launched enemy. The Shooter turns
-to follow the beam. A launched enemy reflects off the planted Shooter like a wall,
+sweep when punched by the player or struck by a launched enemy. When several
+eligible impacts land in one physics step, the strongest chooses the sweep
+direction. An active sweep keeps its aim. The Shooter turns to follow the beam.
+A launched enemy reflects off the planted Shooter like a wall,
 and a rebound aimed directly toward the player turns aside. The impact still deals
 its normal damage, and the sweep follows COMBAT-019.
 If the hit is lethal, the planted Shooter finishes turning before entering defeat.
@@ -2504,8 +2506,10 @@ defeat cancels pending shots. Shots already emitted continue their flight.
 Fire In Place On Hit is optional. When enabled, eligible player punches and
 player-launched bodies trigger the sweep while Sporella stays planted. Launched
 bodies rebound from planted Sporella with the Mushroom Shooter's wall reflection
-and player avoidance rule. Sporella fires the normal total number of shots
-during one left-to-right rotation, emitting from the turning muzzle. The
+and player avoidance rule. When several eligible impacts land in one physics
+step, the strongest chooses the sweep direction. An active sweep keeps its aim.
+Sporella fires the normal total number of shots during one left-to-right rotation,
+emitting from the turning muzzle. The
 tunable half-angle defaults to 15 degrees on either side of the impact
 direction. The planted sweep speed multiplier scales its turn and firing
 cadence together, with 1 matching the normal firing cadence. Seed flight

@@ -28,10 +28,12 @@ namespace CrowdPunch.Components
     {
         public SporellaProjectile Shot;
         public SporellaSweep Sweep;
+        public SporellaImpactHistory PendingChain;
         public uint LaunchSequence;
         public float3 FacingDirection;
         public int ShotsRemaining;
         public float Wait;
+        public float PendingImpulse;
         public bool InPlace;
     }
 
