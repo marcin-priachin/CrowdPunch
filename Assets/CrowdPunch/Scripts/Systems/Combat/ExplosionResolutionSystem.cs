@@ -13,16 +13,26 @@ namespace CrowdPunch.Systems.Combat
     [UpdateBefore(typeof(CrowdPunch.Systems.Physics.EnemyRecoverySystem))]
     public partial class ExplosionResolutionSystem : SystemBase
     {
+        private EntityQuery pendingDetonations;
+
         protected override void OnCreate()
         {
             RequireForUpdate<ExplosiveEnemySettings>();
             RequireForUpdate<PlayerSnapshot>();
+            pendingDetonations = GetEntityQuery(ComponentType.ReadOnly<ExplosiveDetonationRequest>(),
+                ComponentType.ReadOnly<ExplosiveEnemySettings>(), ComponentType.ReadOnly<Enemy>());
         }
 
         protected override void OnUpdate()
         {
             PlayerSnapshot player = SystemAPI.GetSingleton<PlayerSnapshot>();
             RequestPlayerContactDetonations(player);
+            ResolvePending(player);
+        }
+
+        internal void ResolvePending(in PlayerSnapshot player)
+        {
+            if (pendingDetonations.IsEmpty) return;
             float invincibilitySeconds = SystemAPI.TryGetSingleton<ObjectiveDamageSettings>(out var objectiveSettings)
                 ? objectiveSettings.HitInvincibilitySeconds : ObjectiveDamageSettings.DefaultHitInvincibilitySeconds;
 

@@ -21,7 +21,11 @@ namespace CrowdPunch.Systems.Combat
             {
                 InPlace = true,
                 Sweep = new SporellaSweep { Forward = direction },
-                Shot = new SporellaProjectile { PunchSequence = launch.OriginatingPunchSequence, ChainDepth = chainDepth }
+                Shot = new SporellaProjectile
+                {
+                    PunchSequence = launch.OriginatingPunchSequence, ChainDepth = chainDepth,
+                    FallbackChain = EnemyLaunchTransition.GetFallbackChain(source, lifetime, launch)
+                }
             };
         }
 

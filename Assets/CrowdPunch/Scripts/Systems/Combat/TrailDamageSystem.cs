@@ -61,6 +61,11 @@ namespace CrowdPunch.Systems.Combat
                 var timers = targetTimers[section.Record];
                 if (section.DamagesEnemies != 0)
                 {
+                    var trigger = new LaunchChainAttribution
+                    {
+                        Owner = section.Owner, PunchSequence = section.OriginatingPunchSequence,
+                        FallbackChain = section.FallbackChain, Depth = section.ChainDepth
+                    };
                     float reach = section.Width * .5f + maximumRadius;
                     int2 min = (int2)math.floor((math.min(section.Start.xz, section.End.xz) - reach) / cellSize);
                     int2 max = (int2)math.floor((math.max(section.Start.xz, section.End.xz) + reach) / cellSize);
@@ -78,7 +83,8 @@ namespace CrowdPunch.Systems.Combat
                         var request = new DamageRequest { Amount = section.Damage, DefeatPunchSequence = section.OriginatingPunchSequence };
                         em.SetComponentData(target, request); em.SetComponentEnabled<DamageRequest>(target, true);
                         // Damage credit is detached from current source state and never alters target launch ownership.
-                        EnemyDamageResolution.ApplyPending(em, target, now, section.Owner, section.Source, section.ChainDepth, section.SourceLifetime);
+                        EnemyDamageResolution.ApplyPending(em, target, now, section.Owner, section.Source,
+                            section.ChainDepth, section.SourceLifetime, trigger);
                     }
                 }
                 if (player.CanBeHitByAttack(section.Owner) && TrailGeometry.Overlaps(section, player.Position, player.Radius) &&

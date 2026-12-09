@@ -91,7 +91,7 @@ namespace CrowdPunch.Systems.Combat
                         if (skipEmitter && hit.Entity == shot.Emitter)
                             continue;
                         if (BodyProjectileDamage.ResolveHit(em, hit.Entity, entity, history, shot.EnemyDamage,
-                            shot.PunchSequence, now, shot.ChainDepth) == BodyProjectileHitOutcome.Ignored) continue;
+                            shot.PunchSequence, now, shot.ChainDepth, shot.FallbackChain) == BodyProjectileHitOutcome.Ignored) continue;
                         bridge?.ReceiveProjectileBurst(visual, hit.Position, hit.SurfaceNormal, owner: owner);
                         enemyStop = true;
                         stopAt = hit.Fraction;

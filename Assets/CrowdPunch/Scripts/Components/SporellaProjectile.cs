@@ -15,6 +15,7 @@ namespace CrowdPunch.Components
         public float Distance, Range, Speed, Radius;
         public float PlayerDamage, PlayerInvincibility, EnemyDamage;
         public uint PlayerLayers, PunchSequence;
+        public LaunchChainOrigin FallbackChain;
         public int ChainDepth;
     }
 }

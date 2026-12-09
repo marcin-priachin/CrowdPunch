@@ -17,6 +17,7 @@ namespace CrowdPunch.Components
         public uint LaunchSequence, ContinuousFlight;
         public float FallbackMuzzleHeight;
         public uint PlayerLayers, PunchSequence;
+        public LaunchChainOrigin FallbackChain;
         public int ChainDepth;
         public EnemyLaunchOwner Owner;
         public bool HitPlayer, FollowEmitter, InPlace;
@@ -27,6 +28,7 @@ namespace CrowdPunch.Components
     {
         public float3 Position, Direction;
         public uint PunchSequence, LaunchSequence, ContinuousFlight;
+        public LaunchChainOrigin FallbackChain;
         public int ChainDepth;
         public bool InPlace;
     }

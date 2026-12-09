@@ -1689,8 +1689,12 @@ marked `EnemyVisualOwner.AnimationDriven`, as for the Goblins. Launch sequence
 changes restart recoil; pooling resets playback. Optional ground spawning remains
 at its existing setting.
 
-Immediate detonation and damage remain owned by the combat systems. After defeat,
-`EnemyLandingAnimation.OrdinaryDefeatDuration` allows the Bomb's Die clip to finish;
+`EnemyDamageResolution` queues an attributed detonation when accepted player-owned damage from
+an enemy shot, Mushroom beam, Trail section, or Wizard impact zone reduces the Exploder's health to zero
+(ENEMY-013). `EnemyAttackDetonationSystem` drains requests created after the initial explosion pass
+through the same resolver before recovery and defeat counting.
+
+After defeat, `EnemyLandingAnimation.OrdinaryDefeatDuration` allows the Bomb's Die clip to finish;
 an exploded body instead uses the short Explode duration, including when contact
 detonation had no prior launch. `DefeatedEnemyLifecycleSystem` records the visual
 deadline once before pooling. See `Docs/Verification/BombExploder.md`.

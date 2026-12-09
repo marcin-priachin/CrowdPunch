@@ -846,6 +846,33 @@ namespace CrowdPunch.Tests
             return entity;
         }
 
+        [TestCase(5, true)]
+        [TestCase(6, false)]
+        public void Enemy013_PlayerBeamDetonatesOnLethalDamage(float health, bool detonates)
+        {
+            var origin = new float3(0, .95f, 0);
+            var target = Body(origin + math.forward() * 4, true);
+            em.SetComponentData(target, new Health { Current = health, Max = health });
+            em.AddComponent<ExplosiveEnemyState>(target);
+            em.AddComponent<ExplosiveDetonationRequest>(target);
+            em.SetComponentEnabled<ExplosiveDetonationRequest>(target, false);
+            RebuildCollision();
+            var entity = HostileBeam(Entity.Null, origin, math.forward());
+            var beam = em.GetComponentData<MushroomBeam>(entity);
+            beam.Owner = EnemyLaunchOwner.Player;
+            beam.Damage = 5;
+            beam.PunchSequence = 42;
+            em.SetComponentData(entity, beam);
+            em.AddBuffer<BodyProjectileHit>(entity);
+
+            Beam(.02f);
+
+            Assert.That(em.GetComponentData<Health>(target).Current, Is.EqualTo(health - 5));
+            Assert.That(em.IsComponentEnabled<ExplosiveDetonationRequest>(target), Is.EqualTo(detonates));
+            if (detonates)
+                Assert.That(em.GetComponentData<ExplosiveDetonationRequest>(target).Trigger.PunchSequence, Is.EqualTo(42));
+        }
+
         private Entity HostileBeam(Entity shooter, float3 origin, float3 direction)
         {
             var entity = em.CreateEntity(typeof(MushroomBeam));
