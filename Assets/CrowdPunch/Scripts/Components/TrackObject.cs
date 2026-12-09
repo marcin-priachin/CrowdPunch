@@ -13,10 +13,16 @@ namespace CrowdPunch.Components
 
     public struct TrackObjectState : IComponentData
     {
-        public int TargetStep;
+        public int TargetStep, HighestReachedStep;
+        public uint PushPunch;
         public float Distance, SlideStart, Elapsed, NextDistance;
         public uint SlideSequence;
         public byte Moving, Locked;
+    }
+
+    public struct TrackStepCredit : IBufferElementData
+    {
+        public uint PunchSequence;
     }
 
     public struct TrackPushHistory : IBufferElementData

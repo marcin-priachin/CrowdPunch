@@ -48,6 +48,16 @@ namespace CrowdPunch.Systems.Lifetime
                     continue;
                 }
 
+                // A replenishing enemy can ring out directly into the pool. Capture its launch
+                // credit before either path ends this life, preserving an earlier lethal hit.
+                if (health.ValueRO.Current > 0 && SystemAPI.HasComponent<EnemyDamageState>(enemy))
+                {
+                    var damage = SystemAPI.GetComponent<EnemyDamageState>(enemy);
+                    damage.DefeatedAt = elapsedTime;
+                    if (launchState.ValueRO.Phase == EnemyLaunchPhase.Launched)
+                        damage.DefeatPunchSequence = launchState.ValueRO.OriginatingPunchSequence;
+                    SystemAPI.SetComponent(enemy, damage);
+                }
                 bool projectileDefeat = health.ValueRO.Current <= 0f && SystemAPI.HasComponent<EnemyDamageState>(enemy)
                     && SystemAPI.GetComponent<EnemyDamageState>(enemy).PlayDefeatAnimation != 0;
                 if (respawnSettings.ValueRO.Enabled != 0 && !deathRequestEnabled.ValueRO && !projectileDefeat)
@@ -57,16 +67,6 @@ namespace CrowdPunch.Systems.Lifetime
                     continue;
                 }
 
-                // Fixed wave enemies cannot return to play. Treat leaving the authored defeat bounds as
-                // terminal defeat so they cannot invisibly block cumulative wave completion.
-                if (health.ValueRO.Current > 0 && SystemAPI.HasComponent<EnemyDamageState>(enemy))
-                {
-                    var damage = SystemAPI.GetComponent<EnemyDamageState>(enemy);
-                    damage.DefeatedAt = elapsedTime;
-                    if (launchState.ValueRO.Phase == EnemyLaunchPhase.Launched)
-                        damage.DefeatPunchSequence = launchState.ValueRO.OriginatingPunchSequence;
-                    SystemAPI.SetComponent(enemy, damage);
-                }
                 health.ValueRW.Current = 0f;
                 launchState.ValueRW.Phase = EnemyLaunchPhase.Defeated;
                 deathRequestEnabled.ValueRW = true;

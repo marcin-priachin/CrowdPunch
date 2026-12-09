@@ -63,6 +63,7 @@ namespace CrowdPunch.Systems.Combat
                 ? em.GetComponentData<LocalTransform>(p.Boss).Position-t.InitialPosition : incoming;
             p.Direction=math.normalizesafe(new float3(offset.x,0,offset.z),math.normalizesafe(new float3(incoming.x,0,incoming.z),new float3(0,0,1)));
             p.Phase=PillarPhase.Falling; p.Elapsed=p.Angle=p.PreviousAngle=0; p.HitBoss=p.HitPlayer=0;
+            p.PunchSequence = launch.OriginatingPunchSequence;
             p.FallSequence++; p.LastEvent=now;
             em.SetComponentData(entity,p);
             var history=em.GetBuffer<PillarFallHit>(entity); history.Clear();

@@ -12,6 +12,7 @@ namespace CrowdPunch.Bakers
                 throw new System.InvalidOperationException("Boss requires settings, two hands and its supporting wave sequence.");
             DependsOn(a.settings);
             var e=GetEntity(TransformUsageFlags.Dynamic);
+            AddBuffer<ObjectiveScoreHit>(e);
             var tuning=a.settings.Bake();
             AddComponent(e,tuning);
             AddComponent(e,new BossEncounter { LeftHand=GetEntity(a.leftHand,TransformUsageFlags.Dynamic),

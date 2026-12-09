@@ -17,6 +17,7 @@ namespace CrowdPunch.Mono.UI
 
         private struct Flight
         {
+            public int Points;
             public Text Label;
             public Vector2 Origin;
             public float Age;
@@ -28,18 +29,18 @@ namespace CrowdPunch.Mono.UI
         private readonly Text total;
         private readonly RectTransform underline;
         private readonly MMSpringFloat scorePop = new() { Damping = .52f, Frequency = 5.5f };
-        private readonly List<Vector3> pending = new(MaxFlights);
+        private readonly List<(Vector3 Position, int Points)> pending = new(MaxFlights);
         private readonly List<Flight> flights = new(MaxFlights);
         private readonly Stack<Text> available = new(MaxFlights);
         private int points, unanimatedPoints, displayedPoints;
         private float countFrom, countElapsed, shownPoints;
-        private bool hasScore;
+        private int receivedPoints;
 
         internal LevelScoreTally(Transform canvas)
         {
             root = (RectTransform)PauseMenu.CreateUiObject("Running Level Score", canvas).transform;
             CelComicUi.Stretch(root);
-            var caption = RingsideUi.Label(root, "SCORE", 23, 28, RingsideUi.Sky);
+            var caption = RingsideUi.Label(root, "SCORE", 23, 28, RingsideUi.ScoreCyan);
             caption.name = "Score Caption";
             caption.alignment = TextAnchor.MiddleRight;
             RingsideUi.OutlineHud(caption);
@@ -54,11 +55,19 @@ namespace CrowdPunch.Mono.UI
             Reset();
         }
 
-        internal void Queue(Vector3 worldPosition)
+        internal void Queue(Vector3 worldPosition, int amount)
         {
-            hasScore = true;
-            if (pending.Count + flights.Count < MaxFlights) pending.Add(worldPosition);
-            else unanimatedPoints += LevelClearScore.PointsPerDefeat;
+            receivedPoints += amount;
+            if (pending.Count + flights.Count < MaxFlights) pending.Add((worldPosition, amount));
+            else unanimatedPoints += amount;
+        }
+
+        internal void SyncPoints(int authoritativePoints)
+        {
+            // Recover awards published before the canvas subscribed or while entering the level.
+            if (authoritativePoints <= receivedPoints) return;
+            unanimatedPoints += authoritativePoints - receivedPoints;
+            receivedPoints = authoritativePoints;
         }
 
         internal void Reset()
@@ -66,7 +75,7 @@ namespace CrowdPunch.Mono.UI
             pending.Clear();
             foreach (var flight in flights) Recycle(flight.Label);
             flights.Clear();
-            hasScore = false;
+            receivedPoints = 0;
             points = unanimatedPoints = displayedPoints = 0;
             countFrom = shownPoints = 0;
             countElapsed = CountTime;
@@ -80,13 +89,13 @@ namespace CrowdPunch.Mono.UI
 
         internal void Tick(bool visible, float deltaTime)
         {
-            root.gameObject.SetActive(visible && hasScore);
-            if (!visible || !hasScore) return;
+            root.gameObject.SetActive(visible);
+            if (!visible) return;
 
             if (pending.Count != 0)
             {
                 var camera = UnityEngine.Camera.main;
-                foreach (var position in pending) BeginFlight(camera, position);
+                foreach (var award in pending) BeginFlight(camera, award.Position, award.Points);
                 pending.Clear();
             }
 
@@ -130,17 +139,17 @@ namespace CrowdPunch.Mono.UI
             total.color = Color.Lerp(RingsideUi.Paper, RingsideUi.Gold, Mathf.Clamp01(pop * 3f));
         }
 
-        private void BeginFlight(UnityEngine.Camera camera, Vector3 position)
+        private void BeginFlight(UnityEngine.Camera camera, Vector3 position, int amount)
         {
             if (camera == null || !math.all(math.isfinite((float3)position)))
             {
-                unanimatedPoints += LevelClearScore.PointsPerDefeat;
+                unanimatedPoints += amount;
                 return;
             }
             Vector3 screen = camera.WorldToScreenPoint(position);
             if (screen.z <= 0 || !RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screen, null, out var origin))
             {
-                unanimatedPoints += LevelClearScore.PointsPerDefeat;
+                unanimatedPoints += amount;
                 return;
             }
 
@@ -150,14 +159,14 @@ namespace CrowdPunch.Mono.UI
             if (!available.TryPop(out var label))
             {
                 label = CreateLabel("Defeat Points", 34);
-                label.text = $"+{LevelClearScore.PointsPerDefeat:N0}";
             }
+            label.text = $"+{amount:N0}";
             label.rectTransform.anchoredPosition = origin;
             label.gameObject.SetActive(true);
             int lane = flights.Count % 5;
             flights.Add(new Flight
             {
-                Label = label, Origin = origin, Side = (lane - 2) * 16,
+                Points = amount, Label = label, Origin = origin, Side = (lane - 2) * 16,
                 TravelTime = .36f + lane * .038f
             });
         }
@@ -172,7 +181,7 @@ namespace CrowdPunch.Mono.UI
                 flight.Age += deltaTime;
                 if (flight.Age >= RiseTime + flight.TravelTime)
                 {
-                    landed += LevelClearScore.PointsPerDefeat;
+                    landed += flight.Points;
                     Recycle(flight.Label);
                     flights.RemoveAt(i);
                     continue;

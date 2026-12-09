@@ -26,16 +26,28 @@ namespace CrowdPunch.Systems.Presentation
             }
 
             var defeats = SystemAPI.GetSingletonBuffer<ScoredDefeat>();
-            if (defeats.Length == 0) return;
+            var score = SystemAPI.GetSingleton<LevelClearScore>();
 
             PlayerBridgeRegistry.TryGetBridge(out var bridge);
+            if (bridge != null)
+            {
+                bridge.MinimalScoreHud = score.MinimalHud;
+                bridge.LevelPoints = score.Points;
+            }
+            if (SystemAPI.TryGetSingletonBuffer<ShotScoreAward>(out var awards))
+            {
+                if (bridge != null)
+                    foreach (var award in awards) bridge.ReceiveScoreAward(award.Position, award.Points);
+                awards.Clear();
+            }
             foreach (var defeat in defeats)
             {
                 defeatsByPunch.TryGetValue(defeat.PunchSequence, out int count);
                 defeatsByPunch[defeat.PunchSequence] = ++count;
                 if (count >= 2 && updatedPunches.Add(defeat.PunchSequence))
                     updateOrder.Add(defeat.PunchSequence);
-                if (bridge != null) bridge.ReceiveScoredDefeat(defeat.WorldPosition);
+                if (bridge != null && !score.UsesObjectiveScoring)
+                    bridge.ReceiveScoreAward(defeat.WorldPosition, LevelClearScore.PointsPerDefeat);
             }
 
             if (bridge != null)

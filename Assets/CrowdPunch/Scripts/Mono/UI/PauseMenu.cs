@@ -24,6 +24,8 @@ namespace CrowdPunch.Mono.UI
         private bool isPaused;
         private CampaignMenu campaignMenu;
 
+        internal bool IsMenuOpen => campaignMenu != null ? campaignMenu.IsOpen : isPaused;
+
         public void Configure(InputActionAsset actions, PlayerMovementSettings movement = null, InputAction punch = null)
         {
             if (inputActions == actions && pauseAction != null)
@@ -61,6 +63,8 @@ namespace CrowdPunch.Mono.UI
         {
             gauntletSequence = FindFirstObjectByType<GauntletSequence>();
             EnsureEventSystem();
+            if (gauntletSequence != null)
+                gameObject.AddComponent<LevelScoreFeedback>().Configure(gauntletSequence, this);
             if (gauntletSequence != null && gauntletSequence.HasCampaign)
             {
                 campaignMenu = gameObject.AddComponent<CampaignMenu>();

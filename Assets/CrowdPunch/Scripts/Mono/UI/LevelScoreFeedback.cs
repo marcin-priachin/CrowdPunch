@@ -9,16 +9,16 @@ namespace CrowdPunch.Mono.UI
     public sealed class LevelScoreFeedback : MonoBehaviour
     {
         private GauntletSequence sequence;
-        private CampaignMenu menu;
+        private PauseMenu menu;
         private PlayerEcsBridge bridge;
         private LevelScoreTally tally;
         private LevelChainCallouts callouts;
         private uint restartSequence;
 
-        public void Configure(GauntletSequence gauntletSequence, CampaignMenu campaignMenu)
+        public void Configure(GauntletSequence gauntletSequence, PauseMenu pauseMenu)
         {
             sequence = gauntletSequence;
-            menu = campaignMenu;
+            menu = pauseMenu;
             tally = new LevelScoreTally(transform);
             callouts = new LevelChainCallouts(transform);
             restartSequence = GameRestartRegistry.Sequence;
@@ -34,26 +34,27 @@ namespace CrowdPunch.Mono.UI
                 bridge = activeBridge;
                 if (bridge != null)
                 {
-                    bridge.ScoredDefeatReceived += QueueDefeat;
+                    bridge.ScoreAwarded += QueueAward;
                     bridge.PunchChainScored += QueueCallout;
                 }
             }
 
             SyncRestart();
             bool visible = CanShowScore();
+            if (visible && bridge != null) tally.SyncPoints(bridge.LevelPoints);
             tally.Tick(visible, Mathf.Min(Time.unscaledDeltaTime, .05f));
             if (visible) callouts.Tick(Time.unscaledTimeAsDouble);
             else callouts.Reset();
         }
 
         private bool CanShowScore() => sequence.Screen == CampaignScreen.Playing &&
-            !menu.IsOpen && !sequence.TransitionInProgress && !sequence.RunFailed;
+            !menu.IsMenuOpen && !sequence.RunComplete && !sequence.TransitionInProgress && !sequence.RunFailed;
 
-        private void QueueDefeat(Vector3 worldPosition)
+        private void QueueAward(Vector3 worldPosition, int points)
         {
             if (sequence.Screen != CampaignScreen.Playing || sequence.TransitionInProgress || sequence.RunFailed) return;
             SyncRestart();
-            tally.Queue(worldPosition);
+            tally.Queue(worldPosition, points);
         }
 
         private void SyncRestart()
@@ -68,6 +69,7 @@ namespace CrowdPunch.Mono.UI
         {
             if (!CanShowScore()) return;
             SyncRestart();
+            callouts.Minimal = bridge.MinimalScoreHud;
             callouts.Queue(punchSequence, defeats, Time.unscaledTimeAsDouble);
         }
 
@@ -76,7 +78,7 @@ namespace CrowdPunch.Mono.UI
         private void Unsubscribe()
         {
             if (bridge == null) return;
-            bridge.ScoredDefeatReceived -= QueueDefeat;
+            bridge.ScoreAwarded -= QueueAward;
             bridge.PunchChainScored -= QueueCallout;
         }
     }

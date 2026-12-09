@@ -4,7 +4,7 @@ using Unity.Mathematics;
 
 namespace CrowdPunch.Components
 {
-    /// <summary>Attempt totals and comparison rule for scored wave clears.</summary>
+    /// <summary>Campaign attempt totals. Older wave records store only defeats and punches.</summary>
     [Serializable]
     public struct LevelClearScore : IComponentData
     {
@@ -13,11 +13,27 @@ namespace CrowdPunch.Components
         public bool IsScored;
         public int Defeats;
         public int Punches;
-        public int Points => Defeats * PointsPerDefeat;
+        public bool UsesObjectiveScoring;
+        [NonSerialized] public bool MinimalHud;
+        public int ObjectivePoints;
+        public int Points => UsesObjectiveScoring ? ObjectivePoints : Defeats * PointsPerDefeat;
 
         public bool IsBetterThan(LevelClearScore previous) => IsScored &&
-            (!previous.IsScored || Defeats > previous.Defeats ||
-                (Defeats == previous.Defeats && Punches < previous.Punches));
+            (!previous.IsScored || Points > previous.Points ||
+                (Points == previous.Points && Punches < previous.Punches));
+    }
+
+    public struct ObjectiveScoreHit : IBufferElementData
+    {
+        public uint PunchSequence;
+        public double Points;
+        public float3 Position;
+    }
+
+    public struct ShotScoreAward : IBufferElementData
+    {
+        public int Points;
+        public float3 Position;
     }
 
     // ECS retains the entity; the completion bridge exports only its world position.

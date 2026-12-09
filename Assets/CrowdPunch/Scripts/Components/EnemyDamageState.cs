@@ -7,6 +7,7 @@ namespace CrowdPunch.Components
     /// </summary>
     public struct EnemyDamageState : IComponentData
     {
+        public byte ObjectiveDefeatReported;
         public float LastDamageReceived;
         public double DefeatedAt;
         public uint DefeatPunchSequence;

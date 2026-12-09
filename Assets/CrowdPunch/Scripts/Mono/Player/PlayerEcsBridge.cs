@@ -86,10 +86,12 @@ namespace CrowdPunch.Mono.Player
         internal GameplaySfx GameplayAudio { get; set; }
         internal event Action<GameplaySfxCue, Vector3> GameplaySfxReceived;
         internal void ReceiveGameplaySfx(GameplaySfxCue cue, Vector3 position) => GameplaySfxReceived?.Invoke(cue, position);
-        public event Action<Vector3> ScoredDefeatReceived;
+        public bool MinimalScoreHud { get; internal set; }
+        public int LevelPoints { get; internal set; }
+        public event Action<Vector3, int> ScoreAwarded;
         public event Action<uint, int> PunchChainScored;
 
-        public void ReceiveScoredDefeat(Vector3 worldPosition) => ScoredDefeatReceived?.Invoke(worldPosition);
+        public void ReceiveScoreAward(Vector3 worldPosition, int points) => ScoreAwarded?.Invoke(worldPosition, points);
         public void ReceivePunchChainScore(uint punchSequence, int defeats) => PunchChainScored?.Invoke(punchSequence, defeats);
         public event Action<Vector3, Vector3, float, float, bool> PillarImpactReceived;
         public void ReceivePillarImpact(Vector3 position, Vector3 direction, float width, float length, bool bossHit)

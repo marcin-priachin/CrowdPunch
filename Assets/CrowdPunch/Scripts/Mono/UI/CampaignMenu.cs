@@ -39,7 +39,6 @@ namespace CrowdPunch.Mono.UI
         public void Configure(GauntletSequence value)
         {
             sequence = value;
-            gameObject.AddComponent<LevelScoreFeedback>().Configure(sequence, this);
             var playerHealth = GetComponentInChildren<PlayerHealthBar>();
             playerHealth?.StyleRingside();
             healthHud = GetHudGroup(playerHealth);

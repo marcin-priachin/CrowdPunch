@@ -225,6 +225,18 @@ namespace CrowdPunch.Tests
             }
         }
 
+        [TestCase(EnemyLaunchOwner.Player, 42u)]
+        [TestCase(EnemyLaunchOwner.Enemy, 0u)]
+        public void Score001_WizardZoneCreditsItsOriginatingPunchOnLethalTicks(EnemyLaunchOwner owner, uint expected)
+        {
+            var impact = em.GetComponentData<WizardZone>(zone);
+            impact.Trigger = new LaunchChainAttribution { Owner = owner, PunchSequence = 42 };
+            em.SetComponentData(zone, impact);
+            em.SetComponentData(target, new Health { Current = 5, Max = 5 });
+            Step(0);
+            Assert.That(em.GetComponentData<EnemyDamageState>(target).DefeatPunchSequence, Is.EqualTo(expected));
+        }
+
         [Test] public void Wizard004_SmallPushDoesNotLaunchAndCenterSkipsForce()
         {
             Step(0); Assert.That(em.GetComponentData<PhysicsVelocity>(target).Linear.x, Is.EqualTo(3));

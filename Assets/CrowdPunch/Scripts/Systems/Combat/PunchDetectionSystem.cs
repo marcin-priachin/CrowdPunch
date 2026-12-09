@@ -114,7 +114,7 @@ namespace CrowdPunch.Systems.Combat
                 punchRequest.HitEnemy = true;
                 if (SystemAPI.HasComponent<ShellTarget>(target))
                     ShellHitResolution.Punch(state.EntityManager, target, punch.Damage, SystemAPI.Time.ElapsedTime,
-                        BarricadeHitResolution.ClosestPoint(wall.ValueRO, transform.ValueRO, punch.Origin), invincibilitySeconds);
+                        BarricadeHitResolution.ClosestPoint(wall.ValueRO, transform.ValueRO, punch.Origin), invincibilitySeconds, punch.PunchSequence);
             }
 
             foreach (var (projectile, pose, shot) in SystemAPI.Query<RefRW<ChickenProjectile>, RefRO<LocalTransform>>().WithEntityAccess())

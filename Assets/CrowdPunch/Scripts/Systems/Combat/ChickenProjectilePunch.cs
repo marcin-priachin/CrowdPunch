@@ -33,6 +33,7 @@ namespace CrowdPunch.Systems.Combat
             p.HomingTarget=PunchAimAssist.TryGetCommittedDirection(em,shot,punch.AimRevision,out _,out var target)
                 ? target : em.GetComponentData<PunchAimAssistTarget>(shot).Target;
             p.HomingSecondsRemaining=p.HomingTarget!=Entity.Null?punch.HomingDuration:0;
+            p.PunchSequence = punch.PunchSequence;
             p.Redirected=1; p.Age=0; p.Bounces=0; p.Launch++;
             em.GetBuffer<ChickenProjectileHit>(shot).Clear();
         }

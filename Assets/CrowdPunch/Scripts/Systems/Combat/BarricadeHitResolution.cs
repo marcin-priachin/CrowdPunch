@@ -45,7 +45,7 @@ namespace CrowdPunch.Systems.Combat
 
         // BARRICADE-002: impact and blast share source + launch identity; histories are bounded by source lifetimes.
         public static bool TryHit(EntityManager em, Entity target, Entity source, uint sequence, double now, float3 position,
-            bool bodyImpact = false, float invincibilitySeconds = ObjectiveDamageSettings.DefaultHitInvincibilitySeconds)
+            bool bodyImpact = false, float invincibilitySeconds = ObjectiveDamageSettings.DefaultHitInvincibilitySeconds, uint punch = 0)
         {
             if (!FinaleHitResolution.Allows(em, target, source) || em.HasComponent<FinaleBoss>(target)) return false;
             var wall = em.GetComponentData<Barricade>(target);
@@ -54,6 +54,8 @@ namespace CrowdPunch.Systems.Combat
             if (Recorded(history, source, sequence)) return false;
             history.Add(new BarricadeHitHistory { Source = source, LaunchSequence = sequence });
             wall.HitsRemaining = RemainingAfterHit(wall.HitsRemaining, true, false);
+            ObjectiveScoreCredit.Record(em, target, punch, wall.Cover == Entity.Null
+                ? ObjectiveScoreCredit.Gate : ObjectiveScoreCredit.CoveredTarget, position);
             wall.HitSequence++;
             wall.LastHitTime = now;
             wall.DamageInvulnerableUntil = DamageInvulnerableUntil(em, target, now, invincibilitySeconds);

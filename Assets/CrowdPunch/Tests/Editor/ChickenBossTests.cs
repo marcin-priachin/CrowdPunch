@@ -474,6 +474,9 @@ namespace CrowdPunch.Tests
         }
         [TestCase((byte)0)] [TestCase((byte)1)] public void Chicken004_AllOwnershipHitsPlayerAndConsumesShot(byte redirected)
         {
+            var snapshot = em.GetComponentData<PlayerSnapshot>(player);
+            snapshot.PlayerOwnedAttacksDamagePlayer = true;
+            em.SetComponentData(player, snapshot);
             var s=Shot(new float3(0,1,-9),new float3(0,0,-100),redirected); Projectiles(); Assert.IsFalse(em.Exists(s));
         }
         [TestCase(false, false)]
@@ -484,13 +487,24 @@ namespace CrowdPunch.Tests
             var state = em.GetComponentData<ChickenBoss>(boss);
             if (protectedBoss) state.InvulnerableUntil = 20;
             em.SetComponentData(boss, state);
+            em.AddBuffer<ObjectiveScoreHit>(boss);
             float health = lethal ? 1f : t.Health;
             em.SetComponentData(boss, new Health { Current = health, Max = t.Health });
             float3 center = em.GetComponentData<LocalTransform>(boss).Position;
             var shot = Shot(center - math.forward() * (t.BodyRadius + t.ProjectileRadius + .05f), math.forward() * 8f, 1);
+            var orb = em.GetComponentData<ChickenProjectile>(shot);
+            orb.PunchSequence = 15;
+            em.SetComponentData(shot, orb);
             Projectiles();
             Damage();
 
+            var score = em.GetBuffer<ObjectiveScoreHit>(boss);
+            Assert.That(score.Length, Is.EqualTo(protectedBoss ? 0 : 1));
+            if (!protectedBoss)
+            {
+                Assert.That(score[0].PunchSequence, Is.EqualTo(15));
+                Assert.That(score[0].Points, Is.EqualTo(3000d * math.min(health, t.ReturnedBossDamage) / t.Health).Within(.0001));
+            }
             Assert.IsFalse(em.Exists(shot));
             float expectedHealth = protectedBoss ? health : math.max(0f, health - t.ReturnedBossDamage);
             Assert.That(em.GetComponentData<Health>(boss).Current, Is.EqualTo(expectedHealth));

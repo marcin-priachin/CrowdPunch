@@ -107,9 +107,12 @@ namespace CrowdPunch.Systems.Presentation
                 GauntletCompletionRegistry.ReportCompletion(score,
                     TryGetSubjectPosition(subject, out var position) ? position : focus, kind);
             }
-            else if (isComplete && TryGetSubjectPosition(trackedSubject, out var position))
+            else if (isComplete)
             {
-                GauntletCompletionRegistry.UpdateFocus(position);
+                if (TryGetSubjectPosition(trackedSubject, out var position))
+                    GauntletCompletionRegistry.UpdateFocus(position);
+                if (SystemAPI.TryGetSingleton<LevelClearScore>(out var latest) && latest.UsesObjectiveScoring)
+                    GauntletCompletionRegistry.UpdateScore(latest);
             }
             else if (!isComplete)
             {

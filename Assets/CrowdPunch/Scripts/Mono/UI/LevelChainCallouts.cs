@@ -17,6 +17,7 @@ namespace CrowdPunch.Mono.UI
         private static readonly Vector3 OutgoingScale = new(.80f, .80f, 1f);
 
         private readonly List<(uint PunchSequence, int Defeats)> pending = new();
+        internal bool Minimal { get; set; }
         private Callout headline;
         private Callout outgoing;
         private double pushedAt;
@@ -84,7 +85,7 @@ namespace CrowdPunch.Mono.UI
         {
             var award = pending[0];
             pending.RemoveAt(0);
-            headline.Show(award.PunchSequence, award.Defeats, now);
+            headline.Show(award.PunchSequence, award.Defeats, now, Minimal);
             AdvanceHeadline(now);
         }
 
@@ -162,8 +163,11 @@ namespace CrowdPunch.Mono.UI
 
             internal bool IsShowing(uint sequence) => IsVisible && punchSequence == sequence;
 
-            internal void Show(uint sequence, int count, double now)
+            internal void Show(uint sequence, int count, double now, bool minimal)
             {
+                suffix.text = minimal ? "KO" : "IN ONE!";
+                numeral.color = suffix.color = minimal ? RingsideUi.ScoreCyan : RingsideUi.Gold;
+                numeral.fontSize = suffix.fontSize = minimal ? 52 : 34;
                 punchSequence = sequence;
                 defeats = 0;
                 EnteredAt = now;

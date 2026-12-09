@@ -83,7 +83,7 @@ namespace CrowdPunch.Systems.Combat
                             math.normalizesafe(-p.Velocity));
                         ChickenDamageResolution.Queue(em, p.Boss, entity, p.Launch, t.ReturnedBossDamage,
                             new ReturnedOrbContact { Position = position - surfaceNormal * t.ProjectileRadius,
-                                Normal = surfaceNormal, Pending = 1 });
+                                Normal = surfaceNormal, Pending = 1 }, p.PunchSequence);
                         destroy = true;
                         break;
                     }
@@ -168,7 +168,7 @@ namespace CrowdPunch.Systems.Combat
             { velocity.Linear.xz=direction.xz*em.GetComponentData<EnemyArmorSettings>(enemy).KnockbackSpeed; em.SetComponentData(enemy,velocity); return; }
             var launch=em.GetComponentData<EnemyLaunchState>(enemy);
             var owner=p.Redirected!=0?EnemyLaunchOwner.Player:EnemyLaunchOwner.Boss;
-            EnemyLaunchTransition.Begin(ref launch,EnemyLaunchCause.BossAttack,t.ProjectileDamage,owner);
+            EnemyLaunchTransition.Begin(ref launch,EnemyLaunchCause.BossAttack,t.ProjectileDamage,owner,p.PunchSequence);
             em.SetComponentData(enemy,launch);
             EnemyLaunchTransition.QueueLaunchAttack(em, enemy, em.GetComponentData<LocalTransform>(enemy).Position, direction, launch);
             velocity.Linear=direction*t.ProjectileLaunchSpeed; velocity.Angular=0; em.SetComponentData(enemy,velocity);
@@ -176,7 +176,7 @@ namespace CrowdPunch.Systems.Combat
             { var dash=em.GetComponentData<DasherState>(enemy); dash.Phase=DasherPhase.Positioning; dash.SecondsRemaining=0; em.SetComponentData(enemy,dash); }
             EnemyDamageResolution.ApplyPending(em,enemy,now);
             var damage = new DamageRequest();
-            damage.Add(t.ProjectileDamage, em.GetComponentData<Health>(enemy).Current, 0, playDefeatAnimation: true);
+            damage.Add(t.ProjectileDamage, em.GetComponentData<Health>(enemy).Current, p.PunchSequence, playDefeatAnimation: true);
             em.SetComponentData(enemy, damage);
             em.SetComponentEnabled<DamageRequest>(enemy, true);
             EnemyDamageResolution.ApplyPending(em, enemy, now, owner, source, owner == EnemyLaunchOwner.Player ? 1 : 0);

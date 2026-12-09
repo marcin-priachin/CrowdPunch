@@ -20,18 +20,27 @@ namespace CrowdPunch.Systems.Combat
             float damage=EnemyCollisionDamage.Calculate(launch.LaunchDamage,impulse,settings);
             if(em.HasComponent<DasherSettings>(source) && impulse>=settings.MinimumDamageImpulse)
                 damage=em.GetComponentData<DasherSettings>(source).BossDamage;
-            Queue(em,boss,source,launch.LaunchSequence,damage*t.BodyDamageMultiplier);
+            Queue(em,boss,source,launch.LaunchSequence,damage*t.BodyDamageMultiplier, ObjectiveScoreCredit.PlayerPunch(launch));
         }
 
-        internal static void Queue(EntityManager em,Entity boss,Entity source,uint launch,float damage)
+        internal static void Queue(EntityManager em,Entity boss,Entity source,uint launch,float damage, uint punch = 0)
         {
             if(damage<=0 || !math.isfinite(damage)) return;
             uint lifetime=em.HasComponent<EnemyLifetime>(source)?em.GetComponentData<EnemyLifetime>(source).Generation:0;
             var hits=em.GetBuffer<RollingHit>(boss);
             for(int i=0;i<hits.Length;i++)
                 if(hits[i].Source==source && hits[i].Launch==launch && hits[i].Lifetime==lifetime)
-                { var h=hits[i]; h.Damage=math.max(h.Damage,damage); hits[i]=h; return; }
-            hits.Add(new RollingHit { Source=source,Launch=launch,Lifetime=lifetime,Damage=damage });
+                {
+                    var hit = hits[i];
+                    if (damage > hit.Damage || damage == hit.Damage && punch != 0)
+                    {
+                        hit.Damage = damage;
+                        hit.PunchSequence = punch;
+                        hits[i] = hit;
+                    }
+                    return;
+                }
+            hits.Add(new RollingHit { Source=source,Launch=launch,Lifetime=lifetime,Damage=damage,PunchSequence=punch });
         }
 
         internal static bool Apply(ref RollingBoss b,ref Health h,in RollingTuning t,float damage,double now)

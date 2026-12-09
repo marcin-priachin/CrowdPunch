@@ -34,8 +34,13 @@ namespace CrowdPunch.Systems.Combat
                         foreach(var old in history) if(old.Source==hit.Source && old.Launch==hit.Launch && old.Lifetime==hit.Lifetime) { duplicate=true; break; }
                         if(duplicate) continue;
                         history.Add(new ChickenHitHistory { Source=hit.Source,Launch=hit.Launch,Lifetime=hit.Lifetime });
+                        float before = health.ValueRO.Current;
                         if(ChickenDamageResolution.Apply(ref boss.ValueRW,ref health.ValueRW,tuning.ValueRO,hit.Damage,SystemAPI.Time.ElapsedTime))
                         {
+                            if (hit.PunchSequence != 0 && em.HasComponent<Unity.Transforms.LocalTransform>(entity))
+                                ObjectiveScoreCredit.Record(em, entity, hit.PunchSequence, ObjectiveScoreCredit.HealthLoss(before,
+                                    health.ValueRO.Current, health.ValueRO.Max, ObjectiveScoreCredit.BossHealth), resolvingReturnedOrbs
+                                    ? hit.ReturnedOrb.Position : em.GetComponentData<Unity.Transforms.LocalTransform>(entity).Position);
                             if (resolvingReturnedOrbs) boss.ValueRW.ReturnedOrbImpact = hit.ReturnedOrb;
                             em.SetComponentData(entity,new PhysicsVelocity());
                         }

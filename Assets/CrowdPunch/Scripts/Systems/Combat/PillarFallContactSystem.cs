@@ -34,6 +34,7 @@ namespace CrowdPunch.Systems.Combat
                         {
                             // Keep the burst on the boss's body even if presentation sees the fall a frame later.
                             p.BossImpactPosition = bossPosition + math.up() * (bt.BodyHeight * .12f);
+                            ObjectiveScoreCredit.Record(em, p.Boss, p.PunchSequence, ObjectiveScoreCredit.DinoPillar, p.BossImpactPosition);
                             p.LastEvent=now; em.SetComponentData(p.Boss,b); em.SetComponentData(p.Boss,health);
                             em.SetComponentData(p.Boss,new PhysicsVelocity());
                         }
@@ -52,7 +53,7 @@ namespace CrowdPunch.Systems.Combat
                 foreach(var target in contacts)
                 {
                     history.Add(new PillarFallHit { Target=target }); p.LastEvent=now;
-                    PillarDamageResolution.HitEnemy(em,entity,target,t,p.Direction,now);
+                    PillarDamageResolution.HitEnemy(em,entity,target,t,p.Direction,now,p.PunchSequence);
                 }
                 pillar.ValueRW=p;
             }

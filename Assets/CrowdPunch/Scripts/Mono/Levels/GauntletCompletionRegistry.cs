@@ -23,6 +23,8 @@ namespace CrowdPunch.Mono.Levels
             Sequence++;
         }
 
+        internal static void UpdateScore(LevelClearScore score) => Score = score;
+
         internal static void UpdateFocus(Vector3 position) => Focus = position;
     }
 }

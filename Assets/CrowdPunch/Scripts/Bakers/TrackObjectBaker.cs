@@ -40,6 +40,7 @@ namespace CrowdPunch.Bakers
                 ConsumeNonMovingHits = a.settings.consumeNonMovingHits ? (byte)1 : (byte)0,
                 PlayerBodiesOnly = a.settings.playerLaunchedBodiesOnly ? (byte)1 : (byte)0 });
             AddComponent<TrackObjectState>(e);
+            AddBuffer<TrackStepCredit>(e);
             AddBuffer<TrackPushHistory>(e);
             AddBuffer<TrackPushContact>(e);
             // Infinite mass lets the solver push dynamic bodies without stalling the objective.

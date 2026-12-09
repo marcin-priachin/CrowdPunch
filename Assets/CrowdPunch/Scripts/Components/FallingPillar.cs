@@ -16,7 +16,7 @@ namespace CrowdPunch.Components
         public float3 BossImpactPosition;
         public byte HitBoss, HitPlayer;
         public double RegenerateAt, LastEvent;
-        public uint FallSequence;
+        public uint FallSequence, PunchSequence;
     }
     public struct PillarTuning : IComponentData
     {
