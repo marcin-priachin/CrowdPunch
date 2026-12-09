@@ -30,6 +30,20 @@ namespace CrowdPunch.Tests
         }
         [TearDown] public void Cleanup() => world.Dispose();
 
+        [Test]
+        public void Score001_CoveredTargetPaysOnlyForAcceptedPlayerHits()
+        {
+            var state = em.GetComponentData<Barricade>(wall);
+            state.Cover = second;
+            em.SetComponentData(wall, state);
+            var events = em.AddBuffer<ObjectiveScoreHit>(wall);
+            BarricadeHitResolution.TryHit(em, wall, body, 1, 1, default, punch: 4);
+            BarricadeHitResolution.TryHit(em, wall, body, 1, 2, default, punch: 4);
+            BarricadeHitResolution.TryHit(em, wall, body, 2, 3, default);
+            Assert.That(events.Length, Is.EqualTo(1));
+            Assert.That(events[0].Points, Is.EqualTo(400));
+        }
+
         [Test] public void Barricade002_BodyAndItsExplosionCountOnceButRepunchAndOtherBodiesCount()
         {
             Assert.That(BarricadeHitResolution.TryHit(em, wall, body, 1, 1, default), Is.True);

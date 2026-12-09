@@ -16,7 +16,7 @@ namespace CrowdPunch.Systems.Combat
             b.Remaining=t.StaggerDuration;
             return true;
         }
-        internal static void HitEnemy(EntityManager em,Entity pillar,Entity target,in PillarTuning t,float3 direction,double now)
+        internal static void HitEnemy(EntityManager em,Entity pillar,Entity target,in PillarTuning t,float3 direction,double now,uint punch = 0)
         {
             if (SnakeHitRules.Protected(em, target)) return;
             var launch=em.GetComponentData<EnemyLaunchState>(target);
@@ -28,14 +28,16 @@ namespace CrowdPunch.Systems.Combat
             var velocity=em.GetComponentData<PhysicsVelocity>(target);
             if(t.ImpactMode==PillarImpactMode.DamageAndLaunch && launchable)
             {
-                EnemyLaunchTransition.Begin(ref launch,EnemyLaunchCause.EnvironmentImpact,t.EnemyDamage,EnemyLaunchOwner.Environment);
+                EnemyLaunchTransition.Begin(ref launch,EnemyLaunchCause.EnvironmentImpact,t.EnemyDamage,EnemyLaunchOwner.Environment,punch);
                 em.SetComponentData(target,launch);
                 em.SetComponentEnabled<ExternalImpulse>(target,false); em.SetComponentEnabled<KnockbackRecovery>(target,false);
                 velocity.Linear=direction*t.LaunchSpeed; velocity.Angular=float3.zero;
             }
             else velocity.Linear.xz+=direction.xz*t.PushSpeed;
             em.SetComponentData(target,velocity);
-            em.SetComponentData(target,new DamageRequest { Amount=t.EnemyDamage }); em.SetComponentEnabled<DamageRequest>(target,true);
+            var damage = new DamageRequest();
+            damage.Add(t.EnemyDamage, em.GetComponentData<Health>(target).Current, punch);
+            em.SetComponentData(target,damage); em.SetComponentEnabled<DamageRequest>(target,true);
             EnemyDamageResolution.ApplyPending(em,target,now,EnemyLaunchOwner.Environment,pillar);
         }
     }

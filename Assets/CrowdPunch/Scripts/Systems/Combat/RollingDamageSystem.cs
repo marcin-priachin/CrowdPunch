@@ -32,9 +32,13 @@ namespace CrowdPunch.Systems.Combat
                     if(duplicate) continue;
                     history.Add(new RollingHitHistory { Source=hit.Source,Launch=hit.Launch,Lifetime=hit.Lifetime });
                     ref var rolling = ref boss.ValueRW;
+                    float before = health.ValueRO.Current;
                     if (!RollingDamageResolution.Apply(ref rolling, ref health.ValueRW, tuning.ValueRO, hit.Damage,
                         SystemAPI.Time.ElapsedTime)) continue;
 
+                    if (hit.PunchSequence != 0 && em.HasComponent<LocalTransform>(e))
+                        ObjectiveScoreCredit.Record(em, e, hit.PunchSequence, ObjectiveScoreCredit.HealthLoss(before,
+                            health.ValueRO.Current, health.ValueRO.Max, ObjectiveScoreCredit.BossHealth), em.GetComponentData<LocalTransform>(e).Position);
                     float3 fromSource = float3.zero;
                     if (em.HasComponent<LocalTransform>(hit.Source) && em.HasComponent<LocalTransform>(e))
                         fromSource = em.GetComponentData<LocalTransform>(hit.Source).Position

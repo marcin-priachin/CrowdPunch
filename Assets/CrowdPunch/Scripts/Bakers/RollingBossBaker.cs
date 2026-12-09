@@ -13,6 +13,7 @@ namespace CrowdPunch.Bakers
             if(a.settings==null) return;
             DependsOn(a.settings);
             var e=GetEntity(TransformUsageFlags.Dynamic);
+            AddBuffer<ObjectiveScoreHit>(e);
             var t=a.settings.Bake();
             t.InitialPosition=a.transform.position; t.InitialRotation=a.transform.rotation;
             AddComponent(e,t);

@@ -39,6 +39,8 @@ namespace CrowdPunch.Systems.Initialization
             {
                 score.ValueRW = default;
                 SystemAPI.GetSingletonBuffer<ScoredDefeat>().Clear();
+                SystemAPI.GetSingletonBuffer<ShotScoreAward>().Clear();
+                foreach (var hits in SystemAPI.Query<DynamicBuffer<ObjectiveScoreHit>>()) hits.Clear();
             }
             if (SystemAPI.TryGetSingletonRW<LevelClearSubject>(out var subject))
                 subject.ValueRW = default;
@@ -294,6 +296,7 @@ namespace CrowdPunch.Systems.Initialization
                 sequence.ValueRW.NextPlacementWarningAt = 0d;
                 sequence.ValueRW.Phase = EnemyWaveRuntimePhase.PreWaveDelay;
                 sequence.ValueRW.Initialized = 0;
+                sequence.ValueRW.IsReplacementPopulation = 0;
                 SystemAPI.SetComponentEnabled<EnemyWaveEncounterComplete>(entity, false);
             }
         }

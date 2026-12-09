@@ -15,6 +15,7 @@ namespace CrowdPunch.Bakers
             DependsOn(a.settings);
             if (a.exit != null) DependsOn(a.exit);
             var e = GetEntity(TransformUsageFlags.Dynamic);
+            AddBuffer<ObjectiveScoreHit>(e);
             var finale = GetComponent<FinaleBossAuthoring>();
             if (finale != null && finale.settings != null) DependsOn(finale.settings);
             var geometry = new BoxGeometry { Size = math.max((float3)(finale != null && finale.settings != null ? finale.settings.colliderSize : a.size), .1f), Orientation = quaternion.identity, BevelRadius = .02f };

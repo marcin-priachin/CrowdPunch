@@ -162,7 +162,7 @@ namespace CrowdPunch.Systems.Combat
                     float3 relativeIncoming = incoming - TrackDisplacement(em, closest.Entity, SystemAPI.Time.DeltaTime)
                         / math.max(.0001f, SystemAPI.Time.DeltaTime);
                     bool stepped = TrackObjectHitResolution.TryHit(em, closest.Entity, source, launch.ValueRO.LaunchSequence,
-                        incoming, false, now, closest.Position);
+                        incoming, false, now, closest.Position, ObjectiveScoreCredit.PlayerPunch(launch.ValueRO));
                     ImpactFeedbackRecording.RecordObjectContact(em, source, launch.ValueRO, closest.Position,
                         closest.SurfaceNormal, relativeIncoming, now, confirmedHit: stepped);
                 }
@@ -173,14 +173,14 @@ namespace CrowdPunch.Systems.Combat
                     float damage = SystemAPI.HasSingleton<EnemyLaunchSettings>()
                         ? EnemyCollisionDamage.Calculate(launch.ValueRO.LaunchDamage, impulse, SystemAPI.GetSingleton<EnemyLaunchSettings>()) : 0;
                     ShellHitResolution.Impact(em, closest.Entity, source, launch.ValueRO.LaunchSequence, damage, now,
-                        closest.Position, invincibilitySeconds);
+                        closest.Position, invincibilitySeconds, ObjectiveScoreCredit.PlayerPunch(launch.ValueRO));
                 }
                 else
                 {
                     bool counted = BarricadeHitResolution.Allows(wall.Sources, launch.ValueRO.Owner)
                         && BarricadeHitResolution.TryHit(em, closest.Entity, source, launch.ValueRO.LaunchSequence, now,
                             closest.Position, bodyImpact: em.HasComponent<EnemyImpactFeedback>(source),
-                            invincibilitySeconds: invincibilitySeconds);
+                            invincibilitySeconds: invincibilitySeconds, punch: ObjectiveScoreCredit.PlayerPunch(launch.ValueRO));
                     ImpactFeedbackRecording.RecordObjectContact(em, source, launch.ValueRO, closest.Position,
                         closest.SurfaceNormal, incoming, now, confirmedHit: counted);
                 }

@@ -48,7 +48,10 @@ namespace CrowdPunch.Systems.Combat
                 return false;
             }
             var health=em.GetComponentData<Health>(part);
+            float before = health.Current;
             ApplyHeadDamage(ref boss,ref health,tuning,damage,now);
+            ObjectiveScoreCredit.Record(em, p.Encounter, launch.OriginatingPunchSequence,
+                ObjectiveScoreCredit.HealthLoss(before, health.Current, health.Max, ObjectiveScoreCredit.BossHealth), point);
             em.SetComponentData(part,health); em.SetComponentData(part,boss);
             RecordImpact(em, part, BossHitCue.HeadDamage, point, direction);
             // Cancel both hitboxes in this same physics step, before player-hit interpretation.

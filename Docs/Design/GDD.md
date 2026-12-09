@@ -377,16 +377,33 @@ Hardware and performance acceptance remains OQ-001.
 
 Status: Must
 
-Award equal points per player-credited enemy defeat in scored wave clears. Once the final
-wave is spawned and all remaining enemies reach zero health, include their credited defeats
-in the result and allow the encounter to clear without waiting for launched bodies to settle.
-Enemy launch, death animation, and pooling follow their existing lifecycle. Rank clears by
-credited defeats first, then by fewer executed punches, including misses and blocked punches.
-A multi-defeat punch earns a brief feat callout. Once points are earned in a scored attempt,
-show the running score in the upper part of the screen. Briefly show awarded points at each
-defeated enemy's screen position and animate them toward the score. Count the total up as
-awards arrive. The result still shows defeats and punches. Preserve ordinary level completion
-and replay flow (INFO-001/002, LOOP-006/007).
+Show SCORE and 0 from the start of every playable level. Finite wave clears and Protect the
+Spot award 100 per player-credited KO. On ordinary elite levels, all original supporting
+waves qualify on first life only. Replacement ammunition and respawns earn no extra points.
+
+On other objectives and bosses, only punches that advance the encounter earn points.
+Each KO from that same punch adds 100, including the first KO and KOs before or after
+the qualifying impact. Multiple progress events pay their base values and share one set of
+KO bonuses. A multi-KO punch still shows its chain even when it earns zero points.
+
+| Scoring shot | Points |
+| --- | ---: |
+| Remove a gate hit, including an intermediate gate | 300 |
+| Remove a hit from the target behind rotating cover | 400 |
+| Remove a shell layer with a player-caused blast | 300 |
+| Damage the exposed core, including a direct punch | 300 across its full health |
+| Move the rail cart past a new forward step for the first time | 100 per step |
+| Drop a pillar onto Dino | 1,000 |
+| Remove vulnerable Rolling Blob HP, Chicken HP, or Gatekeeper head HP | 30 per 1% of maximum HP |
+| Remove downed finale boss HP | 60 per 1% of maximum HP |
+
+Use actual HP removed and retain fractional credit across hits. Finale anchors, protected
+contacts, rail backtracking and unowned blasts award zero. On boss and objective levels,
+show a compact cyan KO count and a single gold points popup for each payout. Keep the
+gameplay HUD free of encounter descriptions. Rank clears by points then fewer executed
+punches, including misses and blocked punches. Results retain defeats and punches.
+On the final defeat-gated wave, include credited lethal hits as soon as all remaining
+enemies reach zero health. Preserve pooling, completion and replay flow (LOOP-006/007).
 
 ## Final Encounter - Level 81
 

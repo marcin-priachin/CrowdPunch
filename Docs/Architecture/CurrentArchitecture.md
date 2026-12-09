@@ -3034,7 +3034,7 @@ slowdown duration/scale and camera enable, blend, distance and framing. Replays 
 arena shot before the opaque Versus Select screen (LOOP-005/006).
 Next Level uses the existing additive scene transition. Back from Level Select returns to the results rail. Scored
 clears use `LastClearScore` and `LastClearIsBest` for the result (SCORE-001). Replay statistics use the existing
-results strip within Versus Select. The campaign HUD styles player health and score feedback. The score tally still consumes player-credited defeats from the bridge and the boss
+results strip within Versus Select. The campaign HUD styles player health and score feedback. The score tally consumes point awards from the bridge and the boss
 bar keeps the textless upper-center presentation (SCORE-001, INFO-002/007).
 
 `PauseMenu` is a scene-level MonoBehaviour UI boundary created on the persistent game canvas by `GameBootstrap`. It reads
@@ -5152,7 +5152,7 @@ the pool uploads changed profiles on its next Begin, including during Play mode.
 frames perform a revision comparison. Code-driven edits call RefreshTrailStyle(). The pool
 owns and disposes its texture; no shared material asset is mutated during play.
 
-## Wave-clear scoring (SCORE-001)
+## Campaign scoring (SCORE-001)
 
 `PlayerBridgeSystem` counts each consumed punch request once. Direct and propagated launches
 carry the original punch sequence independently of launch ownership and per-body sequence.
@@ -5170,16 +5170,23 @@ zero, before the next spawner step. Authored persistent-hazard conditions are re
 spawner. Boss defeats and authored objective completion are reported during the same presentation
 pass, independent of supporting projectiles and pooling (LOOP-006). The registry carries the
 clear condition to `GauntletSequence`. The sequence saves campaign progress on completion and
-uses the corresponding Game Runtime Settings delay before showing results. The arena continues
+uses the corresponding Game Runtime Settings delay before showing results. Objective clears
+refresh their saved totals at the end of that delay to include late same-punch KOs. The arena continues
 at normal speed during a configured delay, and the clear shot starts when results open.
-Scoring applies to finite wave clears. Boss and objective encounters,
-replenishing crowd and supplemental ammunition are excluded. Each credited defeat is 100 points.
+Finite wave and Protect the Spot kills are worth 100. Ordinary elite-wave eligibility spans
+every sequence and survives pooling through `EnemyWaveOwnership.FirstLifeScoreResolved`.
+For other encounters, damage resolvers emit `ObjectiveScoreHit` on the baked target only
+after accepted progress. Cart steps retain their originating punch until physical crossing.
+Pillars and returned orbs carry the punch across delayed impacts. Finale anchors suppress
+progress awards. The attempt singleton buffers objective KOs once per life.
+`ObjectiveShotScoreSystem` joins those events by original punch, retains fractional health
+points across hits, and emits combined payouts before completion samples the score.
 The post-physics pass snapshots each credited defeat's world position before pooling.
 `LevelScoreBridgeSystem` drains those value events once per presentation frame and forwards
 each position and one cumulative chain count per updated multi-defeat punch through `PlayerEcsBridge`.
 Each chain count includes its originating punch sequence. On the campaign
 canvas, `LevelScoreTally` projects each position and animates pooled point labels into the
-upper-right total. The tally starts with the first award, counts up on arrival, and banks points
+upper-right total. The tally starts at zero, counts up on arrival, and banks points
 without a flight when the origin is behind the camera or the presentation budget is full.
 `LevelChainCallouts` shows the latest punch in the headline slot and moves the previous punch to a
 smaller outgoing slot. Counts from a visible punch update in place. Distinct punches wait in arrival
@@ -5189,6 +5196,6 @@ is open, and a restart clears both.
 
 `GameRestartSystem` clears attempt totals and pending awards. Completion snapshots the totals
 for `GauntletSequence` before the ordinary transition. `CampaignProgress` stores the best
-eligible clear by stable level ID in the existing version-1 save, comparing defeats before
+eligible clear by stable level ID in the existing version-1 save, comparing total points before
 punches. Earlier saves acquire a best when the level is cleared again. Campaign editor preview
 uses the existing save isolation.

@@ -210,6 +210,14 @@ namespace CrowdPunch.Tests
             var best = new CampaignProgress(path).GetBestClear(levelId);
             Assert.That(best.Points, Is.EqualTo(2000));
             Assert.That(best.Punches, Is.EqualTo(7));
+
+            var objective = new LevelClearScore
+                { IsScored = true, UsesObjectiveScoring = true, ObjectivePoints = 2100, Defeats = 1, Punches = 20 };
+            Assert.That(progress.Complete(levelId, objective), Is.True);
+            objective.ObjectivePoints = 1800;
+            objective.Defeats = 30;
+            Assert.That(progress.Complete(levelId, objective), Is.True);
+            Assert.That(new CampaignProgress(path).GetBestClear(levelId).Points, Is.EqualTo(2100));
         }
 
         [Test] public void Loop007_CorruptPrimaryRecoversBackupWithoutInventingCompletion()

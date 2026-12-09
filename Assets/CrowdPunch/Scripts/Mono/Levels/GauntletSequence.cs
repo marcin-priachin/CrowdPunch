@@ -143,6 +143,10 @@ namespace CrowdPunch.Mono.Levels
                 if (Time.unscaledTimeAsDouble >= deadline)
                 {
                     endScreenAt = null;
+                    // Already-launched bodies can finish a scoring shot during the victory delay.
+                    var settled = GauntletCompletionRegistry.Score;
+                    if (HasCampaign && settled.UsesObjectiveScoring && settled.Points >= LastClearScore.Points)
+                        RecordClear(settled);
                     ShowCompletion();
                 }
                 return;
@@ -167,14 +171,8 @@ namespace CrowdPunch.Mono.Levels
             }
 
             observedCompletionSequence = completionSequence;
-            if (HasCampaign)
-            {
-                string levelId = campaign.Get(currentLevelIndex).id;
-                LastClearScore = GauntletCompletionRegistry.Score;
-                LastClearIsBest = !EditorPreview && LastClearScore.IsBetterThan(Progress.GetBestClear(levelId));
-                if (!EditorPreview)
-                    LastClearIsBest = Progress.Complete(levelId, LastClearScore) && LastClearIsBest;
-            }
+            LastClearIsBest = false;
+            if (HasCampaign) RecordClear(GauntletCompletionRegistry.Score);
 
             float delay = gameSettings == null ? 0f : GauntletCompletionRegistry.Kind switch
             {
@@ -190,6 +188,15 @@ namespace CrowdPunch.Mono.Levels
                 return;
             }
             ShowCompletion();
+        }
+
+        private void RecordClear(LevelClearScore score)
+        {
+            LastClearScore = score;
+            if (EditorPreview) return;
+            string levelId = campaign.Get(currentLevelIndex).id;
+            bool newBest = score.IsBetterThan(Progress.GetBestClear(levelId));
+            if (Progress.Complete(levelId, score) && newBest) LastClearIsBest = true;
         }
 
         private void ShowCompletion()

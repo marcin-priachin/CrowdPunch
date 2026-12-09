@@ -33,6 +33,24 @@ namespace CrowdPunch.Tests
         }
         [TearDown] public void Cleanup() => world.Dispose();
 
+        [Test]
+        public void Score001_ShellPaysOwnedLayerBreaksAndActualCoreDamage()
+        {
+            var hits = em.AddBuffer<ObjectiveScoreHit>(target);
+            ShellHitResolution.Punch(em, target, 8, 0, default, punch: 1);
+            ShellHitResolution.Explosion(em, target, 8, 1, default);
+            ShellHitResolution.Explosion(em, target, 8, 2, default, punch: 2);
+            ShellHitResolution.Explosion(em, target, 8, 3, default, punch: 3);
+            ShellHitResolution.Punch(em, target, 2, 4, default, punch: 4);
+            ShellHitResolution.Impact(em, target, source, 1, 200, 5, default, punch: 5);
+            Assert.That(hits.Length, Is.EqualTo(4));
+            Assert.That(hits[0].PunchSequence, Is.EqualTo(2));
+            Assert.That(hits[0].Points, Is.EqualTo(300));
+            Assert.That(hits[1].Points, Is.EqualTo(300));
+            Assert.That(hits[2].Points, Is.EqualTo(120));
+            Assert.That(hits[3].Points, Is.EqualTo(180));
+        }
+
         [Test] public void Shell002_OnlyExplosionsBreakShellAndBreakingBlastCannotLeak()
         {
             ShellHitResolution.Punch(em, target, 100, 0, default);

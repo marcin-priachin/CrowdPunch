@@ -27,6 +27,20 @@ namespace CrowdPunch.Systems.Physics
                 motion.ValueRW.Distance = motion.ValueRO.NextDistance;
                 paths.TryGetBuffer(entity, out var path);
                 pose.ValueRW.Position = TrackPathGeometry.Position(track.ValueRO, path, motion.ValueRO.Distance);
+                int steps = track.ValueRO.RequiredNetHits;
+                if (steps > 0 && track.ValueRO.Length > 0 && state.EntityManager.HasBuffer<TrackStepCredit>(entity))
+                {
+                    var credits = state.EntityManager.GetBuffer<TrackStepCredit>(entity);
+                    while (motion.ValueRO.HighestReachedStep < steps)
+                    {
+                        int index = motion.ValueRO.HighestReachedStep;
+                        if (motion.ValueRO.Distance < track.ValueRO.Length * (index + 1) / steps) break;
+                        motion.ValueRW.HighestReachedStep++;
+                        if (index < credits.Length)
+                            Combat.ObjectiveScoreCredit.Record(state.EntityManager, entity, credits[index].PunchSequence,
+                                Combat.ObjectiveScoreCredit.RailStep, pose.ValueRO.Position);
+                    }
+                }
                 velocity.ValueRW = default;
                 if (motion.ValueRO.Moving == 0 || motion.ValueRO.Elapsed < track.ValueRO.SlideDuration
                     || math.abs(motion.ValueRO.Distance - track.ValueRO.Length * motion.ValueRO.TargetStep / track.ValueRO.RequiredNetHits) > .00001f) continue;

@@ -31,7 +31,11 @@ namespace CrowdPunch.Components
         public int PlacementAttemptsPerEnemy;
         public EnemyWaveRuntimePhase Phase;
         public byte Initialized;
+        public byte IsReplacementPopulation;
     }
+
+    // Baked on sequences with a fixed elite in any wave, including later stages.
+    public struct EliteWaveSequence : IComponentData { }
 
     public struct EnemyWaveEncounterComplete : IComponentData, IEnableableComponent { }
 
@@ -94,5 +98,7 @@ namespace CrowdPunch.Components
         public uint RunGeneration;
         public int WaveIndex;
         public byte DefeatCounted;
+        // Unlike wave defeat accounting, first-life score eligibility never resets on pool return.
+        public byte FirstLifeScoreResolved;
     }
 }

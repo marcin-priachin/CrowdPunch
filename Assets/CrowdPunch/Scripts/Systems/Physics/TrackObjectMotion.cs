@@ -23,7 +23,7 @@ namespace CrowdPunch.Systems.Physics
             state.Elapsed = math.min(track.SlideDuration, state.Elapsed + dt);
             float t = math.saturate(state.Elapsed / track.SlideDuration);
             float target = track.Length * state.TargetStep / track.RequiredNetHits;
-            return math.lerp(state.SlideStart, target, t * t * (3 - 2 * t));
+            return t >= 1f ? target : math.lerp(state.SlideStart, target, t * t * (3 - 2 * t));
         }
 
         public static float Next(in TrackObject track, DynamicBuffer<TrackPathPoint> path, ref TrackObjectState state, float dt)

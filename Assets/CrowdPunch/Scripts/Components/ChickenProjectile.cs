@@ -10,7 +10,7 @@ namespace CrowdPunch.Components
         public float Age;
         public float HomingSecondsRemaining;
         public int Bounces;
-        public uint Launch;
+        public uint Launch, PunchSequence;
         public byte Redirected;
     }
     public struct ChickenProjectileHit : IBufferElementData { public Entity Target; public uint Lifetime; }

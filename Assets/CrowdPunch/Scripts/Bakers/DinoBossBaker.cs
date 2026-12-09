@@ -12,6 +12,7 @@ namespace CrowdPunch.Bakers
             if(a.settings==null) return;
             DependsOn(a.settings);
             var e=GetEntity(TransformUsageFlags.Dynamic);
+            AddBuffer<ObjectiveScoreHit>(e);
             var t=a.settings.BakeBoss(); t.InitialPosition=a.transform.position; t.InitialRotation=a.transform.rotation;
             AddComponent(e,t);
             AddComponent(e,new DinoBoss { Stage=1,Phase=DinoPhase.Chase,Remaining=t.ChaseDurations.x,

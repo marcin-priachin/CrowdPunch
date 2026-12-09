@@ -38,7 +38,7 @@ namespace CrowdPunch.Systems.Initialization
                         if(pair.ValueRO.Sequence==e) commands.DestroyEntity(pairEntity);
                     var old=sequence.ValueRO;
                     sequence.ValueRW=new EnemyWaveSequence {InitialSeed=old.InitialSeed,RandomState=old.RandomState,
-                        RunGeneration=old.RunGeneration+1,MinimumPlayerDistance=old.MinimumPlayerDistance,
+                        RunGeneration=old.RunGeneration+1,IsReplacementPopulation=1,MinimumPlayerDistance=old.MinimumPlayerDistance,
                         PlacementAttemptsPerEnemy=old.PlacementAttemptsPerEnemy};
                 }
                 if(s.LocalAmmunition==0 || !player.IsAvailable || math.distance(player.Position.xz,s.Bank.xz)>s.PlayerBankDistance) continue;

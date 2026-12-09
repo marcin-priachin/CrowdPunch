@@ -154,10 +154,12 @@ namespace CrowdPunch.Systems.Combat
             bool canDetonate = zone.Trigger.Owner == EnemyLaunchOwner.Player && em.HasComponent<ExplosiveDetonationRequest>(target);
             // Resolve earlier damage separately before testing whether this zone tick is lethal.
             if (canDetonate) EnemyDamageResolution.ApplyPending(em, target, now);
-            if (em.GetComponentData<Health>(target).Current > 0)
+            float health = em.GetComponentData<Health>(target).Current;
+            if (health > 0)
             {
                 var damage = em.IsComponentEnabled<DamageRequest>(target) ? em.GetComponentData<DamageRequest>(target) : default;
-                damage.Amount += math.max(0, s.EnemyDamage);
+                uint punch = zone.Trigger.Owner == EnemyLaunchOwner.Player ? zone.Trigger.PunchSequence : 0;
+                damage.Add(math.max(0, s.EnemyDamage), health, punch);
                 em.SetComponentData(target, damage); em.SetComponentEnabled<DamageRequest>(target, true);
                 EnemyDamageResolution.ApplyPending(em, target, now,
                     source: canDetonate ? zone.Source : Entity.Null, detonationTrigger: zone.Trigger);

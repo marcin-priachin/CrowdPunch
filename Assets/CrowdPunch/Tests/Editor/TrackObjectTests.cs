@@ -44,6 +44,50 @@ namespace CrowdPunch.Tests
         private bool Hit(Entity source, float3 direction, bool explosion = false, uint sequence = 1)
             => TrackObjectHitResolution.TryHit(em, target, source, sequence, direction, explosion, 0, default);
 
+        [Test]
+        public void Score001_RailPaysEachPhysicalFrontierOnceAndHonorsQueuedReversals()
+        {
+            em.AddBuffer<TrackStepCredit>(target);
+            em.AddBuffer<ObjectiveScoreHit>(target);
+            var arrival = world.GetOrCreateSystem<TrackObjectArrivalSystem>();
+            var source = Source();
+            Push(1, 1);
+            Push(2, 1);
+            Push(3, -1);
+            Push(4, 1);
+            var hits = em.GetBuffer<ObjectiveScoreHit>(target);
+            Assert.That(hits.Length, Is.Zero);
+            Arrive(2);
+            Assert.That(hits[0].PunchSequence, Is.EqualTo(1));
+            Arrive(4);
+            Assert.That(hits[1].PunchSequence, Is.EqualTo(4));
+            Push(5, -1);
+            Arrive(2);
+            Push(6, 1);
+            Arrive(4);
+            Assert.That(hits.Length, Is.EqualTo(2));
+            Push(7, 1, false);
+            Arrive(6);
+            Push(8, 1);
+            Push(9, 1);
+            Arrive(10);
+            Assert.That(hits.Length, Is.EqualTo(4));
+            Assert.That(hits[3].Points, Is.EqualTo(100));
+            Assert.That(em.GetComponentData<TrackObjectState>(target).Locked, Is.EqualTo(1));
+
+            void Push(uint sequence, int direction, bool credit = true) =>
+                TrackObjectHitResolution.TryHit(em, target, source, sequence, track.Direction * direction,
+                    false, sequence, default, credit ? sequence : 0);
+            void Arrive(float distance)
+            {
+                var state = em.GetComponentData<TrackObjectState>(target);
+                state.NextDistance = distance;
+                state.Elapsed = track.SlideDuration;
+                em.SetComponentData(target, state);
+                arrival.Update(world.Unmanaged);
+            }
+        }
+
         [Test] public void Track002_ImpactAndBlastDeduplicateButRelaunchAndOtherBodyCount()
         {
             var source = Source();

@@ -64,7 +64,9 @@ namespace CrowdPunch.Systems.Physics
         {
             if (!em.HasComponent<DamageRequest>(character) || !RecordPush(em, target, character)) return;
             var damage = em.IsComponentEnabled<DamageRequest>(character) ? em.GetComponentData<DamageRequest>(character) : default;
-            damage.Amount += amount;
+            if (em.HasComponent<Health>(character))
+                damage.Add(amount, em.GetComponentData<Health>(character).Current, em.GetComponentData<TrackObjectState>(target).PushPunch);
+            else damage.Amount += amount;
             em.SetComponentData(character, damage); em.SetComponentEnabled<DamageRequest>(character, true);
         }
 

@@ -116,6 +116,7 @@ namespace CrowdPunch.Systems.Combat
             ExplosiveEnemySettings settings,
             PlayerSnapshot player, in LaunchChainAttribution trigger, uint blastSequence, float invincibilitySeconds)
         {
+            uint scoringPunch = trigger.Owner == EnemyLaunchOwner.Player ? trigger.PunchSequence : 0;
             float radius = math.max(0f, settings.Radius);
             float radiusSquared = radius * radius;
 
@@ -124,14 +125,14 @@ namespace CrowdPunch.Systems.Combat
             {
                 float reach=radius+rolling.ValueRO.BodyRadius;
                 if(math.distancesq(rollingPose.ValueRO.Position,center)<=reach*reach)
-                    RollingDamageResolution.Queue(EntityManager,target,explosive,blastSequence,settings.Damage);
+                    RollingDamageResolution.Queue(EntityManager,target,explosive,blastSequence,settings.Damage, scoringPunch);
             }
             foreach (var (chicken, chickenPose, target) in
                 SystemAPI.Query<RefRO<ChickenTuning>, RefRO<LocalTransform>>().WithAll<ChickenBoss>().WithEntityAccess())
             {
                 float reach = radius + chicken.ValueRO.BodyRadius;
                 if (math.distancesq(chickenPose.ValueRO.Position, center) <= reach * reach)
-                    ChickenDamageResolution.Queue(EntityManager, target, explosive, blastSequence, settings.Damage);
+                    ChickenDamageResolution.Queue(EntityManager, target, explosive, blastSequence, settings.Damage, punch: scoringPunch);
             }
             foreach (var (wall, wallTransform, target) in
                 SystemAPI.Query<RefRO<Barricade>, RefRO<LocalTransform>>().WithEntityAccess())
@@ -141,15 +142,15 @@ namespace CrowdPunch.Systems.Combat
                     && BarricadeHitResolution.AllowsExplosion(EntityManager, wall.ValueRO, explosive, center))
                 {
                     if (SystemAPI.HasComponent<FinaleBoss>(target))
-                        FinaleHitResolution.Damage(EntityManager, target, explosive, settings.Damage, true, point);
+                        FinaleHitResolution.Damage(EntityManager, target, explosive, settings.Damage, true, point, scoringPunch);
                     else if (SystemAPI.HasComponent<TrackObject>(target))
                         TrackObjectHitResolution.TryHit(EntityManager, target, explosive, blastSequence,
-                            wallTransform.ValueRO.Position - center, true, SystemAPI.Time.ElapsedTime, point);
+                            wallTransform.ValueRO.Position - center, true, SystemAPI.Time.ElapsedTime, point, scoringPunch);
                     else if (SystemAPI.HasComponent<ShellTarget>(target))
                         ShellHitResolution.Explosion(EntityManager, target, settings.Damage, SystemAPI.Time.ElapsedTime,
-                            point, explosive, invincibilitySeconds);
+                            point, explosive, invincibilitySeconds, scoringPunch);
                     else BarricadeHitResolution.TryHit(EntityManager, target, explosive, blastSequence, SystemAPI.Time.ElapsedTime,
-                        point, invincibilitySeconds: invincibilitySeconds);
+                        point, invincibilitySeconds: invincibilitySeconds, punch: scoringPunch);
                 }
             }
 

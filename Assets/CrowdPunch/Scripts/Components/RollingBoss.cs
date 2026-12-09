@@ -48,7 +48,7 @@ namespace CrowdPunch.Components
     public struct RollingHit : IBufferElementData
     {
         public Entity Source;
-        public uint Launch, Lifetime;
+        public uint Launch, Lifetime, PunchSequence;
         public float Damage;
     }
     public struct RollingHitHistory : IBufferElementData

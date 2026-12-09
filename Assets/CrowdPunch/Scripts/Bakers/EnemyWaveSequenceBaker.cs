@@ -211,6 +211,8 @@ namespace CrowdPunch.Bakers
                     IsValid = valid ? (byte)1 : (byte)0
                 });
             }
+            if (eliteProfiles.Length > 0)
+                AddComponent<EliteWaveSequence>(entity);
         }
     }
 }

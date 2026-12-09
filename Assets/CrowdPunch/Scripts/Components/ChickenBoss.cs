@@ -50,7 +50,7 @@ namespace CrowdPunch.Components
     public struct ChickenHit : IBufferElementData
     {
         public Entity Source;
-        public uint Launch, Lifetime;
+        public uint Launch, Lifetime, PunchSequence;
         public float Damage;
         public ReturnedOrbContact ReturnedOrb;
     }
