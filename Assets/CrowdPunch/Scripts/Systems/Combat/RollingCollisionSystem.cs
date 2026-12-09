@@ -10,7 +10,7 @@ using Unity.Transforms;
 namespace CrowdPunch.Systems.Combat
 {
     [UpdateInGroup(typeof(GamePostPhysicsGroup))]
-    [UpdateBefore(typeof(EnemyLaunchCollisionSystem)), UpdateBefore(typeof(ExplosiveCollisionTriggerSystem))]
+    [UpdateBefore(typeof(EnemyLaunchCollisionSystem))]
     [UpdateBefore(typeof(ExplosionResolutionSystem)), UpdateBefore(typeof(Physics.EnemyRecoverySystem))]
     public partial struct RollingCollisionSystem : ISystem
     {

@@ -3,6 +3,7 @@ using CrowdPunch.Systems.Groups;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Jobs;
 using Unity.Mathematics;
 using Unity.Physics;
 using Unity.Physics.Systems;
@@ -11,7 +12,7 @@ using Unity.Transforms;
 namespace CrowdPunch.Systems.Combat
 {
     /// <summary>
-    /// Interprets solver-resolved enemy impacts, independently resolving launch propagation and damage.
+    /// Resolves solver contacts outward from launched enemies before explosions and recovery.
     /// </summary>
     [BurstCompile]
     [UpdateInGroup(typeof(GamePostPhysicsGroup))]
@@ -41,8 +42,12 @@ namespace CrowdPunch.Systems.Combat
                 Health = SystemAPI.GetComponentLookup<Health>(true),
                 Settings = settings
             };
+            var contacts = new NativeList<CollisionEvent>(Allocator.TempJob);
             EnemyCollisionJob job = new EnemyCollisionJob
             {
+                EnemyContacts = contacts,
+                ExplosiveStates = SystemAPI.GetComponentLookup<ExplosiveEnemyState>(true),
+                DetonationRequests = SystemAPI.GetComponentLookup<ExplosiveDetonationRequest>(),
                 MushroomImpacts = SystemAPI.GetBufferLookup<MushroomBeamImpact>(),
                 MushroomBodyHits = SystemAPI.GetBufferLookup<MushroomBodyHit>(),
                 SporellaTuning = SystemAPI.GetComponentLookup<SporellaSettings>(true),
@@ -92,6 +97,10 @@ namespace CrowdPunch.Systems.Combat
             SystemAPI.TryGetSingleton(out job.Player);
 
             state.Dependency = job.Schedule(SystemAPI.GetSingleton<SimulationSingleton>(), state.Dependency);
+            // CollisionEvent references the solver stream. Finish reading it in this physics step.
+            state.Dependency = job.Schedule(state.Dependency);
+            state.Dependency = JobHandle.CombineDependencies(contacts.Dispose(state.Dependency),
+                job.CorrectionCandidates.Dispose(state.Dependency));
 
             // The motor can turn at a verified sweep contact without a solver event.
             state.Dependency = new SweptContactJob
@@ -115,8 +124,11 @@ namespace CrowdPunch.Systems.Combat
         }
 
         [BurstCompile]
-        private struct EnemyCollisionJob : ICollisionEventsJob
+        private struct EnemyCollisionJob : ICollisionEventsJob, IJob
         {
+            public NativeList<CollisionEvent> EnemyContacts;
+            [ReadOnly] public ComponentLookup<ExplosiveEnemyState> ExplosiveStates;
+            public ComponentLookup<ExplosiveDetonationRequest> DetonationRequests;
             public ComponentLookup<CommittedLaunchFlight> Commitments;
             public ComponentLookup<AuthoritativeLaunchPath> AuthoritativePaths;
             public BufferLookup<MushroomBeamImpact> MushroomImpacts;
@@ -151,7 +163,7 @@ namespace CrowdPunch.Systems.Combat
             [ReadOnly] public ComponentLookup<LocalTransform> TransformLookup;
             [ReadOnly] public ComponentLookup<Health> HealthLookup;
             public ComponentLookup<PhysicsVelocity> VelocityLookup;
-            [ReadOnly, DeallocateOnJobCompletion] public NativeArray<Entity> CorrectionCandidates;
+            [ReadOnly] public NativeArray<Entity> CorrectionCandidates;
             [ReadOnly] public PhysicsWorld World;
             public float MinimumPropagationImpulse;
             public float PropagationAimCorrectionRadius;
@@ -164,16 +176,17 @@ namespace CrowdPunch.Systems.Combat
                 Entity entityA = collisionEvent.EntityA;
                 Entity entityB = collisionEvent.EntityB;
                 if (LinkedPairLaunchResolution.ArePartners(PairEndpoints, entityA, entityB)) return;
-                RecordCommittedContact(collisionEvent, entityA, entityB, collisionEvent.Normal);
-                RecordCommittedContact(collisionEvent, entityB, entityA, -collisionEvent.Normal);
-                StopHomingOnImpact(collisionEvent, entityA);
-                StopHomingOnImpact(collisionEvent, entityB);
-
-                RecordSnakeBounce(collisionEvent, entityA, entityB, collisionEvent.BodyIndexB >= World.NumDynamicBodies);
-                RecordSnakeBounce(collisionEvent, entityB, entityA, collisionEvent.BodyIndexA >= World.NumDynamicBodies);
-
                 bool enemyA = EnemyLookup.HasComponent(entityA);
                 bool enemyB = EnemyLookup.HasComponent(entityB);
+                if (enemyA && enemyB
+                    && LaunchStateLookup.HasComponent(entityA) && LaunchStateLookup.HasComponent(entityB)
+                    && !IsUnavailable(entityA) && !IsUnavailable(entityB))
+                {
+                    EnemyContacts.Add(collisionEvent);
+                    return;
+                }
+
+                RecordContactResponses(collisionEvent, entityA, entityB);
                 if (enemyA != enemyB)
                 {
                     Entity body = enemyA ? entityA : entityB;
@@ -210,31 +223,91 @@ namespace CrowdPunch.Systems.Combat
                             FeedbackLookup[body] = feedback;
                         }
                     }
-                    return;
                 }
-                if (!EnemyLookup.HasComponent(entityA)
-                    || !EnemyLookup.HasComponent(entityB)
-                    || !LaunchStateLookup.HasComponent(entityA)
-                    || !LaunchStateLookup.HasComponent(entityB)
-                    || IsUnavailable(entityA)
-                    || IsUnavailable(entityB))
+            }
+
+            public void Execute()
+            {
+                // Skip building an adjacency map when the step only contains ordinary crowd contacts.
+                for (int i = 0; i < EnemyContacts.Length; i++)
                 {
-                    return;
+                    var contact = EnemyContacts[i];
+                    if (IsLaunched(contact.EntityA) || IsLaunched(contact.EntityB))
+                    {
+                        ResolveEnemyContacts();
+                        return;
+                    }
+                }
+            }
+
+            private void ResolveEnemyContacts()
+            {
+                using var adjacency = new NativeParallelMultiHashMap<Entity, int>(2 * EnemyContacts.Length, Allocator.Temp);
+                using var pending = new NativeList<Entity>(Allocator.Temp);
+                using var processed = new NativeBitArray(EnemyContacts.Length, Allocator.Temp);
+                for (int i = 0; i < EnemyContacts.Length; i++)
+                {
+                    var contact = EnemyContacts[i];
+                    Entity a = contact.EntityA;
+                    Entity b = contact.EntityB;
+                    if (!adjacency.ContainsKey(a) && IsLaunched(a)) pending.Add(a);
+                    if (!adjacency.ContainsKey(b) && IsLaunched(b)) pending.Add(b);
+                    adjacency.Add(a, i);
+                    adjacency.Add(b, i);
                 }
 
-                EnemyLaunchPhase phaseA = LaunchStateLookup[entityA].Phase;
-                EnemyLaunchPhase phaseB = LaunchStateLookup[entityB].Phase;
-
-                if (phaseA == EnemyLaunchPhase.Launched && phaseB != EnemyLaunchPhase.Launched)
+                // Start with every existing launch, then follow new launches breadth-first.
+                // Entity order breaks ties between existing sources that reach the same target.
+                pending.AsArray().Sort();
+                for (int i = 0; i < pending.Length; i++)
                 {
-                    ResolveImpact(collisionEvent, entityA, entityB, phaseB);
-                    return;
-                }
+                    Entity source = pending[i];
+                    foreach (int index in adjacency.GetValuesForKey(source))
+                    {
+                        if (processed.IsSet(index)) continue;
+                        processed.Set(index, true);
+                        var contact = EnemyContacts[index];
+                        Entity target = source == contact.EntityA ? contact.EntityB : contact.EntityA;
+                        RecordContactResponses(contact, contact.EntityA, contact.EntityB);
 
-                if (phaseB == EnemyLaunchPhase.Launched && phaseA != EnemyLaunchPhase.Launched)
-                {
-                    ResolveImpact(collisionEvent, entityB, entityA, phaseA);
+                        var sourceLaunch = LaunchStateLookup[source];
+                        var targetLaunch = LaunchStateLookup[target];
+                        RequestExplosiveContact(source, target, sourceLaunch, targetLaunch);
+                        RequestExplosiveContact(target, source, targetLaunch, sourceLaunch);
+                        if (targetLaunch.Phase == EnemyLaunchPhase.Launched) continue;
+
+                        ResolveImpact(contact, source, target, targetLaunch.Phase);
+                        if (IsLaunched(target)) pending.Add(target);
+                    }
                 }
+            }
+
+            private bool IsLaunched(Entity entity) => LaunchStateLookup[entity].Phase == EnemyLaunchPhase.Launched;
+
+            private void RequestExplosiveContact(Entity entity, Entity other, in EnemyLaunchState ownLaunch,
+                in EnemyLaunchState otherLaunch)
+            {
+                if (!ExplosiveStates.TryGetComponent(entity, out var explosive) || explosive.HasExploded != 0
+                    || !DetonationRequests.HasComponent(entity)) return;
+
+                bool useOther = ownLaunch.Phase != EnemyLaunchPhase.Launched
+                    || ownLaunch.Owner != EnemyLaunchOwner.Player && otherLaunch.Phase == EnemyLaunchPhase.Launched
+                        && otherLaunch.Owner == EnemyLaunchOwner.Player;
+                Entity source = useOther ? other : entity;
+                var trigger = EnemyLaunchTransition.CaptureChain(source,
+                    Lifetimes.TryGetComponent(source, out var life) ? life.Generation : 0,
+                    useOther ? otherLaunch : ownLaunch);
+                ExplosionResolutionSystem.RequestDetonation(ref DetonationRequests, entity, trigger);
+            }
+
+            private void RecordContactResponses(CollisionEvent contact, Entity a, Entity b)
+            {
+                RecordCommittedContact(contact, a, b, contact.Normal);
+                RecordCommittedContact(contact, b, a, -contact.Normal);
+                StopHomingOnImpact(contact, a);
+                StopHomingOnImpact(contact, b);
+                RecordSnakeBounce(contact, a, b, contact.BodyIndexB >= World.NumDynamicBodies);
+                RecordSnakeBounce(contact, b, a, contact.BodyIndexA >= World.NumDynamicBodies);
             }
 
             private bool IsUnavailable(Entity entity)
