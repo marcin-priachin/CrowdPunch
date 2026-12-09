@@ -57,13 +57,16 @@ namespace CrowdPunch.Systems.Combat
                     float3 direction = stationary || burst.LaunchSequence == launch.LaunchSequence
                         && math.lengthsq(burst.Sweep.Forward.xz) > .0001f
                         ? burst.Sweep.Forward : velocity.ValueRO.Linear;
-                    uint punchSequence = stationary ? burst.Shot.PunchSequence : launch.OriginatingPunchSequence;
+                    var pendingChain = burst.PendingChain;
+                    uint punchSequence = stationary ? pendingChain.PunchSequence : launch.OriginatingPunchSequence;
                     int chainDepth = stationary ? burst.Shot.ChainDepth : launch.FeedbackChainDepth;
                     var fallbackChain = stationary ? burst.Shot.FallbackChain
                         : EnemyLaunchTransition.GetFallbackChain(emitter, generation, launch);
                     burst = new SporellaImpactBurst { LaunchSequence = launch.LaunchSequence, InPlace = stationary };
                     burst.Shot.Arena = arena;
                     if (!stationary && !SporellaImpactRecording.TryRecord(history, emitter, generation, launch)) continue;
+                    if (stationary && (pendingChain.Source != Entity.Null || pendingChain.PunchSequence != 0))
+                        history.Add(pendingChain);
                     float height = SporellaShotGeometry.Height(floor.SurfaceHeight, ranged.ValueRO.ProjectileRadius, tuning);
                     burst.Sweep = stationary
                         ? SporellaShotGeometry.AimInPlace(pose.ValueRO.Position, direction, facing, height, tuning)

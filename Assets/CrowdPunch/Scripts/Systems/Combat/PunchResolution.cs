@@ -140,18 +140,15 @@ namespace CrowdPunch.Systems.Combat
             {
                 if (manager.HasBuffer<MushroomBeamImpact>(target))
                 {
-                    manager.GetBuffer<MushroomBeamImpact>(target).Add(new MushroomBeamImpact
-                    {
-                        Position = position, Direction = impulseDirection, PunchSequence = punch.PunchSequence,
-                        InPlace = true, ChainDepth = 1
-                    });
+                    MushroomShooterAttackSystem.QueueInPlace(manager.GetBuffer<MushroomBeamImpact>(target),
+                        position, impulseDirection, punch.PunchSequence, 1, math.max(0f, punch.Strength));
                 }
                 else
                 {
                     var burst = manager.GetComponentData<SporellaImpactBurst>(target);
                     var hit = new EnemyLaunchState { Owner = EnemyLaunchOwner.Player, OriginatingPunchSequence = punch.PunchSequence };
                     SporellaImpactRecording.QueueInPlace(ref burst, manager.GetBuffer<SporellaImpactHistory>(target),
-                        Entity.Null, 0, hit, impulseDirection, 1);
+                        Entity.Null, 0, hit, impulseDirection, 1, math.max(0f, punch.Strength));
                     manager.SetComponentData(target, burst);
                 }
                 if (launch.Phase != EnemyLaunchPhase.Launched && manager.HasComponent<PhysicsVelocity>(target))
@@ -173,12 +170,8 @@ namespace CrowdPunch.Systems.Combat
                 manager.SetComponentData(target, launch);
                 if (punch.Cause == EnemyLaunchCause.PlayerPunch && manager.HasBuffer<MushroomBeamImpact>(target))
                 {
-                    manager.GetBuffer<MushroomBeamImpact>(target).Add(new MushroomBeamImpact
-                    {
-                        Position = position, Direction = impulseDirection, PunchSequence = punch.PunchSequence,
-                        LaunchSequence = launch.LaunchSequence, ContinuousFlight = launch.ContinuousFlight,
-                        ChainDepth = launch.FeedbackChainDepth
-                    });
+                    MushroomShooterAttackSystem.RecordLaunchHit(manager.GetBuffer<MushroomBeamImpact>(target),
+                        position, impulseDirection, launch);
                 }
                 CommittedLaunchPlan.Begin(manager, target, punch, launch);
             }

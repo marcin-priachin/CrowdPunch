@@ -69,6 +69,7 @@ namespace CrowdPunch.Systems.Combat
                 bool firedInPlace = false;
                 foreach (var impact in impacts)
                 {
+                    if (impact.InPlace && attack.Phase == RangedAttackPhase.FiringInPlace) continue;
                     float3 impactDirection = MushroomShotGeometry.Horizontal(impact.Direction,
                         MushroomShotGeometry.Horizontal(math.forward(pose.ValueRO.Rotation), math.forward()));
                     float3 impactOrigin = impact.Position;
@@ -209,20 +210,32 @@ namespace CrowdPunch.Systems.Combat
         }
 
         internal static void RecordStationaryBodyHit(DynamicBuffer<MushroomBeamImpact> impacts,
-            float3 position, float3 direction, in EnemyLaunchState source)
+            float3 position, float3 direction, in EnemyLaunchState source, float impulse)
         {
-            impacts.Add(new MushroomBeamImpact
+            QueueInPlace(impacts, position, direction, source.OriginatingPunchSequence,
+                math.min(64, source.FeedbackChainDepth + 1), impulse, source.FallbackChain);
+        }
+
+        internal static void QueueInPlace(DynamicBuffer<MushroomBeamImpact> impacts, float3 position,
+            float3 direction, uint punchSequence, int chainDepth, float impulse, LaunchChainOrigin fallbackChain = default)
+        {
+            var candidate = new MushroomBeamImpact
             {
-                Position = position, Direction = direction, InPlace = true,
-                PunchSequence = source.OriginatingPunchSequence,
-                FallbackChain = source.FallbackChain,
-                ChainDepth = math.min(64, source.FeedbackChainDepth + 1)
-            });
+                Position = position, Direction = direction, InPlace = true, InPlaceImpulse = impulse,
+                PunchSequence = punchSequence, FallbackChain = fallbackChain, ChainDepth = chainDepth
+            };
+            for (int i = 0; i < impacts.Length; i++)
+            {
+                if (!impacts[i].InPlace) continue;
+                if (impulse > impacts[i].InPlaceImpulse) impacts[i] = candidate;
+                return;
+            }
+            impacts.Add(candidate);
         }
 
         internal static void RecordStationaryBodyHitOnce(DynamicBuffer<MushroomBeamImpact> impacts,
             DynamicBuffer<MushroomBodyHit> history, Entity source, float3 position, float3 direction,
-            in EnemyLaunchState launch)
+            in EnemyLaunchState launch, float impulse)
         {
             var hit = new MushroomBodyHit
             {
@@ -234,11 +247,11 @@ namespace CrowdPunch.Systems.Combat
                 if (history[i].LaunchSequence == hit.LaunchSequence && history[i].ContinuousFlight == hit.ContinuousFlight)
                     return;
                 history[i] = hit;
-                RecordStationaryBodyHit(impacts, position, direction, launch);
+                RecordStationaryBodyHit(impacts, position, direction, launch, impulse);
                 return;
             }
             history.Add(hit);
-            RecordStationaryBodyHit(impacts, position, direction, launch);
+            RecordStationaryBodyHit(impacts, position, direction, launch, impulse);
         }
 
         private static Entity Emit(EntityCommandBuffer commands, in MushroomBeam beam, DynamicBuffer<EnemyAttackAudioEvent> audio)

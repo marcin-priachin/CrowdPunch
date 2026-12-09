@@ -537,6 +537,41 @@ namespace CrowdPunch.Tests
             ChickenDamageResolution.QueueBody(em,boss,source,20,settings); Damage();
             Assert.AreEqual(t.Health-damage,em.GetComponentData<Health>(boss).Current);
         }
+
+        [Test]
+        public void Chicken005_ReturnedOrbTakesPriorityOverBodyInSameStep()
+        {
+            var settings = UnityEditor.AssetDatabase.LoadAssetAtPath<ChickenBossSettings>(
+                "Assets/CrowdPunch/Data/Campaign/Settings/L30_Chicken.asset");
+            var tuning = settings.Bake();
+            tuning.ArenaHalfSize = t.ArenaHalfSize;
+            em.SetComponentData(boss, tuning);
+            float initialHealth = em.GetComponentData<Health>(boss).Current;
+            em.SetComponentData(source, new EnemyLaunchState { Phase = EnemyLaunchPhase.Launched,
+                Owner = EnemyLaunchOwner.Player, LaunchSequence = 1, LaunchDamage = 10 });
+            var launchSettings = new EnemyLaunchSettings { MinimumDamageImpulse = 1,
+                BaseCollisionDamageMultiplier = 1, MaximumCollisionDamageMultiplier = 1 };
+            ChickenDamageResolution.QueueBody(em, boss, source, 20, launchSettings);
+
+            float3 center = em.GetComponentData<LocalTransform>(boss).Position;
+            var shot = Shot(center - math.forward() * (tuning.BodyRadius + tuning.ProjectileRadius + .05f),
+                math.forward() * tuning.ReturnSpeed, redirected: 1);
+            Projectiles();
+            Damage();
+
+            var state = em.GetComponentData<ChickenBoss>(boss);
+            Assert.That(em.Exists(shot), Is.False);
+            Assert.That(em.GetComponentData<Health>(boss).Current, Is.EqualTo(initialHealth - tuning.ReturnedBossDamage));
+            Assert.That(state.AcceptedHits, Is.EqualTo(1));
+            Assert.That(state.InvulnerableUntil, Is.EqualTo(10d + tuning.Invulnerability));
+            Assert.That(state.ReturnedOrbImpact.Pending, Is.EqualTo(1));
+
+            world.SetTime(new TimeData(state.InvulnerableUntil + .02, .02f));
+            ChickenDamageResolution.QueueBody(em, boss, source, 20, launchSettings);
+            Damage();
+            Assert.That(em.GetComponentData<Health>(boss).Current, Is.EqualTo(initialHealth - tuning.ReturnedBossDamage));
+        }
+
         [Test] public void Chicken005_ImpactAndBlastResolveHigherOnceAndProtectedContactIsConsumed()
         {
             em.SetComponentData(source,new EnemyLaunchState { LaunchSequence=1 });

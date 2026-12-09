@@ -576,17 +576,27 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase, Is.EqualTo(phase));
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void SweptDasherReboundsFromAPlantedShooterAndTriggersOneForwardCounterattack(bool sporella)
+        [TestCase(false, false, 22u)]
+        [TestCase(false, true, 22u)]
+        [TestCase(true, false, 22u)]
+        [TestCase(true, true, 22u)]
+        [TestCase(false, false, 0u)]
+        [TestCase(true, false, 0u)]
+        public void Mushroom003_Sporella002_StrongestBodyImpactChoosesOnePlantedSweep(
+            bool sporella, bool strongestFirst, uint punchSequence)
         {
             var position = new float3(0f, .95f, 2f);
             var shooter = sporella ? Body(position, true) : Shooter(position);
             if (sporella)
             {
-                em.AddComponentData(shooter, new SporellaSettings { FireInPlaceOnHit = true });
+                var tuning = SporellaSettings.Default;
+                tuning.FireInPlaceOnHit = true;
+                tuning.InPlaceSweepHalfAngle = 0f;
+                em.AddComponentData(shooter, tuning);
                 em.AddComponent<SporellaImpactBurst>(shooter);
                 em.AddBuffer<SporellaImpactHistory>(shooter);
+                em.AddComponent<RangedAttackState>(shooter);
+                em.AddComponentData(shooter, new RangedEnemySettings { ProjectileRadius = .2f });
                 em.AddComponent<ExternalImpulse>(shooter);
                 em.SetComponentEnabled<ExternalImpulse>(shooter, false);
             }
@@ -594,47 +604,101 @@ namespace CrowdPunch.Tests
             em.AddComponentData(shooter, new PhysicsVelocity { Linear = math.right() });
             em.AddComponent<KnockbackResponse>(shooter);
             em.AddComponentData(shooter, new EnemyContactDamageSettings { ContactRadius = .5f });
-            var dasher = Body(new float3(0f, .95f, 4f), true);
-            em.AddComponentData(dasher, new PhysicsVelocity { Linear = math.forward() * 18f });
+            em.SetComponentData(shooter, new Health { Current = 10f, Max = 10f });
             MovePlayer(new float3(0f, .95f, -5f));
+            var first = strongestFirst
+                ? SweptDasher(position, math.forward() * 18f, .5f, punchSequence)
+                : SweptDasher(position, math.right() * 24f, 1f, 11);
+            var second = strongestFirst
+                ? SweptDasher(position, math.right() * 24f, 1f, 11)
+                : SweptDasher(position, math.forward() * 18f, .5f, punchSequence);
+            var strongest = strongestFirst ? first : second;
+            var weaker = strongestFirst ? second : first;
+            var fallback = punchSequence == 0
+                ? new LaunchChainOrigin { Source = strongest, Lifetime = 4, Sequence = 3 }
+                : default;
+            var impact = world.GetOrCreateSystem<DasherEnemyImpactSystem>();
+            impact.Update(world.Unmanaged);
+            impact.Update(world.Unmanaged);
+            EnemyDamageResolution.ApplyPending(em, shooter, now);
+            Assert.That(em.GetComponentData<Health>(shooter).Current, Is.EqualTo(6f));
+            Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase, Is.EqualTo(EnemyLaunchPhase.Active));
+            Assert.That(em.IsComponentEnabled<ExternalImpulse>(shooter), Is.False);
+            Assert.That(em.GetComponentData<PhysicsVelocity>(shooter).Linear, Is.EqualTo(float3.zero));
+            Assert.That(em.GetComponentData<LocalTransform>(shooter).Position, Is.EqualTo(position));
+            Assert.That(em.GetComponentData<LocalTransform>(strongest).Position.z, Is.EqualTo(.998f).Within(.001f));
+            var rebound = em.GetComponentData<PhysicsVelocity>(strongest).Linear;
+            Assert.That(math.abs(rebound.x), Is.GreaterThan(15f));
+            Assert.That(em.GetComponentData<DasherState>(strongest).PreservedLaunchedVelocity, Is.EqualTo(rebound));
+            Assert.That(em.GetComponentData<PhysicsVelocity>(weaker).Linear.x, Is.LessThan(0f));
+
+            var burstSystem = world.GetOrCreateSystem<SporellaImpactBurstSystem>();
+            using var beams = em.CreateEntityQuery(typeof(MushroomBeam));
+            using var seeds = em.CreateEntityQuery(typeof(SporellaProjectile));
+            for (int step = 0; step < 2; step++)
+            {
+                if (step == 1)
+                {
+                    // A harder hit on the following step still damages the shooter during its sweep.
+                    SweptDasher(position, -math.right() * 40f, .5f, 33);
+                    impact.Update(world.Unmanaged);
+                    EnemyDamageResolution.ApplyPending(em, shooter, now);
+                    Assert.That(em.GetComponentData<Health>(shooter).Current, Is.EqualTo(4f));
+                }
+
+                if (sporella)
+                {
+                    world.SetTime(new TimeData(now += .01f, .01f));
+                    burstSystem.Update(world.Unmanaged);
+                    var seed = seeds.GetSingleton<SporellaProjectile>();
+                    Assert.That(seed.PunchSequence, Is.EqualTo(punchSequence));
+                    Assert.That(seed.FallbackChain, Is.EqualTo(fallback));
+                    Assert.That(seed.Direction, Is.EqualTo(math.forward()));
+                    var history = em.GetBuffer<SporellaImpactHistory>(shooter);
+                    Assert.That(history.Length, Is.EqualTo(1));
+                    Assert.That(history[0].PunchSequence, Is.EqualTo(punchSequence));
+                }
+                else
+                {
+                    Attack(.01f);
+                    Beam(0f);
+                    var beam = beams.GetSingleton<MushroomBeam>();
+                    Assert.That(beam.InPlace, Is.True);
+                    Assert.That(beam.PunchSequence, Is.EqualTo(punchSequence));
+                    Assert.That(beam.FallbackChain, Is.EqualTo(fallback));
+                    Assert.That(beam.LaunchDirection, Is.EqualTo(math.forward()));
+                }
+                world.GetOrCreateSystem<EnemyFacingSystem>().Update(world.Unmanaged);
+                float3 facing = math.forward(em.GetComponentData<LocalTransform>(shooter).Rotation);
+                float3 firingDirection = sporella ? seeds.GetSingleton<SporellaProjectile>().Direction
+                    : beams.GetSingleton<MushroomBeam>().Direction;
+                Assert.That(math.distance(facing, firingDirection), Is.LessThan(.0001f));
+            }
+        }
+
+        private Entity SweptDasher(float3 target, float3 velocity, float inverseMass, uint punchSequence)
+        {
+            float3 offset = math.normalizesafe(velocity) * 2f;
+            var dasher = Body(target + offset, true);
+            em.AddComponentData(dasher, new PhysicsVelocity { Linear = velocity });
+            em.AddComponentData(dasher, new PhysicsMass { InverseMass = inverseMass });
             em.AddComponentData(dasher, new EnemyContactDamageSettings { ContactRadius = .5f });
             em.AddComponentData(dasher, new DasherSettings { LaunchedEnemyDamage = 2f, LaunchedEnemyKnockback = 12f });
             em.AddComponentData(dasher, new DasherState
             {
                 Phase = DasherPhase.Dashing, NormalizedLaunchSequence = 1,
-                PreviousPosition = new float3(0f, .95f, 0f), PreservedLaunchedVelocity = math.forward() * 18f
+                PreviousPosition = target - offset, PreservedLaunchedVelocity = velocity
             });
             em.AddBuffer<DasherHitHistory>(dasher);
             em.SetComponentData(dasher, new EnemyLaunchState
             {
-                Phase = EnemyLaunchPhase.Launched, Owner = EnemyLaunchOwner.Player, LaunchSequence = 1
+                Phase = EnemyLaunchPhase.Launched, Owner = EnemyLaunchOwner.Player, LaunchSequence = 1,
+                OriginatingPunchSequence = punchSequence,
+                FallbackChain = punchSequence == 0
+                    ? new LaunchChainOrigin { Source = dasher, Lifetime = 4, Sequence = 3 }
+                    : default
             });
-            var impact = world.GetOrCreateSystem<DasherEnemyImpactSystem>();
-            impact.Update(world.Unmanaged);
-            impact.Update(world.Unmanaged);
-            EnemyDamageResolution.ApplyPending(em, shooter, now);
-            Assert.That(em.GetComponentData<Health>(shooter).Current, Is.EqualTo(3f));
-            Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase, Is.EqualTo(EnemyLaunchPhase.Active));
-            Assert.That(em.IsComponentEnabled<ExternalImpulse>(shooter), Is.False);
-            Assert.That(em.GetComponentData<PhysicsVelocity>(shooter).Linear, Is.EqualTo(float3.zero));
-            Assert.That(em.GetComponentData<LocalTransform>(shooter).Position, Is.EqualTo(position));
-            Assert.That(em.GetComponentData<LocalTransform>(dasher).Position.z, Is.EqualTo(.998f).Within(.001f));
-            var rebound = em.GetComponentData<PhysicsVelocity>(dasher).Linear;
-            Assert.That(math.abs(rebound.x), Is.GreaterThan(15f));
-            Assert.That(em.GetComponentData<DasherState>(dasher).PreservedLaunchedVelocity, Is.EqualTo(rebound));
-            if (sporella)
-            {
-                var burst = em.GetComponentData<SporellaImpactBurst>(shooter);
-                Assert.That(burst.InPlace, Is.True);
-                Assert.That(burst.Sweep.Forward, Is.EqualTo(math.forward()));
-                Assert.That(em.GetBuffer<SporellaImpactHistory>(shooter).Length, Is.EqualTo(1));
-                return;
-            }
-            Assert.That(em.GetBuffer<MushroomBeamImpact>(shooter).Length, Is.EqualTo(1));
-            Attack(.01f);
-            using var beams = em.CreateEntityQuery(typeof(MushroomBeam));
-            Assert.That(beams.GetSingleton<MushroomBeam>().FollowEmitter, Is.False);
-            Assert.That(beams.GetSingleton<MushroomBeam>().LaunchDirection, Is.EqualTo(math.forward()));
+            return dasher;
         }
 
         [Test]

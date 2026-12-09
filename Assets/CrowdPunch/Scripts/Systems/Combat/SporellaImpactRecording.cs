@@ -13,18 +13,25 @@ namespace CrowdPunch.Systems.Combat
         };
 
         internal static void QueueInPlace(ref SporellaImpactBurst burst, DynamicBuffer<SporellaImpactHistory> history,
-            Entity source, uint lifetime, in EnemyLaunchState launch, float3 direction, int chainDepth)
+            Entity source, uint lifetime, in EnemyLaunchState launch, float3 direction, int chainDepth, float impulse)
         {
-            if (burst.InPlace || (source != Entity.Null || launch.OriginatingPunchSequence != 0)
-                && !TryRecord(history, source, lifetime, launch)) return;
+            // Once the first shot has locked the arena and aim, the sweep owns the turn.
+            if (burst.InPlace && (burst.Shot.Arena != Entity.Null || impulse <= burst.PendingImpulse)) return;
+            var chain = GetChain(source, lifetime, launch);
+            if ((chain.Source != Entity.Null || chain.PunchSequence != 0) && HasRecorded(history, chain)) return;
             burst = new SporellaImpactBurst
             {
                 InPlace = true,
+                PendingChain = chain,
+                PendingImpulse = impulse,
                 Sweep = new SporellaSweep { Forward = direction },
                 Shot = new SporellaProjectile
                 {
-                    PunchSequence = launch.OriginatingPunchSequence, ChainDepth = chainDepth,
-                    FallbackChain = EnemyLaunchTransition.GetFallbackChain(source, lifetime, launch)
+                    ChainDepth = chainDepth,
+                    FallbackChain = new LaunchChainOrigin
+                    {
+                        Source = chain.Source, Lifetime = chain.SourceLifetime, Sequence = chain.LaunchSequence
+                    }
                 }
             };
         }
@@ -32,22 +39,32 @@ namespace CrowdPunch.Systems.Combat
         internal static bool TryRecord(DynamicBuffer<SporellaImpactHistory> history, Entity emitter,
             uint lifetime, in EnemyLaunchState launch)
         {
-            var origin = EnemyLaunchTransition.GetFallbackChain(emitter, lifetime, launch);
-            var chain = new SporellaImpactHistory
+            var chain = GetChain(emitter, lifetime, launch);
+            if (HasRecorded(history, chain)) return false;
+            history.Add(chain);
+            return true;
+        }
+
+        private static SporellaImpactHistory GetChain(Entity source, uint lifetime, in EnemyLaunchState launch)
+        {
+            var origin = EnemyLaunchTransition.GetFallbackChain(source, lifetime, launch);
+            return new SporellaImpactHistory
             {
                 PunchSequence = launch.OriginatingPunchSequence, Source = origin.Source,
                 SourceLifetime = origin.Lifetime, LaunchSequence = origin.Sequence
             };
+        }
+
+        private static bool HasRecorded(DynamicBuffer<SporellaImpactHistory> history, in SporellaImpactHistory chain)
+        {
             foreach (var previous in history)
             {
                 bool same = chain.PunchSequence != 0 ? previous.PunchSequence == chain.PunchSequence
                     : previous.PunchSequence == 0 && previous.Source == chain.Source
                         && previous.SourceLifetime == chain.SourceLifetime && previous.LaunchSequence == chain.LaunchSequence;
-                if (same) return false;
+                if (same) return true;
             }
-
-            history.Add(chain);
-            return true;
+            return false;
         }
     }
 }

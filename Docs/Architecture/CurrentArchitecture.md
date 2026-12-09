@@ -117,8 +117,9 @@ It starts one player-owned sweep per initiating punch or fallback source entity,
 lifetime, and launch sequence carried across body propagation. It shares the
 normal burst's sweep geometry and cadence. The first shot locks the muzzle and a
 10 m aim point along the impact direction. Sporella owns the emission timer, which
-stops when the matching launch ends. Fire In Place On Hit queues a single angular
-sweep on eligible hits using the normal shot count. Its speed multiplier scales
+stops when the matching launch ends. Fire In Place On Hit holds the strongest
+pending impact until the sweep starts, then records the winning chain and locks
+the aim. The planted sweep uses the normal shot count. Its speed multiplier scales
 the emission timer, which drives facing between shots. Each seed uses the muzzle
 position at its scheduled angle and the shared projectile flight speed.
 The contact Jacobian shields Sporella from the incoming
@@ -3711,8 +3712,11 @@ Fire In Place On Hit is off by default. When enabled, punch resolution and
 launched-body contacts queue a fixed-origin impact beam instead of launching
 the Shooter. Ordinary solver contacts use `MushroomBodyHit` to record one
 reaction per incoming launch. Swept Dasher contacts use their existing hit
-history. The ranged attack state holds movement during the sweep, cancels
-hostile firing, and starts cooldown when the sweep finishes. The beam resolves
+history. Only the strongest pending impact becomes a planted beam. Both planted
+shooters compare contact impulse for launched bodies and punch impulse for direct
+hits. The first registered impact wins ties. The ranged attack state holds movement
+during the sweep, cancels hostile firing, and starts cooldown when the sweep finishes.
+The beam resolves
 its muzzle around the planted pivot and sends its direction to Enemy Facing.
 Damage resolution defers a lethal hit until the planted Shooter finishes turning.
 The contact Jacobian shields the planted Shooter against launch impulse. Solver
