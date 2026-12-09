@@ -3049,8 +3049,10 @@ the shared `Assets/InputSystem_Actions.inputactions` `Game/Pause` action, toggle
 It also owns cursor capture: active gameplay locks and hides the cursor, while pausing releases and shows it for menu
 interaction. The component reapplies the current cursor state when enabled and when application focus returns (PLAYER-011).
 Its runtime-built menu restores selection to Resume when opened so the Input System UI module can navigate and submit with
-a gamepad. Level buttons are populated from the fixed `GauntletSequence`; selecting any entry calls the same additive
-level-loading path, and selecting the active entry therefore unloads and reloads that gauntlet. The loader continues to
+a gamepad. The shared UI module keeps the selected control on background clicks. Its project-authored `UI/Navigate`
+action reads the D-pad, sticks and keyboard through one directional composite so a neutral stick update cannot overwrite
+a D-pad press (LOOP-007). Level buttons are populated from the fixed `GauntletSequence`; selecting any entry calls the
+same additive level-loading path, and selecting the active entry therefore unloads and reloads that gauntlet. The loader continues to
 reactivate the GameObject player, restore full health, reset player movement and punch state, place it at the authored
 entry point, and request the established ECS restart handoff. The
 old always-visible restart button is disabled; restart is now represented by selecting the active level in the pause menu.

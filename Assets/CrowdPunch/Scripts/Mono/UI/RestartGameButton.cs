@@ -1,6 +1,4 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace CrowdPunch.Mono.UI
@@ -25,7 +23,7 @@ namespace CrowdPunch.Mono.UI
                 button = GetComponent<Button>();
             }
 
-            EnsureEventSystem();
+            PauseMenu.EnsureEventSystem();
         }
 
         private void OnEnable()
@@ -49,18 +47,6 @@ namespace CrowdPunch.Mono.UI
 
             CrowdPunch.Mono.Player.FeedbackTimeController.CancelEffects();
             GameRestartRegistry.RequestRestart();
-        }
-
-        private static void EnsureEventSystem()
-        {
-            if (EventSystem.current != null)
-            {
-                return;
-            }
-
-            GameObject eventSystemObject = new GameObject("EventSystem");
-            eventSystemObject.AddComponent<EventSystem>();
-            eventSystemObject.AddComponent<InputSystemUIInputModule>();
         }
     }
 }

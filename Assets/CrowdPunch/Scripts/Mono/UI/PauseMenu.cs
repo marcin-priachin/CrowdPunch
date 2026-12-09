@@ -48,6 +48,12 @@ namespace CrowdPunch.Mono.UI
             {
                 pauseAction.Enable();
             }
+
+            if (actions.FindAction("UI/Navigate") != null)
+            {
+                EnsureEventSystem().actionsAsset = actions;
+            }
+
             campaignMenu?.ConfigureInput(movement, punch, pauseAction);
         }
 
@@ -272,7 +278,7 @@ namespace CrowdPunch.Mono.UI
             return string.IsNullOrWhiteSpace(sceneName) ? "Unnamed Level" : sceneName.Replace('_', ' ');
         }
 
-        private static void EnsureEventSystem()
+        internal static InputSystemUIInputModule EnsureEventSystem()
         {
             EventSystem eventSystem = EventSystem.current;
             if (eventSystem == null)
@@ -281,11 +287,14 @@ namespace CrowdPunch.Mono.UI
                 eventSystem = eventSystemObject.AddComponent<EventSystem>();
             }
 
-            if (eventSystem.GetComponent<InputSystemUIInputModule>() == null)
+            InputSystemUIInputModule inputModule = eventSystem.GetComponent<InputSystemUIInputModule>();
+            if (inputModule == null)
             {
-                InputSystemUIInputModule inputModule = eventSystem.gameObject.AddComponent<InputSystemUIInputModule>();
-                inputModule.AssignDefaultActions();
+                inputModule = eventSystem.gameObject.AddComponent<InputSystemUIInputModule>();
             }
+
+            inputModule.deselectOnBackgroundClick = false;
+            return inputModule;
         }
 
         internal static void ExitGame()
