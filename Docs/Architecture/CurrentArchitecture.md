@@ -608,19 +608,26 @@ pigment copies use local Painted Foundry mapping, with limestone/sage/aged brass
 40 and ash/slate/brass in 80. No collision, navigation, timing or runtime system
 ownership changes. See `Docs/Verification/KayKitDinoPillars.md`.
 
-`DinoModelBuilder` replaces Dino's visual in Campaign 40/80 and legacy Gauntlet 22 with
+`DinoModelBuilder` replaces Dino's visual in Campaign 10/50 and legacy Gauntlet 22 with
 `Goblin Giant Armored Variant.prefab`. Every authored transform scale is preserved.
 Only translation grounds the sampled geometry, including defeat. The body and five rigid
 accessories use sampled ECS skinning, dedicated source-textured Full Cel materials and LOD0.
 The level builder and general boss appearance migration reuse this model builder.
 
-`DinoAnimationSystem` samples Block during chase/burst, Cast Spell across the authoritative
-warning interval, Take Damage across stagger, and Die once on defeat. Directional CPJ1
-jog samples are composed below the authored pelvis during chase/warning/burst. Physics
-velocity in boss-local space selects direction and stride cadence; Max Leg Animation Speed
-caps playback independently of gameplay speed. Quaternion interpolation preserves mirrored
+`DinoAnimationSystem` samples Block during chase and burst. During the 0.4-second
+campaign warning the baked Block pose tips the spine and shield forward together.
+Take Damage spans stagger and Die plays once on defeat. The forward leg cycle comes from
+the Giant's Run Forward In Place clip. Other directions use the existing directional jogs.
+Forward and diagonal samples align the swing foot as the boss turns. Small movements fade
+in the leg overlay during acceleration and contact. Boss-local velocity sets stride direction
+and cadence, reaching Max Leg Animation Speed at the fastest configured burst.
+Quaternion interpolation preserves mirrored
 equipment and bone scale. Boss tint pulses and procedural squash/stretch are removed;
-`DinoPresentationSystem` retains pillar impact/regeneration colors only. Collision, pursuit,
+`EnemyAnimationGroundingSystem` measures Dino's blended mesh after standing turns and
+plants its lowest point just above the arena floor. Baked equipment links share the skin
+translation and the renderer bounds follow it. `DinoPresentationSystem` publishes dash motion
+to `CombatFeedback`, which uses the shared comic mesh pool for takeoff dust and travel streaks.
+Collision, pursuit,
 stage timings, pillar damage, supporting waves, health UI and resets remain ECS-owned.
 
 The Elite and Dino moving leg assets use CPJ2, extending CPJ1 with sampled model-space pelvis
@@ -4497,7 +4504,7 @@ This avoids teleporting physics-driven enemies into an upright obstacle.
 
 Upright pillars join aim-assist candidates and launch homing. Falling/waiting/consumed
 pillars and immune Dino are ineligible. `DinoAnimationSystem` uses the armored Goblin Giant's
-Block, Cast Spell, Take Damage and Die samples with directional jog legs through the
+Block, guarded brace, Take Damage and Die samples with directional running legs through the
 established GPU skinning path. Boss phases use animation; pillars retain impact and
 regeneration colors. No ground marker or
 additional HUD is created. `EnemyHealthBarBridgeSystem` reuses the existing boss bar.

@@ -15,12 +15,20 @@ namespace CrowdPunch.Systems.Presentation
         public void OnUpdate(ref SystemState state)
         {
             using var commands = new EntityCommandBuffer(Allocator.Temp);
+            using var dinoBodies = new NativeHashMap<Entity, Entity>(1, Allocator.Temp);
+            foreach (var (animation, grounding, entity) in SystemAPI.Query<RefRO<EnemyAnimation>, RefRO<EnemyAnimationGrounding>>()
+                         .WithOptions(EntityQueryOptions.IncludePrefab | EntityQueryOptions.IncludeDisabledEntities).WithEntityAccess())
+                if (grounding.ValueRO.PlantOnGround) dinoBodies.TryAdd(animation.ValueRO.Owner, entity);
+
             foreach (var (animation, additional, animationEntity) in SystemAPI.Query<RefRO<EnemyAnimation>, DynamicBuffer<AdditionalEntitiesBakingData>>()
                          .WithOptions(EntityQueryOptions.IncludePrefab | EntityQueryOptions.IncludeDisabledEntities).WithEntityAccess())
             {
                 bool chicken = SystemAPI.HasComponent<ChickenBoss>(animation.ValueRO.Owner);
                 bool rolling = SystemAPI.HasComponent<RollingBoss>(animation.ValueRO.Owner);
                 bool dino = SystemAPI.HasComponent<DinoBoss>(animation.ValueRO.Owner);
+                bool groundedEquipment = dinoBodies.TryGetValue(animation.ValueRO.Owner, out Entity body) && body != animationEntity;
+                if (groundedEquipment)
+                    commands.AddComponent(animationEntity, new DinoEquipmentGrounding { Body = body });
                 bool gatekeeper = SystemAPI.HasComponent<BossPart>(animation.ValueRO.Owner);
                 // Bakers write to the animation entity. Transfer origin lookups to the enemy root.
                 if (SystemAPI.HasComponent<RangedProjectileOrigin>(animationEntity))
@@ -59,7 +67,7 @@ namespace CrowdPunch.Systems.Presentation
 #endif
                     if (SystemAPI.HasComponent<EnemyTrailVisual>(animationEntity))
                         commands.AddComponent(entity, new EnemyPerimeterRenderer { Animation = animationEntity });
-                    if (SystemAPI.HasComponent<EnemyAnimationGrounding>(animationEntity))
+                    if (groundedEquipment || SystemAPI.HasComponent<EnemyAnimationGrounding>(animationEntity))
                         commands.AddComponent(entity, new EnemyGroundingVisual
                         {
                             Animation = animationEntity,

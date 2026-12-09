@@ -66,7 +66,7 @@ namespace CrowdPunch.Bakers
             var blob = builder.CreateBlobAssetReference<EnemyAnimationSamples>(Allocator.Persistent);
             AddBlobAsset(ref blob, out _);
             Entity entity = GetEntity(TransformUsageFlags.Dynamic);
-            var jog = ReadJogSamples(authoring, renderer, animator, bones);
+            var jog = ReadJogSamples(authoring, renderer, animator, bones, dino != null);
             if (jog.IsCreated) AddBlobAsset(ref jog, out _);
             AddComponent(entity, new EnemyAnimation
             {
@@ -187,7 +187,8 @@ namespace CrowdPunch.Bakers
             }
             bool groundDefeatOnly = authoring.Profile == EnemyAnimationProfile.AlienSpike;
             bool burstShooter = authoring.Profile is EnemyAnimationProfile.MushroomShooter or EnemyAnimationProfile.Sporella;
-            if ((authoring.Profile == EnemyAnimationProfile.Trail || groundDefeatOnly || burstShooter) && owner != null)
+            bool dinoBody = dino != null && jog.IsCreated;
+            if (dinoBody || (authoring.Profile == EnemyAnimationProfile.Trail || groundDefeatOnly || burstShooter) && owner != null)
             {
                 DependsOn(animator);
                 using var groundingBuilder = new BlobBuilder(Allocator.Temp);
@@ -210,8 +211,10 @@ namespace CrowdPunch.Bakers
                 AddComponent(entity, new EnemyAnimationGrounding
                 {
                     Root = GetEntity(animator, TransformUsageFlags.Dynamic),
-                    Owner = GetEntity(owner, TransformUsageFlags.Dynamic),
-                    Clearance = groundDefeatOnly ? AlienSpikeAuthoring.DefeatGroundClearance : math.max(0, authoring.GroundClearance),
+                    Owner = GetEntity(dinoBody ? (Component)dino : owner, TransformUsageFlags.Dynamic),
+                    Clearance = dinoBody ? .025f
+                        : groundDefeatOnly ? AlienSpikeAuthoring.DefeatGroundClearance : math.max(0, authoring.GroundClearance),
+                    PlantOnGround = dinoBody,
                     DefeatOnly = groundDefeatOnly,
                     LaunchedOnly = burstShooter,
                     Mesh = groundingMesh
@@ -287,7 +290,7 @@ namespace CrowdPunch.Bakers
         }
 
         private BlobAssetReference<EnemyJogSamples> ReadJogSamples(EnemyAnimationAuthoring authoring,
-            SkinnedMeshRenderer renderer, Animator animator, int boneCount)
+            SkinnedMeshRenderer renderer, Animator animator, int boneCount, bool usesDinoRun)
         {
             if (authoring.JogSamples == null) return default;
             DependsOn(authoring.JogSamples);
@@ -302,7 +305,11 @@ namespace CrowdPunch.Bakers
             string currentHash = UnityEditor.AssetDatabase.GetAssetDependencyHash(UnityEditor.AssetDatabase.GetAssetPath(controller)).ToString()
                 + UnityEditor.AssetDatabase.GetAssetDependencyHash(UnityEditor.AssetDatabase.GetAssetPath(renderer.sharedMesh))
                 + UnityEditor.AssetDatabase.GetAssetDependencyHash(UnityEditor.AssetDatabase.GetAssetPath(animator.avatar));
-            if (hash != currentHash) throw new InvalidDataException("Goblin jog sources changed. Run Crowd Punch/Animation/Apply Goblin Jog Legs.");
+            if (usesDinoRun)
+                currentHash += UnityEditor.AssetDatabase.GetAssetDependencyHash(UnityEditor.AssetDatabase.GetAssetPath(animator.runtimeAnimatorController)).ToString();
+            if (hash != currentHash) throw new InvalidDataException(usesDinoRun
+                ? "Dino gait sources changed. Run Crowd Punch/Animation/Rebuild Dino Guard And Gait."
+                : "Goblin jog sources changed. Run Crowd Punch/Animation/Apply Goblin Jog Legs.");
 #endif
             using var builder = new BlobBuilder(Allocator.Temp);
             ref var data = ref builder.ConstructRoot<EnemyJogSamples>();

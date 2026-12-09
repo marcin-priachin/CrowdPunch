@@ -282,6 +282,8 @@ namespace CrowdPunch.Editor
             var sub=EditorSceneManager.OpenScene(CampaignSub(10),OpenSceneMode.Single);
             var boss=UnityEngine.Object.FindFirstObjectByType<DinoBossAuthoring>();
             boss.settings=CampaignSettings<DinoBossSettings>("DinoBossSettings","L10_Dino");
+            boss.settings.warningDuration=.4f;
+            EditorUtility.SetDirty(boss.settings);
             var encounter=UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
             // Preserve the legacy safe spawn banks around the pillars.
             var wave=WaveAsset("CP10_01_Pillar_Crowd",DinoPillarCrowd(encounter.Waves[0].SpawnRectangles.ToArray()),LoadCampaignProfiles(),CampaignData+"Waves/");

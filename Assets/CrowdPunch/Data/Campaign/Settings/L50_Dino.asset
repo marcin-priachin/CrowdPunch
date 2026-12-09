@@ -19,7 +19,7 @@ MonoBehaviour:
   chaseTurnDegrees: 180
   burstTurnDegrees: 38
   acceleration: 18
-  warningDuration: 1
+  warningDuration: 0.4
   burstDuration: 2.2
   staggerDuration: 1.3
   bodyRadius: 3

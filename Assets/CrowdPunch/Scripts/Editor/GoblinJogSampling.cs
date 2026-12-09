@@ -66,6 +66,7 @@ namespace CrowdPunch.Editor
                 var animator = clone.GetComponentInChildren<Animator>();
                 if (animator == null || animator.avatar == null || !animator.avatar.isHuman)
                     throw new InvalidOperationException("Goblin jogs require the supplied Humanoid avatar.");
+                var dinoController = samplePrefix == "DinoBoss" ? animator.runtimeAnimatorController : null;
                 animator.runtimeAnimatorController = controller;
                 animator.applyRootMotion = false;
                 animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
@@ -86,7 +87,7 @@ namespace CrowdPunch.Editor
                     if (hipIndex < 0) throw new InvalidOperationException("Goblin body must include its pelvis bone.");
                     string path = $"Assets/CrowdPunch/Animation/{samplePrefix}JogLegs.bytes";
                     Sample(path, source, renderer, sampled, animator, hip, hipIndex, legs,
-                        samplePrefix == "EnemyElite" || samplePrefix == "DinoBoss");
+                        samplePrefix == "EnemyElite" || samplePrefix == "DinoBoss", dinoController);
                     source.JogSamples = AssetDatabase.LoadAssetAtPath<TextAsset>(path);
                     EditorUtility.SetDirty(source);
                 }
@@ -99,7 +100,8 @@ namespace CrowdPunch.Editor
         }
 
         private static void Sample(string path, EnemyAnimationAuthoring source, SkinnedMeshRenderer renderer,
-            SkinnedMeshRenderer sampled, Animator animator, Transform hip, int hipIndex, int[] legs, bool samplePelvis)
+            SkinnedMeshRenderer sampled, Animator animator, Transform hip, int hipIndex, int[] legs, bool samplePelvis,
+            RuntimeAnimatorController dinoController)
         {
             var matrices = new Matrix4x4[EnemyJogSamples.DirectionCount * FrameCount * legs.Length];
             var hips = samplePelvis ? new Matrix4x4[EnemyJogSamples.DirectionCount * FrameCount] : Array.Empty<Matrix4x4>();
@@ -118,17 +120,28 @@ namespace CrowdPunch.Editor
             int rightSide = Array.IndexOf(HumanTrait.MuscleName, "Right Upper Leg In-Out");
             source.JogCycleDistances = new float[EnemyJogSamples.DirectionCount];
             float radius = 0;
+            var jogController = animator.runtimeAnimatorController;
             for (int direction = 0; direction < EnemyJogSamples.DirectionCount; direction++)
             {
                 float angle = direction * Mathf.PI / 4;
-                animator.SetFloat("MoveX", Mathf.Sin(angle));
-                animator.SetFloat("MoveZ", Mathf.Cos(angle));
+                bool giantRun = dinoController != null && direction == 0;
+                var directionController = giantRun ? dinoController : jogController;
+                if (animator.runtimeAnimatorController != directionController)
+                    animator.runtimeAnimatorController = directionController;
+                if (!giantRun)
+                {
+                    animator.SetFloat("MoveX", Mathf.Sin(angle));
+                    animator.SetFloat("MoveZ", Mathf.Cos(angle));
+                }
                 Vector2 minimumFootTravel = new Vector2(float.MaxValue, float.MaxValue);
                 Vector2 maximumFootTravel = new Vector2(float.MinValue, float.MinValue);
                 Vector3 travelDirection = animator.transform.TransformDirection(new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)));
                 for (int frame = 0; frame < FrameCount; frame++)
                 {
-                    animator.Play("Base Layer.Locomotion", 0, frame / (float)FrameCount);
+                    float phase = frame / (float)FrameCount;
+                    // The Giant's left boot peaks at frame 28; the adjacent diagonal jogs peak at 8 and 11.
+                    if (giantRun) phase = Mathf.Repeat(phase + 18f / 32f, 1f);
+                    animator.Play(giantRun ? "Base Layer.Motion1" : "Base Layer.Locomotion", 0, phase);
                     animator.Update(0);
                     if (wideRig != null)
                     {
@@ -173,6 +186,8 @@ namespace CrowdPunch.Editor
             string hash = AssetDatabase.GetAssetDependencyHash(ControllerPath).ToString()
                 + AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(renderer.sharedMesh))
                 + AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(animator.avatar));
+            if (dinoController != null)
+                hash += AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(dinoController)).ToString();
             using (var writer = new BinaryWriter(File.Create(path)))
             {
                 writer.Write(samplePelvis ? 0x43504A32 : 0x43504A31);

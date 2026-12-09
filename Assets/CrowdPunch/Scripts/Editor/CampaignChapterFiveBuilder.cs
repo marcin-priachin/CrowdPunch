@@ -326,7 +326,7 @@ namespace CrowdPunch.Editor
             var boss=UnityEngine.Object.FindFirstObjectByType<DinoBossAuthoring>();
             boss.settings=CampaignSettings<DinoBossSettings>("DinoBossSettings","L50_Dino");
             boss.settings.requiredSuccessfulHits=3; boss.settings.enemiesPerPillar=2;
-            boss.settings.chaseDurations=new Vector3(6,4.5f,3.5f); boss.settings.warningDuration=1;
+            boss.settings.chaseDurations=new Vector3(6,4.5f,3.5f); boss.settings.warningDuration=.4f;
             boss.settings.fallDirection=PillarFallDirection.TowardBoss; EditorUtility.SetDirty(boss.settings);
             var encounter=UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
             var wave=WaveAsset("CP50_01_Giants_Fall_Again",W("Giants Fall Again",10,encounter.Waves[0].SpawnRectangles.ToArray(),r:1,d:1),LoadCampaignProfiles(),CampaignData+"Waves/");

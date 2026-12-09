@@ -58,6 +58,39 @@ namespace CrowdPunch.Tests
                 { Root = root, Owner = owner, Mesh = mesh, Clearance = clearance });
         }
 
+        [TestCase(2f)]
+        [TestCase(-2f)]
+        public void Pillar006DinoPlantsTheBodyAndMovesEquipmentAndBoundsTogether(float rawHeight)
+        {
+            var em = world.EntityManager;
+            em.RemoveComponent<EnemyLaunchState>(owner);
+            em.SetComponentData(root, new LocalToWorld { Value = float4x4.identity });
+            SetMesh(new[] { UnityEngine.Vector3.zero }, new[] { new UnityEngine.BoneWeight { weight0 = 1 } }, .025f);
+            var grounding = em.GetComponentData<EnemyAnimationGrounding>(visual);
+            grounding.PlantOnGround = true;
+            em.SetComponentData(visual, grounding);
+            var equipment = em.CreateEntity(typeof(DinoEquipmentGrounding));
+            em.SetComponentData(equipment, new DinoEquipmentGrounding { Body = visual });
+            var equipmentRenderer = em.CreateEntity(typeof(EnemyGroundingVisual), typeof(RenderBounds));
+            em.SetComponentData(equipmentRenderer, new EnemyGroundingVisual
+            {
+                Animation = equipment, AuthoredBounds = new AABB { Center = new float3(1, 2, 3) }
+            });
+            var bodyPose = new float3x4(new float3(1, 0, 0), new float3(0, 1, 0), new float3(0, 0, 1), new float3(0, rawHeight, 0));
+            var equipmentPose = bodyPose;
+            equipmentPose.c3.y += 3f;
+            em.GetBuffer<SkinMatrix>(visual).Add(new SkinMatrix { Value = bodyPose });
+            em.AddBuffer<SkinMatrix>(equipment).Add(new SkinMatrix { Value = equipmentPose });
+
+            Tick();
+
+            Assert.That(Bottom(), Is.EqualTo(.725f).Within(.00001f));
+            Assert.That(em.GetBuffer<SkinMatrix>(equipment)[0].Value.c3.y, Is.EqualTo(3.725f).Within(.00001f));
+            Assert.That(em.GetComponentData<RenderBounds>(equipmentRenderer).Value.Center.y,
+                Is.EqualTo(2.725f - rawHeight).Within(.00001f));
+            Assert.That(em.GetComponentData<LocalTransform>(owner), Is.EqualTo(LocalTransform.Identity));
+        }
+
         private void Tick()
         {
             world.GetOrCreateSystem<EnemyAnimationGroundingSystem>().Update(world.Unmanaged);

@@ -14,23 +14,30 @@ namespace CrowdPunch.Systems.Presentation
     // Neither physics transforms nor authored bone rotations/scales are changed.
     [BurstCompile, UpdateInGroup(typeof(GamePresentationGroup))]
     [UpdateAfter(typeof(EnemyAnimationSystem))]
+    [UpdateAfter(typeof(StandingTurnAnimationSystem))]
     public partial struct EnemyAnimationGroundingSystem : ISystem
     {
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            if (!SystemAPI.TryGetSingleton<ArenaGroundPlane>(out var ground)) return;
+            bool hasGround = SystemAPI.TryGetSingleton<ArenaGroundPlane>(out var ground);
             state.Dependency = new GroundPoseJob
             {
                 Roots = SystemAPI.GetComponentLookup<LocalToWorld>(true),
                 Respawns = SystemAPI.GetComponentLookup<RespawnRequest>(true),
                 Launches = SystemAPI.GetComponentLookup<EnemyLaunchState>(true),
                 Playback = SystemAPI.GetComponentLookup<EnemyAnimationPlayback>(true),
-                GroundY = ground.SurfaceHeight
+                GroundY = ground.SurfaceHeight,
+                HasGround = hasGround
+            }.ScheduleParallel(state.Dependency);
+            state.Dependency = new DinoEquipmentJob
+            {
+                Poses = SystemAPI.GetComponentLookup<EnemyAnimationGrounding>(true)
             }.ScheduleParallel(state.Dependency);
             state.Dependency = new GroundBoundsJob
             {
-                Poses = SystemAPI.GetComponentLookup<EnemyAnimationGrounding>(true)
+                Poses = SystemAPI.GetComponentLookup<EnemyAnimationGrounding>(true),
+                DinoEquipment = SystemAPI.GetComponentLookup<DinoEquipmentGrounding>(true)
             }.ScheduleParallel(state.Dependency);
         }
 
@@ -42,11 +49,12 @@ namespace CrowdPunch.Systems.Presentation
             [ReadOnly] public ComponentLookup<EnemyLaunchState> Launches;
             [ReadOnly] public ComponentLookup<EnemyAnimationPlayback> Playback;
             public float GroundY;
+            public bool HasGround;
 
             private void Execute(Entity entity, ref EnemyAnimationGrounding grounding, ref DynamicBuffer<SkinMatrix> skin)
             {
                 grounding.Offset = 0;
-                if (!grounding.Mesh.IsCreated || !Roots.HasComponent(grounding.Root) || skin.Length == 0) return;
+                if (!HasGround || !grounding.Mesh.IsCreated || !Roots.HasComponent(grounding.Root) || skin.Length == 0) return;
                 bool hasLaunch = Launches.TryGetComponent(grounding.Owner, out var launch);
                 bool launched = hasLaunch && launch.Phase == EnemyLaunchPhase.Launched;
                 if (grounding.DefeatOnly && (!hasLaunch || launch.Phase != EnemyLaunchPhase.Defeated)) return;
@@ -78,16 +86,33 @@ namespace CrowdPunch.Systems.Presentation
                 float lift = GroundY + clearance - bottom;
                 // Grounded clips sit at the configured gap, including authored vertical root offsets.
                 // Launched bodies retain their physical flight height and only receive a minimum clamp.
-                if (!hasLaunch || launched || grounding.LaunchedOnly)
+                if (!grounding.PlantOnGround && (!hasLaunch || launched || grounding.LaunchedOnly))
                     lift = math.max(0, lift);
                 if (!math.isfinite(lift) || math.abs(lift) <= .000001f) return;
                 grounding.Offset = math.mul(math.inverse(axes), new float3(0, lift, 0));
-                for (int bone = 0; bone < skin.Length; bone++)
-                {
-                    var pose = skin[bone].Value;
-                    pose.c3 += grounding.Offset;
-                    skin[bone] = new SkinMatrix { Value = pose };
-                }
+                Translate(ref skin, grounding.Offset);
+            }
+        }
+
+        [BurstCompile]
+        private partial struct DinoEquipmentJob : IJobEntity
+        {
+            [ReadOnly] public ComponentLookup<EnemyAnimationGrounding> Poses;
+
+            private void Execute(in DinoEquipmentGrounding equipment, ref DynamicBuffer<SkinMatrix> skin)
+            {
+                if (Poses.TryGetComponent(equipment.Body, out var body)) Translate(ref skin, body.Offset);
+            }
+        }
+
+        internal static void Translate(ref DynamicBuffer<SkinMatrix> skin, float3 offset)
+        {
+            if (math.all(offset == float3.zero)) return;
+            for (int bone = 0; bone < skin.Length; bone++)
+            {
+                var pose = skin[bone].Value;
+                pose.c3 += offset;
+                skin[bone] = new SkinMatrix { Value = pose };
             }
         }
 
@@ -95,12 +120,15 @@ namespace CrowdPunch.Systems.Presentation
         private partial struct GroundBoundsJob : IJobEntity
         {
             [ReadOnly] public ComponentLookup<EnemyAnimationGrounding> Poses;
+            [ReadOnly] public ComponentLookup<DinoEquipmentGrounding> DinoEquipment;
 
             private void Execute(in EnemyGroundingVisual visual, ref RenderBounds bounds)
             {
-                if (!Poses.HasComponent(visual.Animation)) return;
+                Entity support = DinoEquipment.TryGetComponent(visual.Animation, out var equipment)
+                    ? equipment.Body : visual.Animation;
+                if (!Poses.TryGetComponent(support, out var pose)) return;
                 var authored = visual.AuthoredBounds;
-                authored.Center += Poses[visual.Animation].Offset;
+                authored.Center += pose.Offset;
                 bounds.Value = authored;
             }
         }

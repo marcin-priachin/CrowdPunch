@@ -97,7 +97,7 @@ namespace CrowdPunch.Editor
         {
             ChickenModelBuilder.AddModel(root, settings);
         }
-        internal static void WriteBossSamples(Animator animator,SkinnedMeshRenderer renderer,AnimationClip[] clips,string path,string controllerPath, bool humanoid = false, bool inPlaceTurns = false, int reverseMotion = -1, bool groundEachFrame = false)
+        internal static void WriteBossSamples(Animator animator,SkinnedMeshRenderer renderer,AnimationClip[] clips,string path,string controllerPath, bool humanoid = false, bool inPlaceTurns = false, int reverseMotion = -1, bool groundEachFrame = false, Action<int, float> adjustPose = null)
         {
             const int frames=32;
             animator.Rebind();
@@ -115,6 +115,7 @@ namespace CrowdPunch.Editor
                     if (motion == reverseMotion) phase = 1 - phase;
                     if (humanoid) { animator.Play("Motion" + Math.Min(motion, clips.Length - 1), 0, phase); animator.Update(0f); }
                     else clip.SampleAnimation(animator.gameObject,phase*clip.length);
+                    adjustPose?.Invoke(motion, phase);
                     var correction=Matrix4x4.identity;
                     if(inPlaceTurns && (motion==6 || motion==7))
                     {

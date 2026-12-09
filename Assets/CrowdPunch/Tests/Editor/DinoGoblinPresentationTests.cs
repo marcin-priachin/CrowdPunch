@@ -75,7 +75,7 @@ namespace CrowdPunch.Tests
                     }
                 }
                 var controller = (UnityEditor.Animations.AnimatorController)visual.GetComponent<Animator>().runtimeAnimatorController;
-                CollectionAssert.AreEqual(new[] { "Block", "Block", "Cast Spell", "Take Damage", "Die" },
+                CollectionAssert.AreEqual(new[] { "Block", "Run Forward In Place", "Block", "Take Damage", "Die" },
                     controller.layers[0].stateMachine.states.Select(s => s.state.motion.name).ToArray());
                 float lowest = float.PositiveInfinity;
                 BossAppearanceBuilder.VisitSamples(visual.gameObject, p => lowest = Mathf.Min(lowest, visual.TransformPoint(p).y), 11);
@@ -87,16 +87,17 @@ namespace CrowdPunch.Tests
         [TestCase(DinoPhase.Chase, 0f)] [TestCase(DinoPhase.Warning, 0f)] [TestCase(DinoPhase.Burst, 0f)]
         [TestCase(DinoPhase.Stagger, 0f)] [TestCase(DinoPhase.Defeated, 0f)]
         [TestCase(DinoPhase.Chase, -.000001f)] [TestCase(DinoPhase.Chase, .000001f)]
-        public void Pillar006_PhasesMaskOnlyLegsPreserveScalePaletteAndPhysics(DinoPhase phase, float sideways)
+        [TestCase(DinoPhase.Chase, 0f, .5f)] [TestCase(DinoPhase.Chase, 0f, 0f)] [TestCase(DinoPhase.Burst, 0f, 38f)]
+        public void Pillar006_PhasesMaskOnlyLegsPreserveScalePaletteAndPhysics(DinoPhase phase, float sideways, float speed = 10f)
         {
             using var world = new World("Dino masked jog");
             var em = world.EntityManager;
             var owner = em.CreateEntity(typeof(DinoBoss), typeof(DinoTuning), typeof(LocalTransform), typeof(PhysicsVelocity));
             em.SetComponentData(owner, new DinoBoss { Phase = phase, Stage = 1, Remaining = .5f });
-            em.SetComponentData(owner, new DinoTuning { WarningDuration = 1, StaggerDuration = 1 });
+            em.SetComponentData(owner, new DinoTuning { ChaseSpeeds = new float3(10,15,20), BurstMultiplier = 1.9f, WarningDuration = .4f, StaggerDuration = 1 });
             var transform = LocalTransform.FromPositionRotationScale(new float3(3, 4, 5), quaternion.identity, 1.5f);
             em.SetComponentData(owner, transform);
-            var velocity = new float3(sideways, 0, 10);
+            var velocity = new float3(sideways, 0, speed);
             em.SetComponentData(owner, new PhysicsVelocity { Linear = velocity });
             using var builder = new BlobBuilder(Allocator.Temp);
             ref var data = ref builder.ConstructRoot<EnemyAnimationSamples>();
@@ -137,9 +138,12 @@ namespace CrowdPunch.Tests
             world.GetOrCreateSystem<DinoPresentationSystem>().Update(world.Unmanaged);
             em.CompleteAllTrackedJobs();
             skin = em.GetBuffer<SkinMatrix>(visual);
-            int expected = phase == DinoPhase.Burst ? 1 : phase == DinoPhase.Warning ? 2 : phase == DinoPhase.Stagger ? 3 : phase == DinoPhase.Defeated ? 4 : 0;
+            int expected = phase == DinoPhase.Warning ? 2 : phase == DinoPhase.Stagger ? 3 : phase == DinoPhase.Defeated ? 4 : 0;
             Assert.AreEqual(new float3(expected, 8, 9), skin[2].Value.c3);
-            Assert.AreEqual(expected < 3 ? new float3(1, 2, 3) : float3.zero, skin[1].Value.c3);
+            float strideWeight = expected < 3 ? math.saturate(speed / 5f) : 0f;
+            Assert.That(math.distance(new float3(1, 2, 3) * strideWeight, skin[1].Value.c3), Is.LessThan(.0001f));
+            float cadence = expected < 3 ? math.min(speed / 2f, 2f * math.sqrt(speed / 38f)) : 0f;
+            Assert.That(em.GetComponentData<EnemyAnimationPlayback>(visual).JogPhase, Is.EqualTo(.02f * cadence).Within(.0001f));
             Assert.AreEqual(identity.c0, skin[2].Value.c0);
             Assert.AreEqual(identity.c1, skin[2].Value.c1);
             Assert.AreEqual(identity.c2, skin[2].Value.c2);

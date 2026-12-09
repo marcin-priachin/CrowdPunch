@@ -10,8 +10,14 @@ namespace CrowdPunch.Components
         public float Clearance;
         public bool DefeatOnly;
         public bool LaunchedOnly;
+        public bool PlantOnGround;
         public BlobAssetReference<EnemyGroundingMesh> Mesh;
         public float3 Offset;
+    }
+
+    public struct DinoEquipmentGrounding : IComponentData
+    {
+        public Entity Body;
     }
 
     public struct EnemyGroundingMesh

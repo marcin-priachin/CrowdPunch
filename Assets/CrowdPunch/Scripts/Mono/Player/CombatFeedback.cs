@@ -37,6 +37,9 @@ namespace CrowdPunch.Mono.Player
         private float flashRemaining, dashRemaining;
         private Vector3 dashDirection;
         private bool dashEndPending;
+        private bool dinoDashing, dinoDustRight;
+        private Vector3 lastDinoDashPosition;
+        private float nextDinoDashEffect;
         private double nextCameraTime, nextExceptionalTime, nextExplosionCameraTime, nextDamageTime;
         private uint restart, observedPunch;
         private bool bound;
@@ -81,6 +84,7 @@ namespace CrowdPunch.Mono.Player
             bridge.PillarImpactReceived += OnPillarImpact;
             bridge.GatekeeperStrikeReceived += OnGatekeeperStrike;
             bridge.RollingBossSpinReceived += OnRollingBossSpin;
+            bridge.DinoDashReceived += OnDinoDash;
             bridge.LaunchReceived += OnLaunch;
             bridge.PunchApproachApplied += OnPunchApproach;
             bridge.PunchResolved += OnPunchResolved;
@@ -184,6 +188,42 @@ namespace CrowdPunch.Mono.Player
             }
             rollingSpin ??= new RollingBossSpinEffect(poolRoot, particleMaterial);
             rollingSpin.Show(groundPosition, direction, radius, Time.deltaTime);
+        }
+
+        private void OnDinoDash(Vector3 ground, Vector3 direction, float radius)
+        {
+            if (radius <= 0f || !isActiveAndEnabled || !bridge.gameObject.activeInHierarchy
+                || FeedbackTimeController.IsSuspended)
+            {
+                dinoDashing = false;
+                return;
+            }
+
+            bool takeoff = !dinoDashing;
+            if (!takeoff && (Time.time < nextDinoDashEffect
+                || (ground - lastDinoDashPosition).sqrMagnitude < radius * radius * .55f)) return;
+
+            dinoDashing = true;
+            lastDinoDashPosition = ground;
+            bool reduced = PlayerPreferences.Enabled(PlayerPreference.ReducedEffects);
+            nextDinoDashEffect = Time.time + (reduced ? .18f : .095f);
+            Vector3 side = Vector3.Cross(Vector3.up, direction) * (dinoDustRight ? 1f : -1f);
+            dinoDustRight = !dinoDustRight;
+
+            Vector3 wake = ground - direction * (radius * .48f);
+            if (takeoff || !reduced)
+                comicImpacts.Show(CombatImpactKind.PillarDust, wake + side * (radius * .35f),
+                    -direction + side * .45f, .9f, sizeMultiplier: radius * (takeoff ? .86f : .57f));
+            if (takeoff && !reduced)
+                comicImpacts.Show(CombatImpactKind.PillarDust, wake - side * (radius * .35f),
+                    -direction - side * .45f, .85f, sizeMultiplier: radius * .76f);
+
+            Vector3 flank = ground + Vector3.up * (radius * .69f);
+            comicImpacts.Show(CombatImpactKind.DinoDashStreaks, flank + side * (radius * .72f),
+                direction, 1f, sizeMultiplier: radius * .70f);
+            if (!reduced)
+                comicImpacts.Show(CombatImpactKind.DinoDashStreaks, flank - side * (radius * .83f),
+                    direction, 1f, sizeMultiplier: radius * .64f);
         }
 
         private void OnImpact(CombatFeedbackMessage message)
@@ -347,6 +387,7 @@ namespace CrowdPunch.Mono.Player
             comicImpacts?.Clear(preserveClearEffects);
             dasherTelegraphs?.Clear();
             rollingSpin?.Clear();
+            dinoDashing = false;
             flash?.Clear();
             launchDepartures?.Clear();
             if (!preserveClearEffects)
@@ -403,6 +444,7 @@ namespace CrowdPunch.Mono.Player
                 bridge.PillarImpactReceived -= OnPillarImpact;
                 bridge.GatekeeperStrikeReceived -= OnGatekeeperStrike;
                 bridge.RollingBossSpinReceived -= OnRollingBossSpin;
+                bridge.DinoDashReceived -= OnDinoDash;
                 bridge.LaunchReceived -= OnLaunch;
                 bridge.PunchApproachApplied -= OnPunchApproach;
                 bridge.PunchResolved -= OnPunchResolved;

@@ -108,6 +108,7 @@ namespace CrowdPunch.Mono.Player
         internal event Action RollingBossRollsBegan, RollingBossRollsEnded;
         internal event Action<ulong, Vector3> RollingBossRollReceived;
         internal event Action<Vector3, Vector3, float> RollingBossSpinReceived;
+        internal event Action<Vector3, Vector3, float> DinoDashReceived;
         public event Action<Vector3, Vector3> NinjaTeleportReceived;
         public void ReceiveNinjaTeleport(Vector3 departure, Vector3 arrival) => NinjaTeleportReceived?.Invoke(departure, arrival);
         public void ReceiveImpact(CombatFeedbackMessage message) => ImpactReceived?.Invoke(message);
@@ -129,6 +130,8 @@ namespace CrowdPunch.Mono.Player
         internal void ReceiveRollingBossRoll(ulong id, Vector3 position) => RollingBossRollReceived?.Invoke(id, position);
         internal void ReceiveRollingBossSpin(Vector3 groundPosition, Vector3 direction, float radius)
             => RollingBossSpinReceived?.Invoke(groundPosition, direction, radius);
+        internal void ReceiveDinoDash(Vector3 groundPosition, Vector3 direction, float radius)
+            => DinoDashReceived?.Invoke(groundPosition, direction, radius);
 
         internal event Action FlowerSporeEmissionsBegan, FlowerSporeEmissionsEnded;
         internal event Action<ulong, Vector3> FlowerSporeEmissionReceived;

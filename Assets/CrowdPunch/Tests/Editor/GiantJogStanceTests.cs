@@ -13,7 +13,7 @@ namespace CrowdPunch.Tests
 {
     public sealed class GiantJogStanceTests
     {
-        [TestCase(0)] [TestCase(40)] [TestCase(80)]
+        [TestCase(0)] [TestCase(10)] [TestCase(50)]
         public void Info004_MovingGiantFeetStaySeparatedAcrossDirectionAndStrideBlends(int level)
         {
             var scene = level == 0 ? default : EditorSceneManager.OpenPreviewScene(
@@ -41,6 +41,23 @@ namespace CrowdPunch.Tests
                 for (int i = 0; i < hips.Length; i++) hips[i] = ReadPose(reader);
                 for (int i = 0; i < 8; i++) Assert.That(reader.ReadSingle(), Is.GreaterThan(.01f), "Retargeted stride must remain measurable");
                 int left = Array.IndexOf(bones, leftIndex), right = Array.IndexOf(bones, rightIndex);
+                if (level != 0)
+                {
+                    // Turning through a forward diagonal must keep the same boot in swing.
+                    foreach (int diagonal in new[] { 1, 7 })
+                    {
+                        float agreement = 0;
+                        for (int frame = 0; frame < frames; frame++)
+                            agreement += FootHeightDifference(frame) * FootHeightDifference(diagonal * frames + frame);
+                        Assert.That(agreement, Is.Positive, "Forward and diagonal steps are out of phase");
+                    }
+                }
+                float FootHeightDifference(int sample)
+                {
+                    float3 difference = math.mul(legs[sample * count + right], rightBind)
+                        - math.mul(legs[sample * count + left], leftBind);
+                    return math.mul(hips[sample], new float4(difference, 0)).y;
+                }
                 float minimum = float.MaxValue;
                 for (int direction = 0; direction < 32; direction++)
                 for (int frame = 0; frame < frames * 2; frame++)

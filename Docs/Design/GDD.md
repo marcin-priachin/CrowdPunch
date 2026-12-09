@@ -1996,7 +1996,7 @@ hit protection. Numbers, layout and minor presentation are delegated.
 
 Status: Must
 
-Dino repeats normal chase, a brief warning while still chasing normally, and a speed burst
+Dino repeats normal chase, a brief shield-first brace while still chasing normally, and a speed burst
 that continues steering with slower turning. Three health stages increase chase speed and
 shorten chase intervals. Only falling pillars damage him; punches, launched bodies,
 explosions and other attacks cannot damage or launch him. Each successful pillar contributes
@@ -2052,13 +2052,15 @@ Upright pillars participate in existing launch aim assistance, homing and short 
 previews. Exclude the immune boss and unavailable pillars from targeting. Use
 `Assets/CrowdPunch/Prefabs/Enemies/Goblin Giant Armored Variant.prefab` at its authored scale,
 with the Giant pack's authored animations and directional jog legs from `Assets/CrowdPunch/Animation/`.
-Use Block for upper-body locomotion and animation cues instead of boss color flashes or scripted
+Keep Block through the pre-dash brace and burst. Forward steps use the armored Giant's
+own running stride, with cadence driven by travel speed. Use animation cues instead of boss color flashes or scripted
 shaking/squash/stretch. Preserve the source palette with Full Cel shading. Standing turns use
 the player's shared Left Turn and Right Turn clips on the lower body, with the same small-turn
 filtering and entry/exit treatment as the player and Chicken. Preserve the authored upper body,
 equipment, movement, warning timing, stagger and defeat poses. Retain one existing
 upper-center boss health bar per INFO-007. Show readable warning, burst, stagger, pillar
-impact and regeneration feedback in-world. A dedicated settings asset owns stage movement,
+impact and regeneration feedback in-world. The dash kicks up cartoon dust and shows speed
+streaks along Dino's flanks. A dedicated settings asset owns stage movement,
 turning, cycle/stagger/contact timing, pillar geometry/fall/regeneration and damage/push/launch
 strengths. General crowd composition and replenishment remain in existing wave settings.
 The boss settings additionally expose the number of replenishing Baselines around

@@ -24,7 +24,7 @@ namespace CrowdPunch.Mono.Player
                 : Kind == CombatImpactKind.OrbReturnHit ? .42f
                 : IsOrbBlink ? .36f
                 : Kind == CombatImpactKind.GatekeeperSlam ? .52f
-                : Kind == CombatImpactKind.GatekeeperWake ? .19f
+                : Kind is CombatImpactKind.GatekeeperWake or CombatImpactKind.DinoDashStreaks ? .19f
                 : Kind == CombatImpactKind.GatekeeperHandStun ? .43f
                 : Kind == CombatImpactKind.EnemyDefeat ? .37f
                 : Kind == CombatImpactKind.DefeatDust ? .25f
@@ -107,7 +107,8 @@ namespace CrowdPunch.Mono.Player
                     or CombatImpactKind.EnemyDefeat or CombatImpactKind.Landing
                     or CombatImpactKind.BossHit or CombatImpactKind.PillarDust or CombatImpactKind.DefeatDust
                     or CombatImpactKind.OrbBlinkDeparture or CombatImpactKind.OrbBlinkArrival or CombatImpactKind.OrbReturnHit
-                    or CombatImpactKind.GatekeeperSlam or CombatImpactKind.GatekeeperWake or CombatImpactKind.GatekeeperHandStun)) return;
+                    or CombatImpactKind.GatekeeperSlam or CombatImpactKind.GatekeeperWake or CombatImpactKind.GatekeeperHandStun
+                    or CombatImpactKind.DinoDashStreaks)) return;
             if ((kind is CombatImpactKind.Environment or CombatImpactKind.Landing)
                 && PlayerPreferences.Enabled(PlayerPreference.ReducedEffects)) return;
             Queue(new Impact
@@ -187,8 +188,8 @@ namespace CrowdPunch.Mono.Player
                     DrawOrbBlink(impact, camera, reducedEffects);
                 else if (impact.Kind == CombatImpactKind.GatekeeperSlam)
                     DrawGatekeeperSlam(impact, reducedEffects);
-                else if (impact.Kind == CombatImpactKind.GatekeeperWake)
-                    DrawGatekeeperWake(impact, camera, reducedEffects);
+                else if (impact.Kind is CombatImpactKind.GatekeeperWake or CombatImpactKind.DinoDashStreaks)
+                    DrawSpeedStreaks(impact, camera, reducedEffects);
                 else if (impact.Kind == CombatImpactKind.GatekeeperHandStun)
                     DrawGatekeeperHandStun(impact, camera, reducedEffects);
                 else if (impact.Kind == CombatImpactKind.PillarDust)
@@ -326,7 +327,7 @@ namespace CrowdPunch.Mono.Player
             float t = impact.Age / impact.Lifetime;
             float spread = MMTween.EaseOutCubic(t);
             float fade = 1f - Smooth(Mathf.InverseLerp(.21f, 1f, t));
-            float scale = settings.ComicImpactScale * Mathf.Lerp(.55f, 1.05f, impact.Intensity);
+            float scale = settings.ComicImpactScale * impact.SizeMultiplier * Mathf.Lerp(.55f, 1.05f, impact.Intensity);
             Vector3 position = impact.Position + impact.Direction * (spread * scale * .95f)
                 + Vector3.up * (scale * Mathf.Lerp(.22f, .52f, spread));
             SetBillboard(position, Vector3.zero, camera.transform, .05f);
@@ -465,7 +466,7 @@ namespace CrowdPunch.Mono.Player
             }
         }
 
-        private void DrawGatekeeperWake(Impact impact, UnityEngine.Camera camera, bool reducedEffects)
+        private void DrawSpeedStreaks(Impact impact, UnityEngine.Camera camera, bool reducedEffects)
         {
             float t = impact.Age / impact.Lifetime;
             float fade = 1f - Smooth(t);
@@ -484,7 +485,10 @@ namespace CrowdPunch.Mono.Player
                 Color ink = WithAlpha(Ink, fade * .72f);
                 Triangle(leading, elbow + half, elbow - half, ink);
                 Triangle(elbow + half, trailing, elbow - half, ink);
-                Color streak = WithAlpha(side == 0 ? new Color(1f, .95f, .72f) : ObstacleGold, fade * .93f);
+                Color streak = impact.Kind == CombatImpactKind.DinoDashStreaks
+                    ? (side == 0 ? new Color(.93f, .99f, 1f) : new Color(.62f, .86f, .93f))
+                    : side == 0 ? new Color(1f, .95f, .72f) : ObstacleGold;
+                streak = WithAlpha(streak, fade * .93f);
                 half *= .58f;
                 Triangle(leading, elbow + half, elbow - half, streak);
                 Triangle(elbow + half, trailing, elbow - half, streak);

@@ -1,15 +1,51 @@
 using CrowdPunch.Components;
 using CrowdPunch.Systems.Groups;
-using Unity.Burst;
+using CrowdPunch.Mono.Player;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Physics;
 using Unity.Rendering;
+using Unity.Transforms;
 namespace CrowdPunch.Systems.Presentation
 {
-    [BurstCompile,UpdateInGroup(typeof(GamePresentationGroup))]
+    [UpdateInGroup(typeof(GamePresentationGroup))]
     public partial struct DinoPresentationSystem : ISystem
     {
-        [BurstCompile] public void OnUpdate(ref SystemState state)
+        private bool wasDashing;
+
+        public void OnUpdate(ref SystemState state)
+        {
+            PublishDash(ref state);
+            TintPillars(ref state);
+        }
+
+        private void PublishDash(ref SystemState state)
+        {
+            if (!PlayerBridgeRegistry.TryGetBridge(out var bridge))
+            {
+                wasDashing = false;
+                return;
+            }
+
+            if (!FeedbackTimeController.IsSuspended && SystemAPI.TryGetSingleton<ArenaGroundPlane>(out var floor))
+            {
+                foreach (var (boss, tuning, pose, velocity) in
+                         SystemAPI.Query<RefRO<DinoBoss>, RefRO<DinoTuning>, RefRO<LocalTransform>, RefRO<PhysicsVelocity>>())
+                {
+                    if (boss.ValueRO.Phase != DinoPhase.Burst) continue;
+                    float3 ground = pose.ValueRO.Position;
+                    ground.y = floor.SurfaceHeight;
+                    float3 direction = new float3(velocity.ValueRO.Linear.x, 0f, velocity.ValueRO.Linear.z);
+                    bridge.ReceiveDinoDash(ground, math.normalizesafe(direction, boss.ValueRO.Direction), tuning.ValueRO.BodyRadius);
+                    wasDashing = true;
+                    return;
+                }
+            }
+            if (wasDashing) bridge.ReceiveDinoDash(default, default, 0f);
+            wasDashing = false;
+        }
+
+        private void TintPillars(ref SystemState state)
         {
             float now=(float)SystemAPI.Time.ElapsedTime;
             foreach(var (owner,color) in SystemAPI.Query<RefRO<PillarVisualOwner>,RefRW<URPMaterialPropertyBaseColor>>())
