@@ -40,6 +40,7 @@ namespace CrowdPunch.Systems.Combat
                 Requests = SystemAPI.GetComponentLookup<DamageRequest>(),
                 History = SystemAPI.GetBufferLookup<CollisionDamageHistory>(),
                 Health = SystemAPI.GetComponentLookup<Health>(true),
+                Tiers = SystemAPI.GetComponentLookup<EnemyTier>(true),
                 Settings = settings
             };
             var contacts = new NativeList<CollisionEvent>(Allocator.TempJob);
@@ -63,6 +64,7 @@ namespace CrowdPunch.Systems.Combat
                 SnakeSegments = SystemAPI.GetComponentLookup<SnakeSegment>(),
                 Armors = SystemAPI.GetComponentLookup<EnemyArmor>(),
                 Barricades = SystemAPI.GetComponentLookup<Barricade>(true),
+                Covers = SystemAPI.GetComponentLookup<RotatingCover>(true),
                 Pillars = SystemAPI.GetComponentLookup<FallingPillar>(true),
                 PillarTunings = SystemAPI.GetComponentLookup<PillarTuning>(true),
                 FinaleAnchors = SystemAPI.GetComponentLookup<FinaleAnchor>(true),
@@ -144,6 +146,7 @@ namespace CrowdPunch.Systems.Combat
             public ComponentLookup<SnakeSegment> SnakeSegments;
             public ComponentLookup<EnemyArmor> Armors;
             [ReadOnly] public ComponentLookup<Barricade> Barricades;
+            [ReadOnly] public ComponentLookup<RotatingCover> Covers;
             [ReadOnly] public ComponentLookup<FallingPillar> Pillars;
             [ReadOnly] public ComponentLookup<PillarTuning> PillarTunings;
             [ReadOnly] public ComponentLookup<FinaleAnchor> FinaleAnchors;
@@ -195,15 +198,26 @@ namespace CrowdPunch.Systems.Combat
                         && math.abs(collisionEvent.Normal.y) < .7f)
                     {
                         var launch = LaunchStateLookup[body];
-                        if (launch.Phase == EnemyLaunchPhase.Launched
-                            && launch.Owner == EnemyLaunchOwner.Player
-                            && PropagationAimCorrectionRadius > 0f && PropagationAimMaximumAngleDegrees > 0f)
+                        if (launch.Phase == EnemyLaunchPhase.Launched && launch.Owner == EnemyLaunchOwner.Player)
                         {
-                            var details = collisionEvent.CalculateDetails(ref World);
-                            if (LaunchContactResponse.Meaningful(collisionEvent.Normal, details.EstimatedImpulse, MinimumPropagationImpulse))
+                            float3 normal = enemyA ? collisionEvent.Normal : -collisionEvent.Normal;
+                            bool staticSurface = (enemyA ? collisionEvent.BodyIndexB : collisionEvent.BodyIndexA)
+                                >= World.NumDynamicBodies;
+                            bool bank = staticSurface && !Barricades.HasComponent(surface) && !Covers.HasComponent(surface)
+                                && !(AuthoritativePaths.HasComponent(body) && AuthoritativePaths.IsComponentEnabled(body))
+                                && FeedbackLookup.TryGetComponent(body, out var feedback)
+                                && VelocityLookup.TryGetComponent(body, out var velocity)
+                                && LaunchContactResponse.IsWallBank(feedback.IncomingVelocity, velocity.Linear, normal);
+                            bool canAssist = PropagationAimCorrectionRadius > 0f && PropagationAimMaximumAngleDegrees > 0f;
+                            if (bank || canAssist)
                             {
-                                launch.RicochetSurface = surface;
-                                launch.RicochetNormal = enemyA ? collisionEvent.Normal : -collisionEvent.Normal;
+                                float impulse = collisionEvent.CalculateDetails(ref World).EstimatedImpulse;
+                                if (bank && impulse >= .01f) launch.WallBankPending = 1;
+                                if (canAssist && LaunchContactResponse.Meaningful(normal, impulse, MinimumPropagationImpulse))
+                                {
+                                    launch.RicochetSurface = surface;
+                                    launch.RicochetNormal = normal;
+                                }
                                 LaunchStateLookup[body] = launch;
                             }
                         }
@@ -765,6 +779,7 @@ namespace CrowdPunch.Systems.Combat
             public ComponentLookup<DamageRequest> Requests;
             public BufferLookup<CollisionDamageHistory> History;
             [ReadOnly] public ComponentLookup<Health> Health;
+            [ReadOnly] public ComponentLookup<EnemyTier> Tiers;
             public EnemyLaunchSettings Settings;
 
             public bool TryQueue(Entity source, Entity target, in EnemyLaunchState launch, float impulse)
@@ -774,9 +789,24 @@ namespace CrowdPunch.Systems.Combat
                     || !History.HasBuffer(target)) return false;
 
                 var history = History[target];
-                foreach (var entry in history)
-                    if (entry.Source == source && entry.SourceLaunchSequence == launch.LaunchSequence) return false;
-                history.Add(new CollisionDamageHistory { Source = source, SourceLaunchSequence = launch.LaunchSequence });
+                uint bankCount = Tiers.TryGetComponent(target, out var tier) && tier.Value == EnemyCombatTier.Elite
+                    ? launch.WallBankCount : 0;
+                int index = 0;
+                for (; index < history.Length; index++)
+                {
+                    var entry = history[index];
+                    if (entry.Source != source || entry.SourceLaunchSequence != launch.LaunchSequence) continue;
+                    if (entry.SourceWallBankCount == bankCount) return false;
+                    break;
+                }
+                var hit = new CollisionDamageHistory
+                {
+                    Source = source,
+                    SourceLaunchSequence = launch.LaunchSequence,
+                    SourceWallBankCount = bankCount
+                };
+                if (index == history.Length) history.Add(hit);
+                else history[index] = hit;
 
                 var request = Requests.IsComponentEnabled(target) ? Requests[target] : default;
                 request.Add(damage, Health[target].Current, launch.OriginatingPunchSequence, playDefeatAnimation: true);

@@ -9,6 +9,10 @@ namespace CrowdPunch.Systems.Combat
         public static bool Meaningful(float3 normal, float impulse, float minimumImpulse)
             => math.abs(normal.y) <= .7f && impulse >= math.max(.01f, minimumImpulse);
 
+        public static bool IsWallBank(float3 incoming, float3 outgoing, float3 normal)
+            => math.abs(normal.y) < .7f && math.dot(incoming.xz, normal.xz) < -.0001f
+                && math.dot(outgoing.xz, normal.xz) > .0001f;
+
         public static float3 BarricadeVelocity(float3 solved, float3 incoming, float3 normal, float multiplier)
         {
             solved.xz = math.reflect(incoming, normal).xz * multiplier;

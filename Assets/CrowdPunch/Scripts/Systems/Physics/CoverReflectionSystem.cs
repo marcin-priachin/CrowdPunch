@@ -29,7 +29,9 @@ namespace CrowdPunch.Systems.Physics
                     SystemAPI.SetComponent(contact.Source, velocity);
                     SnakeProjectileCollision.RecordRebound(state.EntityManager, contact.Source, contact.IncomingVelocity,
                         contact.Normal, contact.ContactCenter, SystemAPI.Time.ElapsedTime, wall: true);
-                    // Keep sequence, ownership, damage deduplication and recovery timers intact.
+                    if (launch.Owner == EnemyLaunchOwner.Player
+                        && LaunchContactResponse.IsWallBank(contact.IncomingVelocity, velocity.Linear, contact.Normal))
+                        launch.WallBankPending = 1;
                     LaunchAimPrediction.StopHoming(ref launch);
                     launch.RicochetSurface = surface;
                     launch.RicochetNormal = contact.Normal;

@@ -54,9 +54,11 @@ namespace CrowdPunch.Components
         public EnemyLaunchPhase Phase;
         public EnemyLaunchCause LastCause;
         public EnemyLaunchOwner Owner;
+        public byte WallBankPending;
         public float BelowUsefulMomentumSeconds;
         public float RecoverySecondsRemaining;
         public uint LaunchSequence;
+        public uint WallBankCount;
         public uint OriginatingPunchSequence;
         public LaunchChainOrigin FallbackChain;
         public uint ContinuousFlight;

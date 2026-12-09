@@ -31,6 +31,12 @@ namespace CrowdPunch.Systems.Physics
                 SystemAPI.Query<RefRW<EnemyLaunchState>, RefRW<PhysicsVelocity>, RefRO<LocalTransform>>()
                     .WithAll<Enemy>().WithNone<RespawnRequest>().WithEntityAccess())
             {
+                // Both solver and swept damage have resolved for the incoming flight segment.
+                if (launch.ValueRO.WallBankPending != 0)
+                {
+                    launch.ValueRW.WallBankPending = 0;
+                    launch.ValueRW.WallBankCount++;
+                }
                 Entity surface = launch.ValueRO.RicochetSurface;
                 if (surface == Entity.Null) continue;
                 var normal = launch.ValueRO.RicochetNormal;

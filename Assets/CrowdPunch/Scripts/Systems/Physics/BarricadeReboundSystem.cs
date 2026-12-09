@@ -36,6 +36,9 @@ namespace CrowdPunch.Systems.Physics
                         velocity.Linear = LaunchContactResponse.FinaleSafety(velocity.Linear, transform.Position,
                             SystemAPI.GetSingleton<PlayerSnapshot>().Position, contact.Normal, angle);
                     }
+                    if (launch.Owner == EnemyLaunchOwner.Player && !SystemAPI.HasComponent<FinaleBoss>(target)
+                        && LaunchContactResponse.IsWallBank(contact.IncomingVelocity, velocity.Linear, contact.Normal))
+                        launch.WallBankPending = 1;
                     SystemAPI.SetComponent(contact.Source, velocity);
                     SnakeProjectileCollision.RecordRebound(state.EntityManager, contact.Source, contact.IncomingVelocity,
                         contact.Normal, contact.ContactCenter, SystemAPI.Time.ElapsedTime, wall: true);

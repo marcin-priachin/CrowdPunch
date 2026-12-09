@@ -2815,6 +2815,12 @@ uses authored barricade/rotating-cover reflection settings. Thus dotted bends an
 contact accents include the assisted outgoing path. Arrow scope is unchanged.
 The forecast retains its existing moving-crowd and special-mechanic approximations.
 
+Under COMBAT-012, a confirmed lateral wall bank advances `EnemyLaunchState.WallBankCount`
+after incoming solver and sweep damage resolve. Solid arena contacts, intact barricade
+rebounds, rotating-cover reflections, and confirmed solid turns on the committed path
+can advance it. The Elite's `CollisionDamageHistory` entry stores the last bank count
+that damaged it for this source launch, so duplicate contacts on one leg share a record.
+
 `PlayerPunchSettings.HitIndication` selects `Arrows` (new-asset default) or
 `DottedTrajectory`. `PlayerPunch` publishes this choice and a separate 8-second /
 160-step default flight budget through `PlayerEcsBridge`. Dotted mode is independent

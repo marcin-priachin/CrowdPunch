@@ -941,6 +941,101 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<PhysicsVelocity>(elite).Linear, Is.EqualTo(float3.zero));
         }
 
+        [TestCase(true, true)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        public void Combat012_OnlyARealWallBankReopensEliteBodyDamage(bool bouncy, bool assist)
+        {
+            Wall(3.5f, bouncy);
+            Entity elite = DamageEliteBeforeWallBank();
+            Entity fresh = Body(new float3(.9f, 0, -.8f), colliders[0], true);
+            if (!assist)
+            {
+                using var query = em.CreateEntityQuery(typeof(EnemyLaunchSettings));
+                var settings = query.GetSingleton<EnemyLaunchSettings>();
+                settings.PropagationAimCorrectionRadius = 0;
+                em.SetComponentData(query.GetSingletonEntity(), settings);
+            }
+            uint sequence = em.GetComponentData<EnemyLaunchState>(source).LaunchSequence;
+            em.SetComponentData(source, new PhysicsVelocity { Linear = 12f * math.forward() });
+            for (int i = 0; i < 20; i++)
+            {
+                world.GetOrCreateSystem<ImpactVelocityCaptureSystem>().Update(world.Unmanaged);
+                ResolveElitePhysicsStep();
+                world.GetOrCreateSystem<EnemyRicochetAimSystem>().Update(world.Unmanaged);
+                if (bouncy && em.GetComponentData<PhysicsVelocity>(source).Linear.z < -.5f) break;
+            }
+
+            var rebound = em.GetComponentData<EnemyLaunchState>(source);
+            Assert.That(rebound.LaunchSequence, Is.EqualTo(sequence));
+            Assert.That(rebound.WallBankCount, Is.EqualTo(bouncy ? 1u : 0u));
+            Assert.That(rebound.HomingTarget, Is.EqualTo(bouncy && assist ? elite : Entity.Null));
+            if (bouncy)
+            {
+                for (int i = 0; i < 25; i++) ResolveElitePhysicsStep();
+                Assert.That(em.GetComponentData<Health>(elite).Current, Is.EqualTo(80f));
+                Assert.That(em.GetComponentData<Health>(fresh).Current, Is.EqualTo(100f));
+            }
+
+            // Repeat the solver contact without another bank to verify suppression on this leg.
+            em.SetComponentData(source, LocalTransform.Identity);
+            em.SetComponentData(source, new PhysicsVelocity { Linear = -12f * math.forward() });
+            for (int i = 0; i < 3; i++) ResolveElitePhysicsStep();
+            Assert.That(em.GetComponentData<Health>(elite).Current, Is.EqualTo(bouncy ? 80f : 90f));
+            Assert.That(em.GetBuffer<CollisionDamageHistory>(elite).Length, Is.EqualTo(1));
+        }
+
+        [TestCase(true, 80f)]
+        [TestCase(false, 90f)]
+        public void Combat012_CommittedWallBankRequiresLiveContact(bool wallPresent, float expectedHealth)
+        {
+            const float contactZ = 2.5f;
+            Entity wall = Wall(wallPresent ? 3.5f : 6f, bouncy: true, collisionResponse: CollisionResponsePolicy.Collide);
+            Entity elite = DamageEliteBeforeWallBank();
+            var material = Unity.Physics.Material.Default;
+            material.CollisionResponse = CollisionResponsePolicy.Collide;
+            var shape = Unity.Physics.SphereCollider.Create(new SphereGeometry { Radius = .5f }, CollisionFilter.Default, material);
+            colliders.Add(shape);
+            em.SetComponentData(source, new PhysicsCollider { Value = shape });
+            em.SetComponentData(elite, new PhysicsCollider { Value = shape });
+            em.SetComponentData(source, new PhysicsVelocity());
+            PhysicsStep();
+
+            var launch = em.GetComponentData<EnemyLaunchState>(source);
+            float3 incoming = 12f * math.forward();
+            var points = em.GetBuffer<CommittedLaunchPathPoint>(source);
+            points.Add(new CommittedLaunchPathPoint { Value = new LaunchPathPoint { Velocity = incoming } });
+            points.Add(new CommittedLaunchPathPoint { Value = new LaunchPathPoint { Position = math.forward() * contactZ,
+                Seconds = contactZ / 12f, Surface = wall, Normal = -math.forward(), Velocity = incoming } });
+            points.Add(new CommittedLaunchPathPoint { Value = new LaunchPathPoint { Seconds = 2f * contactZ / 12f,
+                Surface = elite, Normal = math.forward(), Velocity = -incoming } });
+            em.SetComponentData(source, new AuthoritativeLaunchPath { LaunchSequence = launch.LaunchSequence, NextPoint = 1 });
+            em.SetComponentEnabled<AuthoritativeLaunchPath>(source, true);
+            for (int i = 0; i < 32 && em.IsComponentEnabled<AuthoritativeLaunchPath>(source); i++) Step();
+            world.GetOrCreateSystem<DamageApplicationSystem>().Update(world.Unmanaged);
+
+            Assert.That(em.GetComponentData<EnemyLaunchState>(source).WallBankCount, Is.EqualTo(wallPresent ? 1u : 0u));
+            Assert.That(em.GetComponentData<Health>(elite).Current, Is.EqualTo(expectedHealth));
+            Assert.That(em.GetBuffer<CollisionDamageHistory>(elite).Length, Is.EqualTo(1));
+        }
+
+        private Entity DamageEliteBeforeWallBank()
+        {
+            Entity elite = EliteAtContact();
+            em.AddComponent<EnemyImpactFeedback>(source);
+            var launch = new EnemyLaunchState();
+            EnemyLaunchTransition.Begin(ref launch, EnemyLaunchCause.PlayerPunch, 10f);
+            em.SetComponentData(source, launch);
+            em.SetComponentData(source, new PhysicsVelocity { Linear = 12f * math.forward() });
+            for (int i = 0; i < 3; i++) ResolveElitePhysicsStep();
+            Assert.That(em.GetComponentData<Health>(elite).Current, Is.EqualTo(90f));
+
+            // Place the survivor along the return line while preserving the original launch and hit history.
+            em.SetComponentData(elite, LocalTransform.FromPosition(-math.forward()));
+            em.SetComponentData(source, LocalTransform.Identity);
+            return elite;
+        }
+
         [TestCase(EnemyLaunchOwner.Player, EnemyLaunchCause.PlayerPunch, 90)]
         [TestCase(EnemyLaunchOwner.Player, EnemyLaunchCause.EnemyCollision, 90)]
         [TestCase(EnemyLaunchOwner.Enemy, EnemyLaunchCause.ElitePunch, 100)]

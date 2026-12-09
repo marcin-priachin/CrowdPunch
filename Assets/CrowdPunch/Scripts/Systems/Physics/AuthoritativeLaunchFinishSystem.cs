@@ -81,6 +81,12 @@ namespace CrowdPunch.Systems.Physics
                     { velocity.ValueRW.Linear = safe; AuthoritativeLaunchPlan.Release(em, source); continue; }
                 }
                 velocity.ValueRW.Linear = desired;
+                if (path.ValueRO.ReleaseAfterStep == 0 && path.ValueRO.ExpectedContact != 0 && surface != Entity.Null
+                    && !em.HasComponent<Enemy>(surface) && !em.HasComponent<PhysicsVelocity>(surface)
+                    && !em.HasComponent<Barricade>(surface) && !em.HasComponent<RotatingCover>(surface)
+                    && LaunchContactResponse.Meaningful(path.ValueRO.ContactNormal, path.ValueRO.ContactImpulse, .01f)
+                    && LaunchContactResponse.IsWallBank(path.ValueRO.IncomingVelocity, desired, path.ValueRO.ContactNormal))
+                    launch.ValueRW.WallBankCount++;
                 if (path.ValueRO.ReleaseAfterStep != 0)
                 { AuthoritativeLaunchPlan.Release(em, source); continue; }
                 if (path.ValueRO.ReachedPoint != 0)
