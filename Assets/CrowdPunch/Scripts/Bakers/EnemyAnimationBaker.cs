@@ -146,6 +146,8 @@ namespace CrowdPunch.Bakers
                         Bones = new int4(weight.boneIndex0, weight.boneIndex1, weight.boneIndex2, weight.boneIndex3),
                         Weights = new float4(weight.weight0, weight.weight1, weight.weight2, weight.weight3) };
                 }
+                var boneBounds = trailBuilder.Allocate(ref trail.BoneBounds, bones);
+                BakeBoneBounds(boneBounds, renderer.sharedMesh, vertices);
                 var probesBlob = trailBuilder.CreateBlobAssetReference<EnemyGroundingMesh>(Allocator.Persistent);
                 AddBlobAsset(ref probesBlob, out _);
                 AddComponent(entity, new EnemyTrailVisual { Owner = GetEntity(owner, TransformUsageFlags.Dynamic),
@@ -334,6 +336,35 @@ namespace CrowdPunch.Bakers
                     for (int i = 0; i < distances.Length; i++) distances[i] = math.max(.01f, reader.ReadSingle());
             }
             return builder.CreateBlobAssetReference<EnemyJogSamples>(Allocator.Persistent);
+        }
+
+        private static void BakeBoneBounds(BlobBuilderArray<EnemySkinBoneBounds> output, Mesh source, Vector3[] vertices)
+        {
+            int bones = output.Length;
+            var minimum = new float3[bones];
+            var maximum = new float3[bones];
+            for (int bone = 0; bone < bones; bone++)
+            {
+                minimum[bone] = float.PositiveInfinity;
+                maximum[bone] = float.NegativeInfinity;
+            }
+            var counts = source.GetBonesPerVertex();
+            var weights = source.GetAllBoneWeights();
+            int weightIndex = 0;
+            for (int i = 0; i < vertices.Length; i++)
+                for (int influence = 0; influence < counts[i]; influence++)
+                {
+                    var weight = weights[weightIndex++];
+                    if (weight.weight <= 0f) continue;
+                    int bone = weight.boneIndex;
+                    minimum[bone] = math.min(minimum[bone], (float3)vertices[i]);
+                    maximum[bone] = math.max(maximum[bone], (float3)vertices[i]);
+                }
+            for (int bone = 0; bone < bones; bone++)
+                output[bone] = math.all(minimum[bone] <= maximum[bone])
+                    ? new EnemySkinBoneBounds { Bone = bone, Center = (minimum[bone] + maximum[bone]) * .5f,
+                        Extents = (maximum[bone] - minimum[bone]) * .5f }
+                    : new EnemySkinBoneBounds { Bone = -1 };
         }
 
         private static float3 ReadColumn(BinaryReader reader) => new float3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());

@@ -34,6 +34,7 @@ namespace CrowdPunch.Editor
                 var sub = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive); SceneManager.SetActiveScene(sub);
                 var arena = new GameObject("Navigation Arena - XZ bounds").AddComponent<ArenaAuthoring>();
                 var a = new SerializedObject(arena); a.FindProperty("spacingSize").vector3Value = new Vector3(48, 16, 40);
+                a.FindProperty("useSpacingAsPerimeter").boolValue = true;
                 a.FindProperty("defeatSize").vector3Value = new Vector3(58, 20, 50); a.ApplyModifiedPropertiesWithoutUndo();
                 var nav = arena.gameObject.AddComponent<NavigationArenaAuthoring>(); nav.settings = settings;
                 Block(arena.transform, "Short block west", new Vector2(-8, -4), new Vector2Int(6, 2), material);

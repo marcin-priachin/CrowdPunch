@@ -17,6 +17,7 @@ namespace CrowdPunch.Components
     public struct EnemyGroundingMesh
     {
         public BlobArray<EnemyGroundingVertex> Vertices;
+        public BlobArray<EnemySkinBoneBounds> BoneBounds;
     }
 
     public struct EnemyGroundingVertex

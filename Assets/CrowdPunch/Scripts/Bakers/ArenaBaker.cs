@@ -23,6 +23,21 @@ namespace CrowdPunch.Bakers
                 Center = origin + authoring.SpacingCenterOffset,
                 Extents = authoring.SpacingSize * 0.5f
             });
+            if (authoring.UseSpacingAsPerimeter)
+            {
+                float2 center = (origin + authoring.SpacingCenterOffset).xz;
+                float2 half = authoring.SpacingSize.xz * .5f;
+                if (math.all(half > 0f))
+                {
+                    var geometry = ArenaPerimeterBaker.CreateGeometry(new UnityEngine.Vector2[]
+                    {
+                        center - half, center + new float2(half.x, -half.y),
+                        center + half, center + new float2(-half.x, half.y)
+                    });
+                    AddBlobAsset(ref geometry, out _);
+                    AddComponent(entity, new ArenaPerimeter { Geometry = geometry });
+                }
+            }
             AddComponent(entity, new EnemyDefeatBounds
             {
                 Center = origin + authoring.DefeatCenterOffset,

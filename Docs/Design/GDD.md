@@ -812,7 +812,7 @@ Enemies may fall from their initial spawn height until they reach the ground. Af
 
 Status: Must
 
-Enemy spacing and arena-wide distribution use an authored movement volume that is independent from the authored out-of-bounds defeat volume. Leaving the spacing volume does not itself defeat an enemy; leaving the defeat volume requests pooling for respawning enemies or terminal defeat for fixed encounter enemies. The two volumes may use different centers and sizes so launched bodies can travel beyond the ordinary crowd area before being removed.
+Enemy spacing and arena-wide distribution use an authored movement volume that is independent from the authored out-of-bounds defeat volume. Leaving the spacing volume does not itself defeat an enemy; leaving the defeat volume requests pooling for respawning enemies or terminal defeat for fixed encounter enemies. The two volumes may use different centers and sizes so launched bodies can travel beyond the ordinary crowd area before being removed. An enclosing level perimeter keeps enemies inside at every speed and height, including launched and defeated bodies.
 
 ### COMBAT-019 - Player-Colored Attack Damage
 

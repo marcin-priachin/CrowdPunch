@@ -1273,6 +1273,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Authoring.ArenaAuthoring
   spacingCenterOffset: {x: 0, y: 0, z: 0}
   spacingSize: {x: 48, y: 16, z: 40}
+  useSpacingAsPerimeter: 1
   defeatCenterOffset: {x: 0, y: 0, z: 0}
   defeatSize: {x: 58, y: 20, z: 50}
   overrideGroundSurfaceHeight: 0

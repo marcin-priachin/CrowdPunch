@@ -25,6 +25,8 @@ namespace CrowdPunch.Bakers
             AddComponent(entity, new EnemyLifetime { Generation = 1 });
             AddComponent<EnemyImpactFeedback>(entity);
             AddComponent<EnemyGroundConstraint>(entity);
+            AddComponent<EnemyPerimeterStep>(entity);
+            AddComponent<EnemyPerimeterVisualOffset>(entity);
             AddComponent<EnemySpawnAnimation>(entity);
             SetComponentEnabled<EnemySpawnAnimation>(entity, false);
             AddComponent(entity, new KnockbackResponse { Tier = KnockbackResponseTier.Normal });

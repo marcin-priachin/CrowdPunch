@@ -10,7 +10,7 @@ using Unity.Physics;
 
 namespace CrowdPunch.Systems.Presentation
 {
-    // Final render-only composition after the role/telegraph colors. LocalTransform,
+    // Impact deformation after the role/telegraph colors. LocalTransform,
     // PostTransformMatrix, skin samples and physics geometry retain their owners.
     [BurstCompile, UpdateInGroup(typeof(GamePresentationGroup))]
     [UpdateAfter(typeof(EnemyReadabilitySystem))]
@@ -19,7 +19,8 @@ namespace CrowdPunch.Systems.Presentation
     {
         [BurstCompile] public void OnUpdate(ref SystemState state)
         {
-            new VisualJob
+            state.Dependency = new RestorePerimeterPoseJob().ScheduleParallel(state.Dependency);
+            state.Dependency = new VisualJob
             {
                 Feedback = SystemAPI.GetComponentLookup<EnemyImpactFeedback>(true),
                 Launches = SystemAPI.GetComponentLookup<EnemyLaunchState>(true),
@@ -29,8 +30,20 @@ namespace CrowdPunch.Systems.Presentation
                 Exploders = SystemAPI.GetComponentLookup<ExplosiveEnemyState>(true),
                 Time = (float)SystemAPI.Time.ElapsedTime,
                 DeltaTime = SystemAPI.Time.DeltaTime
-            }.ScheduleParallel();
+            }.ScheduleParallel(state.Dependency);
         }
+        [BurstCompile, WithOptions(EntityQueryOptions.IgnoreComponentEnabledState)]
+        private partial struct RestorePerimeterPoseJob : IJobEntity
+        {
+            private void Execute(ref EnemyPerimeterRenderer renderer, ref LocalToWorld world)
+            {
+                if (renderer.Shifted == 0) return;
+                // Transform systems may have supplied a new world position since the last presentation frame.
+                if (world.Value.c3.xyz.Equals(renderer.ShiftedPosition)) world.Value.c3.xyz = renderer.OriginalPosition;
+                renderer.Shifted = 0;
+            }
+        }
+
         [BurstCompile]
         private partial struct VisualJob : IJobEntity
         {

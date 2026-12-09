@@ -57,6 +57,8 @@ namespace CrowdPunch.Systems.Presentation
 #if UNITY_6000_6
                     commands.AddComponent<EnemyDeformationMeshPending>(entity);
 #endif
+                    if (SystemAPI.HasComponent<EnemyTrailVisual>(animationEntity))
+                        commands.AddComponent(entity, new EnemyPerimeterRenderer { Animation = animationEntity });
                     if (SystemAPI.HasComponent<EnemyAnimationGrounding>(animationEntity))
                         commands.AddComponent(entity, new EnemyGroundingVisual
                         {

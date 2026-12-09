@@ -14,6 +14,9 @@ namespace CrowdPunch.Authoring
         [FormerlySerializedAs("size")]
         [SerializeField] private Vector3 spacingSize = new Vector3(50f, 10f, 50f);
 
+        [SerializeField, Tooltip("Use the spacing rectangle as the physical perimeter when its edges match the inner faces of the arena walls.")]
+        private bool useSpacingAsPerimeter;
+
         [Header("Enemy Defeat Bounds")]
         [SerializeField] private Vector3 defeatCenterOffset;
         [Tooltip("Enemies outside this volume are defeated or pooled. A zero size uses the spacing bounds for backward compatibility.")]
@@ -25,6 +28,8 @@ namespace CrowdPunch.Authoring
         [SerializeField] private float groundSurfaceHeight = -1f;
 
         public float GroundSurfaceHeight => overrideGroundSurfaceHeight ? groundSurfaceHeight : -1f;
+
+        public bool UseSpacingAsPerimeter => useSpacingAsPerimeter;
 
         public float3 SpacingCenterOffset => ToFloat3(spacingCenterOffset);
         public float3 SpacingSize => ToFloat3(Vector3.Max(Vector3.zero, spacingSize));

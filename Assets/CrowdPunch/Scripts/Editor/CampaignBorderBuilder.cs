@@ -71,7 +71,7 @@ namespace CrowdPunch.Editor
 
                 var outline = floor.name == "Continuous Round Floor"
                     ? CampaignBorderGeometry.RoundCourtOutline(rim, new Vector2(floor.bounds.center.x, floor.bounds.center.z))
-                    : CampaignBorderGeometry.FloorOutline(floor);
+                    : ArenaPerimeterGeometry.FloorOutline(floor);
                 if (rim.Length > outline.Length) outline = CampaignBorderGeometry.SplitLongEdges(outline, rim);
                 if (rim.Length != outline.Length)
                     throw new InvalidOperationException($"Floor has {outline.Length} edges and the scene has {rim.Length} perimeter sections.");

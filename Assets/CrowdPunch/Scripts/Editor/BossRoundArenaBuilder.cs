@@ -14,9 +14,9 @@ namespace CrowdPunch.Editor
     // BOSS-005: a closed court inside the head's circular route, with its weak spot exposed inward.
     public static class BossRoundArenaBuilder
     {
-        public const float CourtRadius = 19f;
+        public const float CourtRadius = ArenaPerimeterGeometry.RoundCourtRadius;
         public const float RouteRadius = 20f;
-        public const int Segments = 64;
+        public const int Segments = ArenaPerimeterGeometry.RoundCourtSegments;
         private const string LayoutName = "Layout - Round Boss Court";
         private const string MeshRoot = "Assets/CrowdPunch/Data/GauntletLayouts/Nature/";
 
