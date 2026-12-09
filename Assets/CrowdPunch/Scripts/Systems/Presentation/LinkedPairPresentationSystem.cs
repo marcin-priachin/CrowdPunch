@@ -16,10 +16,15 @@ namespace CrowdPunch.Systems.Presentation
     [UpdateAfter(typeof(EnemyAnimationSystem))]
     public partial class LinkedPairPresentationSystem : SystemBase
     {
+        private const float TorsoRadius = .45f;
+        private const float HandSwapClearance = .05f;
+
         private Mesh mesh; private Material material;
         private CombatVfxLibrary library;
         private readonly List<Vector3> vertices = new(); private readonly List<Color> colors = new(); private readonly List<int> indices = new();
-        private readonly Dictionary<Entity, (float3 Left, float3 Right)> hands = new();
+        private readonly Dictionary<Entity, HandPose> handPoses = new();
+        private Dictionary<Entity, (bool RightA, bool RightB)> previousHands = new();
+        private Dictionary<Entity, (bool RightA, bool RightB)> currentHands = new();
         protected override void OnCreate()
         {
             mesh = new Mesh { name = "Linked pair tethers", indexFormat = IndexFormat.UInt32 };
@@ -32,39 +37,48 @@ namespace CrowdPunch.Systems.Presentation
             if (material == null) return;
             if (library == null) library = Resources.Load<CombatVfxLibrary>("CombatVfxLibrary");
             vertices.Clear(); colors.Clear(); indices.Clear();
-            hands.Clear();
+            handPoses.Clear();
+            currentHands.Clear();
             foreach (var (anchors, skin) in SystemAPI.Query<RefRO<LinkedPairHandAnchors>, DynamicBuffer<SkinMatrix>>())
             {
                 var h = anchors.ValueRO;
-                if (!SystemAPI.HasComponent<LocalToWorld>(h.Root) || h.LeftBone >= skin.Length || h.RightBone >= skin.Length) continue;
+                if (!SystemAPI.HasComponent<LocalToWorld>(h.Root) || h.LeftBone >= skin.Length || h.RightBone >= skin.Length
+                    || h.TorsoBone >= skin.Length) continue;
                 var root = SystemAPI.GetComponent<LocalToWorld>(h.Root).Value;
-                hands[h.Owner] = (
+                handPoses[h.Owner] = new HandPose(
                     math.transform(root, math.mul(skin[h.LeftBone].Value, new float4(h.LeftBindPosition, 1))),
-                    math.transform(root, math.mul(skin[h.RightBone].Value, new float4(h.RightBindPosition, 1))));
+                    math.transform(root, math.mul(skin[h.RightBone].Value, new float4(h.RightBindPosition, 1))),
+                    math.transform(root, math.mul(skin[h.TorsoBone].Value, new float4(h.TorsoBindPosition, 1))));
             }
             double time = SystemAPI.Time.ElapsedTime;
             var camera = Camera.main;
             float3 view = camera != null ? (float3)camera.transform.forward : -math.up();
             var appearances = SystemAPI.GetComponentLookup<LinkedPairAppearance>(true);
-            foreach (var (pair, tuning) in SystemAPI.Query<RefRO<LinkedPair>, RefRO<LinkedPairTuning>>()) {
+            foreach (var (pair, tuning, entity) in SystemAPI.Query<RefRO<LinkedPair>, RefRO<LinkedPairTuning>>().WithEntityAccess()) {
                 var p = pair.ValueRO;
                 if (!LinkedPairLaunchResolution.TryGet(EntityManager, p.A, out _, out _) || !EntityManager.IsEnabled(p.A) || !EntityManager.IsEnabled(p.B)) continue;
-                float3 a = SystemAPI.GetComponent<LocalTransform>(p.A).Position, b = SystemAPI.GetComponent<LocalTransform>(p.B).Position;
-                if (!hands.TryGetValue(p.A, out var ah) || !hands.TryGetValue(p.B, out var bh)) continue;
+                if (!handPoses.TryGetValue(p.A, out var ah) || !handPoses.TryGetValue(p.B, out var bh)) continue;
                 if (!appearances.TryGetComponent(p.A, out var appearance)) continue;
-                float3 centerA = a, centerB = b;
-                a = FacingHand(ah.Left, ah.Right, centerB);
-                b = FacingHand(bh.Left, bh.Right, centerA);
+                var chosen = ResolveHands(ah, bh, previousHands.TryGetValue(entity, out var prior) ? prior : null);
+                currentHands.Add(entity, chosen);
                 bool launched = p.Phase == EnemyLaunchPhase.Launched;
                 var accent = launched
                     ? CombatOwnershipTint.AttackAccent(SystemAPI.GetComponent<EnemyLaunchState>(p.Leader).Owner, library)
                     : Color.clear;
-                DrawStreams(a, b, view, tuning.ValueRO.MaximumLength, appearance, launched, accent, time, p.A.Index);
+                DrawStreams(ah.Hand(chosen.RightA), bh.Hand(chosen.RightB), view,
+                    tuning.ValueRO.MaximumLength, appearance, launched, accent, time, p.A.Index);
             }
+            (previousHands, currentHands) = (currentHands, previousHands);
             mesh.Clear(); if (vertices.Count == 0) return;
             mesh.SetVertices(vertices); mesh.SetColors(colors); mesh.SetTriangles(indices, 0);
             Graphics.DrawMesh(mesh, Matrix4x4.identity, material, 0, null, 0, null, ShadowCastingMode.Off, false);
         }
+        protected override void OnStopRunning()
+        {
+            previousHands.Clear();
+            currentHands.Clear();
+        }
+
         protected override void OnDestroy() { if (mesh != null) Object.Destroy(mesh); }
 
         private void DrawStreams(float3 start, float3 end, float3 view, float maximumLength,
@@ -193,7 +207,57 @@ namespace CrowdPunch.Systems.Presentation
             indices.Add(second + 1);
         }
 
-        public static float3 FacingHand(float3 left, float3 right, float3 partner) =>
-            math.distancesq(left.xz, partner.xz) <= math.distancesq(right.xz, partner.xz) ? left : right;
+        public readonly struct HandPose
+        {
+            public readonly float3 Left, Right, Torso;
+
+            public HandPose(float3 left, float3 right, float3 torso)
+            {
+                Left = left;
+                Right = right;
+                Torso = torso;
+            }
+
+            public float3 Hand(bool right) => right ? Right : Left;
+
+            public bool NearestHandIsRight(float3 partner) =>
+                math.distancesq(Right.xz, partner.xz) < math.distancesq(Left.xz, partner.xz);
+        }
+
+        public static (bool RightA, bool RightB) ResolveHands(HandPose a, HandPose b, (bool RightA, bool RightB)? previous)
+        {
+            var (rightA, rightB) = previous ?? (a.NearestHandIsRight(b.Torso), b.NearestHandIsRight(a.Torso));
+            float3 handA = a.Hand(rightA), handB = b.Hand(rightB);
+            bool blockedA = CrossesTorso(handA, handB, a.Torso, TorsoRadius);
+            bool blockedB = CrossesTorso(handB, handA, b.Torso, TorsoRadius);
+            if (!blockedA && !blockedB) return (rightA, rightB);
+
+            // Give the new route clearance so movement along the torso edge does not flip it back.
+            const float clearRadius = TorsoRadius + HandSwapClearance;
+            float3 otherA = a.Hand(!rightA), otherB = b.Hand(!rightB);
+            bool swapA = blockedA && !CrossesTorso(otherA, handB, a.Torso, clearRadius);
+            bool swapB = blockedB && !CrossesTorso(otherB, handA, b.Torso, clearRadius);
+            if (swapA && !CrossesTorso(handB, otherA, b.Torso, TorsoRadius)) return (!rightA, rightB);
+            if (swapB && !CrossesTorso(handA, otherB, a.Torso, TorsoRadius)) return (rightA, !rightB);
+            if (blockedA && blockedB)
+            {
+                if (!CrossesTorso(otherA, otherB, a.Torso, clearRadius)
+                    && !CrossesTorso(otherB, otherA, b.Torso, clearRadius)) return (!rightA, !rightB);
+                if (swapA) return (!rightA, rightB);
+                if (swapB) return (rightA, !rightB);
+            }
+            return (rightA, rightB);
+        }
+
+        private static bool CrossesTorso(float3 hand, float3 partnerHand, float3 torso, float radius)
+        {
+            float3 span = partnerHand - hand;
+            float3 toTorso = torso - hand;
+            float approach = math.dot(toTorso, span);
+            // A hand near the torso can still send the tether directly outward.
+            if (approach <= 0f) return false;
+            float3 closestOffset = toTorso - span * math.saturate(approach / math.lengthsq(span));
+            return math.lengthsq(closestOffset) < radius * radius;
+        }
     }
 }

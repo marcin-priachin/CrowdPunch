@@ -164,8 +164,12 @@ namespace CrowdPunch.Bakers
                 {
                     var leftMarker = left.Find("+ L Hand");
                     var rightMarker = right.Find("+ R Hand");
+                    var torso = animator.GetBoneTransform(HumanBodyBones.Spine);
+                    int torsoIndex = System.Array.IndexOf(renderer.bones, torso);
                     if (leftMarker == null || rightMarker == null)
                         throw new System.InvalidOperationException("LinkedPair requires + L Hand and + R Hand markers.");
+                    if (torso == null || torsoIndex < 0)
+                        throw new System.InvalidOperationException("LinkedPair requires a skinned spine bone.");
                     DependsOn(leftMarker);
                     DependsOn(rightMarker);
                     AddComponent(entity, new LinkedPairHandAnchors
@@ -174,8 +178,10 @@ namespace CrowdPunch.Bakers
                         Root = GetEntity(animator, TransformUsageFlags.Dynamic),
                         LeftBone = leftIndex,
                         RightBone = rightIndex,
+                        TorsoBone = torsoIndex,
                         LeftBindPosition = renderer.sharedMesh.bindposes[leftIndex].inverse.MultiplyPoint3x4(left.InverseTransformPoint(leftMarker.position)),
-                        RightBindPosition = renderer.sharedMesh.bindposes[rightIndex].inverse.MultiplyPoint3x4(right.InverseTransformPoint(rightMarker.position))
+                        RightBindPosition = renderer.sharedMesh.bindposes[rightIndex].inverse.MultiplyPoint3x4(right.InverseTransformPoint(rightMarker.position)),
+                        TorsoBindPosition = renderer.sharedMesh.bindposes[torsoIndex].inverse.MultiplyPoint3x4(Vector3.zero)
                     });
                 }
             }
