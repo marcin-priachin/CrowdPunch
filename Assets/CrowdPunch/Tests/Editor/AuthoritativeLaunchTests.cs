@@ -350,11 +350,11 @@ namespace CrowdPunch.Tests
             em.SetComponentData(source, launch);
             em.SetComponentData(source, new PhysicsVelocity { Linear = math.forward() * 12 });
 
-            var trigger = world.GetOrCreateSystem<ExplosiveCollisionTriggerSystem>();
+            var collisions = world.GetOrCreateSystem<EnemyLaunchCollisionSystem>();
             for (int step = 0; step < 24 && !em.IsComponentEnabled<ExplosiveDetonationRequest>(explosive); step++)
             {
                 PhysicsStep();
-                trigger.Update(world.Unmanaged);
+                collisions.Update(world.Unmanaged);
                 em.CompleteAllTrackedJobs();
             }
 
@@ -364,6 +364,85 @@ namespace CrowdPunch.Tests
             Assert.That(blasted.LastCause, Is.EqualTo(EnemyLaunchCause.Explosion));
             Assert.That(blasted.Owner, Is.EqualTo(owner));
             Assert.That(blasted.OriginatingPunchSequence, Is.EqualTo(punch));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Combat003_PackedContactsPropagateInOneStep(bool reverse)
+        {
+            var (middle, end) = PackedChain(reverse);
+
+            PhysicsStep();
+            world.GetOrCreateSystem<EnemyLaunchCollisionSystem>().Update(world.Unmanaged);
+            em.CompleteAllTrackedJobs();
+
+            var middleLaunch = em.GetComponentData<EnemyLaunchState>(middle);
+            var endLaunch = em.GetComponentData<EnemyLaunchState>(end);
+            Assert.That(middleLaunch.Phase, Is.EqualTo(EnemyLaunchPhase.Launched));
+            Assert.That(endLaunch.Phase, Is.EqualTo(EnemyLaunchPhase.Launched));
+            Assert.That(endLaunch.Owner, Is.EqualTo(EnemyLaunchOwner.Player));
+            Assert.That(endLaunch.OriginatingPunchSequence, Is.EqualTo(42));
+            Assert.That(endLaunch.FeedbackChainDepth, Is.EqualTo(3));
+            Assert.That(em.GetComponentData<PhysicsVelocity>(end).Linear.z * (reverse ? -1 : 1), Is.GreaterThan(0f));
+            var middleHits = em.GetBuffer<CollisionDamageHistory>(middle);
+            var endHits = em.GetBuffer<CollisionDamageHistory>(end);
+            Assert.That(middleHits.Length, Is.EqualTo(1));
+            Assert.That(middleHits[0].Source, Is.EqualTo(source));
+            Assert.That(endHits.Length, Is.EqualTo(1));
+            Assert.That(endHits[0].Source, Is.EqualTo(middle));
+        }
+
+        [TestCase(.1f, true)]
+        [TestCase(100f, false)]
+        public void Enemy013_PackedContactUsesSameStepLaunchForDetonation(float threshold, bool expectDetonation)
+        {
+            var (_, end) = PackedChain(true);
+            using var settingsQuery = em.CreateEntityQuery(typeof(EnemyLaunchSettings));
+            var settings = settingsQuery.GetSingleton<EnemyLaunchSettings>();
+            settings.MinimumPropagationImpulse = threshold;
+            em.SetComponentData(settingsQuery.GetSingletonEntity(), settings);
+            em.AddComponentData(end, new ExplosiveEnemySettings { Radius = 2, Damage = 10, NormalEnemyKnockbackForce = 12 });
+            em.AddComponent<ExplosiveEnemyState>(end);
+            em.AddComponent<ExplosiveDetonationRequest>(end);
+            em.SetComponentEnabled<ExplosiveDetonationRequest>(end, false);
+
+            PhysicsStep();
+            world.GetOrCreateSystem<EnemyLaunchCollisionSystem>().Update(world.Unmanaged);
+            em.CompleteAllTrackedJobs();
+
+            Assert.That(em.IsComponentEnabled<ExplosiveDetonationRequest>(end), Is.EqualTo(expectDetonation));
+            if (!expectDetonation) return;
+            var trigger = em.GetComponentData<ExplosiveDetonationRequest>(end).Trigger;
+            Assert.That(trigger.Owner, Is.EqualTo(EnemyLaunchOwner.Player));
+            Assert.That(trigger.PunchSequence, Is.EqualTo(42));
+            Assert.That(trigger.Depth, Is.EqualTo(2));
+            world.GetOrCreateSystemManaged<ExplosionResolutionSystem>().Update();
+            Assert.That(em.GetComponentData<ExplosiveEnemyState>(end).HasExploded, Is.EqualTo(1));
+        }
+
+        private (Entity Middle, Entity End) PackedChain(bool reverse)
+        {
+            // Both neighbor pairs are already in contact when the solver sees the incoming launch.
+            float direction = reverse ? -1f : 1f;
+            Entity middle = Body(math.forward() * (.98f * direction), colliders[0], true);
+            float3 endPosition = math.forward() * (1.96f * direction);
+            Entity end;
+            if (reverse)
+            {
+                // Reverse body creation order too, so Unity can report the downstream pair first.
+                end = source;
+                em.SetComponentData(end, LocalTransform.FromPosition(endPosition));
+                source = Body(float3.zero, colliders[0], true);
+            }
+            else
+            {
+                end = Body(endPosition, colliders[0], true);
+            }
+            var launch = new EnemyLaunchState();
+            EnemyLaunchTransition.Begin(ref launch, EnemyLaunchCause.EnemyCollision, 12, EnemyLaunchOwner.Player, 42);
+            em.SetComponentData(source, launch);
+            em.SetComponentData(source, new PhysicsVelocity { Linear = math.forward() * (12 * direction) });
+            return (middle, end);
         }
 
         [Test]

@@ -10,7 +10,6 @@ namespace CrowdPunch.Systems.Combat
 {
     [UpdateInGroup(typeof(GamePostPhysicsGroup))]
     [UpdateBefore(typeof(EnemyLaunchCollisionSystem)), UpdateBefore(typeof(DasherEnemyImpactSystem))]
-    [UpdateBefore(typeof(ExplosiveCollisionTriggerSystem))]
     public partial struct BossCollisionSystem : ISystem
     {
         private struct Contact { public Entity Part, Body; public float Impulse; public float3 Point, Normal; public byte ActiveHand; }

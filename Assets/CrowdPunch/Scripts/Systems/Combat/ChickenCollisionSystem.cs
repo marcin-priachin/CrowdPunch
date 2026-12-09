@@ -7,7 +7,7 @@ using Unity.Physics;
 namespace CrowdPunch.Systems.Combat
 {
     [UpdateInGroup(typeof(GamePostPhysicsGroup))]
-    [UpdateBefore(typeof(EnemyLaunchCollisionSystem)), UpdateBefore(typeof(ExplosiveCollisionTriggerSystem))]
+    [UpdateBefore(typeof(EnemyLaunchCollisionSystem))]
     [UpdateBefore(typeof(ExplosionResolutionSystem))]
     public partial struct ChickenCollisionSystem : ISystem
     {

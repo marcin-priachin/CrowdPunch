@@ -13,7 +13,6 @@ namespace CrowdPunch.Systems.Combat
     [UpdateInGroup(typeof(GamePostPhysicsGroup))]
     [UpdateBefore(typeof(EnemyLaunchCollisionSystem))]
     [UpdateBefore(typeof(DasherEnemyImpactSystem))]
-    [UpdateBefore(typeof(ExplosiveCollisionTriggerSystem))]
     public partial struct WizardImpactZoneSystem : ISystem
     {
         public void OnCreate(ref SystemState state) { state.RequireForUpdate<SimulationSingleton>(); state.RequireForUpdate<WizardSettings>(); }
