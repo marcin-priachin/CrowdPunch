@@ -9,9 +9,9 @@ namespace CrowdPunch.Configuration
     public sealed class GameRuntimeSettings : ScriptableObject
     {
         [SerializeField] private bool startRunning = true;
-        [Header("Campaign")]
-        [Tooltip("Allow selection of all available campaign levels from startup without marking them complete or changing saved progress.")]
-        [SerializeField] private bool startWithAllLevelsUnlocked;
+        [Header("Debugging")]
+        [Tooltip("Allow F7 to open the runtime debug panel. Both debug options start off each session.")]
+        [SerializeField] private bool enableDebugPanel;
         [Header("Level Clear Presentation")]
         [Tooltip("Real-time seconds between clearing a gauntlet and opening its results. Zero opens them immediately.")]
         [SerializeField, Min(0f)] private float gauntletEndScreenDelaySeconds;
@@ -37,8 +37,6 @@ namespace CrowdPunch.Configuration
         [Tooltip("Vertical framing offset in world metres above the finishing subject's origin.")]
         [SerializeField] private float levelClearCameraSubjectHeight = 1f;
         [Header("Player")]
-        [Tooltip("Reject all player damage and damage-hit reactions, including hazards that bypass ordinary hit invulnerability. Objective failures still apply.")]
-        [SerializeField] private bool playerInvincible;
         [Tooltip("Allow player-colored projectiles, beams, trails, spore zones, flames and tethers to hurt the player.")]
         [SerializeField] private bool playerOwnedAttacksDamagePlayer;
         [Header("Destructible Objectives")]
@@ -113,7 +111,7 @@ namespace CrowdPunch.Configuration
         [SerializeField, Min(0f)] private float recoveryDuration = 0.6f;
 
         public bool StartRunning => startRunning;
-        public bool StartWithAllLevelsUnlocked => startWithAllLevelsUnlocked;
+        public bool EnableDebugPanel => enableDebugPanel;
         public float GauntletEndScreenDelaySeconds => Mathf.Max(0f, gauntletEndScreenDelaySeconds);
         public float ObjectiveEndScreenDelaySeconds => Mathf.Max(0f, objectiveEndScreenDelaySeconds);
         public float BossEndScreenDelaySeconds => Mathf.Max(0f, bossEndScreenDelaySeconds);
@@ -126,7 +124,6 @@ namespace CrowdPunch.Configuration
         public float LevelClearCameraTrackingSeconds => Mathf.Max(0f, levelClearCameraTrackingSeconds);
         public Vector2 LevelClearCameraFraming => new Vector2(Mathf.Clamp01(levelClearCameraFraming.x), Mathf.Clamp01(levelClearCameraFraming.y));
         public float LevelClearCameraSubjectHeight => levelClearCameraSubjectHeight;
-        public bool PlayerInvincible => playerInvincible;
         public bool PlayerOwnedAttacksDamagePlayer => playerOwnedAttacksDamagePlayer;
         public float ObjectiveHitInvincibilitySeconds => Mathf.Max(0f, objectiveHitInvincibilitySeconds);
         public EnemyCrowdPressureSettings CrowdPressure => new EnemyCrowdPressureSettings

@@ -292,6 +292,13 @@ namespace CrowdPunch.Mono.UI
             }
         }
 
+        internal void RefreshLevelAccess()
+        {
+            if (!IsOpen) return;
+            if (page == Page.Browser) Show(page, browser.SelectedIndex);
+            else if (page == Page.LevelClear || page == Page.Milestone) Show(page);
+        }
+
         private void OpenBrowser(Page origin)
         {
             browserOrigin = origin;

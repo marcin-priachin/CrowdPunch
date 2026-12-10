@@ -18,6 +18,7 @@ namespace CrowdPunch.Mono.UI
         private int chapter, start, count, index;
 
         internal Button First => rows[index - start].Button;
+        internal int SelectedIndex => index;
 
         internal ArenaBrowser(RectTransform root, GauntletSequence sequence, int index,
             UnityAction goBack, UnityAction confirm)

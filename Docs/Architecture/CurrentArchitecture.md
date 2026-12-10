@@ -239,10 +239,10 @@ active exploder enters a small band outside player contact range.
 
 ## Runtime player protection (2026-11-05)
 
-`GameRuntimeSettings` exposes `Player Invincible`, off by default. `GauntletSequence.Start` passes its existing settings asset to `PlayerHealth`
-after bootstrap player creation. Health reads the live asset to reject every damage
-path and its damage-hit reaction when invincibility is enabled, including hazards
-that bypass ordinary temporary hit protection (COMBAT-015, TRAIL-003, GROUND-003).
+`GameRuntimeSettings.EnableDebugPanel` allows F7 to open the runtime debug panel on the pause-menu canvas.
+F6 toggles a session-only flag on the bootstrap player's `PlayerHealth`. When active, health rejects
+damage and hit reactions, including hazards that bypass ordinary temporary hit protection
+(COMBAT-015, TRAIL-003, GROUND-003). Disabling panel access clears both debug overrides.
 Objective failures remain independent. The MonoBehaviour option requires no ECS rebake; crowd simulation ownership and
 ordinary per-source protection rules are unchanged when disabled.
 
@@ -1963,11 +1963,10 @@ Chapter completion offers Continue into the next implemented chapter. Level 80 u
 the level 81 finale. Finishing the finale opens CampaignComplete, with index 81 as the
 completed-save sentinel. Existing stable-ID saves need no migration.
 
-For LOOP-007, Bootstrap's `GauntletSequence` references the shared `GameRuntimeSettings` asset
-and passes `StartWithAllLevelsUnlocked` into `CampaignProgress` at startup. This optional,
-default-off session policy bypasses sequential unlock checks for chapter and level selection;
-completion records, Continue, and save format remain unchanged. New Campaign retains the
-session policy after resetting completion. `CanSelect` still rejects unavailable catalog entries.
+For LOOP-007, F5 in the runtime debug panel toggles `CampaignProgress.AllLevelsUnlocked`.
+This session flag starts off and bypasses sequential unlock checks while active. The panel refreshes
+open selection and results screens. Continue uses the next unfinished level, New Campaign retains
+the current toggle, and `CanSelect` still rejects unavailable catalog entries.
 
 `PauseMenu` routes campaign presentation to the uGUI `CampaignMenu`, retaining the pause input
 and EventSystem. `CelComicUi` references the imported fonts, Kenney button texture, prompts and

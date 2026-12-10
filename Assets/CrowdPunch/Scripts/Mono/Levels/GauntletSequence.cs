@@ -72,6 +72,7 @@ namespace CrowdPunch.Mono.Levels
         public LevelClearScore LastClearScore { get; private set; }
         public bool LastClearIsBest { get; private set; }
         internal GameRuntimeSettings RuntimeSettings => gameSettings;
+        internal PlayerHealth PlayerHealth => playerHealth;
         internal bool WaitingForEndScreen => endScreenAt.HasValue;
         internal bool ShowingClear => !transitionInProgress && Screen is (CampaignScreen.LevelComplete
             or CampaignScreen.ChapterComplete or CampaignScreen.CampaignComplete or CampaignScreen.ReplayComplete);
@@ -101,15 +102,13 @@ namespace CrowdPunch.Mono.Levels
             }
 #endif
             if (HasCampaign)
-                Progress = new CampaignProgress(CampaignSavePath.Resolve(EditorPreview),
-                    gameSettings != null && gameSettings.StartWithAllLevelsUnlocked);
+                Progress = new CampaignProgress(CampaignSavePath.Resolve(EditorPreview));
         }
 
         private void Start()
         {
             // Bootstrap can instantiate the GameObject player after this sequence's early Awake.
             playerHealth = Object.FindFirstObjectByType<PlayerHealth>(FindObjectsInactive.Include);
-            playerHealth?.Configure(gameSettings);
             observedCompletionSequence = GauntletCompletionRegistry.Sequence;
             observedFailureSequence = GauntletFailureRegistry.Sequence;
             if (editorStartIndex >= 0)

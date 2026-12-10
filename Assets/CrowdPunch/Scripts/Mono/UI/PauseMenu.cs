@@ -24,6 +24,7 @@ namespace CrowdPunch.Mono.UI
 
         private bool isPaused;
         private CampaignMenu campaignMenu;
+        private RuntimeDebugPanel debugPanel;
 
         internal bool IsMenuOpen => campaignMenu != null ? campaignMenu.IsOpen : isPaused;
 
@@ -65,7 +66,10 @@ namespace CrowdPunch.Mono.UI
             gauntletSequence = FindFirstObjectByType<GauntletSequence>();
             EnsureEventSystem();
             if (gauntletSequence != null)
+            {
                 gameObject.AddComponent<LevelScoreFeedback>().Configure(gauntletSequence, this);
+                debugPanel = new RuntimeDebugPanel(transform, gauntletSequence, () => campaignMenu?.RefreshLevelAccess());
+            }
             if (gauntletSequence != null && gauntletSequence.HasCampaign)
             {
                 campaignMenu = gameObject.AddComponent<CampaignMenu>();
@@ -100,6 +104,7 @@ namespace CrowdPunch.Mono.UI
 
         private void Update()
         {
+            debugPanel?.Tick();
             if (campaignMenu != null) { campaignMenu.Tick(pauseAction); return; }
             if (PlatformSession.BlocksInput) return;
             if (gauntletSequence != null && (gauntletSequence.TransitionInProgress || gauntletSequence.WaitingForEndScreen))

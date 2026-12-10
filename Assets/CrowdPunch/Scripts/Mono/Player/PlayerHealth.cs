@@ -1,5 +1,4 @@
 using System;
-using CrowdPunch.Configuration;
 using UnityEngine;
 
 namespace CrowdPunch.Mono.Player
@@ -14,7 +13,7 @@ namespace CrowdPunch.Mono.Player
         [SerializeField] private float maxHealth = 100f;
 
         private float currentHealth;
-        private GameRuntimeSettings gameSettings;
+        internal bool DebugInvincible { get; set; }
         private float invincibilityRemainingSeconds;
 
         public event Action<float, float> Changed;
@@ -28,14 +27,9 @@ namespace CrowdPunch.Mono.Player
         public float Normalized => maxHealth <= 0f ? 0f : Mathf.Clamp01(currentHealth / maxHealth);
 
         private bool RuntimeInvincibility => FeedbackTimeController.IsMenuPreview || FeedbackTimeController.IsLevelClear ||
-            (gameSettings != null && gameSettings.PlayerInvincible);
+            DebugInvincible;
 
         public bool IsInvincible => RuntimeInvincibility || invincibilityRemainingSeconds > 0f;
-
-        public void Configure(GameRuntimeSettings settings)
-        {
-            gameSettings = settings;
-        }
 
         private void Reset()
         {

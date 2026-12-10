@@ -172,7 +172,7 @@ Status: Must
 
 Launch into a main menu with Continue, chapter/level selection and New Campaign. Confirm before clearing progress. Save completed levels and sequential unlocks locally; boss completion unlocks the next chapter. Continue resumes the next unfinished level. Previously unlocked levels remain replayable. Preserve keyboard/mouse and controller usability. Save format and stable identifiers are implementation choices. No cloud synchronization, economy or additional meta-progression is required.
 
-Game settings may optionally start the game with all available levels unlocked. This option defaults to off, does not mark levels complete or alter saved unlock progress, and preserves Continue's next-unfinished-level behavior. Unavailable content remains unselectable.
+Game Runtime Settings may enable a keyboard-accessible debug panel. Unlock All Levels and Player Invincible both start off each session and can be toggled during play. Unlock All Levels allows selection of available levels without changing saved completion or Continue's next unfinished level. Unavailable content remains unselectable.
 
 Main Menu and Pause both open the Ringside Settings page with Controls, Audio, Accessibility and Display tabs. All tabs support mouse and controller navigation. Ringside uses the large text layout throughout. Keep settings across restarts and new campaigns. Options that change the window mode or resolution revert unless the player confirms them.
 

@@ -26,13 +26,12 @@ namespace CrowdPunch.Mono.Levels
         }
 
         private readonly string path;
-        private readonly bool allLevelsUnlocked;
+        internal bool AllLevelsUnlocked { get; set; }
         private Save data = new();
         public string Error { get; private set; }
-        public CampaignProgress(string savePath, bool startWithAllLevelsUnlocked = false)
+        public CampaignProgress(string savePath)
         {
             path = savePath;
-            allLevelsUnlocked = startWithAllLevelsUnlocked;
             Load();
         }
         public bool IsComplete(string id) => data.completed.Contains(id);
@@ -43,7 +42,7 @@ namespace CrowdPunch.Mono.Levels
             return catalog.Count;
         }
         public bool IsUnlocked(CampaignCatalog catalog, int index)
-            => index >= 0 && index < catalog.Count && (allLevelsUnlocked || index <= NextUnfinished(catalog));
+            => index >= 0 && index < catalog.Count && (AllLevelsUnlocked || index <= NextUnfinished(catalog));
         public LevelClearScore GetBestClear(string id)
         {
             int index = data.bestClears.FindIndex(entry => entry.id == id);

@@ -256,7 +256,9 @@ namespace CrowdPunch.Tests
         }
         [Test] public void Loop007_AllLevelsUnlockedPreservesCompletionAndSavedProgress()
         {
-            var progress = new CampaignProgress(path, startWithAllLevelsUnlocked: true);
+            var progress = new CampaignProgress(path);
+            Assert.That(progress.IsUnlocked(catalog, 1), Is.False);
+            progress.AllLevelsUnlocked = true;
             for (int i = 0; i < catalog.Count; i++)
             {
                 Assert.That(progress.IsUnlocked(catalog, i), Is.True);
@@ -276,6 +278,9 @@ namespace CrowdPunch.Tests
             Assert.That(progress.Reset(), Is.True);
             Assert.That(progress.IsUnlocked(catalog, catalog.Count - 1), Is.True);
             Assert.That(progress.IsComplete(catalog.Get(catalog.Count - 1).id), Is.False);
+            progress.AllLevelsUnlocked = false;
+            Assert.That(progress.IsUnlocked(catalog, 0), Is.True);
+            Assert.That(progress.IsUnlocked(catalog, 1), Is.False);
             Assert.That(new CampaignProgress(path).IsUnlocked(catalog, 1), Is.False);
         }
         [Test] public void Loop007_AllCatalogLevelsCompletedReturnsEndSentinel()
