@@ -1,0 +1,203 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+
+namespace CrowdPunch.Mono.Platform
+{
+    [DefaultExecutionOrder(-500)]
+    internal sealed class PlatformSession : MonoBehaviour
+    {
+        internal const uint SteamAppId = 5756220;
+        internal static PlatformSession Current { get; private set; }
+        internal static bool OverlayActive => Current != null && Current.overlayActive;
+        internal static bool BlocksInput => Current != null && (Current.overlayActive || Current.overlayClosedFrame == Time.frameCount);
+
+        private SteamSession steam;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private MockSteamSession mock;
+        private bool showPanel;
+#endif
+        private double nextControllerScan;
+        private bool overlayActive;
+        private int overlayClosedFrame = -1;
+        private InputSystemUIInputModule suspendedModule;
+        private GameObject suspendedSelection;
+        private CursorLockMode previousCursorLock;
+        private bool previousCursorVisible;
+
+        internal string GameLanguage { get; private set; }
+        internal ulong AccountId { get; private set; }
+        internal string AccountName { get; private set; }
+        internal string Status { get; private set; } = "Local";
+        internal IReadOnlyList<string> ConnectedSteamControllers
+        {
+            get
+            {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                if (mock != null) return mock.ConnectedControllers;
+#endif
+                return steam?.ConnectedControllers ?? Array.Empty<string>();
+            }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Reset() => Current = null;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Create()
+        {
+            if (Current != null) return;
+            var root = new GameObject("Platform Session");
+            DontDestroyOnLoad(root);
+            Current = root.AddComponent<PlatformSession>();
+            Current.Initialize();
+        }
+
+        private void Initialize()
+        {
+            GameLanguage = Application.systemLanguage == SystemLanguage.Polish ? "polish" : "english";
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            string requested = Argument("-platform");
+            bool useMock = Application.isEditor ? requested != "steam" : requested == "mock";
+            if (useMock)
+            {
+                string language = Argument("-platform-language");
+#if UNITY_EDITOR
+                language ??= UnityEditor.EditorPrefs.GetBool("CrowdPunch.SteamMock.Polish") ? "polish" : "english";
+#endif
+                mock = new MockSteamSession(language ?? "english", Argument("-platform-mock-user") == "2",
+                    Argument("-platform-mock-init") == "fail", SetOverlayActive);
+                Status = mock.Ready ? "Mock Steam" : "Mock Steam initialization failed";
+                if (!mock.Ready) return;
+                GameLanguage = mock.Language;
+                AccountId = mock.AccountId;
+                AccountName = mock.AccountName;
+                return;
+            }
+#endif
+            if (Application.isBatchMode) return;
+            steam = new SteamSession(SetOverlayActive);
+            if (!steam.Initialize(SteamAppId, !Application.isEditor && !Debug.isDebugBuild, out string error))
+            {
+                Status = error;
+                if (!string.IsNullOrEmpty(error)) Debug.LogWarning($"[Steam] {error}");
+                return;
+            }
+
+            Status = "Steam";
+            GameLanguage = steam.GameLanguage;
+            AccountId = steam.AccountId;
+            AccountName = steam.AccountName;
+        }
+
+        private void Update()
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            var keyboard = Keyboard.current;
+            if (keyboard?.f9Key.wasPressedThisFrame == true) showPanel = !showPanel;
+            if (keyboard?.f8Key.wasPressedThisFrame == true && mock?.Ready == true)
+                mock.EnqueueOverlay(!overlayActive);
+            mock?.PumpCallbacks();
+#endif
+            steam?.PumpCallbacks();
+            if (steam != null && Time.unscaledTimeAsDouble >= nextControllerScan)
+            {
+                nextControllerScan = Time.unscaledTimeAsDouble + .5d;
+                steam.RefreshControllers();
+            }
+            if (BlocksInput) SuspendMenuInput();
+            else RestoreMenuInput();
+        }
+
+        private void SetOverlayActive(bool active)
+        {
+            if (overlayActive == active) return;
+            overlayActive = active;
+            if (active)
+            {
+                previousCursorLock = Cursor.lockState;
+                previousCursorVisible = Cursor.visible;
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+            else
+            {
+                overlayClosedFrame = Time.frameCount;
+                RestoreCursor();
+            }
+        }
+
+        private void RestoreCursor()
+        {
+            Cursor.lockState = previousCursorLock;
+            Cursor.visible = previousCursorVisible;
+        }
+
+        private void SuspendMenuInput()
+        {
+            var eventSystem = EventSystem.current;
+            var module = eventSystem == null ? null : eventSystem.GetComponent<InputSystemUIInputModule>();
+            if (module == suspendedModule) return;
+            RestoreMenuInput();
+            if (module == null || !module.enabled) return;
+            suspendedModule = module;
+            suspendedSelection = eventSystem.currentSelectedGameObject;
+            module.enabled = false;
+        }
+
+        private void RestoreMenuInput()
+        {
+            if (suspendedModule != null)
+            {
+                suspendedModule.enabled = true;
+                var eventSystem = suspendedModule.GetComponent<EventSystem>();
+                if (eventSystem.currentSelectedGameObject == null && suspendedSelection != null && suspendedSelection.activeInHierarchy)
+                    eventSystem.SetSelectedGameObject(suspendedSelection);
+            }
+            suspendedModule = null;
+            suspendedSelection = null;
+        }
+
+        private void OnDestroy()
+        {
+            if (Current != this) return;
+            if (overlayActive) RestoreCursor();
+            RestoreMenuInput();
+            steam?.Dispose();
+            Current = null;
+        }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private void OnGUI()
+        {
+            if (!showPanel) return;
+            GUILayout.BeginArea(new Rect(12, 12, 390, 235), GUI.skin.box);
+            GUILayout.Label($"{Status}  /  App {SteamAppId}");
+            GUILayout.Label(AccountId == 0 ? "Account unavailable" : $"{AccountName} ({AccountId})");
+            GUILayout.Label($"Game language: {GameLanguage ?? "unknown"}");
+            GUILayout.Label($"Unity gamepad: {Gamepad.current?.displayName ?? "none"}");
+            var devices = ConnectedSteamControllers;
+            GUILayout.Label(devices.Count == 0 ? "Steam Input: no managed controllers"
+                : $"Steam Input: {string.Join(", ", devices)}");
+            GUILayout.Label(overlayActive ? "Overlay open" : "Overlay closed");
+            if (mock?.Ready == true)
+            {
+                if (GUILayout.Button(overlayActive ? "Close mock overlay (F8)" : "Open mock overlay (F8)"))
+                    mock.EnqueueOverlay(!overlayActive);
+                if (GUILayout.Button("Toggle mock Xbox controller")) mock.ToggleController();
+            }
+            GUILayout.EndArea();
+        }
+
+        private static string Argument(string name)
+        {
+            string[] arguments = Environment.GetCommandLineArgs();
+            int index = Array.IndexOf(arguments, name);
+            return index >= 0 && index < arguments.Length - 1 ? arguments[index + 1] : null;
+        }
+#endif
+    }
+}

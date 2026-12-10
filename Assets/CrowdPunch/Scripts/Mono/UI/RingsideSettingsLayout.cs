@@ -128,7 +128,7 @@ namespace CrowdPunch.Mono.UI
 
         internal void AddNote(string text)
         {
-            var note = RingsideUi.Label(content, "  " + text, 29, 66, RingsideUi.Muted);
+            var note = RingsideUi.Label(content, "  " + GameText.Get(text), 29, 66, RingsideUi.Muted);
             note.verticalOverflow = VerticalWrapMode.Overflow;
         }
 
@@ -195,8 +195,8 @@ namespace CrowdPunch.Mono.UI
 
         internal Button RowAt(int index) => index < rows.Count ? rows[index] : null;
         internal int RowIndex(Button row) => rows.IndexOf(row);
-        internal void Status(string text) => status.text = text;
-        internal void Prompts(string text) => prompts.text = text;
+        internal void Status(string text) => status.text = GameText.Get(text);
+        internal void Prompts(string text) => prompts.text = GameText.Get(text);
 
         internal void ShowModal(string text, string accept, UnityAction confirm, UnityAction cancel)
         {
@@ -222,7 +222,7 @@ namespace CrowdPunch.Mono.UI
             page.interactable = false;
         }
 
-        internal void ModalText(string text) { if (modalText != null) modalText.text = text; }
+        internal void ModalText(string text) { if (modalText != null) modalText.text = GameText.Get(text); }
 
         internal bool IsCancelTarget(Vector2 point)
         {

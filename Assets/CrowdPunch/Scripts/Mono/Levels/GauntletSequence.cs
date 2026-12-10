@@ -4,6 +4,7 @@ using System.IO;
 using CrowdPunch.Components;
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Camera;
+using CrowdPunch.Mono.Platform;
 using CrowdPunch.Mono.Player;
 using CrowdPunch.Mono.UI;
 using Unity.Scenes;
@@ -137,6 +138,13 @@ namespace CrowdPunch.Mono.Levels
 
         private void Update()
         {
+            if (PlatformSession.OverlayActive)
+            {
+                if (endScreenAt.HasValue) endScreenAt += Time.unscaledDeltaTime;
+                if (Screen == CampaignScreen.ReplayComplete && replayShotUntil > Time.unscaledTimeAsDouble - Time.unscaledDeltaTime)
+                    replayShotUntil += Time.unscaledDeltaTime;
+                return;
+            }
             if (currentLevelIndex < 0 || transitionInProgress || (HasCampaign && Screen != CampaignScreen.Playing)) return;
             if (endScreenAt is double deadline)
             {
@@ -398,9 +406,15 @@ namespace CrowdPunch.Mono.Levels
                 yield break;
             }
 
+            FeedbackTimeController.SetTransitionPhysicsWarmup(false);
             transitionOverlay.ShowLoading(false);
+            while (PlatformSession.OverlayActive) yield return null;
+            // Keep the normal warm-up and reveal behavior for the now-ready scene.
+            FeedbackTimeController.SetTransitionPhysicsWarmup(true);
             IsRevealingLevel = true;
             yield return transitionOverlay.Fade(1f, 0f, FadeInSeconds);
+            if (PlatformSession.OverlayActive) FeedbackTimeController.SetTransitionPhysicsWarmup(false);
+            while (PlatformSession.OverlayActive) yield return null;
             if (!menuPreview)
             {
                 LevelEntrySequence++;

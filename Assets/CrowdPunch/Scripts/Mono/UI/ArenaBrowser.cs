@@ -128,7 +128,7 @@ namespace CrowdPunch.Mono.UI
                 row.Show(levelIndex == index, score, cleared || playable, scored);
                 if (levelIndex == index)
                 {
-                    string selected = scored ? $"{score} pts" : score;
+                    string selected = scored ? GameText.Format("{0} pts", score) : score;
                     string action = playable ? cleared ? "Replay" : "Play" : level.Available ? "Locked" : "Unavailable";
                     view.ShowSelection(levelNumber, selected, action, playable, scored);
                 }

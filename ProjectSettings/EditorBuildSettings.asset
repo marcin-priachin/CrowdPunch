@@ -252,5 +252,7 @@ EditorBuildSettings:
     path: Assets/CrowdPunch/Scenes/Campaign/Campaign_81.unity
     guid: 8111f15b309800b48a6c7de9a5201dbf
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: 8c03ffaedefabc542afceccdb865a19c, type: 2}
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 289c1b55c9541489481df5cc06664110, type: 3}
+    com.unity.localization.settings: {fileID: 11400000, guid: ca9d38a4dd1d9314c87f6c170fe1be63, type: 2}

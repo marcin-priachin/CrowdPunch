@@ -62,8 +62,8 @@ namespace CrowdPunch.Mono.UI
             var catalog = Block(marquee, "Campaign size", 844, 26, 120, 62, Background);
             Block(catalog, "Gold edge", 117, 0, 3, 62, Gold);
             Label(catalog, "CAMPAIGN", 6, 4, 103, 15, 12, Pale, right: true);
-            Label(catalog, $"{levelCount:00} LEVELS", 6, 19, 103, 22, 18, Paper, right: true);
-            Label(catalog, $"{chapterCount:00} CHAPTERS", 6, 41, 103, 16, 12, Pale, right: true);
+            Label(catalog, GameText.Format("{0:00} LEVELS", levelCount), 6, 19, 103, 22, 18, Paper, right: true);
+            Label(catalog, GameText.Format("{0:00} CHAPTERS", chapterCount), 6, 41, 103, 16, 12, Pale, right: true);
 
             chapters = Block(frame, "Chapter jumps", 20, 144, 153, 337, Panel);
             Block(chapters, "Red edge", 0, 0, 4, 337, Red);
@@ -96,8 +96,8 @@ namespace CrowdPunch.Mono.UI
 
         internal void SetPrompts(bool gamepad)
         {
-            hints.text = gamepad ? "D-PAD  Move     Y  Chapters     A  Confirm     B  Back"
-                : "ARROWS  Move     PG UP / PG DN  Chapter     Y  Chapter List";
+            hints.text = GameText.Get(gamepad ? "D-PAD  Move     Y  Chapters     A  Confirm     B  Back"
+                : "ARROWS  Move     PG UP / PG DN  Chapter     Y  Chapter List");
         }
 
         internal Choice Chapter(int offset, UnityAction activate)
@@ -121,16 +121,16 @@ namespace CrowdPunch.Mono.UI
 
         internal void ShowChapter(int chapter, int cleared, int total)
         {
-            chapterTitle.text = $"CHAPTER {chapter + 1:00}";
-            clearCount.text = $"{cleared} / {total} CLEARED";
+            chapterTitle.text = GameText.Format("CHAPTER {0:00}", chapter + 1);
+            clearCount.text = GameText.Format("{0} / {1} CLEARED", cleared, total);
             rightHeader.gameObject.SetActive(total > RowsPerColumn);
         }
 
         internal void ShowSelection(int levelNumber, string value, string action, bool playable, bool scored)
         {
-            selectionTitle.text = $"LEVEL {levelNumber:00}" + (scored ? " / BEST SCORE" : string.Empty);
-            selectionValue.text = value;
-            play.Number.text = action;
+            selectionTitle.text = GameText.Format("LEVEL {0:00}", levelNumber) + (scored ? GameText.Get(" / BEST SCORE") : string.Empty);
+            selectionValue.text = GameText.Get(value);
+            play.Number.text = GameText.Get(action);
             play.SetAction(playable, primary: true);
         }
 
@@ -141,7 +141,7 @@ namespace CrowdPunch.Mono.UI
             Block(strip, "Red rule", 0, 0, 984, 3, RingsideUi.Red);
             Label(strip, "REPLAY COMPLETE", 13, 14, 223, 29, 28, RingsideUi.Paper, true);
             if (best.IsScored)
-                Label(strip, newBest ? "NEW BEST" : $"BEST {best.Points:N0} pts", 13, 44, 223, 26, 16, RingsideUi.Gold);
+                Label(strip, newBest ? "NEW BEST" : GameText.Format("BEST {0:N0} pts", best.Points), 13, 44, 223, 26, 16, RingsideUi.Gold);
             if (result.IsScored)
             {
                 var stats = Place(strip, "Score", 252, 20, 417, 45);
@@ -160,7 +160,7 @@ namespace CrowdPunch.Mono.UI
             UnityAction activate)
         {
             var choice = new Choice(parent, name, x, y, width, height, 24, 0, Tab, activate);
-            choice.Number.text = name;
+            choice.Number.text = GameText.Get(name);
             choice.Number.resizeTextForBestFit = true;
             choice.Number.resizeTextMinSize = 17;
             choice.Number.resizeTextMaxSize = 24;
@@ -225,7 +225,7 @@ namespace CrowdPunch.Mono.UI
             var text = Place(parent, "Text", x, y, width, height).gameObject.AddComponent<Text>();
             CelComicUi.StyleText(text, heading);
             text.color = color;
-            text.text = value;
+            text.text = GameText.Get(value);
             text.fontSize = size;
             text.alignment = right ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
             return text;
@@ -277,7 +277,7 @@ namespace CrowdPunch.Mono.UI
                 face.color = selected ? Gold : resting;
                 Number.color = selected ? Dark : bright ? Paper : Pale;
                 Value.color = selected ? Dark : bright ? Score : Pale;
-                Value.text = value;
+                Value.text = GameText.Get(value);
                 if (slash == null) return;
                 slash.SetActive(selected);
                 cursor.gameObject.SetActive(selected);

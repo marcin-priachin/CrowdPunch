@@ -1,0 +1,563 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: CrowdPunch UI_pl
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pl
+  m_SharedData: {fileID: 11400000, guid: 1667fd76e6e5af24a9a649a4b254653c, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2909306880
+    m_Localized: KAMPANIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415744
+    m_Localized: Kontynuuj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415745
+    m_Localized: "Powt\xF3rz kampani\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415746
+    m_Localized: "Kolejny rozdzia\u0142 jeszcze niedost\u0119pny"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415747
+    m_Localized: "Wyb\xF3r poziomu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415748
+    m_Localized: Nowa kampania
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415749
+    m_Localized: Ustawienia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415750
+    m_Localized: "Wyjd\u017A z gry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415751
+    m_Localized: PAUZA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415752
+    m_Localized: "Wzn\xF3w"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415753
+    m_Localized: "Powt\xF3rz poziom"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415754
+    m_Localized: "Menu g\u0142\xF3wne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415755
+    m_Localized: NOWA KAMPANIA?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415756
+    m_Localized: "Utracisz uko\u0144czone poziomy, najlepsze wyniki i odblokowane rozdzia\u0142y."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415757
+    m_Localized: Anuluj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415758
+    m_Localized: "Usu\u0144 post\u0119py i rozpocznij"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415759
+    m_Localized: "POZIOM UKO\u0143CZONY!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415760
+    m_Localized: "Nast\u0119pny poziom"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415761
+    m_Localized: "Spr\xF3buj ponownie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415762
+    m_Localized: "KAMPANIA UKO\u0143CZONA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415763
+    m_Localized: "ROZDZIA\u0141 {0:00} UKO\u0143CZONY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415764
+    m_Localized: "Odblokowano rozdzia\u0142 {0:00}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415765
+    m_Localized: "POZIOM NIEUKO\u0143CZONY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415766
+    m_Localized: "Uko\u0144czone poziomy i odblokowane rozdzia\u0142y zosta\u0142y zapisane."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415767
+    m_Localized: "PODGL\u0104D EDYTORA  /  OSOBNY ZAPIS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415768
+    m_Localized: POZIOM {0:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415769
+    m_Localized: "ROZDZIA\u0141 {0:00} / {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415770
+    m_Localized: NOWY REKORD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415771
+    m_Localized: PUNKTY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415772
+    m_Localized: POKONANI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415773
+    m_Localized: CIOSY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415774
+    m_Localized: "WYB\xD3R POZIOMU"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415775
+    m_Localized: 'POZIOMY: {0:00}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415776
+    m_Localized: "ROZDZIA\u0141Y: {0:00}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415777
+    m_Localized: "ROZDZIA\u0141"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415778
+    m_Localized: "ROZDZIA\u0141 {0:00}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415779
+    m_Localized: "UKO\u0143CZONO {0} / {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415780
+    m_Localized: ' / REKORD'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415781
+    m_Localized: "POWT\xD3RKA UKO\u0143CZONA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415782
+    m_Localized: 'REKORD: {0:N0} pkt'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415783
+    m_Localized: '{0} pkt'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415784
+    m_Localized: POZIOM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415785
+    m_Localized: REKORD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415786
+    m_Localized: Wstecz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804352
+    m_Localized: Graj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804353
+    m_Localized: "Powt\xF3rz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804354
+    m_Localized: Zablokowany
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804355
+    m_Localized: "Niedost\u0119pny"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804356
+    m_Localized: OTWARTY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804357
+    m_Localized: BLOKADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804358
+    m_Localized: "NIEDOST\u0118PNY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804359
+    m_Localized: GOTOWY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804360
+    m_Localized: "UKO\u0143CZONY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804361
+    m_Localized: "KRZY\u017BAK  Ruch     Y  Rozdzia\u0142y     A  Zatwierd\u017A     B  Wstecz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804362
+    m_Localized: "STRZA\u0141KI  Ruch     PG UP / PG DN  Rozdzia\u0142     Y  Lista rozdzia\u0142\xF3w"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804363
+    m_Localized: USTAWIENIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804364
+    m_Localized: Sterowanie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804365
+    m_Localized: "D\u017Awi\u0119k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804366
+    m_Localized: "U\u0142atwienia dost\u0119pu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804367
+    m_Localized: Ekran
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804368
+    m_Localized: Resetuj sterowanie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804369
+    m_Localized: "Resetuj d\u017Awi\u0119k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804370
+    m_Localized: "Resetuj u\u0142atwienia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804371
+    m_Localized: Resetuj ustawienia ekranu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804372
+    m_Localized: Zastosuj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804373
+    m_Localized: "Urz\u0105dzenie steruj\u0105ce"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804374
+    m_Localized: Kontroler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804375
+    m_Localized: Klawiatura i mysz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804376
+    m_Localized: Ruch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804377
+    m_Localized: "Obr\xF3t kamery"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804378
+    m_Localized: Cios
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804379
+    m_Localized: Zryw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804380
+    m_Localized: Pauza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804381
+    m_Localized: "Czu\u0142o\u015B\u0107 kamery"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804382
+    m_Localized: "Odwr\xF3\u0107 obr\xF3t kamery"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804383
+    m_Localized: "Martwa strefa dr\u0105\u017Cka"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804384
+    m_Localized: "G\u0142\xF3wne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804385
+    m_Localized: Alternatywne {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804386
+    m_Localized: '{0} (alternatywne)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804387
+    m_Localized: "G\xF3ra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804388
+    m_Localized: "D\xF3\u0142"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804389
+    m_Localized: Lewo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804390
+    m_Localized: Prawo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804391
+    m_Localized: Ruch myszy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804392
+    m_Localized: Bez przypisania
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804393
+    m_Localized: "Ruch myszy obraca kamer\u0119. Poni\u017Cej mo\u017Cesz przypisa\u0107 klawisze obrotu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804394
+    m_Localized: "Porusz dr\u0105\u017Ckiem lub naci\u015Bnij przycisk kontrolera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804395
+    m_Localized: "Naci\u015Bnij nowy klawisz lub przycisk myszy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804396
+    m_Localized: Zmieniono przypisanie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804397
+    m_Localized: Anulowano przypisanie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804398
+    m_Localized: "Ju\u017C przypisano do: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804399
+    m_Localized: "G\u0142o\u015Bno\u015B\u0107 og\xF3lna"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804400
+    m_Localized: Muzyka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804401
+    m_Localized: "Efekty d\u017Awi\u0119kowe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804402
+    m_Localized: "Uderzenia w t\u0142umie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804403
+    m_Localized: "D\u017Awi\u0119ki menu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804404
+    m_Localized: Ograniczony ruch kamery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804405
+    m_Localized: "Mniej b\u0142ysk\xF3w"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804406
+    m_Localized: Tryb okna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804407
+    m_Localized: W oknie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804408
+    m_Localized: "Pe\u0142ny ekran bez ramek"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804409
+    m_Localized: "Rozdzielczo\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804410
+    m_Localized: "Tryb bez ramek u\u017Cywa rozdzielczo\u015Bci pulpitu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804411
+    m_Localized: "Wy\u0142."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804412
+    m_Localized: "W\u0142."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804413
+    m_Localized: "Limit klatek na sekund\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804414
+    m_Localized: Bez limitu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804415
+    m_Localized: "Synchronizacja pionowa ma pierwsze\u0144stwo przed limitem klatek."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804416
+    m_Localized: Profil grafiki
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804417
+    m_Localized: Standardowy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804418
+    m_Localized: "Wydajno\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804419
+    m_Localized: "W\u0142asny"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804420
+    m_Localized: Skala renderowania
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804421
+    m_Localized: "Wyg\u0142adzanie kraw\u0119dzi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804422
+    m_Localized: "Jako\u015B\u0107 efekt\xF3w"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804423
+    m_Localized: "Pe\u0142na"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804424
+    m_Localized: "Obni\u017Cona"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804425
+    m_Localized: "ZACHOWA\u0106 ZMIANY?\nPozosta\u0142y czas: {0} s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804426
+    m_Localized: Zachowaj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804427
+    m_Localized: Cofnij
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804428
+    m_Localized: "Przywr\xF3cono ustawienia domy\u015Blne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804429
+    m_Localized: "Zmie\u0144 warto\u015B\u0107, a nast\u0119pnie zatwierd\u017A lub anuluj."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804430
+    m_Localized: "LEWO / PRAWO  Zmie\u0144     A  Zatwierd\u017A     B  Anuluj"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804431
+    m_Localized: "LEWO / PRAWO  Zmie\u0144     ENTER  Zatwierd\u017A     ESC  Anuluj"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804432
+    m_Localized: "KRZY\u017BAK  Ruch     A  Wybierz     B  Wstecz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804433
+    m_Localized: "STRZA\u0141KI  Ruch     ENTER  Wybierz     ESC  Wstecz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804434
+    m_Localized: "ROZGRYWKA UKO\u0143CZONA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804435
+    m_Localized: "NIE UDA\u0141O SI\u0118 WCZYTA\u0106 POZIOMU"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804436
+    m_Localized: STREFA NIEOBRONIONA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804437
+    m_Localized: Zagraj ponownie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804438
+    m_Localized: WYBIERZ POZIOM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804439
+    m_Localized: WCZYTYWANIE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804440
+    m_Localized: WYNIK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804441
+    m_Localized: JEDNYM CIOSEM!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1340141502464
+    m_Localized: "Wczytywanie\u2026"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

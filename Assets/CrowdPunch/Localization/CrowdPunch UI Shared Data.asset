@@ -1,0 +1,570 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: CrowdPunch UI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: CrowdPunch UI
+  m_TableCollectionNameGuidString: 1667fd76e6e5af24a9a649a4b254653c
+  m_Entries:
+  - m_Id: 2909306880
+    m_Key: CAMPAIGN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415744
+    m_Key: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415745
+    m_Key: Replay Campaign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415746
+    m_Key: Next Chapter Not Yet Available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415747
+    m_Key: Level Select
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415748
+    m_Key: New Campaign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415749
+    m_Key: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415750
+    m_Key: Exit Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415751
+    m_Key: PAUSED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415752
+    m_Key: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415753
+    m_Key: Retry Level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415754
+    m_Key: Main Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415755
+    m_Key: NEW CAMPAIGN?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415756
+    m_Key: This clears saved level completion, best scores and chapter unlocks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415757
+    m_Key: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415758
+    m_Key: Clear Progress and Start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415759
+    m_Key: LEVEL CLEAR!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415760
+    m_Key: Next Level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415761
+    m_Key: Retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415762
+    m_Key: CAMPAIGN COMPLETE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415763
+    m_Key: CHAPTER {0:00} COMPLETE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415764
+    m_Key: Chapter {0:00} unlocked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415765
+    m_Key: LEVEL FAILED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415766
+    m_Key: Completed levels and chapter unlocks are saved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415767
+    m_Key: EDITOR PREVIEW  /  SAVE ISOLATED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415768
+    m_Key: LEVEL {0:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415769
+    m_Key: CHAPTER {0:00} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415770
+    m_Key: NEW BEST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415771
+    m_Key: POINTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415772
+    m_Key: DEFEATED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415773
+    m_Key: PUNCHES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415774
+    m_Key: LEVEL SELECT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415775
+    m_Key: '{0:00} LEVELS'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415776
+    m_Key: '{0:00} CHAPTERS'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415777
+    m_Key: CHAPTER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415778
+    m_Key: CHAPTER {0:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415779
+    m_Key: '{0} / {1} CLEARED'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415780
+    m_Key: ' / BEST SCORE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415781
+    m_Key: REPLAY COMPLETE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415782
+    m_Key: BEST {0:N0} pts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415783
+    m_Key: '{0} pts'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415784
+    m_Key: LEVEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415785
+    m_Key: BEST PTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415786
+    m_Key: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804352
+    m_Key: Play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804353
+    m_Key: Replay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804354
+    m_Key: Locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804355
+    m_Key: Unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804356
+    m_Key: OPEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804357
+    m_Key: LOCKED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804358
+    m_Key: UNAVAILABLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804359
+    m_Key: READY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804360
+    m_Key: CLEARED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804361
+    m_Key: D-PAD  Move     Y  Chapters     A  Confirm     B  Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804362
+    m_Key: ARROWS  Move     PG UP / PG DN  Chapter     Y  Chapter List
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804363
+    m_Key: SETTINGS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804364
+    m_Key: Controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804365
+    m_Key: Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804366
+    m_Key: Accessibility
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804367
+    m_Key: Display
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804368
+    m_Key: Reset Controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804369
+    m_Key: Reset Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804370
+    m_Key: Reset Accessibility
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804371
+    m_Key: Reset Display
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804372
+    m_Key: Apply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804373
+    m_Key: Input Device
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804374
+    m_Key: Controller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804375
+    m_Key: Keyboard & Mouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804376
+    m_Key: Move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804377
+    m_Key: Rotate Camera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804378
+    m_Key: Punch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804379
+    m_Key: Dash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804380
+    m_Key: Pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804381
+    m_Key: Camera Sensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804382
+    m_Key: Reverse Camera Rotation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804383
+    m_Key: Stick Dead Zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804384
+    m_Key: Primary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804385
+    m_Key: Alternate {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804386
+    m_Key: '{0} (alternate)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804387
+    m_Key: Up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804388
+    m_Key: Down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804389
+    m_Key: Left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804390
+    m_Key: Right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804391
+    m_Key: Mouse movement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804392
+    m_Key: Unassigned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804393
+    m_Key: Mouse movement rotates the camera. You can also bind rotation keys below.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804394
+    m_Key: Move a stick or press a controller button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804395
+    m_Key: Press the new key or mouse button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804396
+    m_Key: Binding updated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804397
+    m_Key: Binding canceled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804398
+    m_Key: Already assigned to {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804399
+    m_Key: Master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804400
+    m_Key: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804401
+    m_Key: Sound Effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804402
+    m_Key: Crowd Impacts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804403
+    m_Key: Menu Sounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804404
+    m_Key: Reduced Camera Motion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804405
+    m_Key: Reduced Flashes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804406
+    m_Key: Window Mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804407
+    m_Key: Windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804408
+    m_Key: Borderless Fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804409
+    m_Key: Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804410
+    m_Key: Borderless uses the desktop resolution.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804411
+    m_Key: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804412
+    m_Key: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804413
+    m_Key: Frame Rate Limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804414
+    m_Key: Uncapped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804415
+    m_Key: VSync takes priority over the frame rate limit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804416
+    m_Key: Graphics Preset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804417
+    m_Key: Standard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804418
+    m_Key: Performance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804419
+    m_Key: Custom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804420
+    m_Key: Render Scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804421
+    m_Key: Anti-Aliasing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804422
+    m_Key: Effects Quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804423
+    m_Key: Full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804424
+    m_Key: Reduced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804425
+    m_Key: 'KEEP CHANGES?
+
+      Reverting in {0} seconds'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804426
+    m_Key: Keep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804427
+    m_Key: Revert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804428
+    m_Key: Reset to defaults
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804429
+    m_Key: Adjust the value, then confirm or cancel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804430
+    m_Key: LEFT / RIGHT  Adjust     A  Confirm     B  Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804431
+    m_Key: LEFT / RIGHT  Adjust     ENTER  Confirm     ESC  Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804432
+    m_Key: D-PAD  Move     A  Select     B  Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804433
+    m_Key: ARROWS  Move     ENTER  Select     ESC  Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804434
+    m_Key: RUN COMPLETE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804435
+    m_Key: LEVEL COULD NOT LOAD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804436
+    m_Key: PROTECTED ZONE BREACHED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804437
+    m_Key: Play Again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804438
+    m_Key: SELECT LEVEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804439
+    m_Key: LOADING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804440
+    m_Key: SCORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804441
+    m_Key: IN ONE!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1340141502464
+    m_Key: "Loading\u2026"
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 3511118000224993559
+  references:
+    version: 2
+    RefIds:
+    - rid: 3511118000224993559
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1796918273178

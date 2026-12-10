@@ -1,3 +1,4 @@
+using CrowdPunch.Mono.Platform;
 using UnityEngine;
 
 namespace CrowdPunch.Mono.Player
@@ -19,8 +20,9 @@ namespace CrowdPunch.Mono.Player
         public static bool IsLevelClear => instance != null && instance.levelClear;
         public static bool IsLevelClearSlowMotion => IsLevelClear && Time.unscaledTimeAsDouble < instance.levelClearUntil;
         internal static float LevelClearStepScale => IsLevelClearSlowMotion ? instance.levelClearScale : 1f;
-        public static bool IsSuspended => instance != null && (instance.paused || instance.transitioning || instance.menuPreview || instance.levelClear);
-        internal static bool AllowsLaunchTrails => !IsSuspended || IsLevelClear && !instance.transitioning && !instance.menuPreview;
+        public static bool IsSuspended => PlatformSession.BlocksInput || instance != null && (instance.paused || instance.transitioning || instance.menuPreview || instance.levelClear);
+        internal static bool AllowsLaunchTrails => !PlatformSession.BlocksInput
+            && (!IsSuspended || IsLevelClear && !instance.transitioning && !instance.menuPreview);
 
         private void Awake()
         {
@@ -29,7 +31,11 @@ namespace CrowdPunch.Mono.Player
             baseline = Time.timeScale > 0f ? Time.timeScale : 1f;
         }
         private void OnEnable() { if (instance == null) instance = this; }
-        private void Update() => Apply();
+        private void Update()
+        {
+            if (levelClear && PlatformSession.OverlayActive) levelClearUntil += Time.unscaledDeltaTime;
+            Apply();
+        }
         public static void Freeze(float duration)
         {
             if (instance == null || IsSuspended || duration <= 0f) return;
@@ -94,10 +100,22 @@ namespace CrowdPunch.Mono.Player
         internal static float ResolveScale(float baseline, bool blocked, double now,
             double freezeEnd, double slowEnd, float slowScale)
             => blocked || now < freezeEnd ? 0f : baseline * (now < slowEnd ? slowScale : 1f);
-        private void Apply() => Time.timeScale = levelClear && !transitioning
-            ? (IsLevelClearSlowMotion ? baseline * levelClearScale : 0f)
-            : ResolveScale(baseline, paused || (transitioning && !transitionPhysicsWarmup),
+        private void Apply()
+        {
+            // Level entry still needs one physics step while the arena is covered.
+            Time.timeScale = ResolvePlaybackScale(baseline, paused, transitioning, transitionPhysicsWarmup,
+                PlatformSession.OverlayActive, levelClear, IsLevelClearSlowMotion, levelClearScale,
                 Time.unscaledTimeAsDouble, freezeUntil, slowUntil, slowScale);
+        }
+
+        internal static float ResolvePlaybackScale(float baseline, bool paused, bool transitioning, bool warmup,
+            bool overlayPaused, bool levelClear, bool clearSlowMotion, float clearScale,
+            double now, double freezeEnd, double slowEnd, float slowScale)
+        {
+            if (overlayPaused && !(transitioning && warmup)) return 0f;
+            if (levelClear && !transitioning) return clearSlowMotion ? baseline * clearScale : 0f;
+            return ResolveScale(baseline, paused || (transitioning && !warmup), now, freezeEnd, slowEnd, slowScale);
+        }
         private void OnDisable()
         {
             if (instance != this) return;

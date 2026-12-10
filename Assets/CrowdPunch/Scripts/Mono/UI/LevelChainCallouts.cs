@@ -165,7 +165,7 @@ namespace CrowdPunch.Mono.UI
 
             internal void Show(uint sequence, int count, double now, bool minimal)
             {
-                suffix.text = minimal ? "KO" : "IN ONE!";
+                suffix.text = minimal ? "KO" : GameText.Get("IN ONE!");
                 numeral.color = suffix.color = minimal ? RingsideUi.ScoreCyan : RingsideUi.Gold;
                 numeral.fontSize = suffix.fontSize = minimal ? 52 : 34;
                 punchSequence = sequence;

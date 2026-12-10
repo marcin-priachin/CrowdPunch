@@ -61,9 +61,14 @@ namespace CrowdPunch.Mono.UI
             {
                 double remaining = confirmUntil - Time.unscaledTimeAsDouble;
                 if (remaining <= 0) FinishDisplay(false);
-                else view.ModalText($"KEEP CHANGES?\nReverting in {Mathf.CeilToInt((float)remaining)} seconds");
+                else view.ModalText(GameText.Format("KEEP CHANGES?\nReverting in {0} seconds", Mathf.CeilToInt((float)remaining)));
             }
             UpdatePrompts();
+        }
+
+        internal void CancelBindingCapture()
+        {
+            if (capturing) bindings.Cancel();
         }
 
         internal void Back()
@@ -117,7 +122,8 @@ namespace CrowdPunch.Mono.UI
         {
             if (bindingAction >= 0)
             {
-                view.AddNote(SettingsBindings.ActionLabels[bindingAction] + " / " + (controller ? "Controller" : "Keyboard & Mouse"));
+                view.AddNote(GameText.Get(SettingsBindings.ActionLabels[bindingAction]) + " / "
+                    + GameText.Get(controller ? "Controller" : "Keyboard & Mouse"));
                 int ordinal = 0;
                 foreach (int slot in bindings.Slots(bindingAction, controller))
                 {
@@ -168,8 +174,8 @@ namespace CrowdPunch.Mono.UI
         private void Capture(int slot)
         {
             int row = view.RowIndex(EventSystem.current?.currentSelectedGameObject?.GetComponent<Button>());
-            view.ShowModal($"{SettingsBindings.ActionLabels[bindingAction].ToUpperInvariant()}\n" +
-                (controller ? "Move a stick or press a controller button" : "Press the new key or mouse button"), null, null, bindings.Cancel);
+            view.ShowModal(GameText.Get(SettingsBindings.ActionLabels[bindingAction]).ToUpperInvariant() + "\n" +
+                GameText.Get(controller ? "Move a stick or press a controller button" : "Press the new key or mouse button"), null, null, bindings.Cancel);
             dismissModal = bindings.Cancel;
             capturing = true;
             navigationWasEnabled = EventSystem.current.sendNavigationEvents;
@@ -295,7 +301,7 @@ namespace CrowdPunch.Mono.UI
             pendingMode.Apply();
             confirmUntil = Time.unscaledTimeAsDouble + 15;
             dismissModal = () => FinishDisplay(false);
-            view.ShowModal("KEEP CHANGES?\nReverting in 15 seconds", "Keep", () => FinishDisplay(true), () => FinishDisplay(false));
+            view.ShowModal(GameText.Format("KEEP CHANGES?\nReverting in {0} seconds", 15), "Keep", () => FinishDisplay(true), () => FinishDisplay(false));
         }
 
         private void FinishDisplay(bool keep)
@@ -346,12 +352,12 @@ namespace CrowdPunch.Mono.UI
             Build();
             if (tab == 3 && HasPendingDisplay()) ApplyDisplay();
             else if (tab == 3) FinishDisplay(true);
-            else view.Status(Tabs[tab] + " reset to defaults");
+            else view.Status(GameText.IsPolish ? "Reset to defaults" : Tabs[tab] + " reset to defaults");
         }
 
         private void Toggle(string name, PlayerPreference option, bool invertedDisplay = false)
         {
-            string DisplayValue() => PlayerPreferences.Enabled(option) != invertedDisplay ? "On" : "Off";
+            string DisplayValue() => GameText.Get(PlayerPreferences.Enabled(option) != invertedDisplay ? "On" : "Off");
             Text value = null;
             view.AddRow(name, DisplayValue(), () =>
             {
@@ -432,7 +438,7 @@ namespace CrowdPunch.Mono.UI
             });
             int Step(int direction) => current < 0 ? (direction < 0 ? options.Length - 1 : 0)
                 : (current + direction + options.Length) % options.Length;
-            string Format() => current < 0 ? unsetLabel : options[current];
+            string Format() => GameText.Get(current < 0 ? unsetLabel : options[current]);
         }
 
         private void EditArrows(Button row, Action<int> change) => RingsideSettingsLayout.Hook(row, EventTriggerType.Move, data =>

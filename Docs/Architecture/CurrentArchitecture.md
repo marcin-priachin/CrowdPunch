@@ -5215,3 +5215,31 @@ for `GauntletSequence` before the ordinary transition. `CampaignProgress` stores
 eligible clear by stable level ID in the existing version-1 save, comparing total points before
 punches. Earlier saves acquire a best when the level is cleared again. Campaign editor preview
 uses the existing save isolation.
+
+## Steam session and localization
+
+`PlatformSession` starts before Bootstrap and persists across additive encounter loads. The Windows
+Steamworks.NET session verifies App ID `5756220`, reads the local Steam account and game language,
+initializes Steam Input and pumps callbacks from `Update` while gameplay time is at zero. Steam Input
+reports the controller types it manages. Unity Input System still owns controls and bindings, including
+Xbox controllers connected directly to Windows.
+
+The overlay callback owns an independent pause state. `FeedbackTimeController` applies it to gameplay
+time, and the platform session suspends Unity UI input until the frame after the close callback. The
+campaign keeps its open menu and restores selection on close. Additive encounter loading can complete
+its required physics warm-up under blackout, then waits for the overlay to close before entering play.
+
+Unity Localization selects English or Polish from Steam's per-game language, with English for
+unsupported values. Local Windows launches use the OS language when Steam is unavailable. The
+`CrowdPunch UI` string table covers the campaign front end, settings, and common gameplay UI labels.
+Shared terminology draws from the [Polyglot Gamedev spreadsheet](https://github.com/PolyglotGamedev/mastersheet).
+Add new locales and translated entries in the same table collection, then map their Steam language
+codes in `SteamLocaleSelector`.
+
+In Editor Play Mode, the mock is selected by default. Use **Crowd Punch > Steam Mock > Use Polish on
+next Play** between sessions, **F8** to open or close the simulated overlay, and **F9** for account,
+language and controller diagnostics and the simulated Xbox connection toggle. A development Windows
+player supports `-platform mock`, with optional `-platform-language polish`, `-platform-mock-user 2`
+and `-platform-mock-init fail`. Use the real Steam client for a live test of the app, game language, Xbox
+identification and Shift+Tab. The root `steam_appid.txt` is for local launch testing and is excluded from
+Steam depot uploads.

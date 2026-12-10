@@ -1,5 +1,6 @@
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Levels;
+using CrowdPunch.Mono.Platform;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -100,6 +101,7 @@ namespace CrowdPunch.Mono.UI
         private void Update()
         {
             if (campaignMenu != null) { campaignMenu.Tick(pauseAction); return; }
+            if (PlatformSession.BlocksInput) return;
             if (gauntletSequence != null && (gauntletSequence.TransitionInProgress || gauntletSequence.WaitingForEndScreen))
             {
                 if (isPaused) SetPaused(false);
@@ -110,17 +112,17 @@ namespace CrowdPunch.Mono.UI
             if (complete && (!showingCompletion || !isPaused))
             {
                 showingCompletion = true;
-                menuTitle.text = !failed ? "RUN COMPLETE"
+                menuTitle.text = GameText.Get(!failed ? "RUN COMPLETE"
                     : gauntletSequence.LoadError != null ? "LEVEL COULD NOT LOAD"
-                    : gauntletSequence.PlayerDefeated ? "LEVEL FAILED" : "PROTECTED ZONE BREACHED";
-                firstButton.GetComponentInChildren<Text>().text = failed ? "Retry Level" : "Play Again";
+                    : gauntletSequence.PlayerDefeated ? "LEVEL FAILED" : "PROTECTED ZONE BREACHED");
+                firstButton.GetComponentInChildren<Text>().text = GameText.Get(failed ? "Retry Level" : "Play Again");
                 SetPaused(true);
             }
             else if (!complete && showingCompletion)
             {
                 showingCompletion = false;
-                menuTitle.text = "PAUSED";
-                firstButton.GetComponentInChildren<Text>().text = "Resume";
+                menuTitle.text = GameText.Get("PAUSED");
+                firstButton.GetComponentInChildren<Text>().text = GameText.Get("Resume");
             }
 
             if (!complete && pauseAction != null && pauseAction.WasPressedThisFrame())
@@ -154,7 +156,7 @@ namespace CrowdPunch.Mono.UI
 
         private void OnApplicationFocus(bool hasFocus)
         {
-            if (hasFocus)
+            if (hasFocus && !PlatformSession.BlocksInput)
             {
                 ApplyCursorState(campaignMenu != null ? campaignMenu.IsOpen : isPaused);
             }
@@ -245,7 +247,7 @@ namespace CrowdPunch.Mono.UI
             LayoutElement element = labelObject.AddComponent<LayoutElement>();
             element.preferredHeight = height;
             Text label = labelObject.AddComponent<Text>();
-            label.text = value;
+            label.text = GameText.Get(value);
             label.fontSize = fontSize;
             label.alignment = TextAnchor.MiddleCenter;
             CelComicUi.StyleText(label);
@@ -270,7 +272,7 @@ namespace CrowdPunch.Mono.UI
             textRect.offsetMin = Vector2.zero;
             textRect.offsetMax = Vector2.zero;
             Text text = textObject.AddComponent<Text>();
-            text.text = label;
+            text.text = GameText.Get(label);
             text.fontSize = 26;
             text.alignment = TextAnchor.MiddleCenter;
             CelComicUi.StyleButton(button, primary);

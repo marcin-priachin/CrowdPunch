@@ -1,5 +1,6 @@
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Levels;
+using CrowdPunch.Mono.Platform;
 using CrowdPunch.Mono.Player;
 using UnityEngine;
 using UnityEngine.Events;
@@ -73,6 +74,11 @@ namespace CrowdPunch.Mono.UI
 
         public void Tick(InputAction pause)
         {
+            if (PlatformSession.BlocksInput)
+            {
+                settings?.CancelBindingCapture();
+                return;
+            }
             if (sequence.TransitionInProgress && !sequence.LoadingMenuPreview)
             {
                 Close();
@@ -254,14 +260,14 @@ namespace CrowdPunch.Mono.UI
                 case Page.Milestone:
                     bool campaignComplete = sequence.Screen == CampaignScreen.CampaignComplete;
                     int chapter = sequence.Campaign.ChapterFor(sequence.CurrentLevelIndex);
-                    ringside.Heading(campaignComplete ? "CAMPAIGN COMPLETE" : $"CHAPTER {chapter + 1:00} COMPLETE",
+                    ringside.Heading(campaignComplete ? "CAMPAIGN COMPLETE" : GameText.Format("CHAPTER {0:00} COMPLETE", chapter + 1),
                         LevelTag(includeChapter: campaignComplete), result: true);
                     ShowClearScore(65);
                     bool nextAvailable = sequence.CanSelect(sequence.CurrentLevelIndex + 1);
                     if (!campaignComplete)
                     {
                         if (nextAvailable && sequence.CurrentLevelIndex + 1 == sequence.Campaign.ChapterEnd(chapter))
-                            Description($"Chapter {chapter + 2:00} unlocked.", 45);
+                            Description(GameText.Format("Chapter {0:00} unlocked.", chapter + 2), 45);
                         Button(nextAvailable ? "Continue" : "Next Chapter Not Yet Available",
                             () => sequence.SelectLevel(sequence.CurrentLevelIndex + 1), nextAvailable, primary: true);
                     }
@@ -334,8 +340,8 @@ namespace CrowdPunch.Mono.UI
             var catalog = sequence.Campaign;
             int chapter = catalog.ChapterFor(levelIndex);
             int levelNumber = levelIndex - catalog.ChapterStart(chapter) + 1;
-            string levelTag = $"LEVEL {levelNumber:00}";
-            return includeChapter ? $"CHAPTER {chapter + 1:00} / {levelTag}" : levelTag;
+            string levelTag = GameText.Format("LEVEL {0:00}", levelNumber);
+            return includeChapter ? GameText.Format("CHAPTER {0:00} / {1}", chapter + 1, levelTag) : levelTag;
         }
 
         private void Description(string text, float height) =>
@@ -388,7 +394,7 @@ namespace CrowdPunch.Mono.UI
 
         private void TrackInputDevice(object source, InputActionChange change)
         {
-            if (!IsOpen || change != InputActionChange.ActionPerformed || source is not InputAction action) return;
+            if (PlatformSession.BlocksInput || !IsOpen || change != InputActionChange.ActionPerformed || source is not InputAction action) return;
             if (action.activeControl?.device is not InputDevice device) return;
             bool pad = device is Gamepad;
             if (gamepad == pad || !pad && device is not (Keyboard or Mouse)) return;

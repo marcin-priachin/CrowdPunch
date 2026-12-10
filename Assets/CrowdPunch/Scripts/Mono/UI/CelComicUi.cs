@@ -38,6 +38,11 @@ namespace CrowdPunch.Mono.UI
         internal static void StyleText(Text text, bool heading = false)
         {
             var font = heading ? Theme?.display : Theme?.body;
+            if (font != null && GameText.IsPolish)
+            {
+                foreach (char letter in "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ")
+                    if (!font.HasCharacter(letter)) { font = null; break; }
+            }
             text.font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.fontStyle = FontStyle.Normal;
             text.color = Paper;

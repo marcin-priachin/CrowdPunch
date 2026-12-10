@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CrowdPunch.Mono.Platform;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
@@ -44,16 +45,17 @@ namespace CrowdPunch.Mono.UI
         internal string Label(int actionIndex, int slot, int ordinal)
         {
             var binding = actions[actionIndex].bindings[slot];
-            if (!binding.isPartOfComposite) return ordinal == 0 ? "Primary" : $"Alternate {ordinal}";
+            if (!binding.isPartOfComposite) return ordinal == 0 ? "Primary" : GameText.Format("Alternate {0}", ordinal);
             string name = binding.name;
             bool alternate = slot > 0 && actions[actionIndex].bindings[slot - 1].name == name;
-            return char.ToUpperInvariant(name[0]) + name.Substring(1) + (alternate ? " (alternate)" : "");
+            string label = GameText.Get(char.ToUpperInvariant(name[0]) + name.Substring(1));
+            return alternate ? GameText.Format("{0} (alternate)", label) : label;
         }
 
         internal string Display(int actionIndex, int slot)
         {
-            if (IsFixed(actionIndex, slot)) return "Mouse movement";
-            return string.IsNullOrEmpty(actions[actionIndex].bindings[slot].effectivePath) ? "Unassigned"
+            if (IsFixed(actionIndex, slot)) return GameText.Get("Mouse movement");
+            return string.IsNullOrEmpty(actions[actionIndex].bindings[slot].effectivePath) ? GameText.Get("Unassigned")
                 : actions[actionIndex].GetBindingDisplayString(slot, InputBinding.DisplayStringOptions.DontIncludeInteractions);
         }
 
@@ -95,8 +97,9 @@ namespace CrowdPunch.Mono.UI
                     + control.path.Substring(control.device.path.Length))
                 .OnApplyBinding((_, path) =>
                 {
+                    if (PlatformSession.BlocksInput) { status = "Binding canceled"; return; }
                     var conflict = FindConflict(actionIndex, slot, path);
-                    if (conflict != null) { status = $"Already assigned to {conflict}"; return; }
+                    if (conflict != null) { status = GameText.Format("Already assigned to {0}", GameText.Get(conflict)); return; }
                     action.ApplyBindingOverride(slot, path);
                     Save(actionIndex);
                 })
