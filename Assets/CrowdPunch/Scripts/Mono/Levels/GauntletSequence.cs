@@ -102,7 +102,15 @@ namespace CrowdPunch.Mono.Levels
             }
 #endif
             if (HasCampaign)
-                Progress = new CampaignProgress(CampaignSavePath.Resolve(EditorPreview));
+            {
+                var session = PlatformSession.Current;
+                var cloud = EditorPreview ? null : session?.CampaignCloud;
+                string path = CampaignSavePath.Resolve(EditorPreview);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                path = CampaignSavePath.ForPlayer(path, cloud != null ? session.AccountId : 0);
+#endif
+                Progress = new CampaignProgress(path, cloud);
+            }
         }
 
         private void Start()

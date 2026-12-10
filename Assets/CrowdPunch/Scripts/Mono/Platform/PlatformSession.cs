@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CrowdPunch.Mono.Levels;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -31,6 +32,7 @@ namespace CrowdPunch.Mono.Platform
 
         internal string GameLanguage { get; private set; }
         internal ulong AccountId { get; private set; }
+        internal ICampaignCloud CampaignCloud { get; private set; }
         internal string AccountName { get; private set; }
         internal string Status { get; private set; } = "Local";
         internal IReadOnlyList<string> ConnectedSteamControllers
@@ -103,6 +105,9 @@ namespace CrowdPunch.Mono.Platform
             GameLanguage = steam.GameLanguage;
             AccountId = steam.AccountId;
             AccountName = steam.AccountName;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if (AccountId != 0) CampaignCloud = new SteamCampaignCloud(AccountId);
+#endif
         }
 
         private void Update()

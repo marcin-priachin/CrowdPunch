@@ -5223,6 +5223,22 @@ initializes Steam Input and pumps callbacks from `Update` while gameplay time is
 reports the controller types it manages. Unity Input System still owns controls and bindings, including
 Xbox controllers connected directly to Windows.
 
+In the Windows player, the real session supplies Steamworks.NET Remote Storage to
+`CampaignProgress` (LOOP-007, SCORE-001). The first Steam account on the machine
+adopts the existing local campaign and backup. A local `.owner` file identifies that
+account. Other accounts use Steam ID subdirectories, and a launch without Steam
+resumes the last account used. Editor campaigns and Level Play previews use local files.
+
+At campaign load and after saving a clear, improved score or confirmed New Campaign,
+the game reconciles one Steam file, `campaign-v1.json`. Within a campaign it combines
+completed IDs and keeps the best score by points, then fewest punches. A confirmed reset
+records a UTC timestamp so older campaign records cannot restore cleared progress.
+Unlocks are derived from completion. The local save works independently of Steam, and
+deferred sync retries on the next clear or launch. Display, controls, audio and sensitivity
+remain in device preferences. For App ID `5756220`, publish Steam Cloud quotas of at
+least one file and 1 MiB per user in Steamworks. The integration uses the Remote Storage
+API directly and requires no Auto-Cloud directory rules.
+
 The overlay callback owns an independent pause state. `FeedbackTimeController` applies it to gameplay
 time, and the platform session suspends Unity UI input until the frame after the close callback. The
 campaign keeps its open menu and restores selection on close. Additive encounter loading can complete

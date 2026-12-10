@@ -7,15 +7,18 @@ using UnityEngine;
 
 namespace CrowdPunch.Mono.Levels
 {
-    /// <summary>Local completion records keyed by stable campaign IDs; replays never erase progress.</summary>
+    /// <summary>Campaign completion and best clears keyed by stable level IDs (LOOP-007, SCORE-001).</summary>
     public sealed class CampaignProgress
     {
         [Serializable]
         private sealed class Save
         {
-            public int version = 1;
-            public List<string> completed = new();
-            public List<BestClear> bestClears = new();
+            public int version;
+            public long resetTicks;
+            public List<string> completed;
+            public List<BestClear> bestClears;
+
+            public static Save Empty() => new() { version = 1, completed = new(), bestClears = new() };
         }
 
         [Serializable]
@@ -26,13 +29,19 @@ namespace CrowdPunch.Mono.Levels
         }
 
         private readonly string path;
+        private readonly ICampaignCloud cloud;
+        private bool syncPending;
         internal bool AllLevelsUnlocked { get; set; }
-        private Save data = new();
+        private Save data = Save.Empty();
         public string Error { get; private set; }
-        public CampaignProgress(string savePath)
+        public CampaignProgress(string savePath) : this(savePath, null) { }
+
+        internal CampaignProgress(string savePath, ICampaignCloud cloud)
         {
             path = savePath;
+            this.cloud = cloud;
             Load();
+            SyncCloud();
         }
         public bool IsComplete(string id) => data.completed.Contains(id);
         public int NextUnfinished(CampaignCatalog catalog)
@@ -51,28 +60,24 @@ namespace CrowdPunch.Mono.Levels
 
         public bool Complete(string id, LevelClearScore score = default)
         {
-            bool changed = !data.completed.Contains(id);
-            if (changed) data.completed.Add(id);
-            if (score.IsScored)
-            {
-                int index = data.bestClears.FindIndex(entry => entry.id == id);
-                if (index < 0 || score.IsBetterThan(data.bestClears[index].score))
-                {
-                    var best = new BestClear { id = id, score = score };
-                    if (index < 0) data.bestClears.Add(best);
-                    else data.bestClears[index] = best;
-                    changed = true;
-                }
-            }
-
+            bool changed = RecordCompletion(data, id);
+            changed |= RecordBest(data, new BestClear { id = id, score = score });
             // A worse replay leaves the save and backup alone. Retry earlier failed writes.
-            return !changed && Error == null || Write();
+            bool saveRequired = changed || Error != null;
+            if (saveRequired && !Write()) return false;
+            if (saveRequired || syncPending) SyncCloud();
+            return true;
         }
         public bool Reset()
         {
             Save previous = data;
-            data = new Save();
-            if (Write()) return true;
+            data = Save.Empty();
+            data.resetTicks = Math.Max(DateTime.UtcNow.Ticks, previous.resetTicks + 1);
+            if (Write())
+            {
+                SyncCloud();
+                return true;
+            }
             data = previous;
             return false;
         }
@@ -86,16 +91,78 @@ namespace CrowdPunch.Mono.Levels
             try
             {
                 if (!File.Exists(source)) return false;
-                var saved = JsonUtility.FromJson<Save>(File.ReadAllText(source));
-                if (saved == null || saved.version != 1 || saved.completed == null) return false;
-                saved.completed.RemoveAll(string.IsNullOrEmpty);
-                saved.bestClears ??= new List<BestClear>();
+                if (!TryParse(File.ReadAllText(source), out var saved)) return false;
                 data = saved;
                 return true;
             }
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException || exception is ArgumentException)
             { return false; }
         }
+
+        private static bool TryParse(string json, out Save saved)
+        {
+            saved = new Save();
+            try { JsonUtility.FromJsonOverwrite(json, saved); }
+            catch (ArgumentException) { return false; }
+            if (saved.version != 1 || saved.completed == null || saved.resetTicks < 0
+                || saved.resetTicks > DateTime.MaxValue.Ticks) return false;
+            saved.completed.RemoveAll(string.IsNullOrEmpty);
+            saved.bestClears ??= new List<BestClear>();
+            return true;
+        }
+
+        private static bool RecordCompletion(Save target, string id)
+        {
+            if (target.completed.Contains(id)) return false;
+            target.completed.Add(id);
+            return true;
+        }
+
+        private static bool RecordBest(Save target, BestClear best)
+        {
+            if (!best.score.IsScored || string.IsNullOrEmpty(best.id)) return false;
+            int index = target.bestClears.FindIndex(entry => entry.id == best.id);
+            if (index < 0) target.bestClears.Add(best);
+            else if (best.score.IsBetterThan(target.bestClears[index].score)) target.bestClears[index] = best;
+            else return false;
+            return true;
+        }
+
+        private void SyncCloud()
+        {
+            if (cloud == null) return;
+            syncPending = true;
+            if (!cloud.TryRead(out string json)) return;
+            if (json == null)
+            {
+                // A fresh install has nothing to publish. A confirmed reset does.
+                syncPending = (data.resetTicks != 0 || data.completed.Count > 0)
+                    && !cloud.TryWrite(JsonUtility.ToJson(data));
+                return;
+            }
+            if (!TryParse(json, out var remote))
+            {
+                Debug.LogWarning("[Steam Cloud] Unreadable or unsupported campaign file. Sync deferred.");
+                return;
+            }
+
+            bool upload = data.resetTicks > remote.resetTicks;
+            if (!upload)
+            {
+                if (data.resetTicks == remote.resetTicks)
+                {
+                    foreach (string id in data.completed) upload |= RecordCompletion(remote, id);
+                    foreach (var best in data.bestClears) upload |= RecordBest(remote, best);
+                }
+                if (JsonUtility.ToJson(data) != JsonUtility.ToJson(remote) || Error != null)
+                {
+                    data = remote;
+                    if (!Write()) return;
+                }
+            }
+            syncPending = upload && !cloud.TryWrite(JsonUtility.ToJson(data));
+        }
+
         private bool Write()
         {
             try
