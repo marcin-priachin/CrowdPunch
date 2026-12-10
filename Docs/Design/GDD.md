@@ -1567,7 +1567,7 @@ Do not attach persistent health bars, names, targeting markers, or other persist
 
 Status: Must
 
-Keep the HUD to information needed for immediate decisions. Prefer world animation, silhouette, color, motion, and effects over additional HUD elements. Encounters use in-world cues in place of opening gameplay hints. Menus retain button prompts for navigation.
+Keep the HUD to information needed for immediate decisions. Prefer world animation, silhouette, color, motion, and effects over additional HUD elements. Teach encounters through in-world cues. Omit tutorials, opening gameplay hints, objective names and enemy names from player-facing UI. Menus retain button prompts for navigation.
 
 ### INFO-003 — Elite Exception
 

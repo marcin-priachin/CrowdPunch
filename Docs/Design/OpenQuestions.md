@@ -611,7 +611,7 @@ composition were delegated to implementation/playtesting. No other open design q
 
 ### 2026-09-26 - Barricade And Gauntlet_13
 
-Decision: Implement only Gauntlet_13 with a reusable three-hit barricade, launched-body/explosion damage deduplicated per source launch, intact rebound and destroying-hit pass-through, existing aim assistance, a continuously replenishing bounded Baseline/Explosive crowd, and completion on reaching the exposed exit. Direct punches consume cooldown without damaging it. Stop replenishment on destruction; survivors stay hostile. Use visual damage stages without a health bar and one nonblocking opening hint.
+Decision: Implement only Gauntlet_13 with a reusable three-hit barricade, launched-body/explosion damage deduplicated per source launch, intact rebound and destroying-hit pass-through, existing aim assistance, a continuously replenishing bounded Baseline/Explosive crowd, and completion on reaching the exposed exit. Direct punches consume cooldown without damaging it. Stop replenishment on destruction; survivors stay hostile. Use visual damage stages without a health bar. The original decision included an opening hint, which was canceled under [INFO-002](GDD.md#info-002--minimal-hud).
 
 Rationale: The level teaches launching the crowd into an environmental objective without introducing another attack model. Independently breakable sections, direct punch damage, a conventional health pool, double-counted explosive impact/blast, finite-wave fallback ammunition, neutralized survivors, separate barricade aim alignment, and an additional level were rejected in the final referenced design conversation.
 

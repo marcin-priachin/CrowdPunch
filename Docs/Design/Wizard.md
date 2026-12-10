@@ -455,18 +455,9 @@ Arena:
 - no extra hazards;
 - only minimal geometry/cover where useful.
 
-### 18. Gauntlet_17 tutorial
+### 18. Gauntlet_17 encounter cues
 
-Show one short non-blocking hint at level start.
-
-It should explain:
-
-- Wizard creates a damaging zone;
-- launched enemies are useful against it.
-
-It should **not reveal** the Wizard's special stationary-zone behavior when the Wizard itself is launched. That should be discovered naturally.
-
-Hint disappears automatically when combat begins / after a short duration.
+The opening tutorial was canceled. Use the casting telegraph and zone effects as in-world cues. Players discover the stationary zone by launching the Wizard. See [INFO-002](GDD.md#info-002--minimal-hud).
 
 ### 19. Baseline “ammunition” safeguard
 
@@ -569,7 +560,6 @@ The major alternatives we explicitly rejected were:
 - root-motion-driven Wizard movement;
 - using shared/global cast state instead of Wizard-specific state;
 - hard-coding Gauntlet_17-specific wave behaviors rather than making reusable settings;
-- revealing the launched-Wizard special mechanic in the tutorial;
 - putting unrelated hazards into the Wizard introduction level.
 
 ---
@@ -589,7 +579,6 @@ The remaining decisions are implementation-level details Codex can reasonably de
 - exact purple/violet material values;
 - minor animation transition details within the accepted Bud clip mapping;
 - exact Gauntlet_17 arena dimensions and object placement;
-- exact tutorial wording;
 - exact serialized field/property names;
 - any small adjustments required to preserve compatibility with existing saved `EnemySpawnSettings`/enum serialization.
 

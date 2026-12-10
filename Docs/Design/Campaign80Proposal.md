@@ -224,7 +224,7 @@ The next phase starts three seconds after the last opening batch and two seconds
 after the last middle batch. The final clear includes survivors and Wizard zones
 from earlier phases. Levels 42, 44, 46 and 50 retain their bounded objective
 support. The existing level 42 asset uses three hits per gate, while the
-BARRICADE-009 design default and the level's opening hint specify four.
+BARRICADE-009 design default specifies four.
 
 ### Chapter 6 authored cadence
 
@@ -620,7 +620,7 @@ room confinement also applies to specialist movement and newly started attacks.
 2. Add local saved completion/unlocks, Continue, chapter/level selection and confirmed New Campaign. Continue selects the next unfinished playable campaign level. An unfinished future chapter must not be presented as full campaign completion.
 3. Ordinary completion advances; retries reload only the current level at full health. A replay cannot reduce progression and returns to selection with Retry and Next Level where available. Completing level 10 saves the Chapter 2 unlock and shows Chapter 1 Complete with selection/replay access; until Chapter 2 exists, show its unavailable state and disable its Continue action. This is a proposed temporary batch boundary, not a change to the complete 80-level lifecycle.
 4. Extend the existing Level Play Editor window with Campaign/Legacy choices. All 23 legacy encounters remain editable/playable through that window without touching campaign saves. The player build includes Bootstrap and implemented campaign scenes only; validation and legacy scenes stay development-only.
-5. Author Chapter 1 scenes, ECS SubScenes, wave assets, campaign-owned objective/boss settings, entry points, hints and distinct kit layouts. Preserve Dino's arena and pillar placements. Reuse the current additive scene lifecycle and Mono/ECS bridge ownership.
+5. Author Chapter 1 scenes, ECS SubScenes, wave assets, campaign-owned objective/boss settings, entry points and distinct kit layouts. Preserve Dino's arena and pillar placements. Reuse the current additive scene lifecycle and Mono/ECS bridge ownership.
 6. Update LOOP-002..006 and resolve the campaign-specific scope of OQ-009/013/018. Document architecture after actual implementation. Leave unrelated weapons, effect grammar, art/input and hardware-performance questions open.
 7. Verify save/reopen, sequential unlocks, replay, New Campaign confirmation, retry/full-health, completion/transition cleanup, boss authority, Chapter 1 boundary, keyboard/controller menus, legacy save isolation and build registration. Compile through dotnet when practical and Unity after import; inspect baking and play every Chapter 1 encounter. Check aiming, replenishment, geometry/navigation, timing and representative crowd performance separately. In level 8, verify the 88 x 88m footprint, 216 authored enemies across four waves (largest allocation 72), navigation/collision/presentation cost and actual clear time. Larger-wave duration remains tuning-dependent; do not claim it from spawn counts alone. Report any unavailable runtime verification explicitly.
 

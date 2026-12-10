@@ -23,8 +23,7 @@ PLAYER-003/004/009, COMBAT-003/014 and LOOP-006.
   spawn range and existing player/physics clearance checks, and stops at destruction,
   including already pending pool deadlines. Surviving enemies retain normal combat behavior.
 - Visual stages are an intact plate, one crack row, then two crack rows, with impact particles,
-  0.18 s flashes and 0.65 s destruction debris. No health bar is added. One opening instruction
-  uses the existing nonblocking tutorial presentation.
+  0.18 s flashes and 0.65 s destruction debris. No health bar was added. The original build included an opening instruction, which was canceled under [INFO-002](../Design/GDD.md#info-002--minimal-hud).
 
 Tuning lives in `Assets/CrowdPunch/Data/Settings/BarricadeSettings.asset`; crowd size/composition
 and initial timing live in `Data/Settings/Waves/Progression/CP13_01_Barricade_Crowd.asset`.

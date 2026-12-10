@@ -17,7 +17,7 @@ Date: 2026-09-29. Requirements: SHELL-001..006, PLAYER-003/004/009, LOOP-006.
 - Navigation excludes the target footprint; both phases block movement. Core death completes
   immediately. Restart restores target/crowd/completion. No health bars or additional HUD.
 - Shell cracks, shell debris, core tint/scars, distinct blocked/successful flashes, impact particles
-  and a brief opening hint. Placeholder assets are intentional.
+  and a brief opening hint in the original build. The hint was canceled under [INFO-002](../Design/GDD.md#info-002--minimal-hud). Placeholder assets are intentional.
 
 ## Evidence
 
@@ -65,8 +65,7 @@ of OQ-001. Raw results: `Temp/ShellValidation/performance.txt`.
 
 ## Remaining playtests
 
-1. Select **15 Crack the Shell**. Confirm the opening hint and that a punch feels blocked while
-   still spending cooldown. Read one and two shell cracks from the normal camera.
+1. Select **15 Crack the Shell**. Confirm that a punch feels blocked while still spending cooldown. Read one and two shell cracks from the normal camera.
 2. Launch an exploder into the target and also lure an unlaunched explosion close to it. Both
    should count. The third blast exposes a full-health turquoise core; a new attack finishes it.
 3. Keep one exploder alive and confirm its partner stays absent. Kill both away from the target;

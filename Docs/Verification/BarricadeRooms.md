@@ -26,7 +26,7 @@ three-second spawn delay then starts. Activation persists on backtracking. Its b
 crowd replenishes in the room's own spawn banks until its own gate breaks, after which
 survivors stay hostile and supply stops. Every gate must be broken, and the player must
 reach the one exit beyond the last gate. There are no intermediate exits or room checkpoints.
-Retry restores the entire level. The existing opening hint explains this through the same HUD.
+Retry restores the entire level. The original build used an opening hint, which was canceled under [INFO-002](../Design/GDD.md#info-002--minimal-hud).
 
 Permanent/periodic hazard timing and placement relative to each copied room are preserved:
 level 34 has three periodic patches in total; 42 has eight permanent pockets; 62 has twelve
