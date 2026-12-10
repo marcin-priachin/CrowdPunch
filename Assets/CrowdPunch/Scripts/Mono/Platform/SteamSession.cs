@@ -13,6 +13,12 @@ namespace CrowdPunch.Mono.Platform
         internal string AccountName { get; private set; }
         private readonly List<string> controllerTypes = new();
         internal IReadOnlyList<string> ConnectedControllers => controllerTypes;
+        private ControllerGlyphs firstEmulatedLayout;
+        private int emulatedSlotCount;
+        private bool mixedEmulatedLayouts;
+
+        internal ControllerGlyphs EmulatedGamepadGlyphs(int unityXInputCount) =>
+            ControllerGlyphs.ResolveEmulated(unityXInputCount, emulatedSlotCount, firstEmulatedLayout, mixedEmulatedLayouts);
 
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
         private readonly Action<bool> overlayChanged;
@@ -88,6 +94,39 @@ namespace CrowdPunch.Mono.Platform
                     _ => type.ToString().Replace("k_ESteamInputType_", string.Empty)
                 });
             }
+            RefreshEmulatedGlyphs();
+        }
+
+        private void RefreshEmulatedGlyphs()
+        {
+            emulatedSlotCount = 0;
+            mixedEmulatedLayouts = false;
+            for (int slot = 0; slot < 4; slot++)
+            {
+                var handle = SteamInput.GetControllerForGamepadIndex(slot);
+                if (handle.m_InputHandle == 0) continue;
+                var family = SteamInput.GetInputTypeForHandle(handle) switch
+                {
+                    ESteamInputType.k_ESteamInputType_XBox360Controller or ESteamInputType.k_ESteamInputType_XBoxOneController => GlyphFamily.Xbox,
+                    ESteamInputType.k_ESteamInputType_PS3Controller or ESteamInputType.k_ESteamInputType_PS4Controller
+                        or ESteamInputType.k_ESteamInputType_PS5Controller => GlyphFamily.PlayStation,
+                    ESteamInputType.k_ESteamInputType_SwitchProController or ESteamInputType.k_ESteamInputType_SwitchJoyConPair
+                        or ESteamInputType.k_ESteamInputType_SwitchJoyConSingle => GlyphFamily.Switch,
+                    ESteamInputType.k_ESteamInputType_Switch2ProController => GlyphFamily.Switch2,
+                    ESteamInputType.k_ESteamInputType_SteamController or ESteamInputType.k_ESteamInputType_SteamController2026 => GlyphFamily.SteamController,
+                    ESteamInputType.k_ESteamInputType_SteamDeckController => GlyphFamily.SteamDeck,
+                    ESteamInputType.k_ESteamInputType_SteamFrameControllerPair => GlyphFamily.SteamFrame,
+                    _ => GlyphFamily.Generic
+                };
+                FaceButton Resolve(EXboxOrigin xbox, FaceButton fallback) => ControllerGlyphs.FaceForOrigin(family,
+                    SteamInput.GetActionOriginFromXboxOrigin(handle, xbox).ToString(), fallback);
+                var glyphs = new ControllerGlyphs(family,
+                    Resolve(EXboxOrigin.k_EXboxOrigin_A, FaceButton.South),
+                    Resolve(EXboxOrigin.k_EXboxOrigin_B, FaceButton.East),
+                    Resolve(EXboxOrigin.k_EXboxOrigin_Y, FaceButton.North));
+                if (emulatedSlotCount++ == 0) firstEmulatedLayout = glyphs;
+                else if (!firstEmulatedLayout.Equals(glyphs)) mixedEmulatedLayouts = true;
+            }
         }
 
         public void Dispose()
@@ -97,6 +136,7 @@ namespace CrowdPunch.Mono.Platform
             if (inputInitialized) SteamInput.Shutdown();
             inputInitialized = false;
             controllerTypes.Clear();
+            emulatedSlotCount = 0;
             if (initialized) SteamAPI.Shutdown();
             initialized = false;
         }

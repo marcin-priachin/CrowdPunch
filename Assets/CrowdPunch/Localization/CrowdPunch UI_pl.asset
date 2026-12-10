@@ -558,6 +558,30 @@ MonoBehaviour:
     m_Localized: "Wczytywanie\u2026"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636167077888
+    m_Localized: "Zmie\u0144"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409536
+    m_Localized: "Rozdzia\u0142"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409537
+    m_Localized: "Rozdzia\u0142y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409538
+    m_Localized: "Lista rozdzia\u0142\xF3w"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409539
+    m_Localized: "Zatwierd\u017A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409540
+    m_Localized: Wybierz
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

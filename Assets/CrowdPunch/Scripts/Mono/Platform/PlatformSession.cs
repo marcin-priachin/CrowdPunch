@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.InputSystem.XInput;
 
 namespace CrowdPunch.Mono.Platform
 {
@@ -41,6 +42,17 @@ namespace CrowdPunch.Mono.Platform
 #endif
                 return steam?.ConnectedControllers ?? Array.Empty<string>();
             }
+        }
+
+        internal ControllerGlyphs EmulatedGamepadGlyphs()
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (mock?.ConnectedControllers.Count > 0) return new ControllerGlyphs(mock.SimulatedFamily);
+#endif
+            int xinputCount = 0;
+            foreach (var pad in Gamepad.all)
+                if (pad is XInputController) xinputCount++;
+            return steam?.EmulatedGamepadGlyphs(xinputCount) ?? new ControllerGlyphs(GlyphFamily.Xbox);
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -174,7 +186,7 @@ namespace CrowdPunch.Mono.Platform
         private void OnGUI()
         {
             if (!showPanel) return;
-            GUILayout.BeginArea(new Rect(12, 12, 390, 235), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(12, 12, 390, 260), GUI.skin.box);
             GUILayout.Label($"{Status}  /  App {SteamAppId}");
             GUILayout.Label(AccountId == 0 ? "Account unavailable" : $"{AccountName} ({AccountId})");
             GUILayout.Label($"Game language: {GameLanguage ?? "unknown"}");
@@ -187,7 +199,8 @@ namespace CrowdPunch.Mono.Platform
             {
                 if (GUILayout.Button(overlayActive ? "Close mock overlay (F8)" : "Open mock overlay (F8)"))
                     mock.EnqueueOverlay(!overlayActive);
-                if (GUILayout.Button("Toggle mock Xbox controller")) mock.ToggleController();
+                if (GUILayout.Button("Toggle mock controller connection")) mock.ToggleController();
+                if (GUILayout.Button("Cycle mock controller glyphs")) mock.CycleGlyphs();
             }
             GUILayout.EndArea();
         }

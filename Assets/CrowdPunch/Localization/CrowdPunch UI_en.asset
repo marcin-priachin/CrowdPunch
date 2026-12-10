@@ -560,6 +560,30 @@ MonoBehaviour:
     m_Localized: "Loading\u2026"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636167077888
+    m_Localized: Adjust
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409536
+    m_Localized: Chapter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409537
+    m_Localized: Chapters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409538
+    m_Localized: Chapter List
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409539
+    m_Localized: Confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409540
+    m_Localized: Select
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -5243,3 +5243,11 @@ player supports `-platform mock`, with optional `-platform-language polish`, `-p
 and `-platform-mock-init fail`. Use the real Steam client for a live test of the app, game language, Xbox
 identification and Shift+Tab. The root `steam_appid.txt` is for local launch testing and is excluded from
 Steam depot uploads.
+
+Level Select and Settings render their navigation prompts from the existing Kenney textures
+(INFO-002, PLAYER-010). The campaign menu remembers the last device that performed an input
+action. Keyboard and mouse share a glyph set. Native controller layouts provide their family,
+and Steam's XInput slots provide the emulated controller family and face-button origins. Unity
+does not expose the XInput device slot, so a mixed or incomplete match uses neutral face positions.
+The F9 panel can cycle through the mock Xbox, DualSense, Switch Pro and Steam Deck glyph profiles
+for an active XInput device.

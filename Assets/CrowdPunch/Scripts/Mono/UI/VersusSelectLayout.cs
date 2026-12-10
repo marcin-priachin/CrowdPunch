@@ -1,4 +1,5 @@
 using CrowdPunch.Components;
+using CrowdPunch.Mono.Platform;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -30,7 +31,8 @@ namespace CrowdPunch.Mono.UI
         private static readonly Color Score = new Color32(199, 236, 255, 255);
 
         private readonly RectTransform viewport, frame, chapters, ledger, rightHeader;
-        private readonly Text chapterTitle, clearCount, selectionTitle, selectionValue, hints;
+        private readonly Text chapterTitle, clearCount, selectionTitle, selectionValue;
+        private readonly InputPromptStrip prompts;
         private readonly Choice play, back;
         private Vector2 fittedSize;
 
@@ -77,7 +79,7 @@ namespace CrowdPunch.Mono.UI
 
             var deck = Block(frame, "Control deck", 20, 496, 984, 62, new Color32(36, 40, 92, 255));
             Block(deck, "Blue rule", 0, 0, 984, 2, Blue);
-            hints = Label(deck, string.Empty, 13, 8, 525, 46, 15, Pale);
+            prompts = new InputPromptStrip(deck, 13, 8, 525, 46, 15, Pale);
             selectionTitle = Label(deck, string.Empty, 555, 8, 167, 17, 13, Pale, right: true);
             selectionValue = Label(deck, string.Empty, 538, 25, 184, 29, 23, Score, right: true);
             back = Action(deck, "Back", 736, 9, 102, 44, goBack);
@@ -94,11 +96,7 @@ namespace CrowdPunch.Mono.UI
             frame.localScale = Vector3.one * scale;
         }
 
-        internal void SetPrompts(bool gamepad)
-        {
-            hints.text = GameText.Get(gamepad ? "D-PAD  Move     Y  Chapters     A  Confirm     B  Back"
-                : "ARROWS  Move     PG UP / PG DN  Chapter     Y  Chapter List");
-        }
+        internal void SetPrompts(ControllerGlyphs profile) => prompts.ShowLevelSelect(profile);
 
         internal Choice Chapter(int offset, UnityAction activate)
         {

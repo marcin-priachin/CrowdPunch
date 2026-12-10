@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CrowdPunch.Mono.Platform;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -15,7 +16,8 @@ namespace CrowdPunch.Mono.UI
         private readonly RectTransform viewport, frame, content, footer;
         private readonly CanvasGroup page;
         private readonly ScrollRect scroll;
-        private readonly Text prompts, status;
+        private readonly Text status;
+        private readonly InputPromptStrip prompts;
         private readonly Button[] tabs;
         private readonly List<Button> rows = new List<Button>();
         private readonly List<Button> actions = new List<Button>();
@@ -88,7 +90,7 @@ namespace CrowdPunch.Mono.UI
             status.color = RingsideUi.Gold;
             footer = Block(frame, "Control deck", 28, 740, 1204, 82, Panel);
             Block(footer, "Footer rule", 0, 0, 1204, 3, RingsideUi.Sky);
-            prompts = Label(footer, "", 16, 8, 510, 64, 22);
+            prompts = new InputPromptStrip(footer, 16, 8, 505, 64, 22, RingsideUi.Paper);
             Fit();
         }
 
@@ -196,7 +198,7 @@ namespace CrowdPunch.Mono.UI
         internal Button RowAt(int index) => index < rows.Count ? rows[index] : null;
         internal int RowIndex(Button row) => rows.IndexOf(row);
         internal void Status(string text) => status.text = GameText.Get(text);
-        internal void Prompts(string text) => prompts.text = GameText.Get(text);
+        internal void Prompts(ControllerGlyphs profile, bool adjust) => prompts.ShowSettings(profile, adjust);
 
         internal void ShowModal(string text, string accept, UnityAction confirm, UnityAction cancel)
         {

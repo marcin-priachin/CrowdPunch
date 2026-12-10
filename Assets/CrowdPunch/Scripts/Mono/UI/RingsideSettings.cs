@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Camera;
+using CrowdPunch.Mono.Platform;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -22,7 +23,8 @@ namespace CrowdPunch.Mono.UI
         private readonly Action close;
         private readonly Action<PlayerPreference> preview;
         private int tab, bindingAction = -1, bindingOrigin;
-        private bool controller, usingGamepad, capturing, navigationWasEnabled;
+        private bool controller, capturing, navigationWasEnabled;
+        private ControllerGlyphs promptProfile;
         private int capturedFrame = -1;
         private Button editing;
         private Action<bool> finishEdit;
@@ -34,21 +36,22 @@ namespace CrowdPunch.Mono.UI
 
         internal Button First => view.First;
 
-        internal RingsideSettings(RectTransform viewport, SettingsBindings bindings, bool gamepad,
+        internal RingsideSettings(RectTransform viewport, SettingsBindings bindings, ControllerGlyphs glyphs,
             Action close, Action<PlayerPreference> preview)
         {
             this.bindings = bindings;
             this.close = close;
             this.preview = preview;
-            usingGamepad = controller = gamepad;
+            promptProfile = glyphs;
+            controller = glyphs.IsGamepad;
             pendingMode = PlayerDisplayPreferences.Mode.Current;
             view = new RingsideSettingsLayout(viewport, Tabs, SelectTab);
             Build();
         }
 
-        internal void Tick(bool gamepad)
+        internal void Tick(ControllerGlyphs glyphs)
         {
-            usingGamepad = gamepad;
+            promptProfile = glyphs;
             if (capturedFrame >= 0 && capturedFrame < Time.frameCount)
             {
                 if (EventSystem.current != null) EventSystem.current.sendNavigationEvents = navigationWasEnabled;
@@ -56,7 +59,7 @@ namespace CrowdPunch.Mono.UI
             }
             view.Fit();
             if (editing != null && EventSystem.current?.currentSelectedGameObject != editing.gameObject) FinishEdit(true);
-            if (gamepad && !view.HasModal && EventSystem.current?.currentSelectedGameObject == null) view.First.Select();
+            if (glyphs.IsGamepad && !view.HasModal && EventSystem.current?.currentSelectedGameObject == null) view.First.Select();
             if (confirmUntil > 0)
             {
                 double remaining = confirmUntil - Time.unscaledTimeAsDouble;
@@ -466,9 +469,7 @@ namespace CrowdPunch.Mono.UI
             finishEdit(accept);
         }
 
-        private void UpdatePrompts() => view.Prompts(editing != null
-            ? (usingGamepad ? "LEFT / RIGHT  Adjust     A  Confirm     B  Cancel" : "LEFT / RIGHT  Adjust     ENTER  Confirm     ESC  Cancel")
-            : (usingGamepad ? "D-PAD  Move     A  Select     B  Back" : "ARROWS  Move     ENTER  Select     ESC  Back"));
+        private void UpdatePrompts() => view.Prompts(promptProfile, editing != null);
 
         private static void Save(PlayerPreference option, int value)
         {

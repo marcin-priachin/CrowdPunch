@@ -8,8 +8,15 @@ namespace CrowdPunch.Mono.Platform
     {
         private readonly Action<bool> overlayChanged;
         private readonly Queue<bool> pendingOverlayEvents = new();
-        private static readonly string[] Xbox = { "Xbox (simulated)" };
-        private bool xboxConnected = true;
+        private static readonly string[][] ControllerNames =
+        {
+            new[] { "Xbox (simulated)" }, new[] { "DualSense (simulated)" },
+            new[] { "Switch Pro (simulated)" }, new[] { "Steam Deck (simulated)" }
+        };
+        private static readonly GlyphFamily[] ControllerGlyphFamilies =
+            { GlyphFamily.Xbox, GlyphFamily.PlayStation, GlyphFamily.Switch, GlyphFamily.SteamDeck };
+        private int controllerIndex;
+        private bool controllerConnected = true;
 
         internal MockSteamSession(string language, bool secondUser, bool fail, Action<bool> overlayChanged)
         {
@@ -24,9 +31,12 @@ namespace CrowdPunch.Mono.Platform
         internal string Language { get; }
         internal ulong AccountId { get; }
         internal string AccountName { get; }
-        internal IReadOnlyList<string> ConnectedControllers => Ready && xboxConnected ? Xbox : Array.Empty<string>();
+        internal IReadOnlyList<string> ConnectedControllers => Ready && controllerConnected
+            ? ControllerNames[controllerIndex] : Array.Empty<string>();
+        internal GlyphFamily SimulatedFamily => ControllerGlyphFamilies[controllerIndex];
 
-        internal void ToggleController() => xboxConnected = !xboxConnected;
+        internal void ToggleController() => controllerConnected = !controllerConnected;
+        internal void CycleGlyphs() => controllerIndex = (controllerIndex + 1) % ControllerGlyphFamilies.Length;
 
         internal void EnqueueOverlay(bool active)
         {

@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 223db7ae78404f6dbd4f2e9d3ad120c6, type: 3}
+  m_Name: InputGlyphAtlas
+  m_EditorClassIdentifier:
+  controllers:
+  - family: 1
+    move: {fileID: 2800000, guid: b4e5e4203a54d334e8b1c2af2aa68e7e, type: 3}
+    adjust: {fileID: 2800000, guid: 554b8cf58ae9e8d44b0b7bb259a340ff, type: 3}
+    south: {fileID: 2800000, guid: 4fbf9eaca49ca934c9ab105854386005, type: 3}
+    east: {fileID: 2800000, guid: 4fbf9eaca49ca934c9ab105854386005, type: 3}
+    north: {fileID: 2800000, guid: 4fbf9eaca49ca934c9ab105854386005, type: 3}
+    west: {fileID: 2800000, guid: 4fbf9eaca49ca934c9ab105854386005, type: 3}
+  - family: 2
+    move: {fileID: 2800000, guid: b4e5e4203a54d334e8b1c2af2aa68e7e, type: 3}
+    adjust: {fileID: 2800000, guid: 554b8cf58ae9e8d44b0b7bb259a340ff, type: 3}
+    south: {fileID: 2800000, guid: 58809cb4a257eb841ad29d2553baf743, type: 3}
+    east: {fileID: 2800000, guid: 83c84caf19c346049b0a7569f03dfaaa, type: 3}
+    north: {fileID: 2800000, guid: 5cc5075e477c6994490c2cc97ec18ab9, type: 3}
+    west: {fileID: 2800000, guid: 65c810c4aad3dce4ca61518768164e38, type: 3}
+  - family: 3
+    move: {fileID: 2800000, guid: 468d280abad2631459ee075ea7c3f75c, type: 3}
+    adjust: {fileID: 2800000, guid: 749d891918c1ab34da0218c39a234f42, type: 3}
+    south: {fileID: 2800000, guid: 975fdd049a87ff54484b9058c965d1bd, type: 3}
+    east: {fileID: 2800000, guid: b7d8f2b1f5a69db40803b125e4a9585c, type: 3}
+    north: {fileID: 2800000, guid: 5c6e3ece8f5af0047a614da41fdfbcdb, type: 3}
+    west: {fileID: 2800000, guid: ad6e05d0846646c4e97ef017df067e30, type: 3}
+  - family: 4
+    move: {fileID: 2800000, guid: 969f0023c87dbc240940fa16730c7c9f, type: 3}
+    adjust: {fileID: 2800000, guid: a8412e57c1d177b47983672a770cc09a, type: 3}
+    south: {fileID: 2800000, guid: 6dca4616b455c0c44b64f325c0dda674, type: 3}
+    east: {fileID: 2800000, guid: c85c6a7c1f3abca4397dbf7c5f69e871, type: 3}
+    north: {fileID: 2800000, guid: 75808199794205941af354e09a2cd40b, type: 3}
+    west: {fileID: 2800000, guid: 0bab92445744588488ad12c2b469329a, type: 3}
+  - family: 5
+    move: {fileID: 2800000, guid: 426db6e2afd0ccc4cac444efba1023d6, type: 3}
+    adjust: {fileID: 2800000, guid: 12fefd66560cfb143a56a6dc2ba9fe31, type: 3}
+    south: {fileID: 2800000, guid: 5eecc51e46c67c2479ee0eec256fc98a, type: 3}
+    east: {fileID: 2800000, guid: ab599d07e3c66b548986e05c900af58f, type: 3}
+    north: {fileID: 2800000, guid: 7602e258a636bf04fa59edddabefb3a4, type: 3}
+    west: {fileID: 2800000, guid: 06fb2c6a4ffbbad46b01987db9905a27, type: 3}
+  - family: 6
+    move: {fileID: 2800000, guid: fb663982fc73c56438d7fdde737f19a4, type: 3}
+    adjust: {fileID: 2800000, guid: e7db6867392aec94d9fdd03dab13a63f, type: 3}
+    south: {fileID: 2800000, guid: 6d34c7bd13915384aa098acbee3208bf, type: 3}
+    east: {fileID: 2800000, guid: 1207f574d8ed64c46a6e096e4d50ab80, type: 3}
+    north: {fileID: 2800000, guid: d264e809f4296054f85c17cc1b08f7c0, type: 3}
+    west: {fileID: 2800000, guid: 68cc58cae26e65540a78af7d3e527ec6, type: 3}
+  - family: 7
+    move: {fileID: 2800000, guid: 1ae47e5b25d737e42adb929f6815ddc5, type: 3}
+    adjust: {fileID: 2800000, guid: 0ae7c7899014e734583eab7ccf4c06b2, type: 3}
+    south: {fileID: 2800000, guid: 556aabcf8ae364e48be0fc02a200a3e3, type: 3}
+    east: {fileID: 2800000, guid: 81b6fb1b13c62c84cacfbc7925350360, type: 3}
+    north: {fileID: 2800000, guid: e142778f791cace439a2bdf298e47fd1, type: 3}
+    west: {fileID: 2800000, guid: 9118c9be8a218184890452716482e5dd, type: 3}
+  - family: 8
+    move: {fileID: 2800000, guid: b3c03accc27f049428b6a73145860897, type: 3}
+    adjust: {fileID: 2800000, guid: 69fdc2cc2e5134f4e93c930e9cc63ae7, type: 3}
+    south: {fileID: 2800000, guid: f956f97d9cb08ab48a724d16965b658e, type: 3}
+    east: {fileID: 2800000, guid: 08851ef1cbcb22c49beaac3701f1d3bf, type: 3}
+    north: {fileID: 2800000, guid: 402f28e18d4bac443984f51619339d75, type: 3}
+    west: {fileID: 2800000, guid: 07f0d3a6f4ae21a4481f19de783b1bc3, type: 3}
+  arrows: {fileID: 2800000, guid: 9834967cc83bcbb4190102f0b6c0838d, type: 3}
+  horizontalArrows: {fileID: 2800000, guid: 66c22f40d21e990438ab34f4f09d9fce, type: 3}
+  enter: {fileID: 2800000, guid: 0255ac329000e8b44b7b8231390eeb97, type: 3}
+  escape: {fileID: 2800000, guid: 6df85d5d3bb52f247bd848ce6814af17, type: 3}
+  pageUp: {fileID: 2800000, guid: 3c4e2e7f1877bad438b95c789d294054, type: 3}
+  pageDown: {fileID: 2800000, guid: 1b14888b212a3ae4c8fc2d65e8318a84, type: 3}
+  keyboardY: {fileID: 2800000, guid: c8e3c1de4b50f204ba7e6c5cb11871c0, type: 3}
+  faceMarker: {fileID: 2800000, guid: 540e60d8dbeddfd46aa13cb296599c44, type: 3}

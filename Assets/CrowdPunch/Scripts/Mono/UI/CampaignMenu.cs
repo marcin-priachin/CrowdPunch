@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.UI;
 
 namespace CrowdPunch.Mono.UI
@@ -29,7 +30,8 @@ namespace CrowdPunch.Mono.UI
         private Button settingsEntry;
         private CampaignScreen observedScreen;
         private string observedLoadError;
-        private bool observedFailure, gamepad;
+        private bool observedFailure;
+        private InputDevice lastPromptDevice;
         private uint entry;
         private InputAction previousChapter, nextChapter, jump, back;
         private AudioSource menuAudio;
@@ -59,7 +61,7 @@ namespace CrowdPunch.Mono.UI
             nextChapter = MenuAction("Next Chapter", "<Keyboard>/pageDown");
             jump = MenuAction("Jump Chapter", "<Keyboard>/y", "<Gamepad>/buttonNorth");
             back = MenuAction("Menu Back", "<Gamepad>/buttonEast", "<Keyboard>/escape");
-            gamepad = Gamepad.current != null;
+            lastPromptDevice = Gamepad.current;
             InputSystem.onActionChange += TrackInputDevice;
 
             observedScreen = sequence.Screen;
@@ -133,7 +135,12 @@ namespace CrowdPunch.Mono.UI
                 browser?.Fit();
                 ringside?.Fit();
                 if (!controls.interactable) return;
-                settings?.Tick(gamepad);
+                if (browser != null || settings != null)
+                {
+                    var glyphs = ControllerGlyphs.ForDevice(lastPromptDevice);
+                    browser?.SetPrompts(glyphs);
+                    settings?.Tick(glyphs);
+                }
                 var selection = EventSystem.current?.currentSelectedGameObject;
                 if (selection != lastSelection && selection != null)
                     PlaySound(CelComicUi.Theme?.MoveSound);
@@ -180,7 +187,7 @@ namespace CrowdPunch.Mono.UI
                 panel = viewport;
                 CelComicUi.Stretch(viewport);
                 browser = new ArenaBrowser(viewport, sequence, encounter, GoBack, ConfirmSound);
-                browser.SetPrompts(gamepad);
+                browser.SetPrompts(ControllerGlyphs.ForDevice(lastPromptDevice));
                 first = browser.First;
             }
             else if (page == Page.Settings)
@@ -188,7 +195,8 @@ namespace CrowdPunch.Mono.UI
                 var viewport = (RectTransform)PauseMenu.CreateUiObject("Ringside Settings", root.transform).transform;
                 panel = viewport;
                 CelComicUi.Stretch(viewport);
-                settings = new RingsideSettings(viewport, settingsBindings, gamepad, ReturnFromSettings, PreviewAudio);
+                settings = new RingsideSettings(viewport, settingsBindings, ControllerGlyphs.ForDevice(lastPromptDevice),
+                    ReturnFromSettings, PreviewAudio);
                 first = settings.First;
             }
             else
@@ -394,12 +402,16 @@ namespace CrowdPunch.Mono.UI
 
         private void TrackInputDevice(object source, InputActionChange change)
         {
-            if (PlatformSession.BlocksInput || !IsOpen || change != InputActionChange.ActionPerformed || source is not InputAction action) return;
-            if (action.activeControl?.device is not InputDevice device) return;
-            bool pad = device is Gamepad;
-            if (gamepad == pad || !pad && device is not (Keyboard or Mouse)) return;
-            gamepad = pad;
-            browser?.SetPrompts(gamepad);
+            if (PlatformSession.BlocksInput || change != InputActionChange.ActionPerformed || source is not InputAction action) return;
+            var control = action.activeControl;
+            var device = control?.device;
+            if (device == lastPromptDevice || device is not (Gamepad or Keyboard or Mouse)) return;
+            if (device is Mouse mouse && control == mouse.position)
+            {
+                if (mouse.delta.ReadValue().sqrMagnitude < 4f) return;
+            }
+            else if (control is ButtonControl button ? !button.isPressed : control.EvaluateMagnitude() < .35f) return;
+            lastPromptDevice = device;
         }
 
         private static InputAction MenuAction(string name, params string[] bindings)

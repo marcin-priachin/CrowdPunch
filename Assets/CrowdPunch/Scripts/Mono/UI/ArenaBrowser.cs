@@ -1,4 +1,5 @@
 using CrowdPunch.Mono.Levels;
+using CrowdPunch.Mono.Platform;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -59,7 +60,7 @@ namespace CrowdPunch.Mono.UI
         }
 
         internal void Fit() => view.Fit();
-        internal void SetPrompts(bool gamepad) => view.SetPrompts(gamepad);
+        internal void SetPrompts(ControllerGlyphs profile) => view.SetPrompts(profile);
         internal void FocusChapters() => Focus(chapters[chapter].Button);
 
         internal void StepChapter(int direction)
