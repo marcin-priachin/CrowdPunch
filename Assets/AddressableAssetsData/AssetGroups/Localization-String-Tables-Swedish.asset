@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Localization-String-Tables-Swedish
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Localization-String-Tables-Swedish
+  m_GUID: 4bd8288ffa19fce4f94accba44c9cedf
+  m_SerializeEntries:
+  - m_GUID: 450da755aa4cce746b670e5b5e298d23
+    m_Address: CrowdPunch UI_sv
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-sv
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 1
+  m_Settings: {fileID: 11400000, guid: 3387ba75f22948d41866f5aae62676cc, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 1d83ac815bd615b4b94bb694b5e159a2, type: 2}
+    - {fileID: 11400000, guid: ddd50c83f8e76e44ca9d214cbd569fb1, type: 2}
+    - {fileID: 11400000, guid: 0117cf29d8ab60743b731f7795d17448, type: 2}

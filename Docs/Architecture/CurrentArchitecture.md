@@ -5244,15 +5244,32 @@ time, and the platform session suspends Unity UI input until the frame after the
 campaign keeps its open menu and restores selection on close. Additive encounter loading can complete
 its required physics warm-up under blackout, then waits for the overlay to close before entering play.
 
-Unity Localization selects English or Polish from Steam's per-game language, with English for
-unsupported values. Local Windows launches use the OS language when Steam is unavailable. The
-`CrowdPunch UI` string table covers the campaign front end, settings, and common gameplay UI labels.
-Shared terminology draws from the [Polyglot Gamedev spreadsheet](https://github.com/PolyglotGamedev/mastersheet).
-Add new locales and translated entries in the same table collection, then map their Steam language
-codes in `SteamLocaleSelector`.
+Unity Localization selects among the 31 languages supported by Steam's per-game language API,
+with English as the fallback. Local Windows launches use Polish on a Polish OS and English
+otherwise. The `CrowdPunch UI` table collection covers the campaign front end, settings, and
+common gameplay UI labels. Shared terminology draws from the [pinned Polyglot Gamedev sheet](https://github.com/PolyglotGamedev/mastersheet/blob/bcd3b189c29cc3ffcb51bbd8d90319b86c92e5b5/PolyglotGamedev-Master.csv).
+The added translations combine the sheet, locally machine-translated drafts, and direct edits
+for campaign, controls, and objective terminology.
 
-In Editor Play Mode, the mock is selected by default. Use **Crowd Punch > Steam Mock > Use Polish on
-next Play** between sessions, **F8** to open or close the simulated overlay, and **F9** for account,
+`SteamLocaleSelector` maps Steam codes to Unity locale identifiers, including regional Spanish,
+Portuguese, and Chinese variants. `GameText` reads the selected table, retains source text
+when a key is missing, and applies the locale's formatting conventions. The uGUI labels use
+bundled Noto fonts for the additional scripts, and Arabic labels use Windows ICU for joining and
+visual ordering. The CJK fonts include the characters used by the current tables and should be
+checked when those tables gain new text.
+
+Settings rows measure the active locale's labels and every choice before placing the controls.
+Long content can grow the rows while the settings viewport scrolls and keeps the selected row
+visible. Menus and result panels reserve vertical space for wrapped headings, descriptions and
+actions. The settings and level browser footers wrap whole glyph-and-caption groups onto new
+lines. Arabic labels wrap logical lines before shaping and ordering them for uGUI.
+
+The Windows depot includes the localization bundles for all languages. In Steamworks, add the
+languages under **SteamPipe > Depots > Managing Base Languages**, then publish the app settings.
+Steam exposes those languages in the game's library properties.
+
+In Editor Play Mode, the mock is selected by default. Choose a locale in **Crowd Punch > Steam Mock
+> Language for Next Play** between sessions. Use **F8** to open or close the simulated overlay and **F9** for account,
 language and controller diagnostics and the simulated Xbox connection toggle. A development Windows
 player supports `-platform mock`, with optional `-platform-language polish`, `-platform-mock-user 2`
 and `-platform-mock-init fail`. Use the real Steam client for a live test of the app, game language, Xbox

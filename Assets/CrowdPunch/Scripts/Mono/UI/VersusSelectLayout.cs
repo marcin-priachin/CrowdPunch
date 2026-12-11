@@ -11,12 +11,10 @@ namespace CrowdPunch.Mono.UI
     internal sealed class VersusSelectLayout
     {
         private const float Width = 1024;
-        private const float Height = 580;
         internal const int RowsPerColumn = 5;
         private const int ColumnStart = 13;
         private const int ColumnStride = 403;
         private const int ColumnWidth = 390;
-        private const int RowHeight = 48;
         private static readonly Color Background = new Color32(17, 18, 55, 255);
         private static readonly Color Panel = new Color32(20, 28, 75, 255);
         private static readonly Color Stripe = new Color32(25, 35, 85, 255);
@@ -30,11 +28,12 @@ namespace CrowdPunch.Mono.UI
         private static readonly Color Pale = new Color32(197, 209, 237, 255);
         private static readonly Color Score = new Color32(199, 236, 255, 255);
 
-        private readonly RectTransform viewport, frame, chapters, ledger, rightHeader;
+        private readonly RectTransform viewport, frame, chapters, ledger, rightHeader, deck, bottomTrim;
         private readonly Text chapterTitle, clearCount, selectionTitle, selectionValue;
         private readonly InputPromptStrip prompts;
         private readonly Choice play, back;
-        private Vector2 fittedSize;
+        private readonly float chapterStart, chapterRowHeight, levelStart, rowHeight, deckTop;
+        private RectTransform replayStrip;
 
         internal Button Play => play.Button;
         internal Button Back => back.Button;
@@ -43,13 +42,13 @@ namespace CrowdPunch.Mono.UI
             UnityAction launch, UnityAction goBack)
         {
             this.viewport = viewport;
-            frame = Place(viewport, "Versus Select", 0, 0, Width, Height + (replay ? 94 : 0));
+            frame = Place(viewport, "Versus Select", 0, 0, Width, 580 + (replay ? 94 : 0));
             frame.anchorMin = frame.anchorMax = frame.pivot = new Vector2(.5f, .5f);
             frame.anchoredPosition = Vector2.zero;
             Fill(frame, Background);
 
             Block(frame, "Red trim", 0, 0, Width, 4, Red);
-            Block(frame, "Blue trim", 0, frame.sizeDelta.y - 5, Width, 5, Blue);
+            bottomTrim = Block(frame, "Blue trim", 0, frame.sizeDelta.y - 5, Width, 5, Blue);
             var marquee = Block(frame, "Marquee", 20, 20, 984, 109, new Color32(38, 55, 127, 255));
             marquee.gameObject.AddComponent<RectMask2D>();
             Slash(marquee, 586, 140, new Color32(83, 58, 183, 255));
@@ -57,51 +56,83 @@ namespace CrowdPunch.Mono.UI
             Slash(marquee, 175, 645, new Color32(168, 30, 56, 255));
             for (int x = 513; x < 790; x += 25)
                 Slash(marquee, x, 2, new Color32(255, 255, 255, 44));
-            Block(marquee, "Gold rule", 0, 105, 984, 4, Gold);
-            Label(marquee, "CROWD", 20, 12, 63, 22, 23, Paper, true);
-            Label(marquee, "PUNCH", 83, 12, 82, 22, 23, Gold, true);
-            CelComicUi.AddInkShadow(Label(marquee, "LEVEL SELECT", 20, 37, 560, 53, 57, Paper, true), 4);
-            var catalog = Block(marquee, "Campaign size", 844, 26, 120, 62, Background);
-            Block(catalog, "Gold edge", 117, 0, 3, 62, Gold);
-            Label(catalog, "CAMPAIGN", 6, 4, 103, 15, 12, Pale, right: true);
-            Label(catalog, GameText.Format("{0:00} LEVELS", levelCount), 6, 19, 103, 22, 18, Paper, right: true);
-            Label(catalog, GameText.Format("{0:00} CHAPTERS", chapterCount), 6, 41, 103, 16, 12, Pale, right: true);
+            Label(marquee, "CROWD", 20, 12, 63, 24, 23, Paper, true, localized: false);
+            Label(marquee, "PUNCH", 83, 12, 82, 24, 23, Gold, true, localized: false);
+            const float titleTop = 57;
+            var title = Label(marquee, "LEVEL SELECT", 20, titleTop, 730, 65, 57, Paper, true);
+            float titleHeight = FitLabel(title, 65);
+            CelComicUi.AddInkShadow(title, 4);
+            var catalog = Block(marquee, "Campaign size", 776, 19, 188, 74, Background);
+            float catalogY = 4;
+            CatalogLine("CAMPAIGN", 12, 18, Pale);
+            CatalogLine(GameText.Format("{0:00} LEVELS", levelCount), 18, 27, Paper);
+            CatalogLine(GameText.Format("{0:00} CHAPTERS", chapterCount), 12, 20, Pale);
+            catalog.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, catalogY + 5);
+            Block(catalog, "Gold edge", 185, 0, 3, catalog.rect.height, Gold);
+            float marqueeHeight = Mathf.Max(titleTop + titleHeight + 10, 35 + catalog.rect.height);
+            marquee.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, marqueeHeight);
+            Block(marquee, "Gold rule", 0, marqueeHeight - 4, 984, 4, Gold);
 
-            chapters = Block(frame, "Chapter jumps", 20, 144, 153, 337, Panel);
-            Block(chapters, "Red edge", 0, 0, 4, 337, Red);
-            Label(chapters, "CHAPTER", 18, 6, 121, 23, 16, Paper);
-            ledger = Block(frame, "Scoreboard", 188, 144, 816, 337, Panel);
-            Block(ledger, "Blue edge", 0, 0, 4, 337, Blue);
-            chapterTitle = Label(ledger, string.Empty, 20, 7, 250, 33, 28, Paper, true);
-            clearCount = Label(ledger, string.Empty, 542, 8, 254, 30, 15, Pale, right: true);
-            ColumnHeader(ColumnStart);
-            rightHeader = ColumnHeader(ColumnStart + ColumnStride);
+            float panelTop = 35 + marqueeHeight;
+            chapters = Block(frame, "Chapter jumps", 20, panelTop, 153, 337, Panel);
+            chapterStart = 9 + FitLabel(Label(chapters, "CHAPTER", 18, 6, 121, 23, 16, Paper), 23);
+            ledger = Block(frame, "Scoreboard", 188, panelTop, 816, 337, Panel);
+            chapterTitle = Label(ledger, GameText.Format("CHAPTER {0:00}", chapterCount), 20, 5, 455, 36, 28, Paper, true);
+            clearCount = Label(ledger, GameText.Format("{0} / {1} CLEARED", 10, 10), 481, 8, 315, 30, 15, Pale, right: true);
+            float columnTop = Mathf.Max(9 + FitLabel(chapterTitle, 36), 12 + FitLabel(clearCount, 30));
+            ColumnHeader(ColumnStart, columnTop, out float columnHeight);
+            rightHeader = ColumnHeader(ColumnStart + ColumnStride, columnTop, out _);
+            levelStart = columnTop + columnHeight;
+            var measure = Label(chapters, string.Empty, 0, 0, 0, 0, 12, Pale);
+            chapterRowHeight = StatusHeight(measure, 85, 32);
+            measure.fontSize = 14;
+            float statusHeight = StatusHeight(measure, ColumnWidth - 98, 48, "CLEARED");
+            measure.fontSize = 23;
+            measure.text = int.MaxValue.ToString("N0", GameText.FormatProvider);
+            rowHeight = Mathf.Max(statusHeight, RingsideUi.TextHeight(measure, ColumnWidth - 98));
+            measure.gameObject.SetActive(false);
+            Object.Destroy(measure.gameObject);
 
-            var deck = Block(frame, "Control deck", 20, 496, 984, 62, new Color32(36, 40, 92, 255));
+            float panelHeight = Mathf.Max(337, chapterStart + chapterCount * (chapterRowHeight + 1) + 8,
+                levelStart + RowsPerColumn * rowHeight + 24);
+            chapters.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, panelHeight);
+            ledger.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, panelHeight);
+            Block(chapters, "Red edge", 0, 0, 4, panelHeight, Red);
+            Block(ledger, "Blue edge", 0, 0, 4, panelHeight, Blue);
+            deckTop = panelTop + panelHeight + 15;
+            deck = Block(frame, "Control deck", 20, deckTop, 984, 62, new Color32(36, 40, 92, 255));
             Block(deck, "Blue rule", 0, 0, 984, 2, Blue);
-            prompts = new InputPromptStrip(deck, 13, 8, 525, 46, 15, Pale);
-            selectionTitle = Label(deck, string.Empty, 555, 8, 167, 17, 13, Pale, right: true);
-            selectionValue = Label(deck, string.Empty, 538, 25, 184, 29, 23, Score, right: true);
+            prompts = new InputPromptStrip(deck, 13, 8, 469, 46, 15, Pale);
+            selectionTitle = Label(deck, string.Empty, 498, 8, 224, 17, 13, Pale, right: true);
+            selectionValue = Label(deck, string.Empty, 498, 25, 224, 29, 23, Score, right: true);
             back = Action(deck, "Back", 736, 9, 102, 44, goBack);
             play = Action(deck, "Play", 848, 9, 126, 44, launch);
-            Fit();
+            FitDeck();
+
+            void CatalogLine(string text, int size, float minimum, Color color)
+            {
+                var line = Label(catalog, text, 6, catalogY, 170, minimum, size, color, right: true);
+                catalogY += FitLabel(line, minimum);
+            }
         }
 
         internal void Fit()
         {
             Vector2 size = viewport.rect.size;
-            if (size == fittedSize) return;
-            fittedSize = size;
-            float scale = Mathf.Min(size.x / Width, size.y / frame.sizeDelta.y);
+            if (size.x <= 0 || size.y <= 0) return;
+            float scale = Mathf.Min(size.x * .97f / Width, size.y * .97f / frame.sizeDelta.y);
             frame.localScale = Vector3.one * scale;
         }
 
-        internal void SetPrompts(ControllerGlyphs profile) => prompts.ShowLevelSelect(profile);
+        internal void SetPrompts(ControllerGlyphs profile)
+        {
+            if (prompts.ShowLevelSelect(profile)) FitDeck();
+        }
 
         internal Choice Chapter(int offset, UnityAction activate)
         {
-            var choice = new Choice(chapters, $"Chapter {offset + 1:00}", 10, 32 + offset * 33, 133, 32,
-                22, 12, Tab, activate);
+            var choice = new Choice(chapters, $"Chapter {offset + 1:00}", 10,
+                chapterStart + offset * (chapterRowHeight + 1), 133, chapterRowHeight, 22, 12, Tab, activate);
             choice.Number.text = $"{offset + 1:00}";
             return choice;
         }
@@ -110,8 +141,8 @@ namespace CrowdPunch.Mono.UI
         {
             int row = slot % RowsPerColumn;
             int column = slot / RowsPerColumn;
-            var choice = new Choice(ledger, $"Level slot {slot + 1}", ColumnStart + column * ColumnStride, 70 + row * RowHeight,
-                ColumnWidth, RowHeight, 32, 23, row % 2 == 0 ? Panel : Stripe, activate, withSlash: true);
+            var choice = new Choice(ledger, $"Level slot {slot + 1}", ColumnStart + column * ColumnStride, levelStart + row * rowHeight,
+                ColumnWidth, rowHeight, 32, 23, row % 2 == 0 ? Panel : Stripe, activate, withSlash: true);
             Bind(choice.Button, EventTriggerType.Select, select);
             Bind(choice.Button, EventTriggerType.Submit, submit);
             return choice;
@@ -130,27 +161,69 @@ namespace CrowdPunch.Mono.UI
             selectionValue.text = GameText.Get(value);
             play.Number.text = GameText.Get(action);
             play.SetAction(playable, primary: true);
+            FitDeck();
+        }
+
+        private void FitDeck()
+        {
+            float titleHeight = Mathf.Max(17, RingsideUi.TextHeight(selectionTitle, selectionTitle.rectTransform.rect.width));
+            float valueHeight = Mathf.Max(29, RingsideUi.TextHeight(selectionValue, selectionValue.rectTransform.rect.width));
+            selectionTitle.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, titleHeight);
+            selectionValue.rectTransform.anchoredPosition = new Vector2(498, -8 - titleHeight);
+            selectionValue.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, valueHeight);
+            float height = Mathf.Max(62, prompts.Height + 16, titleHeight + valueHeight + 16,
+                RingsideUi.TextHeight(play.Number, play.Number.rectTransform.rect.width) + 18,
+                RingsideUi.TextHeight(back.Number, back.Number.rectTransform.rect.width) + 18);
+            deck.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            prompts.CenterVertically(height);
+            play.SetHeight(height - 18);
+            back.SetHeight(height - 18);
+            if (replayStrip != null)
+                replayStrip.anchoredPosition = new Vector2(20, -deckTop - 10 - height);
+            float frameHeight = deckTop + height + 22 + (replayStrip == null ? 0 : replayStrip.rect.height + 12);
+            frame.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, frameHeight);
+            bottomTrim.anchoredPosition = new Vector2(0, -frameHeight + 5);
+            Fit();
         }
 
         internal (Button retry, Button next) ReplayResult(LevelClearScore result, LevelClearScore best, bool newBest,
             UnityAction retry, UnityAction next, bool canAdvance)
         {
-            var strip = Block(frame, "Replay result", 20, 568, 984, 82, RingsideUi.Ink);
+            var strip = replayStrip = Block(frame, "Replay result", 20, 568, 984, 82, RingsideUi.Ink);
             Block(strip, "Red rule", 0, 0, 984, 3, RingsideUi.Red);
-            Label(strip, "REPLAY COMPLETE", 13, 14, 223, 29, 28, RingsideUi.Paper, true);
+            var heading = Label(strip, "REPLAY COMPLETE", 13, 14, 223, 29, 28, RingsideUi.Paper, true);
+            float titleHeight = Mathf.Max(29, RingsideUi.TextHeight(heading, 223));
+            heading.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, titleHeight);
+            float height = Mathf.Max(82, titleHeight + 55);
             if (best.IsScored)
-                Label(strip, newBest ? "NEW BEST" : GameText.Format("BEST {0:N0} pts", best.Points), 13, 44, 223, 26, 16, RingsideUi.Gold);
+            {
+                var bestLabel = Label(strip, newBest ? "NEW BEST" : GameText.Format("BEST {0:N0} pts", best.Points),
+                    13, 15 + titleHeight, 223, 26, 16, RingsideUi.Gold);
+                float bestHeight = Mathf.Max(26, RingsideUi.TextHeight(bestLabel, 223));
+                bestLabel.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, bestHeight);
+                height = Mathf.Max(height, titleHeight + bestHeight + 27);
+            }
             if (result.IsScored)
             {
                 var stats = Place(strip, "Score", 252, 20, 417, 45);
-                CelComicUi.Stretch(RingsideUi.ScoreColumns(stats, result, 28));
+                var row = RingsideUi.ScoreColumns(stats, result, 28);
+                CelComicUi.Stretch(row);
+                LayoutRebuilder.ForceRebuildLayoutImmediate(row);
+                stats.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, LayoutUtility.GetPreferredHeight(row) + 4);
+                height = Mathf.Max(height, stats.rect.height + 35);
             }
             var retrySlot = Place(strip, "Retry action", 689, 19, 116, 44);
             var nextSlot = Place(strip, "Next action", 816, 19, 158, 44);
             var retryButton = RingsideUi.Action(retrySlot, "Retry", retry, true, true, 44, 24);
             var nextButton = RingsideUi.Action(nextSlot, "Next Level", next, canAdvance, false, 44, 24);
+            float buttonHeight = Mathf.Max(RingsideUi.FitAction(retryButton, 116, 44),
+                RingsideUi.FitAction(nextButton, 158, 44));
+            retrySlot.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, buttonHeight);
+            nextSlot.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, buttonHeight);
+            strip.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(height, buttonHeight + 36));
             CelComicUi.Stretch((RectTransform)retryButton.transform);
             CelComicUi.Stretch((RectTransform)nextButton.transform);
+            FitDeck();
             return (retryButton, canAdvance ? nextButton : null);
         }
 
@@ -159,18 +232,17 @@ namespace CrowdPunch.Mono.UI
         {
             var choice = new Choice(parent, name, x, y, width, height, 24, 0, Tab, activate);
             choice.Number.text = GameText.Get(name);
-            choice.Number.resizeTextForBestFit = true;
-            choice.Number.resizeTextMinSize = 17;
-            choice.Number.resizeTextMaxSize = 24;
             choice.SetAction(true, primary: false);
             return choice;
         }
 
-        private RectTransform ColumnHeader(float x)
+        private RectTransform ColumnHeader(float x, float top, out float height)
         {
-            var header = Block(ledger, "Column headings", x, 45, ColumnWidth, 25, Tab);
-            Label(header, "LEVEL", 12, 0, 95, 25, 13, Pale);
-            Label(header, "BEST PTS", 230, 0, 146, 25, 13, Pale, right: true);
+            var header = Block(ledger, "Column headings", x, top, ColumnWidth, 25, Tab);
+            var level = Label(header, "LEVEL", 12, 0, 95, 25, 13, Pale);
+            var points = Label(header, "BEST PTS", 230, 0, 146, 25, 13, Pale, right: true);
+            height = Mathf.Max(FitLabel(level, 25), FitLabel(points, 25));
+            header.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
             return header;
         }
 
@@ -218,15 +290,33 @@ namespace CrowdPunch.Mono.UI
         }
 
         private static Text Label(Transform parent, string value, float x, float y, float width, float height,
-            int size, Color color, bool heading = false, bool right = false)
+            int size, Color color, bool heading = false, bool right = false, bool localized = true)
         {
-            var text = Place(parent, "Text", x, y, width, height).gameObject.AddComponent<Text>();
-            CelComicUi.StyleText(text, heading);
+            var text = Place(parent, "Text", x, y, width, height).gameObject.AddComponent<LocalizedUiLabel>();
+            CelComicUi.StyleText(text, heading, localized);
             text.color = color;
             text.text = GameText.Get(value);
             text.fontSize = size;
             text.alignment = right ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
             return text;
+        }
+
+        private static float FitLabel(Text text, float minimum)
+        {
+            float height = Mathf.Max(minimum, RingsideUi.TextHeight(text, text.rectTransform.rect.width));
+            text.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            return height;
+        }
+
+        private static float StatusHeight(Text measure, float width, float minimum, string extra = "OPEN")
+        {
+            foreach (string status in new[] { "OPEN", "LOCKED", "UNAVAILABLE", extra })
+            {
+                measure.text = GameText.Get(status);
+                minimum = Mathf.Max(minimum, RingsideUi.TextHeight(measure, width));
+            }
+            return minimum;
         }
 
         internal sealed class Choice
@@ -265,9 +355,23 @@ namespace CrowdPunch.Mono.UI
                     cursor = Label(rect, ">", 12, 0, 14, height, 17, Dark);
                     cursor.gameObject.SetActive(false);
                 }
-                Number = Label(rect, string.Empty, 12, 0, width - 24, height, numberSize, Paper, true);
+                Number = Label(rect, string.Empty, 12, 0, valueSize == 0 ? width - 24 : withSlash ? 54 : 26,
+                    height, numberSize, Paper, true, localized: valueSize == 0);
                 if (valueSize == 0) Number.alignment = TextAnchor.MiddleCenter;
-                else Value = Label(rect, string.Empty, 50, 0, width - 62, height, valueSize, Pale, right: true);
+                else
+                {
+                    float valueX = withSlash ? 86 : 40;
+                    Value = Label(rect, string.Empty, valueX, 0, width - valueX - (withSlash ? 12 : 8),
+                        height, valueSize, Pale, right: true);
+                }
+            }
+
+            internal void SetHeight(float height)
+            {
+                var rect = (RectTransform)Button.transform;
+                rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+                CelComicUi.Stretch(face.rectTransform, 2);
+                Number.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
             }
 
             internal void Show(bool selected, string value, bool bright, bool scored = false)

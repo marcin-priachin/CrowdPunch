@@ -44,14 +44,20 @@ namespace CrowdPunch.Mono.UI
             caption.name = "Score Caption";
             caption.alignment = TextAnchor.MiddleRight;
             RingsideUi.OutlineHud(caption);
-            PlaceAtTopRight(caption.rectTransform, -32, 160, 28);
+            float captionWidth = Mathf.Max(160, Mathf.Ceil(caption.preferredWidth) + 8);
+            float captionHeight = Mathf.Max(28, RingsideUi.TextHeight(caption, captionWidth));
+            PlaceAtTopRight(caption.rectTransform, -32, captionWidth, captionHeight);
             total = CreateLabel("Score Total", 78);
             var rect = total.rectTransform;
-            PlaceAtTopRight(rect, -57, 310, 70);
+            total.horizontalOverflow = HorizontalWrapMode.Overflow;
+            total.text = int.MaxValue.ToString("N0", GameText.FormatProvider);
+            float scoreHeight = Mathf.Max(70, total.preferredHeight);
+            float scoreTop = -29 - captionHeight;
+            PlaceAtTopRight(rect, scoreTop, Mathf.Max(310, Mathf.Ceil(total.preferredWidth) + 10), scoreHeight);
             total.alignment = TextAnchor.MiddleRight;
             total.color = RingsideUi.Paper;
             underline = RingsideUi.Image(root, "Score Underline", RingsideUi.Gold).rectTransform;
-            PlaceAtTopRight(underline, -134, 95, 4);
+            PlaceAtTopRight(underline, scoreTop - scoreHeight - 7, 95, 4);
             Reset();
         }
 
@@ -125,7 +131,7 @@ namespace CrowdPunch.Mono.UI
             if (display != displayedPoints)
             {
                 displayedPoints = display;
-                total.text = $"{display:N0}";
+                total.text = display.ToString("N0", GameText.FormatProvider);
             }
             if (scorePop.CurrentValue != 0f || scorePop.Velocity != 0f)
             {
@@ -160,7 +166,7 @@ namespace CrowdPunch.Mono.UI
             {
                 label = CreateLabel("Defeat Points", 34);
             }
-            label.text = $"+{amount:N0}";
+            label.text = "+" + amount.ToString("N0", GameText.FormatProvider);
             label.rectTransform.anchoredPosition = origin;
             label.gameObject.SetActive(true);
             int lane = flights.Count % 5;

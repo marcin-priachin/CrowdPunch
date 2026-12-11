@@ -21,6 +21,8 @@ namespace CrowdPunch.Mono.UI
         private Button firstButton;
         private Text menuTitle;
         private bool showingCompletion;
+        private ScrollRect legacyScroll;
+        private Vector2 legacyViewport;
 
         private bool isPaused;
         private CampaignMenu campaignMenu;
@@ -134,6 +136,7 @@ namespace CrowdPunch.Mono.UI
             {
                 SetPaused(!isPaused);
             }
+            if (isPaused) FitLegacyMenu();
         }
 
         private void SetPaused(bool paused)
@@ -149,6 +152,8 @@ namespace CrowdPunch.Mono.UI
             {
                 CrowdPunch.Mono.Player.FeedbackTimeController.SetPaused(true);
                 menuRoot.SetActive(true);
+                FitLegacyMenu();
+                Canvas.ForceUpdateCanvases();
                 EventSystem.current?.SetSelectedGameObject(firstButton.gameObject);
             }
             else
@@ -194,9 +199,22 @@ namespace CrowdPunch.Mono.UI
             GameObject panel = CreateUiObject("Menu Panel", menuRoot.transform);
             RectTransform panelRect = panel.GetComponent<RectTransform>();
             panelRect.anchorMin = panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-            int selectionRows = Mathf.CeilToInt((gauntletSequence?.LevelCount ?? 0) / 2f);
-            panelRect.sizeDelta = new Vector2(760f, Mathf.Max(620f, 334f + selectionRows * 60f));
-            VerticalLayoutGroup layout = panel.AddComponent<VerticalLayoutGroup>();
+            panelRect.sizeDelta = new Vector2(760f, 620f);
+            panel.AddComponent<RectMask2D>();
+            panel.AddComponent<Image>().color = Color.clear;
+            legacyScroll = panel.AddComponent<ScrollRect>();
+            legacyScroll.viewport = panelRect;
+            legacyScroll.horizontal = false;
+            legacyScroll.movementType = ScrollRect.MovementType.Clamped;
+            legacyScroll.scrollSensitivity = 55;
+            var content = (RectTransform)CreateUiObject("Pause menu contents", panelRect).transform;
+            content.anchorMin = Vector2.up;
+            content.anchorMax = Vector2.one;
+            content.pivot = new Vector2(.5f, 1);
+            content.sizeDelta = Vector2.zero;
+            legacyScroll.content = content;
+            content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            VerticalLayoutGroup layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.spacing = 14f;
             layout.padding = new RectOffset(30, 30, 30, 30);
             layout.childAlignment = TextAnchor.MiddleCenter;
@@ -204,18 +222,19 @@ namespace CrowdPunch.Mono.UI
             layout.childControlWidth = true;
             layout.childForceExpandHeight = false;
 
-            menuTitle = CreateLabel(panel.transform, "PAUSED", 42, 64f);
+            menuTitle = CreateLabel(content, "PAUSED", 42, 64f);
             CelComicUi.StyleText(menuTitle, heading: true);
             CelComicUi.AddInkShadow(menuTitle);
-            firstButton = CreateButton(panel.transform, "Resume", () =>
+            RingsideUi.LetLabelGrow(menuTitle, 64f);
+            firstButton = CreateButton(content, "Resume", () =>
             {
                 if (gauntletSequence != null && gauntletSequence.RunComplete) SelectLevel(0);
                 else if (gauntletSequence != null && gauntletSequence.RunFailed) SelectLevel(gauntletSequence.CurrentLevelIndex);
                 else SetPaused(false);
             }, primary: true);
-            CreateLabel(panel.transform, "SELECT LEVEL", 22, 48f);
+            RingsideUi.LetLabelGrow(CreateLabel(content, "SELECT LEVEL", 22, 48f), 48f);
 
-            GameObject levelGrid = CreateUiObject("Levels", panel.transform);
+            GameObject levelGrid = CreateUiObject("Levels", content);
             GridLayoutGroup grid = levelGrid.AddComponent<GridLayoutGroup>();
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 2;
@@ -223,19 +242,46 @@ namespace CrowdPunch.Mono.UI
             grid.spacing = new Vector2(14f, 10f);
             LayoutElement gridSize = levelGrid.AddComponent<LayoutElement>();
             int rows = Mathf.CeilToInt((gauntletSequence?.LevelCount ?? 0) / 2f);
-            gridSize.preferredHeight = Mathf.Max(0f, rows * 60f - 10f);
+            float cellHeight = grid.cellSize.y;
             if (gauntletSequence != null)
             {
                 for (int i = 0; i < gauntletSequence.LevelCount; i++)
                 {
                     int levelIndex = i;
                     string sceneName = gauntletSequence.GetLevelName(i);
-                    CreateButton(levelGrid.transform, FormatLevelName(sceneName), () => SelectLevel(levelIndex));
+                    var button = CreateButton(levelGrid.transform, FormatLevelName(sceneName), () => SelectLevel(levelIndex));
+                    cellHeight = Mathf.Max(cellHeight, RingsideUi.TextHeight(button.GetComponentInChildren<Text>(), 323) + 10);
                 }
             }
 
-            CreateButton(panel.transform, "Exit Game", ExitGame);
+            grid.cellSize = new Vector2(grid.cellSize.x, cellHeight);
+            gridSize.preferredHeight = Mathf.Max(0f, rows * (cellHeight + grid.spacing.y) - grid.spacing.y);
+            CreateButton(content, "Exit Game", ExitGame);
+            foreach (var button in content.GetComponentsInChildren<Button>())
+            {
+                if (button.transform.parent == content)
+                {
+                    var caption = button.GetComponentInChildren<Text>();
+                    button.GetComponent<LayoutElement>().preferredHeight = Mathf.Max(58, RingsideUi.TextHeight(caption, 690) + 10);
+                }
+                RingsideSettingsLayout.Hook(button, EventTriggerType.Select,
+                    _ => RingsideUi.RevealInScrollView(legacyScroll, (RectTransform)button.transform));
+            }
             menuRoot.SetActive(false);
+        }
+
+        private void FitLegacyMenu()
+        {
+            Vector2 size = ((RectTransform)menuRoot.transform).rect.size;
+            if (size.x <= 0 || size.y <= 0) return;
+            if (size == legacyViewport && legacyScroll.content.rect.height >= legacyScroll.viewport.rect.height) return;
+            legacyViewport = size;
+            var rect = (RectTransform)legacyScroll.transform;
+            float scale = Mathf.Min(1, size.x * .94f / rect.rect.width);
+            rect.localScale = Vector3.one * scale;
+            float height = Mathf.Min(size.y * .90f / scale, Mathf.Max(1f, LayoutUtility.GetPreferredHeight(legacyScroll.content)));
+            if (!Mathf.Approximately(rect.rect.height, height))
+                rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
         }
 
         internal static GameObject CreateUiObject(string objectName, Transform parent)
@@ -251,7 +297,7 @@ namespace CrowdPunch.Mono.UI
             GameObject labelObject = CreateUiObject(value, parent);
             LayoutElement element = labelObject.AddComponent<LayoutElement>();
             element.preferredHeight = height;
-            Text label = labelObject.AddComponent<Text>();
+            Text label = labelObject.AddComponent<LocalizedUiLabel>();
             label.text = GameText.Get(value);
             label.fontSize = fontSize;
             label.alignment = TextAnchor.MiddleCenter;
@@ -276,7 +322,7 @@ namespace CrowdPunch.Mono.UI
             textRect.anchorMax = Vector2.one;
             textRect.offsetMin = Vector2.zero;
             textRect.offsetMax = Vector2.zero;
-            Text text = textObject.AddComponent<Text>();
+            Text text = textObject.AddComponent<LocalizedUiLabel>();
             text.text = GameText.Get(label);
             text.fontSize = 26;
             text.alignment = TextAnchor.MiddleCenter;

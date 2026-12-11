@@ -166,6 +166,7 @@ namespace CrowdPunch.Mono.UI
             internal void Show(uint sequence, int count, double now, bool minimal)
             {
                 suffix.text = minimal ? "KO" : GameText.Get("IN ONE!");
+                CelComicUi.StyleText(suffix, heading: true, localized: !minimal);
                 numeral.color = suffix.color = minimal ? RingsideUi.ScoreCyan : RingsideUi.Gold;
                 numeral.fontSize = suffix.fontSize = minimal ? 52 : 34;
                 punchSequence = sequence;
@@ -183,9 +184,19 @@ namespace CrowdPunch.Mono.UI
                 UpdatedAt = now;
                 numeral.text = count.ToString();
                 const float halfGap = 5f;
-                numeral.rectTransform.anchoredPosition = Vector2.left * (suffix.preferredWidth / 2f + halfGap);
-                suffix.rectTransform.anchoredPosition = Vector2.right * (numeral.preferredWidth / 2f + halfGap);
+                Fit(numeral);
+                Fit(suffix);
+                // Reserve the numeral's animated width so its pulse cannot cover the suffix.
+                float numeralWidth = numeral.rectTransform.rect.width * 1.12f;
+                numeral.rectTransform.anchoredPosition = Vector2.left * (suffix.rectTransform.rect.width / 2f + halfGap);
+                suffix.rectTransform.anchoredPosition = Vector2.right * (numeralWidth / 2f + halfGap);
                 return true;
+            }
+
+            private static void Fit(Text label)
+            {
+                float width = Mathf.Ceil(label.preferredWidth) + 4f;
+                label.rectTransform.sizeDelta = new Vector2(width, RingsideUi.TextHeight(label, width));
             }
 
             internal void AnimateNumeral(float age)

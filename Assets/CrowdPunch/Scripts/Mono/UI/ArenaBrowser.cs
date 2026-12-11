@@ -124,7 +124,7 @@ namespace CrowdPunch.Mono.UI
                 var best = sequence.Progress.GetBestClear(level.id);
                 string status = playable ? "READY" : level.Available ? "LOCKED" : "UNAVAILABLE";
                 bool scored = cleared && best.IsScored;
-                string score = scored ? $"{best.Points:N0}" : cleared ? "CLEARED" : status;
+            string score = scored ? best.Points.ToString("N0", GameText.FormatProvider) : cleared ? "CLEARED" : status;
                 var row = rows[i];
                 row.Number.text = $"{levelNumber:00}";
                 row.Show(levelIndex == index, score, cleared || playable, scored);

@@ -1,0 +1,589 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: CrowdPunch UI_nl
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: nl
+  m_SharedData: {fileID: 11400000, guid: 1667fd76e6e5af24a9a649a4b254653c, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2909306880
+    m_Localized: CAMPAGNE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415744
+    m_Localized: Doorgaan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415745
+    m_Localized: Speel campagne opnieuw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415746
+    m_Localized: Het volgende hoofdstuk is nog niet beschikbaar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415747
+    m_Localized: Kies niveau
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415748
+    m_Localized: Nieuwe campagne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415749
+    m_Localized: Instellingen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415750
+    m_Localized: Spel afsluiten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415751
+    m_Localized: GEPAUZEERD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415752
+    m_Localized: Hervatten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415753
+    m_Localized: Probeer niveau opnieuw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415754
+    m_Localized: Hoofdmenu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415755
+    m_Localized: NIEUWE CAMPAGNE?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415756
+    m_Localized: Hiermee wis je voltooide niveaus, topscores en vrijgespeelde hoofdstukken.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415757
+    m_Localized: Annuleren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415758
+    m_Localized: Wis voortgang en begin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415759
+    m_Localized: NIVEAU VOLTOOID!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415760
+    m_Localized: Volgend niveau
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415761
+    m_Localized: Opnieuw proberen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415762
+    m_Localized: CAMPAGNE VOLTOOID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415763
+    m_Localized: HOOFDSTUK {0:00} VOLTOOID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415764
+    m_Localized: Hoofdstuk {0:00} is vrijgespeeld.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415765
+    m_Localized: NIVEAU MISLUKT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415766
+    m_Localized: Voltooide niveaus en vrijgespeelde hoofdstukken zijn opgeslagen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415767
+    m_Localized: EDITOR PREVIEW / AFZONDERLIJKE SAVE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415768
+    m_Localized: NIVEAU {0:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415769
+    m_Localized: HOOFDSTUK {0:00} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415770
+    m_Localized: NIEUW RECORD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415771
+    m_Localized: PUNTEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415772
+    m_Localized: VERSLAGEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415773
+    m_Localized: STOTEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415774
+    m_Localized: KIES NIVEAU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415775
+    m_Localized: '{0:00} NIVEAUS'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415776
+    m_Localized: '{0:00} HOOFDSTUKKEN'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415777
+    m_Localized: HOOFDSTUK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415778
+    m_Localized: HOOFDSTUK {0:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415779
+    m_Localized: '{0} / {1} VOLTOOID'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415780
+    m_Localized: ' / BESTE SCORE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415781
+    m_Localized: REPRODUCTIE VOLTOOID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415782
+    m_Localized: 'Beste score: {0:N0} punten'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415783
+    m_Localized: '{0} punten'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415784
+    m_Localized: NIVEAU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415785
+    m_Localized: BESTE SCORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415786
+    m_Localized: Terug
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804352
+    m_Localized: Spelen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804353
+    m_Localized: Speel opnieuw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804354
+    m_Localized: Vergrendeld
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804355
+    m_Localized: Niet beschikbaar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804356
+    m_Localized: BESCHIKBAAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804357
+    m_Localized: VERGRENDELD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804358
+    m_Localized: NIET BESCHIKBAAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804359
+    m_Localized: GEREED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804360
+    m_Localized: VOLTOOID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804361
+    m_Localized: D-PAD  Bewegen     Y  Hoofdstukken     A  Bevestigen     B  Terug
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804362
+    m_Localized: ARROWS  Bewegen     PG UP / PG DN  Hoofdstuk     Y  hoofdstuk lijst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804363
+    m_Localized: INSTELLINGEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804364
+    m_Localized: Besturing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804365
+    m_Localized: Geluid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804366
+    m_Localized: Toegankelijkheid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804367
+    m_Localized: Beeldscherm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804368
+    m_Localized: Besturing herstellen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804369
+    m_Localized: Geluid herstellen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804370
+    m_Localized: Toegankelijkheid herstellen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804371
+    m_Localized: Beeldscherm herstellen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804372
+    m_Localized: Toepassen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804373
+    m_Localized: Input apparaat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804374
+    m_Localized: Controller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804375
+    m_Localized: Toetsenbord en muis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804376
+    m_Localized: Bewegen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804377
+    m_Localized: Camera draaien
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804378
+    m_Localized: Stoot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804379
+    m_Localized: Sprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804380
+    m_Localized: Pauze
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804381
+    m_Localized: Camera gevoeligheid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804382
+    m_Localized: Omgekeerde camera rotatie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804383
+    m_Localized: Dode zone van joystick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804384
+    m_Localized: Primaire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804385
+    m_Localized: Alternatief {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804386
+    m_Localized: '{0} (alternatief)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804387
+    m_Localized: Omhoog
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804388
+    m_Localized: Omlaag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804389
+    m_Localized: Links
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804390
+    m_Localized: Rechts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804391
+    m_Localized: Mouse beweging
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804392
+    m_Localized: Ontoegedeeld
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804393
+    m_Localized: Mouse beweging draait de camera. u kunt ook de rotatie sleutels hieronder binden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804394
+    m_Localized: Beweeg een stick of druk op een knop van de controller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804395
+    m_Localized: Druk op de nieuwe toets of muisknop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804396
+    m_Localized: Binding bijgewerkt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804397
+    m_Localized: Binding geannuleerd
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804398
+    m_Localized: Al aangekondigd aan {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804399
+    m_Localized: Meester Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804400
+    m_Localized: Muziek
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804401
+    m_Localized: Geluidseffecten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804402
+    m_Localized: De vijandelijke strijd klinkt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804403
+    m_Localized: Menu geluiden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804404
+    m_Localized: Minder camerabeweging
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804405
+    m_Localized: Minder lichtflitsen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804406
+    m_Localized: Fenster modus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804407
+    m_Localized: Venster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804408
+    m_Localized: Randloos volledig scherm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804409
+    m_Localized: Resolutie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804410
+    m_Localized: Randloze modus gebruikt de resolutie van het bureaublad.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804411
+    m_Localized: Uit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804412
+    m_Localized: Aan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804413
+    m_Localized: Limiet beeldsnelheid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804414
+    m_Localized: Onbeperkt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804415
+    m_Localized: VSync heeft voorrang op de limiet voor de beeldsnelheid.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804416
+    m_Localized: Graphica Preset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804417
+    m_Localized: standaard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804418
+    m_Localized: prestaties
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804419
+    m_Localized: Customisatie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804420
+    m_Localized: Rendering resolutie schaal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804421
+    m_Localized: Anti-kartelvorming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804422
+    m_Localized: Effecten kwaliteit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804423
+    m_Localized: Volledige kwaliteit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804424
+    m_Localized: Verminderde kwaliteit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804425
+    m_Localized: 'WIJZIGINGEN BEHOUDEN?
+
+      Herstel over {0} sec.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804426
+    m_Localized: Behouden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804427
+    m_Localized: Terugdraaien
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804428
+    m_Localized: Standaardwaarden herstellen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804429
+    m_Localized: De waarde aanpassen, vervolgens bevestigen of annuleren.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804430
+    m_Localized: LEFT / RIGHT  Aanpassen     A  Bevestigen     B  Annuleren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804431
+    m_Localized: LEFT / RIGHT  Aanpassen     ENTER  Bevestigen     ESC  Annuleren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804432
+    m_Localized: D-PAD  Bewegen     A  Selecteren     B  Terug
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804433
+    m_Localized: ARROWS  Bewegen     ENTER  Selecteren     ESC  Terug
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804434
+    m_Localized: VOLTOOID RUN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804435
+    m_Localized: NIVEAU KON NIET WORDEN GELADEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804436
+    m_Localized: BESCHERMDE ZONE DOORBROKEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804437
+    m_Localized: Speel opnieuw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804438
+    m_Localized: KIES NIVEAU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804439
+    m_Localized: LADEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804440
+    m_Localized: PUNTEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804441
+    m_Localized: "MET \xC9\xC9N STOOT!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1340141502464
+    m_Localized: "Laden\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636167077888
+    m_Localized: Aanpassen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409536
+    m_Localized: Hoofdstuk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409537
+    m_Localized: Hoofdstukken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409538
+    m_Localized: hoofdstuk lijst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409539
+    m_Localized: Bevestigen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409540
+    m_Localized: Selecteren
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

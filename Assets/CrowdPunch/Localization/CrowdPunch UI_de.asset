@@ -1,0 +1,587 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: CrowdPunch UI_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: 1667fd76e6e5af24a9a649a4b254653c, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2909306880
+    m_Localized: KAMPAGNE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415744
+    m_Localized: Fortsetzen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415745
+    m_Localized: Kampagne erneut spielen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415746
+    m_Localized: "N\xE4chstes Kapitel noch nicht verf\xFCgbar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415747
+    m_Localized: Levelauswahl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415748
+    m_Localized: Neue Kampagne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415749
+    m_Localized: Einstellungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415750
+    m_Localized: Spiel beenden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415751
+    m_Localized: PAUSIERT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415752
+    m_Localized: Fortsetzen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415753
+    m_Localized: Level wiederholen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415754
+    m_Localized: "Hauptmen\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415755
+    m_Localized: NEUE KAMPAGNE?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415756
+    m_Localized: "Abgeschlossene Level, Bestwerte und freigeschaltete Kapitel werden gel\xF6scht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415757
+    m_Localized: Abbrechen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415758
+    m_Localized: "Fortschritt l\xF6schen und starten"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415759
+    m_Localized: LEVEL GESCHAFFT!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415760
+    m_Localized: "N\xE4chstes Level"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415761
+    m_Localized: Erneut versuchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415762
+    m_Localized: KAMPAGNE ABGESCHLOSSEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415763
+    m_Localized: "KAPITEL {0:00} VOLLST\xC4NDIG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415764
+    m_Localized: Kapitel {0:00} freigeschaltet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415765
+    m_Localized: LEVEL GESCHEITERT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415766
+    m_Localized: Abgeschlossene Level und freigeschaltete Kapitel wurden gespeichert.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415767
+    m_Localized: EDITOR PREVIEW / GETRENNT SPEICHERN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415768
+    m_Localized: LEVEL {0:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415769
+    m_Localized: KAPITEL {0:00} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415770
+    m_Localized: NEUER REKORD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415771
+    m_Localized: PUNKTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415772
+    m_Localized: BESIEGT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415773
+    m_Localized: "SCHL\xC4GE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415774
+    m_Localized: LEVELAUSWAHL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415775
+    m_Localized: '{0:00} LEVEL'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415776
+    m_Localized: '{0:00} KAPITEL'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415777
+    m_Localized: KAPITEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415778
+    m_Localized: KAPITEL {0:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415779
+    m_Localized: '{0} / {1} ABGESCHLOSSEN'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415780
+    m_Localized: ' / BESTE SCORE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415781
+    m_Localized: "REPRODUKTION VOLLST\xC4NDIG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415782
+    m_Localized: 'Beste Auswertung: {0:N0} Punkte'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415783
+    m_Localized: '{0} Punkte'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415784
+    m_Localized: LEVEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415785
+    m_Localized: BESTE SCORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415786
+    m_Localized: "Zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804352
+    m_Localized: Spielen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804353
+    m_Localized: Noch einmal spielen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804354
+    m_Localized: Gesperrt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804355
+    m_Localized: "Nicht verf\xFCgbar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804356
+    m_Localized: "VERF\xDCGBAR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804357
+    m_Localized: GESPERRT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804358
+    m_Localized: "NICHT VERF\xDCGBAR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804359
+    m_Localized: BEREIT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804360
+    m_Localized: ABGESCHLOSSEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804361
+    m_Localized: "D-PAD  Bewegen     Y  Kapitel     A  Best\xE4tigen     B  Zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804362
+    m_Localized: ARROWS  Bewegen     PG UP / PG DN  Kapitel     Y  Kapitel Liste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804363
+    m_Localized: EINSTELLUNGEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804364
+    m_Localized: Steuerung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804365
+    m_Localized: Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804366
+    m_Localized: Barrierefreiheit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804367
+    m_Localized: Anzeige
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804368
+    m_Localized: "Steuerung zur\xFCcksetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804369
+    m_Localized: "Audio zur\xFCcksetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804370
+    m_Localized: "Barrierefreiheit zur\xFCcksetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804371
+    m_Localized: "Anzeige zur\xFCcksetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804372
+    m_Localized: Anwenden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804373
+    m_Localized: "Einf\xFChrungsger\xE4te"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804374
+    m_Localized: Controller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804375
+    m_Localized: Tastatur und Maus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804376
+    m_Localized: Bewegen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804377
+    m_Localized: Kamera drehen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804378
+    m_Localized: Schlagen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804379
+    m_Localized: Sprinten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804380
+    m_Localized: Pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804381
+    m_Localized: "Sensitivit\xE4t der Kamera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804382
+    m_Localized: Umgekehrt Kamera Rotation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804383
+    m_Localized: Stick-Totzone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804384
+    m_Localized: "Prim\xE4r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804385
+    m_Localized: Alternativ {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804386
+    m_Localized: '{0} (alternativ)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804387
+    m_Localized: Oben
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804388
+    m_Localized: Unten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804389
+    m_Localized: Links
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804390
+    m_Localized: Rechts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804391
+    m_Localized: Mouse Bewegung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804392
+    m_Localized: Unbesetzt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804393
+    m_Localized: "Die Mausbewegung dreht die Kamera. Sie k\xF6nnen auch die Rotationsschl\xFCssel unten binden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804394
+    m_Localized: "Stick bewegen oder Controllertaste dr\xFCcken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804395
+    m_Localized: "Neue Taste oder Maustaste dr\xFCcken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804396
+    m_Localized: verbindlich aktualisiert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804397
+    m_Localized: Bindung abgelehnt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804398
+    m_Localized: Bereits zu {0} angegeben
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804399
+    m_Localized: Meister Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804400
+    m_Localized: Musik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804401
+    m_Localized: Soundeffekte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804402
+    m_Localized: Feind Kollision klingt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804403
+    m_Localized: "Menu L\xE4rm"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804404
+    m_Localized: Weniger Kamerabewegung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804405
+    m_Localized: Weniger Lichtblitze
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804406
+    m_Localized: Fenstermodus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804407
+    m_Localized: Fenstermodus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804408
+    m_Localized: Randloses Vollbild
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804409
+    m_Localized: "Aufl\xF6sung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804410
+    m_Localized: "Der randlose Modus verwendet die Desktopaufl\xF6sung."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804411
+    m_Localized: Aus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804412
+    m_Localized: Ein
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804413
+    m_Localized: Bildratenlimit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804414
+    m_Localized: Unbegrenzt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804415
+    m_Localized: VSync hat Vorrang vor dem Bildratenlimit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804416
+    m_Localized: "Grafiken pr\xE4sentiert"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804417
+    m_Localized: Standard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804418
+    m_Localized: Leistung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804419
+    m_Localized: Personalisierung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804420
+    m_Localized: Rendering Resolution Skala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804421
+    m_Localized: Antialiasing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804422
+    m_Localized: "Effekte Qualit\xE4t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804423
+    m_Localized: "Vollst\xE4ndige Qualit\xE4t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804424
+    m_Localized: "Verringerte Qualit\xE4t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804425
+    m_Localized: "\xC4NDERUNGEN BEHALTEN?\nWird in {0} Sek. zur\xFCckgesetzt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804426
+    m_Localized: Behalten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804427
+    m_Localized: "Zur\xFCcksetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804428
+    m_Localized: Standardeinstellungen wiederherstellen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804429
+    m_Localized: "\xC4ndern Sie den Wert, dann best\xE4tigen oder widerrufen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804430
+    m_Localized: "LEFT / RIGHT  Anpassen     A  Best\xE4tigen     B  Abbrechen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804431
+    m_Localized: "LEFT / RIGHT  Anpassen     ENTER  Best\xE4tigen     ESC  Abbrechen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804432
+    m_Localized: "D-PAD  Bewegen     A  Ausw\xE4hlen     B  Zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804433
+    m_Localized: "ARROWS  Bewegen     ENTER  Ausw\xE4hlen     ESC  Zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804434
+    m_Localized: "RENNEN VOLLST\xC4NDIG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804435
+    m_Localized: LEVEL KONNTE NICHT GELADEN WERDEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804436
+    m_Localized: SCHUTZZONE DURCHBROCHEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804437
+    m_Localized: Noch einmal spielen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804438
+    m_Localized: LEVELAUSWAHL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804439
+    m_Localized: "L\xC4DT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804440
+    m_Localized: PUNKTZAHL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804441
+    m_Localized: MIT EINEM SCHLAG!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1340141502464
+    m_Localized: "L\xE4dt\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636167077888
+    m_Localized: Anpassen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409536
+    m_Localized: Kapitel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409537
+    m_Localized: Kapitel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409538
+    m_Localized: Kapitel Liste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409539
+    m_Localized: "Best\xE4tigen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409540
+    m_Localized: "Ausw\xE4hlen"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

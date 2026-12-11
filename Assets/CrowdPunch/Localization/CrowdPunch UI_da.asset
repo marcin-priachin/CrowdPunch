@@ -1,0 +1,587 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: CrowdPunch UI_da
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: da
+  m_SharedData: {fileID: 11400000, guid: 1667fd76e6e5af24a9a649a4b254653c, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2909306880
+    m_Localized: KAMPAGNE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415744
+    m_Localized: "Forts\xE6t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415745
+    m_Localized: Spil kampagnen igen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415746
+    m_Localized: "N\xE6ste kapitel er endnu ikke tilg\xE6ngeligt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415747
+    m_Localized: "V\xE6lg bane"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415748
+    m_Localized: Ny kampagne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415749
+    m_Localized: Indstillinger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415750
+    m_Localized: Afslut spil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415751
+    m_Localized: PAUSET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415752
+    m_Localized: "Forts\xE6t spillet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415753
+    m_Localized: "Pr\xF8v banen igen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415754
+    m_Localized: Hovedmenu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415755
+    m_Localized: NY KAMPAGNE?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415756
+    m_Localized: "Dette sletter dine gennemf\xF8rte baner, bedste resultater og opl\xE5ste kapitler."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415757
+    m_Localized: Annuler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415758
+    m_Localized: Slet fremskridt og begynd
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415759
+    m_Localized: "BANEN ER GENNEMF\xD8RT!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415760
+    m_Localized: "N\xE6ste bane"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415761
+    m_Localized: "Pr\xF8v igen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415762
+    m_Localized: "KAMPAGNEN ER GENNEMF\xD8RT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415763
+    m_Localized: "KAPITEL {0:00} FULDST\xC6NDIG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415764
+    m_Localized: "Kapitel {0:00} er l\xE5st op."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415765
+    m_Localized: BANEN MISLYKKEDES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415766
+    m_Localized: "Gennemf\xF8rte baner og opl\xE5ste kapitler er gemt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415767
+    m_Localized: EDITOR FORUDSIGELSE / SEPARATE REDIGERING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415768
+    m_Localized: BANE {0:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415769
+    m_Localized: KAPITEL {0:00} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415770
+    m_Localized: NY REKORD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415771
+    m_Localized: POINT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415772
+    m_Localized: BESEJREDE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415773
+    m_Localized: SLAG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415774
+    m_Localized: "V\xC6LG BANE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415775
+    m_Localized: '{0:00} BANER'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415776
+    m_Localized: '{0:00} KAPITLER'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415777
+    m_Localized: KAPITEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415778
+    m_Localized: KAPITEL {0:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415779
+    m_Localized: "{0} / {1} GENNEMF\xD8RT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415780
+    m_Localized: ' / BEDSTE SCORE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415781
+    m_Localized: "REPRODUKTION FULDST\xC6NDIG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415782
+    m_Localized: 'Bedste score: {0:N0} point'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415783
+    m_Localized: '{0} point'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415784
+    m_Localized: BANE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415785
+    m_Localized: BEDSTE SCORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415786
+    m_Localized: Tilbage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804352
+    m_Localized: Spil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804353
+    m_Localized: Spil igen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804354
+    m_Localized: "L\xE5st"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804355
+    m_Localized: "Utilg\xE6ngelig"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804356
+    m_Localized: "TILG\xC6NGELIG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804357
+    m_Localized: "L\xC5ST"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804358
+    m_Localized: "UTILG\xC6NGELIG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804359
+    m_Localized: KLAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804360
+    m_Localized: "GENNEMF\xD8RT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804361
+    m_Localized: "D-PAD  Bev\xE6gelse     Y  Kapitler     A  Godkend     B  Tilbage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804362
+    m_Localized: "ARROWS  Bev\xE6gelse     PG UP / PG DN  Kapitel     Y  Kapitel Liste"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804363
+    m_Localized: INDSTILLINGER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804364
+    m_Localized: Styring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804365
+    m_Localized: Lyd
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804366
+    m_Localized: "Tilg\xE6ngelighed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804367
+    m_Localized: "Sk\xE6rm"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804368
+    m_Localized: Nulstil styring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804369
+    m_Localized: Nulstil lyd
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804370
+    m_Localized: "Nulstil tilg\xE6ngelighed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804371
+    m_Localized: "Nulstil sk\xE6rm"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804372
+    m_Localized: Anvend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804373
+    m_Localized: Input enhed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804374
+    m_Localized: Controller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804375
+    m_Localized: Tastatur og mus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804376
+    m_Localized: "Bev\xE6gelse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804377
+    m_Localized: Drej kamera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804378
+    m_Localized: "Sl\xE5"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804379
+    m_Localized: Spurt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804380
+    m_Localized: Pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804381
+    m_Localized: "Kameraf\xF8lsomhed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804382
+    m_Localized: Omvendt kamera rotation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804383
+    m_Localized: "Styrepindens d\xF8dzone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804384
+    m_Localized: "Prim\xE6r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804385
+    m_Localized: Alternativ {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804386
+    m_Localized: '{0} (alternativ)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804387
+    m_Localized: Op
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804388
+    m_Localized: Ned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804389
+    m_Localized: Venstre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804390
+    m_Localized: "H\xF8jre"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804391
+    m_Localized: "Mouse bev\xE6gelse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804392
+    m_Localized: Uanmeldt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804393
+    m_Localized: "Mouse bev\xE6gelse roterer kameraet. Du kan ogs\xE5 binde roteringsn\xF8gler nedenfor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804394
+    m_Localized: "Bev\xE6g en styrepind eller tryk p\xE5 en controllerknap"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804395
+    m_Localized: "Tryk p\xE5 den nye tast eller museknap"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804396
+    m_Localized: Binding opdateret
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804397
+    m_Localized: Binding aflyst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804398
+    m_Localized: Det er allerede blevet tildelt {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804399
+    m_Localized: Mester Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804400
+    m_Localized: Musik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804401
+    m_Localized: Lydeffekter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804402
+    m_Localized: Fjende kollision lyder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804403
+    m_Localized: Menu lyder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804404
+    m_Localized: "Mindre kamerabev\xE6gelse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804405
+    m_Localized: "F\xE6rre lysglimt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804406
+    m_Localized: Vindue Mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804407
+    m_Localized: Vindue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804408
+    m_Localized: "Fuldsk\xE6rm uden kant"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804409
+    m_Localized: "Opl\xF8sning"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804410
+    m_Localized: "Kantl\xF8s tilstand bruger skrivebordets opl\xF8sning."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804411
+    m_Localized: Fra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804412
+    m_Localized: Til
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804413
+    m_Localized: "Billedfrekvensgr\xE6nse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804414
+    m_Localized: "Ubegr\xE6nset"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804415
+    m_Localized: "VSync har forrang for billedfrekvensgr\xE6nsen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804416
+    m_Localized: "Grafikkens pr\xE6station"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804417
+    m_Localized: Standard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804418
+    m_Localized: "Udf\xF8relse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804419
+    m_Localized: Tilpasset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804420
+    m_Localized: Rendering af resolutionskalaen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804421
+    m_Localized: Antialiasing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804422
+    m_Localized: Effekter af kvalitet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804423
+    m_Localized: Fuld kvalitet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804424
+    m_Localized: Reduceret kvalitet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804425
+    m_Localized: "BEHOLD \xC6NDRINGER?\nFortryder om {0} sek."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804426
+    m_Localized: Behold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804427
+    m_Localized: Fortryd
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804428
+    m_Localized: Gendan standardindstillinger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804429
+    m_Localized: "Tilpasse v\xE6rdien og bekr\xE6fte eller annullere den."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804430
+    m_Localized: LEFT / RIGHT  Juster     A  Godkend     B  Annuler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804431
+    m_Localized: LEFT / RIGHT  Juster     ENTER  Godkend     ESC  Annuler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804432
+    m_Localized: "D-PAD  Bev\xE6gelse     A  V\xE6lg     B  Tilbage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804433
+    m_Localized: "ARROWS  Bev\xE6gelse     ENTER  V\xE6lg     ESC  Tilbage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804434
+    m_Localized: "L\xD8B FULDST\xC6NDIG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804435
+    m_Localized: "BANEN KUNNE IKKE INDL\xC6SES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804436
+    m_Localized: DEN BESKYTTEDE ZONE ER BRUDT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804437
+    m_Localized: Spil igen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804438
+    m_Localized: "V\xC6LG BANE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804439
+    m_Localized: "INDL\xC6SER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804440
+    m_Localized: POINT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804441
+    m_Localized: "MED \xC9T SLAG!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1340141502464
+    m_Localized: "Indl\xE6ser\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636167077888
+    m_Localized: Juster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409536
+    m_Localized: Kapitel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409537
+    m_Localized: Kapitler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409538
+    m_Localized: Kapitel Liste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409539
+    m_Localized: Godkend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409540
+    m_Localized: "V\xE6lg"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

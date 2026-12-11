@@ -1,0 +1,587 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: CrowdPunch UI_pt-BR
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-BR
+  m_SharedData: {fileID: 11400000, guid: 1667fd76e6e5af24a9a649a4b254653c, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2909306880
+    m_Localized: CAMPANHA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415744
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415745
+    m_Localized: Jogar a campanha de novo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415746
+    m_Localized: "O pr\xF3ximo cap\xEDtulo ainda n\xE3o est\xE1 dispon\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415747
+    m_Localized: "Selecionar n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415748
+    m_Localized: Nova campanha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415749
+    m_Localized: "Configura\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415750
+    m_Localized: Sair do jogo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415751
+    m_Localized: PAUSADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415752
+    m_Localized: Retomar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415753
+    m_Localized: "Tentar o n\xEDvel de novo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415754
+    m_Localized: Menu Principal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415755
+    m_Localized: NOVA CAMPANHA?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415756
+    m_Localized: "Isso apaga os n\xEDveis conclu\xEDdos, as melhores pontua\xE7\xF5es e os cap\xEDtulos desbloqueados."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415757
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415758
+    m_Localized: "Apagar progresso e come\xE7ar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415759
+    m_Localized: "N\xCDVEL CONCLU\xCDDO!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415760
+    m_Localized: "Pr\xF3ximo n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415761
+    m_Localized: Tentar de novo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415762
+    m_Localized: "CAMPANHA CONCLU\xCDDA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415763
+    m_Localized: "CAP\xCDTULO {0:00} COMPLETO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415764
+    m_Localized: "Cap\xEDtulo {0:00} desbloqueado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415765
+    m_Localized: "N\xCDVEL FALHOU"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415766
+    m_Localized: "Os n\xEDveis conclu\xEDdos e os cap\xEDtulos desbloqueados foram salvos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415767
+    m_Localized: "PREVIS\xC3O DO EDITOR / SALVA\xC7\xC3O SEPARADA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415768
+    m_Localized: "N\xCDVEL {0:00}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415769
+    m_Localized: "CAP\xCDTULO {0:00} / {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415770
+    m_Localized: NOVO RECORDE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415771
+    m_Localized: PONTOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415772
+    m_Localized: DERROTADOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415773
+    m_Localized: SOCOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415774
+    m_Localized: "SELECIONAR N\xCDVEL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415775
+    m_Localized: "{0:00} N\xCDVEIS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415776
+    m_Localized: "{0:00} CAP\xCDTULOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415777
+    m_Localized: "CAP\xCDTULO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415778
+    m_Localized: "CAP\xCDTULO {0:00}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415779
+    m_Localized: "{0} / {1} CONCLU\xCDDO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415780
+    m_Localized: " / MELHOR PONTUA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415781
+    m_Localized: "REPRODU\xC7\xC3O COMPLETA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415782
+    m_Localized: "Melhor pontua\xE7\xE3o: {0:N0} pontos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415783
+    m_Localized: '{0} pontos'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415784
+    m_Localized: "N\xCDVEL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415785
+    m_Localized: "MELHOR PONTUA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415786
+    m_Localized: Voltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804352
+    m_Localized: Jogar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804353
+    m_Localized: Jogar novamente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804354
+    m_Localized: Bloqueado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804355
+    m_Localized: "Indispon\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804356
+    m_Localized: "DISPON\xCDVEL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804357
+    m_Localized: BLOQUEADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804358
+    m_Localized: "INDISPON\xCDVEL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804359
+    m_Localized: PRONTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804360
+    m_Localized: "CONCLU\xCDDO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804361
+    m_Localized: "D-PAD  Mover     Y  Cap\xEDtulos     A  Confirmar     B  Voltar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804362
+    m_Localized: "ARROWS  Mover     PG UP / PG DN  Cap\xEDtulo     Y  Cap\xEDtulo Lista"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804363
+    m_Localized: "CONFIGURA\xC7\xD5ES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804364
+    m_Localized: Controles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804365
+    m_Localized: "\xC1udio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804366
+    m_Localized: Acessibilidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804367
+    m_Localized: Tela
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804368
+    m_Localized: Redefinir controles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804369
+    m_Localized: "Redefinir \xE1udio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804370
+    m_Localized: Redefinir acessibilidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804371
+    m_Localized: Redefinir tela
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804372
+    m_Localized: Aplicar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804373
+    m_Localized: "Introdu\xE7\xE3o Device"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804374
+    m_Localized: Controle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804375
+    m_Localized: Teclado e mouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804376
+    m_Localized: Mover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804377
+    m_Localized: "Girar c\xE2mera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804378
+    m_Localized: Socar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804379
+    m_Localized: "Avan\xE7o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804380
+    m_Localized: Pausa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804381
+    m_Localized: "Sensibilidade da c\xE2mera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804382
+    m_Localized: "Rota\xE7\xE3o da c\xE2mera inversa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804383
+    m_Localized: "Zona morta do anal\xF3gico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804384
+    m_Localized: Primeiro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804385
+    m_Localized: Alternativo {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804386
+    m_Localized: '{0} (alternativo)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804387
+    m_Localized: Acima
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804388
+    m_Localized: Abaixo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804389
+    m_Localized: Esquerda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804390
+    m_Localized: Direita
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804391
+    m_Localized: Movimento do Mouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804392
+    m_Localized: "N\xE3o atribu\xEDdo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804393
+    m_Localized: "O movimento do mouse rota a c\xE2mera. Voc\xEA tamb\xE9m pode ligar as chaves de rota\xE7\xE3o abaixo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804394
+    m_Localized: "Mova um anal\xF3gico ou pressione um bot\xE3o do controle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804395
+    m_Localized: "Pressione a nova tecla ou o bot\xE3o do mouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804396
+    m_Localized: "Atualiza\xE7\xE3o vinculativa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804397
+    m_Localized: Bando cancelado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804398
+    m_Localized: "J\xE1 assinado a {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804399
+    m_Localized: Mestrado Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804400
+    m_Localized: "M\xFAsica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804401
+    m_Localized: Efeitos Sonoros
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804402
+    m_Localized: "A colis\xE3o do inimigo soa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804403
+    m_Localized: Menu de sons
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804404
+    m_Localized: "Menos movimento da c\xE2mera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804405
+    m_Localized: Menos flashes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804406
+    m_Localized: Modo de janela
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804407
+    m_Localized: Janela
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804408
+    m_Localized: Tela cheia sem bordas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804409
+    m_Localized: "Resolu\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804410
+    m_Localized: "O modo sem bordas usa a resolu\xE7\xE3o da \xE1rea de trabalho."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804411
+    m_Localized: Desativado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804412
+    m_Localized: Ativado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804413
+    m_Localized: Limite de quadros por segundo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804414
+    m_Localized: Sem limite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804415
+    m_Localized: "A sincroniza\xE7\xE3o vertical tem prioridade sobre o limite de quadros por segundo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804416
+    m_Localized: "Grava\xE7\xE3o Preset"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804417
+    m_Localized: "padr\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804418
+    m_Localized: Desempenho
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804419
+    m_Localized: personalizado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804420
+    m_Localized: "Escala de resolu\xE7\xE3o Rendering"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804421
+    m_Localized: Antisserrilhamento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804422
+    m_Localized: Efeitos da Qualidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804423
+    m_Localized: Qualidade completa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804424
+    m_Localized: Qualidade reduzida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804425
+    m_Localized: "MANTER AS ALTERA\xC7\xD5ES?\nRevers\xE3o em {0} s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804426
+    m_Localized: Manter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804427
+    m_Localized: Reverter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804428
+    m_Localized: "Restaurar padr\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804429
+    m_Localized: Ajustar o valor, depois confirmar ou cancelar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804430
+    m_Localized: LEFT / RIGHT  Ajustar     A  Confirmar     B  Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804431
+    m_Localized: LEFT / RIGHT  Ajustar     ENTER  Confirmar     ESC  Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804432
+    m_Localized: D-PAD  Mover     A  Selecionar     B  Voltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804433
+    m_Localized: ARROWS  Mover     ENTER  Selecionar     ESC  Voltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804434
+    m_Localized: CORRIDA COMPLETA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804435
+    m_Localized: "N\xC3O FOI POSS\xCDVEL CARREGAR O N\xCDVEL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804436
+    m_Localized: A ZONA PROTEGIDA FOI INVADIDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804437
+    m_Localized: Jogar novamente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804438
+    m_Localized: "SELECIONAR N\xCDVEL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804439
+    m_Localized: CARREGANDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804440
+    m_Localized: "PONTUA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804441
+    m_Localized: COM UM SOCO!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1340141502464
+    m_Localized: "Carregando\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636167077888
+    m_Localized: Ajustar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409536
+    m_Localized: "Cap\xEDtulo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409537
+    m_Localized: "Cap\xEDtulos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409538
+    m_Localized: "Cap\xEDtulo Lista"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409539
+    m_Localized: Confirmar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409540
+    m_Localized: Selecionar
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

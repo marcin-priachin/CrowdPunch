@@ -1,0 +1,587 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: CrowdPunch UI_ro
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: ro
+  m_SharedData: {fileID: 11400000, guid: 1667fd76e6e5af24a9a649a4b254653c, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2909306880
+    m_Localized: CAMPANIE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415744
+    m_Localized: "Continu\u0103"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415745
+    m_Localized: "Rejoac\u0103 campania"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415746
+    m_Localized: "Capitolul urm\u0103tor nu este \xEEnc\u0103 disponibil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415747
+    m_Localized: Alege nivelul
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415748
+    m_Localized: "Campanie nou\u0103"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415749
+    m_Localized: "Set\u0103ri"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415750
+    m_Localized: "Ie\u0219i din joc"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415751
+    m_Localized: SUSPENDAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415752
+    m_Localized: Reia jocul
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415753
+    m_Localized: "Re\xEEncearc\u0103 nivelul"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415754
+    m_Localized: Meniu Principal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415755
+    m_Localized: "CAMPANIE NOU\u0102?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415756
+    m_Localized: "Nivelurile finalizate, scorurile record \u0219i capitolele deblocate vor fi \u0219terse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415757
+    m_Localized: Anulare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415758
+    m_Localized: "\u0218terge progresul \u0219i \xEEncepe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415759
+    m_Localized: NIVEL FINALIZAT!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415760
+    m_Localized: "Nivelul urm\u0103tor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415761
+    m_Localized: "\xCEncearc\u0103 din nou"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415762
+    m_Localized: "CAMPANIE FINALIZAT\u0102"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415763
+    m_Localized: CAPITOLUL {0:00} COMPLETAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415764
+    m_Localized: Capitolul {0:00} a fost deblocat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415765
+    m_Localized: "NIVEL E\u0218UAT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415766
+    m_Localized: "Nivelurile finalizate \u0219i capitolele deblocate au fost salvate."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415767
+    m_Localized: "EDITOR PREVIEW / SALVARE SEPARAT\u0102"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415768
+    m_Localized: NIVEL {0:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415769
+    m_Localized: CAPITOL {0:00} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415770
+    m_Localized: RECORD NOU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415771
+    m_Localized: PUNCTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415772
+    m_Localized: "INAMICI \xCENVIN\u0218I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415773
+    m_Localized: LOVITURI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415774
+    m_Localized: ALEGE NIVELUL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415775
+    m_Localized: '{0:00} NIVELURI'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415776
+    m_Localized: '{0:00} CAPITOLE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415777
+    m_Localized: CAPITOL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415778
+    m_Localized: CAPITOL {0:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415779
+    m_Localized: '{0} / {1} FINALIZAT'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415780
+    m_Localized: ' / CEL MAI BUN SCOR'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415781
+    m_Localized: "REPRODUCERE COMPLET\u0102"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415782
+    m_Localized: 'Cel mai bun scor: {0:N0} puncte'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415783
+    m_Localized: '{0} puncte'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415784
+    m_Localized: NIVEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415785
+    m_Localized: CEL MAI BUN SCOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415786
+    m_Localized: "\xCEnapoi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804352
+    m_Localized: "Joac\u0103"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804353
+    m_Localized: "Joac\u0103 din nou"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804354
+    m_Localized: Blocat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804355
+    m_Localized: Indisponibil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804356
+    m_Localized: DISPONIBIL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804357
+    m_Localized: BLOCAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804358
+    m_Localized: INDISPONIBIL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804359
+    m_Localized: GATA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804360
+    m_Localized: FINALIZAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804361
+    m_Localized: "D-PAD  Deplasare     Y  Capitole     A  Confirm\u0103     B  \xCEnapoi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804362
+    m_Localized: ARROWS  Deplasare     PG UP / PG DN  Capitol     Y  Lista capitolelor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804363
+    m_Localized: "SET\u0102RI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804364
+    m_Localized: Comenzi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804365
+    m_Localized: Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804366
+    m_Localized: Accesibilitate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804367
+    m_Localized: "Afi\u0219aj"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804368
+    m_Localized: "Reseteaz\u0103 comenzile"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804369
+    m_Localized: "Reseteaz\u0103 sunetul"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804370
+    m_Localized: "Reseteaz\u0103 accesibilitatea"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804371
+    m_Localized: "Reseteaz\u0103 afi\u0219ajul"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804372
+    m_Localized: "Aplic\u0103"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804373
+    m_Localized: Dispozitivul de intrare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804374
+    m_Localized: Controler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804375
+    m_Localized: "Tastatur\u0103 \u0219i mouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804376
+    m_Localized: Deplasare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804377
+    m_Localized: "Rote\u0219te camera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804378
+    m_Localized: Pumn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804379
+    m_Localized: "Av\xE2nt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804380
+    m_Localized: "Pauz\u0103"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804381
+    m_Localized: Sensibilitatea camerei
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804382
+    m_Localized: "Camera invers\u0103 de rota\u021Bie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804383
+    m_Localized: "Zona moart\u0103 a manetei"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804384
+    m_Localized: "Primar\u0103"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804385
+    m_Localized: Alternativ {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804386
+    m_Localized: '{0} (alternativ)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804387
+    m_Localized: Sus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804388
+    m_Localized: Jos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804389
+    m_Localized: "St\xE2nga"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804390
+    m_Localized: Dreapta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804391
+    m_Localized: "Mi\u0219c\u0103ri Mouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804392
+    m_Localized: "ne\xEEndeplinite"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804393
+    m_Localized: "Mi\u0219carea mouse-ului roteaz\u0103 camera. pute\u021Bi lega \u0219i cheile de rotire mai jos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804394
+    m_Localized: "Mi\u0219c\u0103 o manet\u0103 sau apas\u0103 un buton al controlerului"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804395
+    m_Localized: "Apas\u0103 noua tast\u0103 sau un buton al mouse-ului"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804396
+    m_Localized: Actualizare obligatorie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804397
+    m_Localized: Legat anulate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804398
+    m_Localized: "A fost numit \xEEn num\u0103r de {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804399
+    m_Localized: Volumul de master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804400
+    m_Localized: "Muzic\u0103"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804401
+    m_Localized: Efecte de sunet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804402
+    m_Localized: "Soarele de coliziune du\u0219man\u0103"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804403
+    m_Localized: Menu sunete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804404
+    m_Localized: "Mi\u0219care redus\u0103 a camerei"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804405
+    m_Localized: "Mai pu\u021Bine lic\u0103riri"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804406
+    m_Localized: Modul ferestrei
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804407
+    m_Localized: "Fereastr\u0103"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804408
+    m_Localized: "Ecran complet f\u0103r\u0103 margini"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804409
+    m_Localized: "Rezolu\u021Bie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804410
+    m_Localized: "Modul f\u0103r\u0103 margini folose\u0219te rezolu\u021Bia desktopului."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804411
+    m_Localized: Oprit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804412
+    m_Localized: Pornit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804413
+    m_Localized: "Limit\u0103 de cadre pe secund\u0103"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804414
+    m_Localized: Nelimitat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804415
+    m_Localized: "Sincronizarea vertical\u0103 are prioritate asupra limitei de cadre pe secund\u0103."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804416
+    m_Localized: "Grafic\u0103 Preset"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804417
+    m_Localized: Standardul
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804418
+    m_Localized: "Performan\u021B\u0103"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804419
+    m_Localized: personalizat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804420
+    m_Localized: "Scala de rezolu\u021Bie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804421
+    m_Localized: Antialiasing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804422
+    m_Localized: "Efectele calit\u0103\u021Bii"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804423
+    m_Localized: "Calitatea complet\u0103"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804424
+    m_Localized: "calitatea redus\u0103"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804425
+    m_Localized: "P\u0102STREZI MODIFIC\u0102RILE?\nRevenire \xEEn {0} sec."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804426
+    m_Localized: "P\u0103streaz\u0103"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804427
+    m_Localized: Revino
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804428
+    m_Localized: "Restabile\u0219te set\u0103rile implicite"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804429
+    m_Localized: "Ad\u0103uga\u021Bi valoarea, apoi confirma\u021Bi sau anula\u021Bi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804430
+    m_Localized: "LEFT / RIGHT  Ajusteaz\u0103     A  Confirm\u0103     B  Anulare"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804431
+    m_Localized: "LEFT / RIGHT  Ajusteaz\u0103     ENTER  Confirm\u0103     ESC  Anulare"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804432
+    m_Localized: "D-PAD  Deplasare     A  Selecteaz\u0103     B  \xCEnapoi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804433
+    m_Localized: "ARROWS  Deplasare     ENTER  Selecteaz\u0103     ESC  \xCEnapoi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804434
+    m_Localized: "RUN COMPLET\u0102"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804435
+    m_Localized: "NIVELUL NU A PUTUT FI \xCENC\u0102RCAT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804436
+    m_Localized: "ZONA PROTEJAT\u0102 A FOST STR\u0102PUNS\u0102"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804437
+    m_Localized: "Joac\u0103 din nou"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804438
+    m_Localized: ALEGE NIVELUL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804439
+    m_Localized: "SE \xCENCARC\u0102"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804440
+    m_Localized: SCOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804441
+    m_Localized: "DINTR-O LOVITUR\u0102!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1340141502464
+    m_Localized: "Se \xEEnc\u0103rca\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636167077888
+    m_Localized: "Ajusteaz\u0103"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409536
+    m_Localized: Capitol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409537
+    m_Localized: Capitole
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409538
+    m_Localized: Lista capitolelor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409539
+    m_Localized: "Confirm\u0103"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409540
+    m_Localized: "Selecteaz\u0103"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

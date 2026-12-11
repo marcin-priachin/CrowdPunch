@@ -14,6 +14,7 @@ namespace CrowdPunch.Mono.UI
     {
         private static readonly string[] Tabs = { "Controls", "Audio", "Accessibility", "Display" };
         private static readonly string[] DisplayModes = { "Windowed", "Borderless Fullscreen" };
+        private static readonly string[] ToggleValues = { "Off", "On" };
         private static readonly int[] FrameRates = { -1, 30, 60, 90, 120, 144, 165, 240 };
         private static readonly int[] RenderScales = { 100, 85, 70 };
         private static readonly PlayerPreference[] Audio = { PlayerPreference.Master, PlayerPreference.Music,
@@ -146,7 +147,7 @@ namespace CrowdPunch.Mono.UI
             {
                 controller = !controller;
                 Build(0);
-            }, out _);
+            }, out _, new[] { "Keyboard & Mouse", "Controller" });
             if (bindings != null)
             {
                 for (int i = 0; i < SettingsBindings.ActionLabels.Length; i++)
@@ -355,7 +356,7 @@ namespace CrowdPunch.Mono.UI
             Build();
             if (tab == 3 && HasPendingDisplay()) ApplyDisplay();
             else if (tab == 3) FinishDisplay(true);
-            else view.Status(GameText.IsPolish ? "Reset to defaults" : Tabs[tab] + " reset to defaults");
+            else view.Status(GameText.IsLocalized ? "Reset to defaults" : Tabs[tab] + " reset to defaults");
         }
 
         private void Toggle(string name, PlayerPreference option, bool invertedDisplay = false)
@@ -366,7 +367,7 @@ namespace CrowdPunch.Mono.UI
             {
                 Save(option, PlayerPreferences.Enabled(option) ? 0 : 1);
                 value.text = DisplayValue();
-            }, out value);
+            }, out value, ToggleValues);
         }
 
         private void Range(string name, PlayerPreference option, int min, int max, bool audio = false)
@@ -399,7 +400,7 @@ namespace CrowdPunch.Mono.UI
                     if (!accept) Change(original);
                     PlayerPreferences.Save();
                 });
-            }, out label);
+            }, out label, new[] { min + "%", max + "%" }, slider: true);
             slider = view.AddSlider(row, min, max, PlayerPreferences.Get(option), value => Change((int)value));
             RingsideSettingsLayout.Hook(slider, EventTriggerType.PointerUp, _ => PlayerPreferences.Save());
             EditArrows(row, step => Change(Mathf.Clamp(PlayerPreferences.Get(option) + step * (option == PlayerPreference.StickDeadZone ? 1 : 5), min, max)));
@@ -420,7 +421,7 @@ namespace CrowdPunch.Mono.UI
                     else current = original;
                     value.text = Format();
                 });
-            }, out value);
+            }, out value, options.Append(unsetLabel), arrows: true);
             view.AddArrows(row, step =>
             {
                 if (editing == row)

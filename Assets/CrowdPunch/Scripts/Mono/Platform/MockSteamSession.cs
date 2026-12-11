@@ -6,6 +6,18 @@ namespace CrowdPunch.Mono.Platform
 {
     internal sealed class MockSteamSession
     {
+#if UNITY_EDITOR
+        private const string LanguagePreference = "CrowdPunch.SteamMock.Language";
+        private const string PolishPreference = "CrowdPunch.SteamMock.Polish";
+
+        internal static string EditorLanguage
+        {
+            get => UnityEditor.EditorPrefs.GetString(LanguagePreference,
+                UnityEditor.EditorPrefs.GetBool(PolishPreference) ? "polish" : "english");
+            set => UnityEditor.EditorPrefs.SetString(LanguagePreference, value);
+        }
+#endif
+
         private readonly Action<bool> overlayChanged;
         private readonly Queue<bool> pendingOverlayEvents = new();
         private static readonly string[][] ControllerNames =

@@ -1,0 +1,587 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: CrowdPunch UI_fi
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fi
+  m_SharedData: {fileID: 11400000, guid: 1667fd76e6e5af24a9a649a4b254653c, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2909306880
+    m_Localized: KAMPANJA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415744
+    m_Localized: Jatka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415745
+    m_Localized: Pelaa kampanja uudelleen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415746
+    m_Localized: "Seuraava luku ei ole viel\xE4 saatavilla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415747
+    m_Localized: Valitse taso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415748
+    m_Localized: Uusi kampanja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415749
+    m_Localized: Asetukset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415750
+    m_Localized: Lopeta peli
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415751
+    m_Localized: "PYS\xC4YTETTY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415752
+    m_Localized: "Jatka peli\xE4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415753
+    m_Localized: "Yrit\xE4 tasoa uudelleen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415754
+    m_Localized: "P\xE4\xE4valikko"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415755
+    m_Localized: UUSI KAMPANJA?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415756
+    m_Localized: "T\xE4m\xE4 poistaa suoritetut tasot, parhaat tulokset ja avatut luvut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415757
+    m_Localized: Peruuta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415758
+    m_Localized: "Tyhjenn\xE4 edistyminen ja aloita"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415759
+    m_Localized: TASO SUORITETTU!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415760
+    m_Localized: Seuraava taso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415761
+    m_Localized: "Yrit\xE4 uudelleen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415762
+    m_Localized: KAMPANJA SUORITETTU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415763
+    m_Localized: "P\xC4\xC4OSAT {0:00} T\xC4YNN\xC4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415764
+    m_Localized: Luku {0:00} avattu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415765
+    m_Localized: "TASO EP\xC4ONNISTUI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415766
+    m_Localized: Suoritetut tasot ja avatut luvut on tallennettu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415767
+    m_Localized: EDITORI PREVIEW / ERILLINEN TALLENNUS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415768
+    m_Localized: TASO {0:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415769
+    m_Localized: LUKU {0:00} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415770
+    m_Localized: "UUSI ENN\xC4TYS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415771
+    m_Localized: PISTEET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415772
+    m_Localized: VOITETUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415773
+    m_Localized: "LY\xD6NNIT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415774
+    m_Localized: VALITSE TASO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415775
+    m_Localized: '{0:00} TASOA'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415776
+    m_Localized: '{0:00} LUKUA'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415777
+    m_Localized: LUKU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415778
+    m_Localized: LUKU {0:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415779
+    m_Localized: '{0} / {1} SUORITETTU'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415780
+    m_Localized: ' / PARHAAT PISTEET'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415781
+    m_Localized: "T\xC4YDELLINEN TOISTO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415782
+    m_Localized: "Parhaat tulokset: {0:N0} pistett\xE4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415783
+    m_Localized: "{0} pistett\xE4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415784
+    m_Localized: TASO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415785
+    m_Localized: PARHAAT PISTEET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415786
+    m_Localized: Takaisin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804352
+    m_Localized: Pelaa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804353
+    m_Localized: Pelaa uudestaan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804354
+    m_Localized: Lukittu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804355
+    m_Localized: Ei saatavilla
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804356
+    m_Localized: SAATAVILLA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804357
+    m_Localized: LUKITTU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804358
+    m_Localized: EI SAATAVILLA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804359
+    m_Localized: VALMIS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804360
+    m_Localized: SUORITETTU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804361
+    m_Localized: D-PAD  Liiku     Y  Lukua     A  Valmis     B  Takaisin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804362
+    m_Localized: ARROWS  Liiku     PG UP / PG DN  Luku     Y  luvun luettelo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804363
+    m_Localized: ASETUKSET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804364
+    m_Localized: Ohjaus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804365
+    m_Localized: "\xC4\xE4ni"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804366
+    m_Localized: "Esteett\xF6myys"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804367
+    m_Localized: "N\xE4ytt\xF6"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804368
+    m_Localized: Palauta ohjaus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804369
+    m_Localized: "Palauta \xE4\xE4niasetukset"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804370
+    m_Localized: "Palauta esteett\xF6myysasetukset"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804371
+    m_Localized: "Palauta n\xE4ytt\xF6asetukset"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804372
+    m_Localized: "K\xE4yt\xE4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804373
+    m_Localized: "Sis\xE4\xE4nk\xE4ynti laite"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804374
+    m_Localized: Peliohjain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804375
+    m_Localized: "N\xE4pp\xE4imist\xF6 ja hiiri"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804376
+    m_Localized: Liiku
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804377
+    m_Localized: "K\xE4\xE4nn\xE4 kameraa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804378
+    m_Localized: "Ly\xF6"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804379
+    m_Localized: "Sy\xF6ksy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804380
+    m_Localized: Tauko
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804381
+    m_Localized: Kameran herkkyys
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804382
+    m_Localized: "P\xE4invastainen kameran kierros"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804383
+    m_Localized: Ohjaintikun kuollut alue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804384
+    m_Localized: Ensisijainen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804385
+    m_Localized: Vaihtoehto {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804386
+    m_Localized: '{0} (vaihtoehto)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804387
+    m_Localized: "Yl\xF6s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804388
+    m_Localized: Alas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804389
+    m_Localized: Vasen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804390
+    m_Localized: Oikea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804391
+    m_Localized: "hiiren liikett\xE4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804392
+    m_Localized: "m\xE4\xE4r\xE4tt\xF6m\xE4t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804393
+    m_Localized: "Hiiren liike k\xE4\xE4nt\xE4\xE4 kameran. Voit my\xF6s liitt\xE4\xE4 k\xE4\xE4nt\xE4misen avaimet alla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804394
+    m_Localized: Liikuta ohjaintikkua tai paina peliohjaimen painiketta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804395
+    m_Localized: "Paina uutta n\xE4pp\xE4int\xE4 tai hiiren painiketta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804396
+    m_Localized: "Pakollinen p\xE4ivitys"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804397
+    m_Localized: Sitoutuminen peruutettu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804398
+    m_Localized: "Se on jo m\xE4\xE4ritelty {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804399
+    m_Localized: "P\xE4\xE4m\xE4\xE4r\xE4 Volume"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804400
+    m_Localized: Musiikki
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804401
+    m_Localized: "\xC4\xE4niefektit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804402
+    m_Localized: Vihollisen ristiriita kuulostaa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804403
+    m_Localized: "Menu \xE4\xE4nt\xE4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804404
+    m_Localized: "V\xE4hemm\xE4n kameran liikett\xE4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804405
+    m_Localized: "V\xE4hemm\xE4n v\xE4l\xE4hdyksi\xE4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804406
+    m_Localized: ikkunat Mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804407
+    m_Localized: Ikkunoitu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804408
+    m_Localized: "Reunaton koko n\xE4ytt\xF6"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804409
+    m_Localized: Resoluutio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804410
+    m_Localized: "Reunaton tila k\xE4ytt\xE4\xE4 ty\xF6p\xF6yd\xE4n resoluutiota."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804411
+    m_Localized: Pois
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804412
+    m_Localized: "P\xE4\xE4ll\xE4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804413
+    m_Localized: "Ruudunp\xE4ivitysraja"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804414
+    m_Localized: Rajaton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804415
+    m_Localized: "Pystytahdistus ohittaa ruudunp\xE4ivitysrajan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804416
+    m_Localized: Grafiikka Preset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804417
+    m_Localized: Standardi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804418
+    m_Localized: suorituskyky
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804419
+    m_Localized: "K\xE4sitelty"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804420
+    m_Localized: Rendering resoluution mittakaava
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804421
+    m_Localized: Reunanpehmennys
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804422
+    m_Localized: Laatuvaikutukset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804423
+    m_Localized: "T\xE4ydellinen laatu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804424
+    m_Localized: "V\xE4hentynyt laatu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804425
+    m_Localized: "S\xC4ILYTET\xC4\xC4NK\xD6 MUUTOKSET?\nPalautus {0} sekunnin kuluttua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804426
+    m_Localized: "S\xE4ilyt\xE4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804427
+    m_Localized: Palauta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804428
+    m_Localized: Palauta oletukset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804429
+    m_Localized: "M\xE4\xE4rit\xE4 arvo, vahvista tai peruuttaa sen j\xE4lkeen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804430
+    m_Localized: "LEFT / RIGHT  S\xE4\xE4d\xE4     A  Valmis     B  Peruuta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804431
+    m_Localized: "LEFT / RIGHT  S\xE4\xE4d\xE4     ENTER  Valmis     ESC  Peruuta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804432
+    m_Localized: D-PAD  Liiku     A  Valitse     B  Takaisin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804433
+    m_Localized: ARROWS  Liiku     ENTER  Valitse     ESC  Takaisin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804434
+    m_Localized: "JUOKSU T\xC4YDELLINEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804435
+    m_Localized: TASOA EI VOITU LADATA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804436
+    m_Localized: SUOJATTU ALUE MURRETTU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804437
+    m_Localized: Pelaa uudestaan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804438
+    m_Localized: VALITSE TASO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804439
+    m_Localized: LADATAAN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804440
+    m_Localized: PISTEET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804441
+    m_Localized: "YHDELL\xC4 ISKULLA!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1340141502464
+    m_Localized: "Ladataan\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636167077888
+    m_Localized: "S\xE4\xE4d\xE4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409536
+    m_Localized: Luku
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409537
+    m_Localized: Lukua
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409538
+    m_Localized: luvun luettelo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409539
+    m_Localized: Valmis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409540
+    m_Localized: Valitse
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

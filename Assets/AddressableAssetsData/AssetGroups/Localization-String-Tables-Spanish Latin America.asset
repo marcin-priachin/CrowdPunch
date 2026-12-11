@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Localization-String-Tables-Spanish Latin America
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Localization-String-Tables-Spanish Latin America
+  m_GUID: d4482f44b14a4c74d9836259f879ddba
+  m_SerializeEntries:
+  - m_GUID: cdf2565cb424c934da8294f909ea4eb2
+    m_Address: CrowdPunch UI_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 1
+  m_Settings: {fileID: 11400000, guid: 3387ba75f22948d41866f5aae62676cc, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: e8a26f0afb14ae14f9e61f6795cf7bbd, type: 2}
+    - {fileID: 11400000, guid: e05e947b088f009419cd29e3a92bdfa2, type: 2}
+    - {fileID: 11400000, guid: 88afc6ef758f545468176b9a1f0165e5, type: 2}

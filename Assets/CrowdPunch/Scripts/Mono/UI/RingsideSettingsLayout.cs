@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CrowdPunch.Mono.Platform;
 using UnityEngine;
 using UnityEngine.Events;
@@ -12,10 +13,15 @@ namespace CrowdPunch.Mono.UI
     {
         private const int RowHeight = 76;
         private const int RowTextSize = 33;
+        private const float RowWidth = 902;
+        private const float RowPadding = 18;
+        private const float ArrowWidth = 44;
+        private const float ArrowGap = 8;
         private static readonly Color Panel = new Color32(21, 30, 75, 255);
-        private readonly RectTransform viewport, frame, content, footer;
+        private readonly RectTransform viewport, frame, content, footer, rail, pane, clip, track;
         private readonly CanvasGroup page;
         private readonly ScrollRect scroll;
+        private readonly float paneTop;
         private readonly Text status;
         private readonly InputPromptStrip prompts;
         private readonly Button[] tabs;
@@ -42,16 +48,22 @@ namespace CrowdPunch.Mono.UI
             frame.anchoredPosition = Vector2.zero;
             Block(frame, "Ink panel", 0, 0, 1260, 850, RingsideUi.Ink);
             page = frame.gameObject.AddComponent<CanvasGroup>();
-            var heading = Label(frame, "SETTINGS", 28, 14, 850, 82, 80, true);
+            var heading = Label(frame, "SETTINGS", 28, 14, 1204, 82, 80, true);
+            float headingHeight = Mathf.Max(82, RingsideUi.TextHeight(heading, 1204));
+            Position(heading.rectTransform, 28, 14, 1204, headingHeight);
+            paneTop = 39 + headingHeight;
             CelComicUi.AddInkShadow(heading, 4);
-            Block(frame, "Red rule", 28, 101, 1204, 5, RingsideUi.Red);
-            Block(frame, "Tab rail", 28, 121, 263, 558, Panel);
+            Block(frame, "Red rule", 28, paneTop - 20, 1204, 5, RingsideUi.Red);
+            rail = Block(frame, "Tab rail", 28, paneTop, 263, 558, Panel);
             tabs = new Button[labels.Length];
+            float tabTop = paneTop + 9;
             for (int i = 0; i < tabs.Length; i++)
             {
                 int index = i;
-                tabs[i] = PlacedButton(frame, labels[i], 36, 130 + i * 70, 247, 62, () => select(index, false), 28);
-                Block((RectTransform)tabs[i].transform, "Active tab", 3, 5, 5, 52, RingsideUi.Gold);
+                tabs[i] = PlacedButton(frame, labels[i], 36, tabTop, 247, 62, () => select(index, false), 28);
+                float height = ((RectTransform)tabs[i].transform.parent).rect.height;
+                Block((RectTransform)tabs[i].transform, "Active tab", 3, 5, 5, height - 10, RingsideUi.Gold);
+                tabTop += height + 8;
                 Hook(tabs[i], EventTriggerType.Move, data =>
                 {
                     if (index != selectedTab && data is AxisEventData axis && axis.moveDir == MoveDirection.Right)
@@ -59,8 +71,8 @@ namespace CrowdPunch.Mono.UI
                 });
             }
 
-            var pane = Block(frame, "Settings rows", 310, 121, 922, 558, Panel);
-            var clip = Block(pane, "Scroll viewport", 10, 8, 902, 542, Panel);
+            pane = Block(frame, "Settings rows", 310, paneTop, 922, 558, Panel);
+            clip = Block(pane, "Scroll viewport", 10, 8, RowWidth, 542, Panel);
             clip.GetComponent<Image>().raycastTarget = true;
             clip.gameObject.AddComponent<RectMask2D>();
             scroll = pane.gameObject.AddComponent<ScrollRect>();
@@ -68,7 +80,7 @@ namespace CrowdPunch.Mono.UI
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = 56;
-            var track = Block(pane, "Scrollbar", 914, 8, 6, 542, RingsideUi.Ink);
+            track = Block(pane, "Scrollbar", 914, 8, 6, 542, RingsideUi.Ink);
             track.GetComponent<Image>().raycastTarget = true;
             var bar = track.gameObject.AddComponent<Scrollbar>();
             bar.direction = Scrollbar.Direction.BottomToTop;
@@ -113,30 +125,69 @@ namespace CrowdPunch.Mono.UI
             status.text = "";
         }
 
-        internal Button AddRow(string label, string value, UnityAction click, out Text valueLabel)
+        internal Button AddRow(string label, string value, UnityAction click, out Text valueLabel,
+            IEnumerable<string> options = null, bool arrows = false, bool slider = false)
         {
             Button button = RingsideUi.Action(content, "", click, true, false, RowHeight, RowTextSize);
             button.name = label;
             var rect = (RectTransform)button.transform;
-            Label(rect, label, 18, 0, 450, RowHeight, RowTextSize);
+            var caption = Label(rect, label, RowPadding, 0, 450, RowHeight, RowTextSize);
             valueLabel = Label(rect, value, 480, 0, 395, RowHeight, RowTextSize);
             valueLabel.alignment = TextAnchor.MiddleRight;
             valueLabel.color = RingsideUi.Sky;
+            var measuredValue = (LocalizedUiLabel)valueLabel;
+            // Reserve room for every option so changing the value never moves the controls.
+            var candidates = options?.Where(option => option != null).Select(GameText.Get).Append(valueLabel.text).ToArray()
+                ?? new[] { valueLabel.text };
+            float wanted = candidates.Max(measuredValue.WidthOf) + 10;
+            float controlsWidth = arrows ? ArrowWidth + ArrowGap : 0;
+            float valueRight = RowWidth - RowPadding - controlsWidth;
+            float splitWidth = valueRight - controlsWidth - 16 - RowPadding;
+            float captionWanted = ((LocalizedUiLabel)caption).WidthOf(caption.text) + 10;
+            float minimumValueWidth = arrows ? 288 : 320;
+            bool stacked = !slider && wanted > 460 && Mathf.Max(180, captionWanted) + wanted > splitWidth;
+            float maximumValueWidth = stacked ? valueRight - controlsWidth - RowPadding : splitWidth - 180;
+            float valueWidth = slider ? 112 : Mathf.Clamp(wanted, minimumValueWidth, maximumValueWidth);
+            float valueLeft = valueRight - valueWidth;
+            float captionWidth = stacked ? RowWidth - 2 * RowPadding
+                : slider ? 450 - RowPadding : valueLeft - controlsWidth - 16 - RowPadding;
+            float captionHeight = RingsideUi.TextHeight(caption, captionWidth);
+            float valueHeight = candidates.Max(candidate => measuredValue.HeightForWidth(valueWidth, candidate)) + 22;
+            float height;
+            if (stacked)
+            {
+                valueHeight = Mathf.Max(56, valueHeight);
+                height = captionHeight + valueHeight + 12;
+                Position(caption.rectTransform, RowPadding, 8, captionWidth, captionHeight);
+                Position(valueLabel.rectTransform, valueLeft, captionHeight + 8, valueWidth, valueHeight);
+            }
+            else
+            {
+                height = Mathf.Max(RowHeight, captionHeight + 18, valueHeight);
+                Position(caption.rectTransform, RowPadding, 0, captionWidth, height);
+                Position(valueLabel.rectTransform, valueLeft, 0, valueWidth, height);
+            }
+            button.GetComponent<LayoutElement>().preferredHeight = height;
             rows.Add(button);
-            Hook(button, EventTriggerType.Select, _ => Reveal(rect));
+            Hook(button, EventTriggerType.Select, _ => RingsideUi.RevealInScrollView(scroll, rect));
             Hook(button, EventTriggerType.Scroll, data => scroll.OnScroll((PointerEventData)data));
             return button;
         }
 
         internal void AddNote(string text)
         {
-            var note = RingsideUi.Label(content, "  " + GameText.Get(text), 29, 66, RingsideUi.Muted);
-            note.verticalOverflow = VerticalWrapMode.Overflow;
+            var holder = Place(content, "Setting note", 0, 0, RowWidth, 66);
+            var note = Label(holder, text, 12, 0, RowWidth - 24, 66, 29);
+            note.color = RingsideUi.Muted;
+            float height = Mathf.Max(66, RingsideUi.TextHeight(note, RowWidth - 24) + 14);
+            holder.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
+            Position(note.rectTransform, 12, 0, RowWidth - 24, height);
         }
 
         internal Slider AddSlider(Button row, int min, int max, int value, UnityAction<float> change)
         {
-            var root = Place((RectTransform)row.transform, "Slider", 465, (RowHeight - 52) / 2, 295, 52);
+            var root = Place((RectTransform)row.transform, "Slider", 465,
+                (row.GetComponent<LayoutElement>().preferredHeight - 52) / 2, 295, 52);
             var slider = root.gameObject.AddComponent<Slider>();
             var hit = Block(root, "Slider track area", 0, 0, 295, 52, Color.clear);
             hit.GetComponent<Image>().raycastTarget = true;
@@ -163,13 +214,14 @@ namespace CrowdPunch.Mono.UI
         internal void AddArrows(Button row, Action<int> step)
         {
             var rect = (RectTransform)row.transform;
-            int top = (RowHeight - 48) / 2;
-            var left = PlacedButton(rect, "<", 490, top, 44, 48, () => { row.Select(); step(-1); }, 24);
-            var right = PlacedButton(rect, ">", 849, top, 44, 48, () => { row.Select(); step(1); }, 24);
+            var value = rect.GetComponentsInChildren<Text>().First(label => label.alignment == TextAnchor.MiddleRight);
+            float top = -value.rectTransform.anchoredPosition.y + (value.rectTransform.rect.height - 48) / 2;
+            float valueLeft = value.rectTransform.anchoredPosition.x;
+            var left = PlacedButton(rect, "<", valueLeft - ArrowGap - ArrowWidth, top, ArrowWidth, 48,
+                () => { row.Select(); step(-1); }, 24);
+            var right = PlacedButton(rect, ">", RowWidth - RowPadding - ArrowWidth, top, ArrowWidth, 48,
+                () => { row.Select(); step(1); }, 24);
             left.navigation = right.navigation = new Navigation { mode = Navigation.Mode.None };
-            foreach (Transform child in row.transform)
-                if (child.TryGetComponent<Text>(out var label) && label.alignment == TextAnchor.MiddleRight)
-                    Position(label.rectTransform, 542, 0, 288, (int)label.rectTransform.rect.height);
         }
 
         internal Button AddFooter(string text, int x, int width, UnityAction click, bool primary = false)
@@ -181,6 +233,18 @@ namespace CrowdPunch.Mono.UI
 
         internal void Link(Button focus = null)
         {
+            for (int i = 0; i + 1 < actions.Count; i++)
+            {
+                var button = actions[i];
+                var holder = (RectTransform)button.transform.parent;
+                var next = (RectTransform)actions[i + 1].transform.parent;
+                var label = button.GetComponentInChildren<Text>();
+                float textInsets = 4 + label.rectTransform.offsetMin.x - label.rectTransform.offsetMax.x;
+                float available = next.anchoredPosition.x - holder.anchoredPosition.x - 12;
+                float width = Mathf.Clamp(Mathf.Ceil(label.preferredWidth) + textInsets + 4, holder.rect.width, available);
+                holder.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+                holder.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, RingsideUi.FitAction(button, width, 58));
+            }
             Button lastTab = tabs[selectedTab];
             for (int i = 0; i < tabs.Length; i++)
                 Navigate(tabs[i], i > 0 ? tabs[i - 1] : null, i + 1 < tabs.Length ? tabs[i + 1] : actions[0], null,
@@ -190,6 +254,7 @@ namespace CrowdPunch.Mono.UI
             for (int i = 0; i < actions.Count; i++)
                 Navigate(actions[i], rows.Count > 0 ? rows[rows.Count - 1] : lastTab, null,
                     i > 0 ? actions[i - 1] : lastTab, i + 1 < actions.Count ? actions[i + 1] : null);
+            FitDeck();
             Canvas.ForceUpdateCanvases();
             scroll.verticalNormalizedPosition = 1;
             (focus ?? lastTab).Select();
@@ -197,8 +262,39 @@ namespace CrowdPunch.Mono.UI
 
         internal Button RowAt(int index) => index < rows.Count ? rows[index] : null;
         internal int RowIndex(Button row) => rows.IndexOf(row);
-        internal void Status(string text) => status.text = GameText.Get(text);
-        internal void Prompts(ControllerGlyphs profile, bool adjust) => prompts.ShowSettings(profile, adjust);
+        internal void Status(string text)
+        {
+            status.text = GameText.Get(text);
+            FitDeck();
+        }
+
+        internal void Prompts(ControllerGlyphs profile, bool adjust)
+        {
+            if (prompts.ShowSettings(profile, adjust)) FitDeck();
+        }
+
+        private void FitDeck()
+        {
+            float actionsHeight = actions.Count == 0 ? 0
+                : actions.Max(action => ((RectTransform)action.transform.parent).rect.height) + 24;
+            float footerHeight = Mathf.Max(82, actionsHeight, prompts.Height + 16);
+            float footerTop = 822 - footerHeight;
+            float statusHeight = Mathf.Max(44, RingsideUi.TextHeight(status, 910));
+            float statusTop = footerTop - 9 - statusHeight;
+            float paneHeight = statusTop - 8 - paneTop;
+            Position(footer, 28, footerTop, 1204, footerHeight);
+            prompts.CenterVertically(footerHeight);
+            foreach (var action in actions)
+            {
+                var holder = (RectTransform)action.transform.parent;
+                holder.anchoredPosition = new Vector2(holder.anchoredPosition.x, (holder.rect.height - footerHeight) * .5f);
+            }
+            Position(status.rectTransform, 314, statusTop, 910, statusHeight);
+            Position(pane, 310, paneTop, 922, paneHeight);
+            Position(rail, 28, paneTop, 263, paneHeight);
+            Position(clip, 10, 8, RowWidth, paneHeight - 16);
+            Position(track, 914, 8, 6, paneHeight - 16);
+        }
 
         internal void ShowModal(string text, string accept, UnityAction confirm, UnityAction cancel)
         {
@@ -213,13 +309,20 @@ namespace CrowdPunch.Mono.UI
             Block(box, "Red trim", 0, 0, 810, 5, RingsideUi.Red);
             modalText = Label(box, text, 25, 25, 760, 122, 36, true);
             modalText.alignment = TextAnchor.MiddleCenter;
-            modalBack = PlacedButton(box, accept == null ? "Cancel" : "Revert", 149, 174, 246, 62, cancel, 29);
+            float textHeight = Mathf.Max(122, RingsideUi.TextHeight(modalText, 760) + 10);
+            Position(modalText.rectTransform, 25, 25, 760, textHeight);
+            float buttonsTop = textHeight + 52;
+            modalBack = PlacedButton(box, accept == null ? "Cancel" : "Revert", accept == null ? 282 : 149,
+                buttonsTop, 246, 62, cancel, 29);
+            float buttonsHeight = ((RectTransform)modalBack.transform.parent).rect.height;
             if (accept != null)
             {
-                Button keep = PlacedButton(box, accept, 415, 174, 246, 62, confirm, 29, true);
+                Button keep = PlacedButton(box, accept, 415, buttonsTop, 246, 62, confirm, 29, true);
+                buttonsHeight = Mathf.Max(buttonsHeight, ((RectTransform)keep.transform.parent).rect.height);
                 Navigate(modalBack, null, null, null, keep);
                 Navigate(keep, null, null, modalBack, null);
             }
+            box.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, buttonsTop + buttonsHeight + 29);
             modalBack.Select();
             page.interactable = false;
         }
@@ -243,21 +346,6 @@ namespace CrowdPunch.Mono.UI
             page.interactable = true;
         }
 
-        private void Reveal(RectTransform row)
-        {
-            if (content.rect.height <= scroll.viewport.rect.height) return;
-            float top = -row.anchoredPosition.y - row.rect.height * (1 - row.pivot.y);
-            float bottom = top + row.rect.height;
-            float shownTop = content.anchoredPosition.y;
-            float shownBottom = shownTop + scroll.viewport.rect.height;
-            if (top < shownTop || bottom > shownBottom)
-            {
-                scroll.StopMovement();
-                float desired = top < shownTop ? top : bottom - scroll.viewport.rect.height;
-                scroll.verticalNormalizedPosition = 1f - Mathf.Clamp01(desired / (content.rect.height - scroll.viewport.rect.height));
-            }
-        }
-
         internal static void Hook(Selectable control, EventTriggerType type, UnityAction<BaseEventData> action)
         {
             var trigger = control.GetComponent<EventTrigger>() ?? control.gameObject.AddComponent<EventTrigger>();
@@ -270,37 +358,38 @@ namespace CrowdPunch.Mono.UI
             control.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = up, selectOnDown = down,
                 selectOnLeft = left, selectOnRight = right };
 
-        private static Button PlacedButton(RectTransform parent, string text, int x, int y, int width, int height,
+        private static Button PlacedButton(RectTransform parent, string text, float x, float y, float width, float height,
             UnityAction click, int size, bool primary = false)
         {
             var holder = Place(parent, text, x, y, width, height);
             var button = RingsideUi.Action(holder, text, click, true, primary, height, size);
+            holder.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, RingsideUi.FitAction(button, width, height));
             CelComicUi.Stretch((RectTransform)button.transform);
             return button;
         }
 
-        private static Text Label(RectTransform parent, string text, int x, int y, int width, int height, int size, bool heading = false)
+        private static Text Label(RectTransform parent, string text, float x, float y, float width, float height, int size, bool heading = false)
         {
             var label = RingsideUi.Label(parent, text, size, height, RingsideUi.Paper, heading);
             Position(label.rectTransform, x, y, width, height);
             return label;
         }
 
-        private static RectTransform Block(RectTransform parent, string name, int x, int y, int width, int height, Color color)
+        private static RectTransform Block(RectTransform parent, string name, float x, float y, float width, float height, Color color)
         {
             var rect = RingsideUi.Image(parent, name, color).rectTransform;
             Position(rect, x, y, width, height);
             return rect;
         }
 
-        private static RectTransform Place(RectTransform parent, string name, int x, int y, int width, int height)
+        private static RectTransform Place(RectTransform parent, string name, float x, float y, float width, float height)
         {
             var rect = (RectTransform)PauseMenu.CreateUiObject(name, parent).transform;
             Position(rect, x, y, width, height);
             return rect;
         }
 
-        private static void Position(RectTransform rect, int x, int y, int width, int height)
+        private static void Position(RectTransform rect, float x, float y, float width, float height)
         {
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
             rect.anchoredPosition = new Vector2(x, -y);

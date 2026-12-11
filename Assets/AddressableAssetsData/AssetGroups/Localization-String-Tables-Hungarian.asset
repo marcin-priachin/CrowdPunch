@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Localization-String-Tables-Hungarian
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Localization-String-Tables-Hungarian
+  m_GUID: b60103b1391708e4f9d98ae9c73de013
+  m_SerializeEntries:
+  - m_GUID: 3491da23905b1754c911f58e3936f083
+    m_Address: CrowdPunch UI_hu
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-hu
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 1
+  m_Settings: {fileID: 11400000, guid: 3387ba75f22948d41866f5aae62676cc, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: dde2787f5c1b15b40be19dd05fde59c3, type: 2}
+    - {fileID: 11400000, guid: 04341bff402fd7e4bb43787b3741bfdb, type: 2}
+    - {fileID: 11400000, guid: 8241a4692dd5dce4582489f5a6a6f03c, type: 2}

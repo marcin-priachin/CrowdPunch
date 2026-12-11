@@ -35,19 +35,38 @@ namespace CrowdPunch.Mono.UI
             return textures != null && (int)prompt < textures.Length ? textures[(int)prompt] : null;
         }
 
-        internal static void StyleText(Text text, bool heading = false)
+        internal static void StyleText(Text text, bool heading = false, bool localized = true)
         {
             var font = heading ? Theme?.display : Theme?.body;
-            if (font != null && GameText.IsPolish)
-            {
-                foreach (char letter in "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ")
-                    if (!font.HasCharacter(letter)) { font = null; break; }
-            }
+            if (localized) font = LocalizedFont(GameText.Locale?.Identifier.Code, font);
             text.font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.fontStyle = FontStyle.Normal;
             text.color = Paper;
             text.raycastTarget = false;
             if (heading) text.verticalOverflow = VerticalWrapMode.Overflow;
+        }
+
+        private static Font LocalizedFont(string code, Font comicFont)
+        {
+            string fontName = code switch
+            {
+                "ar" => "Arabic",
+                "bg" or "el" or "ru" or "uk" => "European",
+                "ja" => "Japanese",
+                "ko" => "Korean",
+                "th" => "Thai",
+                "zh-CN" => "ChineseSimplified",
+                "zh-TW" => "ChineseTraditional",
+                _ => null
+            };
+            if (fontName != null)
+                return Resources.Load<Font>("LocalizedFonts/" + fontName);
+
+            if (code == "pl" && comicFont != null)
+                foreach (char letter in "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ")
+                    if (!comicFont.HasCharacter(letter)) return null;
+
+            return comicFont;
         }
 
         internal static void AddInkShadow(Text text, float distance = 3)

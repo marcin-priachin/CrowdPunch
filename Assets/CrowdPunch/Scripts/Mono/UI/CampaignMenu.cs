@@ -360,14 +360,14 @@ namespace CrowdPunch.Mono.UI
         }
 
         private void Description(string text, float height) =>
-            RingsideUi.Label(ringside.Content, text, 26, height, RingsideUi.Sky);
+            RingsideUi.LetLabelGrow(RingsideUi.Label(ringside.Content, text, 26, height, RingsideUi.Sky), height);
 
         private void ShowClearScore(int size)
         {
             if (!sequence.LastClearScore.IsScored) return;
             RingsideUi.ScoreColumns(ringside.Content, sequence.LastClearScore, size);
             if (sequence.LastClearIsBest)
-                RingsideUi.Label(ringside.Content, "NEW BEST", 24, 36, RingsideUi.Gold);
+                RingsideUi.LetLabelGrow(RingsideUi.Label(ringside.Content, "NEW BEST", 24, 36, RingsideUi.Gold), 36);
         }
 
         private Button Button(string text, UnityAction action, bool enabled = true, bool primary = false, bool danger = false)
@@ -378,6 +378,8 @@ namespace CrowdPunch.Mono.UI
                 action();
             }, enabled, primary, size: 51,
                 danger: danger, levelClear: page == Page.LevelClear);
+            RingsideUi.FitAction(button, ringside.Content.rect.width
+                - ringside.Content.GetComponent<VerticalLayoutGroup>().padding.horizontal, 75);
             if (first == null && enabled) first = button;
             return button;
         }

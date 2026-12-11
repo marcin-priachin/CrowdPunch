@@ -80,7 +80,7 @@ namespace CrowdPunch.Mono.Platform
             {
                 string language = Argument("-platform-language");
 #if UNITY_EDITOR
-                language ??= UnityEditor.EditorPrefs.GetBool("CrowdPunch.SteamMock.Polish") ? "polish" : "english";
+                language ??= MockSteamSession.EditorLanguage;
 #endif
                 mock = new MockSteamSession(language ?? "english", Argument("-platform-mock-user") == "2",
                     Argument("-platform-mock-init") == "fail", SetOverlayActive);

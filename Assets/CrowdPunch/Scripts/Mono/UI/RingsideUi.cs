@@ -37,13 +37,54 @@ namespace CrowdPunch.Mono.UI
             image.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
         }
 
-        internal static Text Label(Transform parent, string value, int size, float height, Color color, bool heading = false)
+        internal static Text Label(Transform parent, string value, int size, float height, Color color,
+            bool heading = false, bool localized = true)
         {
             var text = PauseMenu.CreateLabel(parent, value, size, height);
-            CelComicUi.StyleText(text, heading);
+            CelComicUi.StyleText(text, heading, localized);
             text.color = color;
             text.alignment = TextAnchor.MiddleLeft;
             return text;
+        }
+
+        internal static float TextHeight(Text label, float width) =>
+            Mathf.Ceil(((LocalizedUiLabel)label).HeightForWidth(width)) + 4f;
+
+        internal static void LetLabelGrow(Text label, float minimumHeight)
+        {
+            var layout = label.GetComponent<LayoutElement>();
+            layout.minHeight = minimumHeight;
+            layout.preferredHeight = -1;
+            label.verticalOverflow = VerticalWrapMode.Overflow;
+        }
+
+        internal static float FitAction(Button button, float width, float minimumHeight)
+        {
+            var label = button.GetComponentInChildren<Text>();
+            label.resizeTextForBestFit = false;
+            float labelWidth = width - 4 - label.rectTransform.offsetMin.x + label.rectTransform.offsetMax.x;
+            float labelHeight = Mathf.Max(minimumHeight - 4, TextHeight(label, labelWidth) + 6);
+            float height = ((LocalizedUiLabel)label).HeightToContainInk(labelWidth, labelHeight) + 4;
+            button.GetComponent<LayoutElement>().preferredHeight = height;
+            return height;
+        }
+
+        internal static void RevealInScrollView(ScrollRect scroll, RectTransform item)
+        {
+            var content = scroll.content;
+            float hidden = content.rect.height - scroll.viewport.rect.height;
+            if (hidden <= 0f) return;
+
+            var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(content, item);
+            float top = content.rect.yMax - bounds.max.y;
+            float bottom = content.rect.yMax - bounds.min.y;
+            float shownTop = (1 - scroll.verticalNormalizedPosition) * hidden;
+            float shownBottom = shownTop + scroll.viewport.rect.height;
+            if (top >= shownTop && bottom <= shownBottom) return;
+
+            scroll.StopMovement();
+            float desired = top < shownTop ? top : bottom - scroll.viewport.rect.height;
+            scroll.verticalNormalizedPosition = 1 - Mathf.Clamp01(desired / hidden);
         }
 
         internal static Button Action(Transform parent, string label, UnityAction activate,
@@ -69,8 +110,10 @@ namespace CrowdPunch.Mono.UI
             CelComicUi.Stretch(face.rectTransform, 2);
             if (enabled && primary)
             {
-                face.gameObject.AddComponent<RectMask2D>();
-                var slash = Image(face.transform, "Gold diagonal", new Color32(255, 184, 46, 255)).rectTransform;
+                var trim = (RectTransform)PauseMenu.CreateUiObject("Diagonal trim", face.transform).transform;
+                CelComicUi.Stretch(trim);
+                trim.gameObject.AddComponent<RectMask2D>();
+                var slash = Image(trim, "Gold diagonal", new Color32(255, 184, 46, 255)).rectTransform;
                 slash.anchorMin = slash.anchorMax = new Vector2(levelClear ? 1 : 0, .5f);
                 slash.anchoredPosition = new Vector2(height * (levelClear ? .50f : .52f), 0);
                 slash.sizeDelta = new Vector2(height * 2.35f, height * 4);
@@ -111,10 +154,10 @@ namespace CrowdPunch.Mono.UI
             layout.spacing = size * .16f;
             layout.childControlHeight = layout.childControlWidth = true;
             layout.childForceExpandHeight = false;
-            row.AddComponent<LayoutElement>().preferredHeight = size * 1.47f;
-            AddStat($"{score.Points:N0}", "POINTS", 1.5f);
-            AddStat($"{score.Defeats:N0}", "DEFEATED", 1);
-            AddStat($"{score.Punches:N0}", "PUNCHES", 1);
+            row.AddComponent<LayoutElement>().minHeight = size * 1.47f;
+            AddStat(score.Points.ToString("N0", GameText.FormatProvider), "POINTS", 1.5f);
+            AddStat(score.Defeats.ToString("N0", GameText.FormatProvider), "DEFEATED", 1);
+            AddStat(score.Punches.ToString("N0", GameText.FormatProvider), "PUNCHES", 1);
             return (RectTransform)row.transform;
 
             void AddStat(string value, string label, float weight)
@@ -124,9 +167,10 @@ namespace CrowdPunch.Mono.UI
                 var stack = column.AddComponent<VerticalLayoutGroup>();
                 stack.childControlHeight = stack.childControlWidth = true;
                 stack.childForceExpandHeight = false;
-                Label(column.transform, value, size, size * .93f, Sky, heading: true);
+                var number = Label(column.transform, value, size, size * .93f, Sky, heading: true);
+                LetLabelGrow(number, size * .93f);
                 int captionSize = Mathf.RoundToInt(size * .34f);
-                Label(column.transform, label, captionSize, captionSize * 1.35f, Muted);
+                LetLabelGrow(Label(column.transform, label, captionSize, captionSize * 1.35f, Muted), captionSize * 1.35f);
                 Rule(column.transform, new Color32(118, 135, 255, 175), 2);
             }
         }

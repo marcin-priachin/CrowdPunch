@@ -1,0 +1,587 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: CrowdPunch UI_hu
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: hu
+  m_SharedData: {fileID: 11400000, guid: 1667fd76e6e5af24a9a649a4b254653c, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2909306880
+    m_Localized: "KAMP\xC1NY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415744
+    m_Localized: "Folytat\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415745
+    m_Localized: "Kamp\xE1ny \xFAjraj\xE1tsz\xE1sa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415746
+    m_Localized: "A k\xF6vetkez\u0151 fejezet m\xE9g nem \xE9rhet\u0151 el"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415747
+    m_Localized: "P\xE1lyav\xE1laszt\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415748
+    m_Localized: "\xDAj kamp\xE1ny"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415749
+    m_Localized: "Be\xE1ll\xEDt\xE1sok"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415750
+    m_Localized: "Kil\xE9p\xE9s a j\xE1t\xE9kb\xF3l"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415751
+    m_Localized: "SZ\xDCNETELVE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415752
+    m_Localized: "J\xE1t\xE9k folytat\xE1sa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415753
+    m_Localized: "P\xE1lya \xFAjrapr\xF3b\xE1l\xE1sa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415754
+    m_Localized: "F\u0151men\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415755
+    m_Localized: "\xDAJ KAMP\xC1NY?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415756
+    m_Localized: "A teljes\xEDtett p\xE1ly\xE1k, a legjobb eredm\xE9nyek \xE9s a feloldott fejezetek t\xF6rl\u0151dnek."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415757
+    m_Localized: "M\xE9gse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415758
+    m_Localized: "Halad\xE1s t\xF6rl\xE9se \xE9s kezd\xE9s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415759
+    m_Localized: "P\xC1LYA TELJES\xCDTVE!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415760
+    m_Localized: "K\xF6vetkez\u0151 p\xE1lya"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415761
+    m_Localized: "\xDAjra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415762
+    m_Localized: "KAMP\xC1NY TELJES\xCDTVE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415763
+    m_Localized: '{0:00} FEJEZET TELJES'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415764
+    m_Localized: A(z) {0:00}. fejezet feloldva.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415765
+    m_Localized: "SIKERTELEN P\xC1LYA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415766
+    m_Localized: "A teljes\xEDtett p\xE1ly\xE1k \xE9s a feloldott fejezetek mentve."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415767
+    m_Localized: "EL\u0150ZETES SZERKESZT\xC9S / K\xDCL\xD6N MENT\xC9S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415768
+    m_Localized: "P\xC1LYA {0:00}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415769
+    m_Localized: FEJEZET {0:00} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415770
+    m_Localized: "\xDAJ REKORD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415771
+    m_Localized: PONTOK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415772
+    m_Localized: "LEGY\u0150ZVE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415773
+    m_Localized: "\xDCT\xC9SEK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415774
+    m_Localized: "P\xC1LYAV\xC1LASZT\xC1S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415775
+    m_Localized: "{0:00} P\xC1LYA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415776
+    m_Localized: '{0:00} FEJEZET'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415777
+    m_Localized: FEJEZET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415778
+    m_Localized: FEJEZET {0:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415779
+    m_Localized: "{0} / {1} TELJES\xCDTVE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415780
+    m_Localized: " / LEGJOBB PONTSZ\xC1M"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415781
+    m_Localized: "TELJES \xDAJJ\xC1\xC9P\xCDT\xC9S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415782
+    m_Localized: "Legjobb pontsz\xE1m: {0:N0} pont"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415783
+    m_Localized: '{0} pont'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415784
+    m_Localized: "P\xC1LYA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415785
+    m_Localized: "LEGJOBB PONTSZ\xC1M"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415786
+    m_Localized: Vissza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804352
+    m_Localized: "J\xE1tsz\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804353
+    m_Localized: "\xDAjraj\xE1tsz\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804354
+    m_Localized: "Z\xE1rolva"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804355
+    m_Localized: "Nem \xE9rhet\u0151 el"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804356
+    m_Localized: "EL\xC9RHET\u0150"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804357
+    m_Localized: "Z\xC1ROLVA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804358
+    m_Localized: "NEM \xC9RHET\u0150 EL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804359
+    m_Localized: "K\xC9SZ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804360
+    m_Localized: "TELJES\xCDTVE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804361
+    m_Localized: "D-PAD  Mozg\xE1s     Y  Fejezet     A  Rendben     B  Vissza"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804362
+    m_Localized: "ARROWS  Mozg\xE1s     PG UP / PG DN  Fejezet     Y  fejezet list\xE1ja"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804363
+    m_Localized: "BE\xC1LL\xCDT\xC1SOK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804364
+    m_Localized: "Ir\xE1ny\xEDt\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804365
+    m_Localized: Hang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804366
+    m_Localized: "Kiseg\xEDt\u0151 lehet\u0151s\xE9gek"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804367
+    m_Localized: "Kijelz\u0151"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804368
+    m_Localized: "Ir\xE1ny\xEDt\xE1s vissza\xE1ll\xEDt\xE1sa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804369
+    m_Localized: "Hang vissza\xE1ll\xEDt\xE1sa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804370
+    m_Localized: "Kiseg\xEDt\u0151 lehet\u0151s\xE9gek vissza\xE1ll\xEDt\xE1sa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804371
+    m_Localized: "Kijelz\u0151 vissza\xE1ll\xEDt\xE1sa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804372
+    m_Localized: Alkalmaz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804373
+    m_Localized: "Bevezet\u0151 k\xE9sz\xFCl\xE9k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804374
+    m_Localized: Kontroller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804375
+    m_Localized: "Billenty\u0171zet \xE9s eg\xE9r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804376
+    m_Localized: "Mozg\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804377
+    m_Localized: "Kamera forgat\xE1sa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804378
+    m_Localized: "\xDCt\xE9s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804379
+    m_Localized: "Kit\xF6r\xE9s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804380
+    m_Localized: "Sz\xFCnet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804381
+    m_Localized: "Kamera \xE9rz\xE9kenys\xE9ge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804382
+    m_Localized: "Visszat\xE9r\u0151 kamer\xE1s fordulat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804383
+    m_Localized: "Kar holtz\xF3n\xE1ja"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804384
+    m_Localized: "Els\u0151dleges"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804385
+    m_Localized: "Alternat\xEDv {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804386
+    m_Localized: "{0} (alternat\xEDv)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804387
+    m_Localized: Fel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804388
+    m_Localized: Le
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804389
+    m_Localized: Bal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804390
+    m_Localized: Jobb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804391
+    m_Localized: "eg\xE9rmozg\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804392
+    m_Localized: "Nem kijel\xF6lt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804393
+    m_Localized: "Az eg\xE9r mozg\xE1sa forgatja a f\xE9nyk\xE9pez\u0151g\xE9pet.A forgat\xE1si kulcsokat az al\xE1bbiakban is \xF6sszekapcsolhatja."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804394
+    m_Localized: "Mozd\xEDtsd meg a kart vagy nyomj meg egy kontrollergombot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804395
+    m_Localized: "Nyomd meg az \xFAj billenty\u0171t vagy eg\xE9rgombot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804396
+    m_Localized: "k\xF6telez\u0151 friss\xEDt\xE9s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804397
+    m_Localized: "k\xF6telez\u0151 t\xF6rl\xE9s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804398
+    m_Localized: Jelenleg {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804399
+    m_Localized: "Mester mennyis\xE9g"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804400
+    m_Localized: Zene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804401
+    m_Localized: "Hanghat\xE1sok"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804402
+    m_Localized: "Az ellens\xE9g \xF6ssze\xFCtk\xF6z\xE9se hangzik"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804403
+    m_Localized: Menu hangok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804404
+    m_Localized: "Cs\xF6kkentett kameramozg\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804405
+    m_Localized: "Kevesebb villan\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804406
+    m_Localized: "ablak m\xF3d"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804407
+    m_Localized: Ablakban
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804408
+    m_Localized: "Keret n\xE9lk\xFCli teljes k\xE9perny\u0151"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804409
+    m_Localized: "Felbont\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804410
+    m_Localized: "A keret n\xE9lk\xFCli m\xF3d az asztal felbont\xE1s\xE1t haszn\xE1lja."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804411
+    m_Localized: Ki
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804412
+    m_Localized: Be
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804413
+    m_Localized: "K\xE9pkockasebess\xE9g korl\xE1tja"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804414
+    m_Localized: "Korl\xE1tlan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804415
+    m_Localized: "A f\xFCgg\u0151leges szinkron fel\xFCl\xEDrja a k\xE9pkockasebess\xE9g korl\xE1tj\xE1t."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804416
+    m_Localized: "Grafika el\u0151zetes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804417
+    m_Localized: "szabv\xE1ny"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804418
+    m_Localized: "teljes\xEDtm\xE9ny"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804419
+    m_Localized: "szem\xE9lyre szabott"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804420
+    m_Localized: "Rendering felbont\xE1si sk\xE1la"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804421
+    m_Localized: "\xC9lsim\xEDt\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804422
+    m_Localized: "A min\u0151s\xE9g hat\xE1sa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804423
+    m_Localized: "Teljes min\u0151s\xE9g"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804424
+    m_Localized: "Alacsony min\u0151s\xE9g"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804425
+    m_Localized: "MEGTARTOD A M\xD3DOS\xCDT\xC1SOKAT?\nVissza\xE1ll\xEDt\xE1s {0} mp m\xFAlva"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804426
+    m_Localized: "Megtart\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804427
+    m_Localized: "Vissza\xE1ll\xEDt\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804428
+    m_Localized: "Alapbe\xE1ll\xEDt\xE1sok vissza\xE1ll\xEDt\xE1sa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804429
+    m_Localized: "Az \xE9rt\xE9k be\xE1ll\xEDt\xE1sa, majd meger\u0151s\xEDt\xE9se vagy t\xF6rl\xE9se."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804430
+    m_Localized: "LEFT / RIGHT  Be\xE1ll\xEDt\xE1s     A  Rendben     B  M\xE9gse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804431
+    m_Localized: "LEFT / RIGHT  Be\xE1ll\xEDt\xE1s     ENTER  Rendben     ESC  M\xE9gse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804432
+    m_Localized: "D-PAD  Mozg\xE1s     A  Kiv\xE1laszt\xE1s     B  Vissza"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804433
+    m_Localized: "ARROWS  Mozg\xE1s     ENTER  Kiv\xE1laszt\xE1s     ESC  Vissza"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804434
+    m_Localized: "TELJES FUT\xC1S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804435
+    m_Localized: "A P\xC1LYA NEM T\xD6LTHET\u0150 BE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804436
+    m_Localized: "A V\xC9DETT Z\xD3N\xC1T \xC1TT\xD6RT\xC9K"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804437
+    m_Localized: "\xDAjraj\xE1tsz\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804438
+    m_Localized: "P\xC1LYAV\xC1LASZT\xC1S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804439
+    m_Localized: "BET\xD6LT\xC9S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804440
+    m_Localized: PONT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804441
+    m_Localized: "EGYETLEN \xDCT\xC9SSEL!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1340141502464
+    m_Localized: "T\xF6lt\xE9s folyamatban\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636167077888
+    m_Localized: "Be\xE1ll\xEDt\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409536
+    m_Localized: Fejezet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409537
+    m_Localized: Fejezet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409538
+    m_Localized: "fejezet list\xE1ja"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409539
+    m_Localized: Rendben
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409540
+    m_Localized: "Kiv\xE1laszt\xE1s"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

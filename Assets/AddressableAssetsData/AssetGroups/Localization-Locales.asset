@@ -15,8 +15,182 @@ MonoBehaviour:
   m_GroupName: Localization-Locales
   m_GUID: 5bdca277c45bc77429a0064a447f31d5
   m_SerializeEntries:
+  - m_GUID: 11332921c7681644aa6e9658a78765cd
+    m_Address: German
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 14d6a260fb093334abe4d07682316423
+    m_Address: Portuguese Brazil
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 15e3b74e709176847b7bfa58f3ab9e9c
+    m_Address: Danish
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 249fa65aaea2d004cb3a88191562ee6c
+    m_Address: Indonesian
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2da12a91784754846aa5711fcf01408f
     m_Address: English
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4265db6571da7034b88759d287018bbb
+    m_Address: Arabic
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 472ccc508c5baac4cbe06425e0326737
+    m_Address: Chinese Simplified
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4fb1dc5e93547a0468fe3222c06d668d
+    m_Address: Dutch
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 52c3cf3e06a4dfa4d866d4aa617194c0
+    m_Address: Bulgarian
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5f926576e1bfbed46a9d769f298282b5
+    m_Address: Greek
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 676126ded37d8bd44bf52d67ebfa0ad6
+    m_Address: Hungarian
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6a425dcfdfe61f3439f277aaa29f3a7f
+    m_Address: Vietnamese
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7210aa6c1a388fb4b962912e76cf6345
+    m_Address: Portuguese Portugal
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7a5bdbc66f347994faeda764b868d6e3
+    m_Address: French
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 81928d0b84c1ace41a3f61c17436b6d9
+    m_Address: Norwegian Bokmal
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 86b057fe36fea0f45bc85fdbb750080a
+    m_Address: Swedish
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8832c53741ba0ef41aa727440888744a
+    m_Address: Finnish
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 95844a9e625596c4c8c7d2da8e970162
+    m_Address: Chinese Traditional
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9c5d4038564bfb744a12c478d53603ac
+    m_Address: Turkish
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b203b4854b0fe364f9441f37f4af6e98
+    m_Address: Russian
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b8f123a830051e94ea8476d760de4ab0
+    m_Address: Italian
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ba14f4583b16da541bdfc4e421a870f3
+    m_Address: Ukrainian
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ccd4b01db66df10408022b8bde48b8a6
+    m_Address: Czech
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cfcac1c6fd2068f4fb0fbc66d932f9b6
+    m_Address: Korean
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dfc21a91168a25845954918d85df02cc
+    m_Address: Romanian
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e4eb43f00d0e4c747995a2e9a1dafbae
+    m_Address: Spanish Spain
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ed4c11ba38c5fe84c82270190a80e974
+    m_Address: Malay
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f0d2ca6953efed849b13f1010188e7ac
+    m_Address: Thai
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f2774c72508c01940a2b78d1210def1b
+    m_Address: Japanese
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f72c3f43aaa176644b78317ae320d98b
+    m_Address: Spanish Latin America
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale

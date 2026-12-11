@@ -29,8 +29,9 @@ namespace CrowdPunch.Mono.UI
             shade.color = Color.black;
 
             loading = PauseMenu.CreateLabel(root.transform, "Loading\u2026", 24, 48f);
-            loading.rectTransform.anchorMin = loading.rectTransform.anchorMax = new Vector2(.5f, .5f);
-            loading.rectTransform.sizeDelta = new Vector2(400f, 48f);
+            loading.rectTransform.anchorMin = new Vector2(.1f, .5f);
+            loading.rectTransform.anchorMax = new Vector2(.9f, .5f);
+            loading.rectTransform.sizeDelta = new Vector2(0, 64f);
             loading.raycastTarget = false;
             Hide();
         }

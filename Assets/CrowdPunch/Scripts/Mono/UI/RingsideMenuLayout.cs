@@ -13,13 +13,14 @@ namespace CrowdPunch.Mono.UI
         private const float ReferenceHeight = 1080;
         private readonly RectTransform viewport, frame;
         private readonly bool levelClear;
-        private Vector2 fittedSize;
+        private readonly bool topAligned;
         internal RectTransform Content { get; }
 
         internal RingsideMenuLayout(RectTransform viewport, bool main, bool confirmation, bool levelClear)
         {
             this.viewport = viewport;
             this.levelClear = levelClear;
+            topAligned = main;
             if (!confirmation)
             {
                 var backdrop = PauseMenu.CreateUiObject("Ringside scrim", viewport).AddComponent<RingsideBackdrop>();
@@ -42,8 +43,8 @@ namespace CrowdPunch.Mono.UI
                 trim.offsetMin = new Vector2(0, -8);
                 trim.offsetMax = Vector2.zero;
                 var wordmark = Stack(frame, "Wordmark", 690, true, -64);
-                CelComicUi.AddInkShadow(RingsideUi.Label(wordmark, "CROWD", 168, 153, RingsideUi.Paper, true), 5);
-                CelComicUi.AddInkShadow(RingsideUi.Label(wordmark, "PUNCH", 168, 153, RingsideUi.Gold, true), 5);
+                CelComicUi.AddInkShadow(RingsideUi.Label(wordmark, "CROWD", 168, 153, RingsideUi.Paper, true, localized: false), 5);
+                CelComicUi.AddInkShadow(RingsideUi.Label(wordmark, "PUNCH", 168, 153, RingsideUi.Gold, true, localized: false), 5);
             }
 
             Content = Stack(frame, "Campaign Panel", confirmation ? 850 : main ? 630 : levelClear ? 810 : 720,
@@ -51,28 +52,34 @@ namespace CrowdPunch.Mono.UI
             if (levelClear)
                 Content.GetComponent<VerticalLayoutGroup>().spacing = 10;
             if (main)
-                RingsideUi.Label(Content, "CAMPAIGN", 24, 36, RingsideUi.Muted);
+                RingsideUi.LetLabelGrow(RingsideUi.Label(Content, "CAMPAIGN", 24, 36, RingsideUi.Muted), 36);
             Fit();
         }
 
         internal void Fit()
         {
             Vector2 size = viewport.rect.size;
-            if (size == fittedSize || size.x <= 0 || size.y <= 0) return;
-            fittedSize = size;
-            frame.localScale = Vector3.one * Mathf.Min(size.x / ReferenceWidth, size.y / ReferenceHeight);
+            if (size.x <= 0 || size.y <= 0) return;
+            float height = topAligned
+                ? 445 + Content.rect.height + 35
+                : Content.rect.height + 70;
+            frame.localScale = Vector3.one * Mathf.Min(size.x / ReferenceWidth, size.y / Mathf.Max(ReferenceHeight, height));
+            if (topAligned)
+                frame.anchoredPosition = Vector2.up * Mathf.Max(0, (size.y - ReferenceHeight * frame.localScale.y) * .5f);
         }
 
         internal void Heading(string title, string kicker = null, bool result = false)
         {
-            if (!string.IsNullOrEmpty(kicker))
-                RingsideUi.Label(Content, kicker, 24, 34, RingsideUi.Muted);
+            var contextLabel = string.IsNullOrEmpty(kicker) ? null : RingsideUi.Label(Content, kicker, 24, 66, RingsideUi.Muted);
             int size = levelClear ? 146 : 104;
             var label = RingsideUi.Label(Content, title, size, size + 8, RingsideUi.Paper, true);
-            label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 58;
-            label.resizeTextMaxSize = size;
-            label.verticalOverflow = VerticalWrapMode.Truncate;
+            float width = Content.rect.width - Content.GetComponent<VerticalLayoutGroup>().padding.horizontal;
+            if (label.preferredWidth > width * 1.65f)
+                label.fontSize = Mathf.RoundToInt(size * .86f);
+            if (contextLabel != null) RingsideUi.LetLabelGrow(contextLabel, 44);
+            float lineHeight = Mathf.Max(size + 8, RingsideUi.TextHeight(label, width));
+            float headingHeight = ((LocalizedUiLabel)label).HeightToContainInk(width, lineHeight);
+            RingsideUi.LetLabelGrow(label, headingHeight + 4);
             CelComicUi.AddInkShadow(label, 4);
             RingsideUi.Rule(Content, RingsideUi.Red, levelClear ? 6 : 4);
             if (result && Application.isPlaying && !PlayerPreferences.Enabled(PlayerPreference.ReducedEffects))

@@ -1,0 +1,587 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: CrowdPunch UI_sv
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: sv
+  m_SharedData: {fileID: 11400000, guid: 1667fd76e6e5af24a9a649a4b254653c, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2909306880
+    m_Localized: KAMPANJ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415744
+    m_Localized: "Forts\xE4tt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415745
+    m_Localized: Spela om kampanjen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415746
+    m_Localized: "N\xE4sta kapitel \xE4r inte tillg\xE4ngligt \xE4n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415747
+    m_Localized: "V\xE4lj bana"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415748
+    m_Localized: Ny kampanj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415749
+    m_Localized: "Inst\xE4llningar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415750
+    m_Localized: Avsluta spelet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415751
+    m_Localized: PAUSAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415752
+    m_Localized: "Forts\xE4tt spela"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415753
+    m_Localized: "F\xF6rs\xF6k med banan igen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415754
+    m_Localized: Huvudmeny
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415755
+    m_Localized: NY KAMPANJ?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415756
+    m_Localized: "Avklarade banor, b\xE4sta resultat och uppl\xE5sta kapitel tas bort."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415757
+    m_Localized: Avbryt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415758
+    m_Localized: "Rensa framsteg och b\xF6rja"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415759
+    m_Localized: "BANAN \xC4R AVKLARAD!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415760
+    m_Localized: "N\xE4sta bana"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415761
+    m_Localized: "F\xF6rs\xF6k igen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415762
+    m_Localized: "KAMPANJEN \xC4R AVKLARAD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415763
+    m_Localized: "KAPITEL {0:00} FULLST\xC4NDIGT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415764
+    m_Localized: "Kapitel {0:00} uppl\xE5st."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415765
+    m_Localized: BANAN MISSLYCKADES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415766
+    m_Localized: "Avklarade banor och uppl\xE5sta kapitel har sparats."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415767
+    m_Localized: "REDAKT\xD6R F\xD6RHANDSGRANSKNING / SEPARAT SPARA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415768
+    m_Localized: BANA {0:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415769
+    m_Localized: KAPITEL {0:00} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415770
+    m_Localized: NYTT REKORD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415771
+    m_Localized: "PO\xC4NG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415772
+    m_Localized: BESEGRADE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415773
+    m_Localized: SLAG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415774
+    m_Localized: "V\xC4LJ BANA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415775
+    m_Localized: '{0:00} BANOR'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415776
+    m_Localized: '{0:00} KAPITEL'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415777
+    m_Localized: KAPITEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415778
+    m_Localized: KAPITEL {0:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415779
+    m_Localized: '{0} / {1} AVKLARAD'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415780
+    m_Localized: " / B\xC4STA PO\xC4NG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415781
+    m_Localized: REPRODUKTION KOMPLETT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415782
+    m_Localized: "B\xE4sta po\xE4ng: {0:N0} po\xE4ng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415783
+    m_Localized: "{0} po\xE4ng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415784
+    m_Localized: BANA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415785
+    m_Localized: "B\xC4STA PO\xC4NG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2976415786
+    m_Localized: Tillbaka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804352
+    m_Localized: Spela
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804353
+    m_Localized: Spela igen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804354
+    m_Localized: "L\xE5st"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804355
+    m_Localized: "Otillg\xE4nglig"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804356
+    m_Localized: "TILLG\xC4NGLIG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804357
+    m_Localized: "L\xC5ST"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804358
+    m_Localized: "OTILLG\xC4NGLIG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804359
+    m_Localized: KLAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804360
+    m_Localized: AVKLARAD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804361
+    m_Localized: "D-PAD  F\xF6rflytta     Y  Kapitel     A  V\xE4lj     B  Tillbaka"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804362
+    m_Localized: "ARROWS  F\xF6rflytta     PG UP / PG DN  Kapitel     Y  Kapitellista"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804363
+    m_Localized: "INST\xC4LLNINGAR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804364
+    m_Localized: Styrning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804365
+    m_Localized: Ljud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804366
+    m_Localized: "Tillg\xE4nglighet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804367
+    m_Localized: "Sk\xE4rm"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804368
+    m_Localized: "\xC5terst\xE4ll styrning"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804369
+    m_Localized: "\xC5terst\xE4ll ljud"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804370
+    m_Localized: "\xC5terst\xE4ll tillg\xE4nglighet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804371
+    m_Localized: "\xC5terst\xE4ll sk\xE4rm"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804372
+    m_Localized: "Verkst\xE4ll"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804373
+    m_Localized: "Intr\xE4desutrustning"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804374
+    m_Localized: Handkontroll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804375
+    m_Localized: Tangentbord och mus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804376
+    m_Localized: "F\xF6rflytta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804377
+    m_Localized: Rotera kameran
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804378
+    m_Localized: "Sl\xE5"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804379
+    m_Localized: Rusa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804380
+    m_Localized: Paus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804381
+    m_Localized: "Kamerans k\xE4nslighet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804382
+    m_Localized: "Omv\xE4nd kamera rotation"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804383
+    m_Localized: "Styrspakens d\xF6dzon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804384
+    m_Localized: "prim\xE4r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804385
+    m_Localized: Alternativ {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804386
+    m_Localized: '{0} (alternativ)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804387
+    m_Localized: Upp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804388
+    m_Localized: Ner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804389
+    m_Localized: "V\xE4nster"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804390
+    m_Localized: "H\xF6ger"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804391
+    m_Localized: "mus r\xF6relse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804392
+    m_Localized: icke tilldelad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804393
+    m_Localized: "Mouse r\xF6relse roterar kameran. Du kan ocks\xE5 f\xE4sta roteringsnycklarna nedan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804394
+    m_Localized: "R\xF6r en styrspak eller tryck p\xE5 en knapp p\xE5 handkontrollen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804395
+    m_Localized: "Tryck p\xE5 den nya tangenten eller musknappen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804396
+    m_Localized: Bindande uppdaterad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804397
+    m_Localized: Bindande avbokad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804398
+    m_Localized: Nu tilldelats {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804399
+    m_Localized: "M\xE4stare Volym"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804400
+    m_Localized: Musik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804401
+    m_Localized: Ljudeffekter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804402
+    m_Localized: "Fiendens kollision l\xE5ter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804403
+    m_Localized: Menu Ljud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804404
+    m_Localized: "Mindre kamerar\xF6relse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804405
+    m_Localized: "F\xE4rre ljusblixtar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804406
+    m_Localized: "f\xF6nsterl\xE4ge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804407
+    m_Localized: "F\xF6nsterl\xE4ge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804408
+    m_Localized: "Kantl\xF6st helsk\xE4rmsl\xE4ge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804409
+    m_Localized: "Uppl\xF6sning"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804410
+    m_Localized: "Kantl\xF6st l\xE4ge anv\xE4nder skrivbordets uppl\xF6sning."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804411
+    m_Localized: Av
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804412
+    m_Localized: "P\xE5"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804413
+    m_Localized: "Bildfrekvensgr\xE4ns"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804414
+    m_Localized: "Obegr\xE4nsad"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804415
+    m_Localized: "Vertikal synkronisering har f\xF6retr\xE4de framf\xF6r bildfrekvensgr\xE4nsen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804416
+    m_Localized: Grafiken Preset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804417
+    m_Localized: Standard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804418
+    m_Localized: prestanda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804419
+    m_Localized: Personlig
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804420
+    m_Localized: Rendering resolution skala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804421
+    m_Localized: "Kantutj\xE4mning"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804422
+    m_Localized: Effekter Kvalitet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804423
+    m_Localized: Full kvalitet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804424
+    m_Localized: minskad kvalitet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804425
+    m_Localized: "BEH\xC5LL \xC4NDRINGARNA?\n\xC5terst\xE4lls om {0} sek."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804426
+    m_Localized: "Beh\xE5ll"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804427
+    m_Localized: "\xC5terst\xE4ll"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804428
+    m_Localized: "\xC5terst\xE4ll standardinst\xE4llningar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804429
+    m_Localized: "Anpassa v\xE4rdet, bekr\xE4fta eller avbryta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804430
+    m_Localized: "LEFT / RIGHT  Justera     A  V\xE4lj     B  Avbryt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804431
+    m_Localized: "LEFT / RIGHT  Justera     ENTER  V\xE4lj     ESC  Avbryt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804432
+    m_Localized: "D-PAD  F\xF6rflytta     A  V\xE4lj     B  Tillbaka"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804433
+    m_Localized: "ARROWS  F\xF6rflytta     ENTER  V\xE4lj     ESC  Tillbaka"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804434
+    m_Localized: "K\xD6R FULLST\xC4NDIGT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804435
+    m_Localized: BANAN KUNDE INTE LADDAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804436
+    m_Localized: SKYDDSZONEN HAR BRUTITS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804437
+    m_Localized: Spela igen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804438
+    m_Localized: "V\xC4LJ BANA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804439
+    m_Localized: LADDAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804440
+    m_Localized: "PO\xC4NG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2984804441
+    m_Localized: MED ETT SLAG!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1340141502464
+    m_Localized: "Laddar\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636167077888
+    m_Localized: Justera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409536
+    m_Localized: Kapitel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409537
+    m_Localized: Kapitel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409538
+    m_Localized: Kapitellista
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409539
+    m_Localized: "V\xE4lj"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409540
+    m_Localized: "V\xE4lj"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []
