@@ -12,6 +12,14 @@ namespace CrowdPunch.Mono.UI
         private string wrappedText;
         private float wrappedWidth;
         private int wrappedSize;
+        private float rasterPixelsPerUnit;
+
+        internal void SetRasterPixelsPerUnit(float density)
+        {
+            if (Mathf.Approximately(rasterPixelsPerUnit, density)) return;
+            rasterPixelsPerUnit = density;
+            SetVerticesDirty();
+        }
 
         private string VisualText
         {
@@ -121,8 +129,15 @@ namespace CrowdPunch.Mono.UI
 
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
+            string visualText = VisualForWidth(GetPixelAdjustedRect().width);
+            if (rasterPixelsPerUnit > pixelsPerUnit && font != null && font.dynamic)
+            {
+                PopulateScaledMesh(mesh, visualText);
+                return;
+            }
+
             string originalText = m_Text;
-            m_Text = VisualForWidth(GetPixelAdjustedRect().width);
+            m_Text = visualText;
             try
             {
                 base.OnPopulateMesh(mesh);
@@ -130,6 +145,41 @@ namespace CrowdPunch.Mono.UI
             finally
             {
                 m_Text = originalText;
+            }
+        }
+
+        private void PopulateScaledMesh(VertexHelper mesh, string visualText)
+        {
+            var settings = GetGenerationSettings(rectTransform.rect.size);
+            settings.scaleFactor = rasterPixelsPerUnit;
+            m_DisableFontTextureRebuiltCallback = true;
+            try
+            {
+                cachedTextGenerator.PopulateWithErrors(visualText, settings, gameObject);
+                mesh.Clear();
+                var vertices = cachedTextGenerator.verts;
+                if (vertices.Count == 0) return;
+
+                // Convert the sharper glyphs back to layout units before the frame transform is applied.
+                float unitsPerPixel = 1f / settings.scaleFactor;
+                Vector2 first = vertices[0].position * unitsPerPixel;
+                Vector3 offset = PixelAdjustPoint(first) - first;
+                for (int i = 0; i + 3 < vertices.Count; i += 4)
+                {
+                    int start = mesh.currentVertCount;
+                    for (int corner = 0; corner < 4; corner++)
+                    {
+                        var vertex = vertices[i + corner];
+                        vertex.position = vertex.position * unitsPerPixel + offset;
+                        mesh.AddVert(vertex);
+                    }
+                    mesh.AddTriangle(start, start + 1, start + 2);
+                    mesh.AddTriangle(start + 2, start + 3, start);
+                }
+            }
+            finally
+            {
+                m_DisableFontTextureRebuiltCallback = false;
             }
         }
     }

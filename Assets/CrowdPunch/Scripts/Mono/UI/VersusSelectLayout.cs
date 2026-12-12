@@ -29,11 +29,13 @@ namespace CrowdPunch.Mono.UI
         private static readonly Color Score = new Color32(199, 236, 255, 255);
 
         private readonly RectTransform viewport, frame, chapters, ledger, rightHeader, deck, bottomTrim;
+        private readonly Canvas canvas;
         private readonly Text chapterTitle, clearCount, selectionTitle, selectionValue;
         private readonly InputPromptStrip prompts;
         private readonly Choice play, back;
         private readonly float chapterStart, chapterRowHeight, levelStart, rowHeight, deckTop;
         private RectTransform replayStrip;
+        private float textPixelsPerUnit;
 
         internal Button Play => play.Button;
         internal Button Back => back.Button;
@@ -42,6 +44,7 @@ namespace CrowdPunch.Mono.UI
             UnityAction launch, UnityAction goBack)
         {
             this.viewport = viewport;
+            canvas = viewport.GetComponentInParent<Canvas>();
             frame = Place(viewport, "Versus Select", 0, 0, Width, 580 + (replay ? 94 : 0));
             frame.anchorMin = frame.anchorMax = frame.pivot = new Vector2(.5f, .5f);
             frame.anchoredPosition = Vector2.zero;
@@ -122,11 +125,21 @@ namespace CrowdPunch.Mono.UI
             if (size.x <= 0 || size.y <= 0) return;
             float scale = Mathf.Min(size.x * .97f / Width, size.y * .97f / frame.sizeDelta.y);
             frame.localScale = Vector3.one * scale;
+
+            if (canvas == null) return;
+            // uGUI Text uses the canvas density and misses scaling on the browser frame.
+            float density = canvas.scaleFactor * scale;
+            if (Mathf.Approximately(textPixelsPerUnit, density)) return;
+            textPixelsPerUnit = density;
+            foreach (var label in frame.GetComponentsInChildren<LocalizedUiLabel>(true))
+                label.SetRasterPixelsPerUnit(density);
         }
 
         internal void SetPrompts(ControllerGlyphs profile)
         {
-            if (prompts.ShowLevelSelect(profile)) FitDeck();
+            if (!prompts.ShowLevelSelect(profile)) return;
+            FitDeck();
+            Fit();
         }
 
         internal Choice Chapter(int offset, UnityAction activate)
@@ -162,6 +175,7 @@ namespace CrowdPunch.Mono.UI
             play.Number.text = GameText.Get(action);
             play.SetAction(playable, primary: true);
             FitDeck();
+            Fit();
         }
 
         private void FitDeck()
@@ -183,7 +197,6 @@ namespace CrowdPunch.Mono.UI
             float frameHeight = deckTop + height + 22 + (replayStrip == null ? 0 : replayStrip.rect.height + 12);
             frame.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, frameHeight);
             bottomTrim.anchoredPosition = new Vector2(0, -frameHeight + 5);
-            Fit();
         }
 
         internal (Button retry, Button next) ReplayResult(LevelClearScore result, LevelClearScore best, bool newBest,
