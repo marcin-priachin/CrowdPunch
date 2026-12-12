@@ -102,6 +102,70 @@ namespace CrowdPunch.Tests
             }
         }
 
+        [Test]
+        public void Finale003_ConsecutiveAreaAttacksDealOnlyTheirOwnDamage()
+        {
+            var enemy = CreateAreaAttackTarget(100, EnemyCombatTier.Elite);
+            var tuning = new FinaleTuning { EnemyDamage = 15, LandingRadius = 11, SlamRadius = 24 };
+            var damage = world.GetOrCreateSystem<DamageApplicationSystem>();
+
+            var attack = new FinaleBoss { Attack = FinaleAttack.Landing, AttackSequence = 1 };
+            FinaleAreaAttack.Resolve(em, boss, attack, tuning, default);
+            damage.Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<Health>(enemy).Current, Is.EqualTo(85));
+            Assert.That(em.IsComponentEnabled<DamageRequest>(enemy), Is.False);
+
+            attack.Attack = FinaleAttack.Slam;
+            attack.AttackSequence++;
+            FinaleAreaAttack.Resolve(em, boss, attack, tuning, default);
+            damage.Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<Health>(enemy).Current, Is.EqualTo(70));
+        }
+
+        [TestCase(5, 0u, 0)]
+        [TestCase(20, 42u, 1)]
+        public void Finale003_AreaAttackPreservesPendingDamageAndFirstLethalCredit(
+            float pendingDamage, uint expectedPunch, byte expectedDefeatAnimation)
+        {
+            const float health = 20;
+            var enemy = CreateAreaAttackTarget(health, EnemyCombatTier.Normal);
+            var pending = new DamageRequest();
+            pending.Add(pendingDamage, health, punchSequence: 42, playDefeatAnimation: true);
+            em.SetComponentData(enemy, pending);
+            em.SetComponentEnabled<DamageRequest>(enemy, true);
+
+            var attack = new FinaleBoss { Attack = FinaleAttack.Landing, AttackSequence = 1 };
+            var tuning = new FinaleTuning { EnemyDamage = 15, LandingRadius = 11 };
+            FinaleAreaAttack.Resolve(em, boss, attack, tuning, default);
+            world.GetOrCreateSystem<DamageApplicationSystem>().Update(world.Unmanaged);
+
+            Assert.That(em.GetComponentData<Health>(enemy).Current, Is.Zero);
+            var defeat = em.GetComponentData<EnemyDamageState>(enemy);
+            Assert.That(defeat.LastDamageReceived, Is.EqualTo(pendingDamage + tuning.EnemyDamage));
+            Assert.That(defeat.DefeatPunchSequence, Is.EqualTo(expectedPunch));
+            Assert.That(defeat.PlayDefeatAnimation, Is.EqualTo(expectedDefeatAnimation));
+            Assert.That(defeat.IsDefeatDeferred, Is.EqualTo(1));
+            var launch = em.GetComponentData<EnemyLaunchState>(enemy);
+            Assert.That(launch.Owner, Is.EqualTo(EnemyLaunchOwner.Boss));
+            Assert.That(launch.Phase, Is.EqualTo(EnemyLaunchPhase.Launched));
+        }
+
+        private Entity CreateAreaAttackTarget(float health, EnemyCombatTier tier)
+        {
+            var enemy = em.CreateEntity(typeof(Enemy), typeof(EnemyTier), typeof(EnemyLaunchState),
+                typeof(Health), typeof(LocalTransform), typeof(PhysicsVelocity), typeof(RespawnRequest),
+                typeof(DamageRequest), typeof(EnemyDamageState), typeof(EnemyHealthBarVisibility),
+                typeof(DeathRequest));
+            em.SetComponentData(enemy, new EnemyTier { Value = tier });
+            em.SetComponentData(enemy, new Health { Current = health, Max = health });
+            em.SetComponentData(enemy, LocalTransform.FromPosition(new float3(1, 0, 0)));
+            em.SetComponentEnabled<RespawnRequest>(enemy, false);
+            em.SetComponentEnabled<DamageRequest>(enemy, false);
+            em.SetComponentEnabled<EnemyHealthBarVisibility>(enemy, false);
+            em.SetComponentEnabled<DeathRequest>(enemy, false);
+            return enemy;
+        }
+
         [Test] public void Finale002_CompletionCancelsAttackAndRejectsOtherAnchorsInSameFrame()
         {
             var other=Anchor(); var b=em.GetComponentData<FinaleBoss>(boss); b.Attack=FinaleAttack.Sweep; em.SetComponentData(boss,b);
