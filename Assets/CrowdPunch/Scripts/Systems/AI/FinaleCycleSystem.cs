@@ -1,6 +1,8 @@
 using CrowdPunch.Components;
+using CrowdPunch.Mono.Player;
 using CrowdPunch.Systems.Combat;
 using CrowdPunch.Systems.Groups;
+using CrowdPunch.Systems.InputBridge;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -9,12 +11,16 @@ using Unity.Transforms;
 namespace CrowdPunch.Systems.AI
 {
     [UpdateInGroup(typeof(GamePrePhysicsGroup), OrderFirst = true)]
+    [UpdateAfter(typeof(PlayerBridgeSystem))]
     public partial struct FinaleCycleSystem : ISystem
     {
+        public void OnCreate(ref SystemState state) => state.RequireForUpdate<FinaleBoss>();
+
         public void OnUpdate(ref SystemState state)
         {
             float dt = SystemAPI.Time.DeltaTime;
             var player = SystemAPI.HasSingleton<PlayerSnapshot>() ? SystemAPI.GetSingleton<PlayerSnapshot>() : default;
+            bool resolvedAttack = false;
             foreach (var (boss, tuning, pose, wall, collider, entity) in SystemAPI.Query<RefRW<FinaleBoss>,RefRO<FinaleTuning>,
                 RefRW<LocalTransform>,RefRO<Barricade>,RefRW<PhysicsCollider>>().WithEntityAccess())
             {
@@ -38,6 +44,7 @@ namespace CrowdPunch.Systems.AI
                     pose.ValueRW.Position = math.lerp(b.TransitionStart,b.Landing,math.smoothstep(0,1,1-b.Remaining/t.FallSeconds));
                     if (b.Remaining <= 0) {
                         ResolveAttack(state.EntityManager, entity, ref b, t, player);
+                        resolvedAttack = true;
                         b.Phase = FinalePhase.Downed; b.Remaining=t.DownedSeconds;
                         b.Attack=FinaleAttack.None; b.AttackRemaining=t.StunSeconds; b.GroundAttackIndex=0;
                         pose.ValueRW.Position=b.Landing;
@@ -67,6 +74,7 @@ namespace CrowdPunch.Systems.AI
                 if (b.AttackRemaining > 0 || !player.IsAvailable) continue;
                 if (b.Attack != FinaleAttack.None) {
                     ResolveAttack(state.EntityManager, entity, ref b, t, player);
+                    resolvedAttack = true;
                     b.Attack=FinaleAttack.None;
                     b.AttackRemaining=b.Phase==FinalePhase.Flying?t.AirIntervals[b.Stage-1]:t.GroundInterval;
                 }
@@ -79,6 +87,22 @@ namespace CrowdPunch.Systems.AI
                     b.WarningDirection=math.normalizesafe(new float3(player.Position.x-pose.ValueRO.Position.x,0,player.Position.z-pose.ValueRO.Position.z),new float3(0,0,1));
                     b.AttackRemaining=t.WarningSeconds[b.Stage-1];
                 }
+            }
+
+            if (!resolvedAttack || !player.IsAvailable
+                || !PlayerBridgeRegistry.TryGetBridge(out var bridge) || !bridge.PlayerDefeated) return;
+
+            // The bridge sampled input before this attack. Keep defeat ahead of punch detection.
+            SystemAPI.GetSingletonRW<PlayerSnapshot>().ValueRW.IsAvailable = false;
+            if (SystemAPI.TryGetSingletonRW<PlayerHealthSnapshot>(out var health))
+                health.ValueRW.Current = bridge.CurrentHealth;
+
+            Entity playerEntity = SystemAPI.GetSingletonEntity<PlayerSnapshot>();
+            if (SystemAPI.HasComponent<PunchRequest>(playerEntity) && SystemAPI.IsComponentEnabled<PunchRequest>(playerEntity))
+            {
+                SystemAPI.SetComponentEnabled<PunchRequest>(playerEntity, false);
+                if (SystemAPI.TryGetSingletonRW<LevelClearScore>(out var score) && score.ValueRO.Punches > 0)
+                    score.ValueRW.Punches--;
             }
         }
 

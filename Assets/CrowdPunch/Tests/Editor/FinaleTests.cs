@@ -5,8 +5,11 @@ using CrowdPunch.Authoring;
 using CrowdPunch.Components;
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Levels;
+using CrowdPunch.Mono.Player;
 using CrowdPunch.Systems.AI;
 using CrowdPunch.Systems.Combat;
+using CrowdPunch.Systems.Groups;
+using CrowdPunch.Systems.InputBridge;
 using CrowdPunch.Systems.Lifetime;
 using CrowdPunch.Systems.Physics;
 using CrowdPunch.Systems.Presentation;
@@ -84,6 +87,125 @@ namespace CrowdPunch.Tests
             Assert.That(step.x, Is.GreaterThan(0));
             Assert.That(step.z, Is.LessThan(0));
             Assert.That(math.length(step), Is.EqualTo(9f * dt).Within(.0001f));
+        }
+
+        [Test]
+        public void Finale003_AttacksUseCurrentPositionAgainstCommittedWarning(
+            [Values(FinaleAttack.Strike, FinaleAttack.Sweep, FinaleAttack.Landing, FinaleAttack.Slam, FinaleAttack.Shockwave)]
+            FinaleAttack attack, [Values] bool movingOut)
+        {
+            const float radius = .5f;
+            float edge = attack switch
+            {
+                FinaleAttack.Strike => 16,
+                FinaleAttack.Sweep => 8,
+                FinaleAttack.Landing => 11,
+                _ => 24
+            } + radius;
+            var previous = Vector3.right * (edge + (movingOut ? -.2f : .2f));
+            var current = Vector3.right * (edge + (movingOut ? .2f : -.2f));
+            var direction = math.forward();
+            QueueFinaleAttack(attack, direction);
+            em.CreateSingleton(new PlayerSnapshot { IsAvailable = true, Position = previous, Radius = radius });
+            using var playerQueries = em.CreateEntityQuery(typeof(PlayerSnapshot));
+            Entity player = playerQueries.GetSingletonEntity();
+            em.AddComponent<PlayerHealthSnapshot>(player);
+            em.AddComponent<PunchRequest>(player);
+            int hitCount = 0;
+            var root = new GameObject("Finale warning edge test");
+            var bridge = root.AddComponent<PlayerEcsBridge>();
+            PlayerBridgeRegistry.TryGetBridge(out var previousBridge);
+            PlayerBridgeRegistry.Register(bridge);
+            try
+            {
+                bridge.PublishPlayerHealth(100, 100);
+                bridge.EnemyContactHitReceived += (_, _, _) => hitCount++;
+                var provisional = current + (current - previous);
+                bridge.PublishPlayerSnapshot(provisional, Vector3.forward, radius);
+                var movement = bridge.PublishMovement(previous, provisional, radius, .02f);
+                bridge.ResolveMovement(movement, current);
+                TickPrePhysics();
+
+                Assert.That(hitCount, Is.EqualTo(movingOut ? 0 : 1));
+                var resolved = em.GetComponentData<FinaleBoss>(boss);
+                Assert.That(resolved.ResolvedAttack, Is.EqualTo(attack));
+                Assert.That(resolved.ResolvedAttackCenter, Is.EqualTo(float3.zero));
+                Assert.That(resolved.ResolvedAttackDirection, Is.EqualTo(direction));
+            }
+            finally
+            {
+                PlayerBridgeRegistry.Unregister(bridge);
+                if (previousBridge != null) PlayerBridgeRegistry.Register(previousBridge);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void Finale003_LethalContactDiscardsSameStepPunch()
+        {
+            QueueFinaleAttack(FinaleAttack.Strike, math.forward());
+            Entity player = em.CreateEntity(typeof(PlayerSnapshot), typeof(PlayerHealthSnapshot), typeof(PunchRequest));
+            em.SetComponentData(player, new PlayerSnapshot { IsAvailable = true, Radius = .5f });
+            Entity score = em.CreateSingleton(new LevelClearScore { Punches = 3 });
+            var root = new GameObject("Finale lethal hit test");
+            var bridge = root.AddComponent<PlayerEcsBridge>();
+            PlayerBridgeRegistry.TryGetBridge(out var previousBridge);
+            PlayerBridgeRegistry.Register(bridge);
+            try
+            {
+                bridge.PublishPlayerHealth(1, 100);
+                bridge.PublishPlayerSnapshot(Vector3.zero, Vector3.forward, .5f);
+                bridge.PublishPunch(Vector3.zero, Vector3.forward, 1, 10, 90, .1f, 10, 0);
+                bridge.EnemyContactHitReceived += (_, _, _) => bridge.PublishPlayerHealth(0, 100);
+                TickPrePhysics();
+
+                Assert.That(bridge.PlayerDefeated, Is.True);
+                Assert.That(em.GetComponentData<PlayerSnapshot>(player).IsAvailable, Is.False);
+                Assert.That(em.GetComponentData<PlayerHealthSnapshot>(player).Current, Is.Zero);
+                Assert.That(em.IsComponentEnabled<PunchRequest>(player), Is.False);
+                Assert.That(em.GetComponentData<LevelClearScore>(score).Punches, Is.EqualTo(3));
+            }
+            finally
+            {
+                PlayerBridgeRegistry.Unregister(bridge);
+                if (previousBridge != null) PlayerBridgeRegistry.Register(previousBridge);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private void QueueFinaleAttack(FinaleAttack attack, float3 direction)
+        {
+            em.AddComponent<Barricade>(boss);
+            em.AddComponent<PhysicsCollider>(boss);
+            em.SetComponentData(boss, new FinaleTuning
+            {
+                Health = 100, FallSeconds = 2.5f, DownedSeconds = 10, StunSeconds = 7,
+                StrikeRadius = 16, SweepWidth = 16, SweepLength = 52, LandingRadius = 11,
+                SlamRadius = 24, ShockwaveRadius = 24, PlayerDamage = 1, PushSpeed = 13
+            });
+            em.SetComponentData(boss, new FinaleBoss
+            {
+                Health = 100, Attack = attack, AttackSequence = 1, AttackRemaining = .001f,
+                Remaining = attack == FinaleAttack.Landing ? .001f : 5,
+                Phase = attack switch
+                {
+                    FinaleAttack.Landing => FinalePhase.Falling,
+                    FinaleAttack.Slam or FinaleAttack.Shockwave => FinalePhase.Downed,
+                    _ => FinalePhase.Flying
+                },
+                WarningDirection = direction
+            });
+        }
+
+        private void TickPrePhysics()
+        {
+            var group = world.GetOrCreateSystemManaged<GamePrePhysicsGroup>();
+            group.AddSystemToUpdateList(world.GetOrCreateSystem<FinaleCycleSystem>());
+            group.AddSystemToUpdateList(world.GetOrCreateSystem<TrackNavigationSystem>());
+            group.AddSystemToUpdateList(world.GetOrCreateSystem<PlayerBridgeSystem>());
+            group.SortSystems();
+            world.SetTime(new TimeData(.02, .02f));
+            group.Update();
         }
 
         [TestCase(FinaleAttack.Slam)]
