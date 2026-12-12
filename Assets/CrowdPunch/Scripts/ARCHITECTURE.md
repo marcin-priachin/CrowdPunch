@@ -114,7 +114,8 @@ Assets/CrowdPunch/Scripts
 | `Mono/Levels/GauntletCompletionRegistry.cs` | Narrow ECS-to-Mono gauntlet-completion handoff. |
 | `Resources/GameCanvas.prefab` | Reusable game UI canvas prefab with the player health bar. |
 | `Systems/Initialization/GameRestartSystem.cs` | Resets ECS-owned enemy state for restart without reloading SubScenes. |
-| `Systems/Presentation/GauntletCompletionSystem.cs` | Reports when every loaded wave encounter is complete. |
+| `Systems/Lifetime/WaveClearOutcomeSystem.cs` | Latches the wave win after fixed-step damage, defeats and breaches. |
+| `Systems/Presentation/GauntletCompletionSystem.cs` | Reports the latched wave win or the current boss or objective result. |
 
 ## ECS Feature Choices
 

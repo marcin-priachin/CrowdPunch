@@ -317,6 +317,7 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<Health>(behindCover).Current, Is.EqualTo(5f));
             Assert.That(em.GetComponentData<Health>(right).Current, Is.EqualTo(5f));
             world.SetTime(new TimeData(now + .13d, .016f));
+            world.GetOrCreateSystemManaged<WaveClearOutcomeSystem>().Update();
             completion.Update();
             Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before + 1));
 
@@ -364,6 +365,7 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<EnemyWaveSequence>(sequence).UndefeatedCount, Is.Zero);
             var completion = world.GetOrCreateSystemManaged<GauntletCompletionSystem>();
             uint before = GauntletCompletionRegistry.Sequence;
+            world.GetOrCreateSystemManaged<WaveClearOutcomeSystem>().Update();
             completion.Update();
             Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(before + 1));
             Assert.That(em.Exists(beam), Is.True);

@@ -309,6 +309,7 @@ namespace CrowdPunch.Tests
                 em.SetComponentEnabled<DamageRequest>(enemy, true);
                 damage.Update(world.Unmanaged);
                 counter.Update(world.Unmanaged);
+                world.GetOrCreateSystemManaged<WaveClearOutcomeSystem>().Update();
                 completion.Update();
             }
         }

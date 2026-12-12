@@ -5198,10 +5198,15 @@ credit so subsequent launches and pooling cannot change it.
 fully spawned final defeat-gated wave of a scored or protected-point encounter, it also counts
 deferred defeats once all remaining owned enemies have reached zero health. This updates wave accounting
 and eligible scores without writing launch, animation, or lifecycle state.
-`GauntletCompletionSystem` can report a final defeat-gated wave once its undefeated count reaches
-zero, before the next spawner step. Authored persistent-hazard conditions are resolved by the wave
-spawner. Boss defeats and authored objective completion are reported during the same presentation
-pass, independent of supporting projectiles and pooling (LOOP-006). The registry carries the
+`WaveClearOutcomeSystem` latches ordinary and finite Protect wave wins at the end of
+`GamePostPhysicsGroup`. It waits for the step's damage, defeat counts and breach checks.
+Zero player health or a failed point on that step takes precedence. A final defeat-gated
+wave can qualify before the next spawner step, while a wave with a persistent-hazard
+condition waits for the spawner's completion flag. The latch snapshots wave score and
+clear subject, and the player bridge protects health before any further fixed step runs.
+Both are scoped to the restart sequence used on level entry and retry. Presentation
+consumes the latched wave win once through `GauntletCompletionSystem`. Boss and barricade
+results keep their existing presentation checks (LOOP-004/006). The registry carries the
 clear condition to `GauntletSequence`. The sequence saves campaign progress on completion and
 uses the corresponding Game Runtime Settings delay before showing results. Objective clears
 refresh their saved totals at the end of that delay to include late same-punch KOs. The arena continues

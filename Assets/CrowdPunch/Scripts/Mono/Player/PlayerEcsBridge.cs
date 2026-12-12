@@ -519,6 +519,10 @@ namespace CrowdPunch.Mono.Player
         /// Receives an ECS enemy contact hit for MonoBehaviour-owned player systems.
         /// </summary>
         public bool EncounterVictory { get; set; }
+
+        private uint? waveClearRestartSequence;
+        internal bool WaveClearProtected => waveClearRestartSequence == UI.GameRestartRegistry.Sequence;
+        internal void ProtectWaveClear() => waveClearRestartSequence = UI.GameRestartRegistry.Sequence;
         public void ReceiveEnemyContactHit(float damagePercent, float invincibilitySeconds, float3 pushImpulse)
         {
             if (EncounterVictory) return;

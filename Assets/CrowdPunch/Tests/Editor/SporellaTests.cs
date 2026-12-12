@@ -677,6 +677,7 @@ namespace CrowdPunch.Tests
             em.SetComponentEnabled<EnemyWaveEncounterComplete>(sequence, true);
             var completion = world.GetOrCreateSystemManaged<GauntletCompletionSystem>();
             uint reported = GauntletCompletionRegistry.Sequence;
+            world.GetOrCreateSystemManaged<WaveClearOutcomeSystem>().Update();
             completion.Update();
             Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(reported + 1));
 

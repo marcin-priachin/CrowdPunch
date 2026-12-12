@@ -508,6 +508,7 @@ namespace CrowdPunch.Tests
             // for the visual and the first sampled pose must still be frame zero.
             world.SetTime(new TimeData(11.1d, .02f));
             respawn.Update(world.Unmanaged);
+            world.GetOrCreateSystemManaged<WaveClearOutcomeSystem>().Update();
             completion.Update();
             Assert.That(em.GetComponentData<RespawnRequest>(owner).IsPooled, Is.Zero);
             Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(reported + 1));

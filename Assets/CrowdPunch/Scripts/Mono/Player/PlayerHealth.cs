@@ -38,7 +38,7 @@ namespace CrowdPunch.Mono.Player
         public float Normalized => maxHealth <= 0f ? 0f : Mathf.Clamp01(currentHealth / maxHealth);
 
         private bool RuntimeInvincibility => FeedbackTimeController.IsMenuPreview || FeedbackTimeController.IsLevelClear ||
-            DebugInvincible;
+            DebugInvincible || (ecsBridge != null && ecsBridge.WaveClearProtected);
 
         public bool IsInvincible => RuntimeInvincibility || invincibilityRemainingSeconds > 0f;
 

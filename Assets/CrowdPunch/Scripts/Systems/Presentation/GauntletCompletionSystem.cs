@@ -1,7 +1,9 @@
 using CrowdPunch.Components;
 using CrowdPunch.Mono.Levels;
+using CrowdPunch.Mono.Player;
+using CrowdPunch.Mono.UI;
 using CrowdPunch.Systems.Groups;
-using CrowdPunch.Systems.Initialization;
+using CrowdPunch.Systems.Lifetime;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -17,11 +19,22 @@ namespace CrowdPunch.Systems.Presentation
         private bool completionReported;
         private bool failureReported;
         private Entity trackedSubject;
+        private uint observedRestart;
 
         protected override void OnUpdate()
         {
+            if (observedRestart != GameRestartRegistry.Sequence)
+            {
+                observedRestart = GameRestartRegistry.Sequence;
+                completionReported = failureReported = false;
+                trackedSubject = Entity.Null;
+            }
+            if (FeedbackTimeController.IsTransitioning) return;
+
+            var waveOutcome = World.GetExistingSystemManaged<WaveClearOutcomeSystem>();
+            bool waveWon = waveOutcome != null && waveOutcome.HasWon;
             bool hasProtectedPoint = SystemAPI.TryGetSingleton<ProtectedPoint>(out var point);
-            if (hasProtectedPoint && point.Failed)
+            if (hasProtectedPoint && point.Failed && !waveWon)
             {
                 bool hasFocus = TryGetSubjectPosition(point.BreachingEnemy, out var failurePosition);
                 if (!failureReported) GauntletFailureRegistry.ReportFailure(hasFocus ? failurePosition : null);
@@ -31,30 +44,14 @@ namespace CrowdPunch.Systems.Presentation
                 return;
             }
             failureReported = false;
-            bool hasSequence = false;
-            bool allSequencesComplete = true;
-            var waveDefinitions = SystemAPI.GetBufferLookup<EnemyWaveDefinition>(true);
-            foreach (var (sequence, complete, entity) in SystemAPI
-                         .Query<RefRO<EnemyWaveSequence>, EnabledRefRO<EnemyWaveEncounterComplete>>()
-                         .WithOptions(EntityQueryOptions.IgnoreComponentEnabledState).WithEntityAccess())
-            {
-                hasSequence = true;
-                if (complete.ValueRO) continue;
-                // Post-physics defeat counting can resolve the last hit before the spawner's next tick.
-                allSequencesComplete &= sequence.ValueRO.UndefeatedCount == 0
-                    && waveDefinitions.TryGetBuffer(entity, out var waves)
-                    && EnemyWaveSpawnSystem.IsFinalDefeatWave(sequence.ValueRO, waves)
-                    && waves[sequence.ValueRO.CurrentWaveIndex].WaitForPersistentHazards == 0;
-            }
-            bool isComplete = hasSequence && allSequencesComplete;
+            bool isComplete = waveWon;
             var kind = GauntletCompletionKind.Gauntlet;
             Entity subject = Entity.Null;
             Vector3? focus = null;
-            if (isComplete && !completionReported && SystemAPI.TryGetSingleton<LevelClearSubject>(out var enemy)
-                && enemy.Entity != Entity.Null)
+            if (waveWon && !completionReported && waveOutcome.Subject.Entity != Entity.Null)
             {
-                subject = enemy.Entity;
-                focus = enemy.Position;
+                subject = waveOutcome.Subject.Entity;
+                focus = waveOutcome.Subject.Position;
             }
             if (hasProtectedPoint)
             {
@@ -104,7 +101,7 @@ namespace CrowdPunch.Systems.Presentation
                 completionReported = true;
                 trackedSubject = subject;
                 SystemAPI.TryGetSingleton<LevelClearScore>(out var score);
-                GauntletCompletionRegistry.ReportCompletion(score,
+                GauntletCompletionRegistry.ReportCompletion(waveWon ? waveOutcome.Score : score,
                     TryGetSubjectPosition(subject, out var position) ? position : focus, kind);
             }
             else if (isComplete)

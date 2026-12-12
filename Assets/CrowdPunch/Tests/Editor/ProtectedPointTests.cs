@@ -356,6 +356,8 @@ namespace CrowdPunch.Tests
             em.SetComponentEnabled<EnemyWaveEncounterComplete>(objective, true);
             uint completion = GauntletCompletionRegistry.Sequence, failure = GauntletFailureRegistry.Sequence;
             var system = world.GetOrCreateSystemManaged<GauntletCompletionSystem>();
+            var waveOutcome = world.GetOrCreateSystemManaged<WaveClearOutcomeSystem>();
+            waveOutcome.Update();
             system.Update();
             Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(completion));
             Assert.That(GauntletFailureRegistry.Sequence, Is.EqualTo(failure + 1));
@@ -365,7 +367,10 @@ namespace CrowdPunch.Tests
             system.Update();
             Assert.That(GauntletFailureRegistry.Sequence, Is.EqualTo(failure + 1));
             Assert.That(GauntletFailureRegistry.Focus, Is.EqualTo(new Vector3(2, 0, -45)));
-            point.Breaches = 0; em.SetComponentData(objective, point); system.Update();
+            point.Breaches = 0;
+            em.SetComponentData(objective, point);
+            waveOutcome.Update();
+            system.Update();
             Assert.That(GauntletCompletionRegistry.Sequence, Is.EqualTo(completion + 1));
         }
 
