@@ -131,7 +131,7 @@ namespace CrowdPunch.Systems.Combat
                 }
             }
             if (em.HasComponent<ExplosiveEnemyState>(target) && em.GetComponentData<ExplosiveEnemyState>(target).HasExploded == 0)
-                ExplosionResolutionSystem.RequestDetonation(em, target, trigger);
+                ExplosionResolutionSystem.RequestDetonation(em, target, trigger, fromTether: true);
             if (!EnemyCollisionDamage.CanDamage(tier.Value, source.Owner)) return false;
             var damage = em.IsComponentEnabled<DamageRequest>(target) ? em.GetComponentData<DamageRequest>(target) : default;
             float previousHealth = em.GetComponentData<Health>(target).Current;

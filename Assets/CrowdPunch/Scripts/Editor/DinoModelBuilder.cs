@@ -22,7 +22,7 @@ namespace CrowdPunch.Editor
             "Assets/CrowdPunch/Scenes/Campaign/Campaign_10/Campaign_10 Sub Scene.unity",
             "Assets/CrowdPunch/Scenes/Campaign/Campaign_50/Campaign_50 Sub Scene.unity" };
 
-        [MenuItem("Crowd Punch/Bosses/Apply Goblin Dino Model")]
+        [MenuItem("Crowd Punch/Bosses/Apply The Ironclad Model")]
         public static void Apply()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -139,7 +139,7 @@ namespace CrowdPunch.Editor
                 });
         }
 
-        [MenuItem("Crowd Punch/Animation/Rebuild Dino Guard And Gait")]
+        [MenuItem("Crowd Punch/Animation/Rebuild The Ironclad Guard And Gait")]
         public static void RebuildAnimation()
         {
             var clips = GetClips();

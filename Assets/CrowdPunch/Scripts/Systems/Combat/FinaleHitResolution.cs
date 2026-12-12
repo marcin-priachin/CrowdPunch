@@ -33,6 +33,7 @@ namespace CrowdPunch.Systems.Combat
             var t = em.GetComponentData<FinaleTuning>(a.Boss);
             a.Spent = 1;
             boss.SpentCount++;
+            AchievementRecording.Record(em, new AchievementSignal { Event = AchievementEvent.WraithDowning });
             boss.Phase = FinalePhase.Falling;
             boss.Remaining = t.FallSeconds;
             boss.Landing = new float3(a.Landing.x,t.GroundHeight,a.Landing.z);

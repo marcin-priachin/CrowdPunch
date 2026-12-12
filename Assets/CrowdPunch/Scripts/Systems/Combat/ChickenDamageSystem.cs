@@ -41,6 +41,8 @@ namespace CrowdPunch.Systems.Combat
                                 ObjectiveScoreCredit.Record(em, entity, hit.PunchSequence, ObjectiveScoreCredit.HealthLoss(before,
                                     health.ValueRO.Current, health.ValueRO.Max, ObjectiveScoreCredit.BossHealth), resolvingReturnedOrbs
                                     ? hit.ReturnedOrb.Position : em.GetComponentData<Unity.Transforms.LocalTransform>(entity).Position);
+                            if (resolvingReturnedOrbs && health.ValueRO.Current <= 0f)
+                                AchievementRecording.Unlock(em, CampaignAchievement.ReturnToSender);
                             if (resolvingReturnedOrbs) boss.ValueRW.ReturnedOrbImpact = hit.ReturnedOrb;
                             em.SetComponentData(entity,new PhysicsVelocity());
                         }

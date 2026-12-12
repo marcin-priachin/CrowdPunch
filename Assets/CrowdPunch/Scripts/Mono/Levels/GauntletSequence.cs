@@ -110,6 +110,7 @@ namespace CrowdPunch.Mono.Levels
                 path = CampaignSavePath.ForPlayer(path, cloud != null ? session.AccountId : 0);
 #endif
                 Progress = new CampaignProgress(path, cloud);
+                if (!EditorPreview) session?.Achievements?.Restore(campaign, Progress);
             }
         }
 
@@ -136,6 +137,7 @@ namespace CrowdPunch.Mono.Levels
 
         private void OnDestroy()
         {
+            PlatformSession.Current?.Achievements?.End();
             transitionOverlay?.Dispose();
             if (WaitingForEndScreen) FeedbackTimeController.EndLevelClear();
             if (!transitionInProgress) return;
@@ -178,7 +180,11 @@ namespace CrowdPunch.Mono.Levels
                 RunFailed = true;
                 RunComplete = false;
             }
-            if (RunFailed) return;
+            if (RunFailed)
+            {
+                PlatformSession.Current?.Achievements?.End();
+                return;
+            }
             uint completionSequence = GauntletCompletionRegistry.Sequence;
             if (completionSequence == observedCompletionSequence)
             {
@@ -187,7 +193,12 @@ namespace CrowdPunch.Mono.Levels
 
             observedCompletionSequence = completionSequence;
             LastClearIsBest = false;
-            if (HasCampaign) RecordClear(GauntletCompletionRegistry.Score);
+            if (HasCampaign)
+            {
+                RecordClear(GauntletCompletionRegistry.Score);
+                if (!EditorPreview)
+                    PlatformSession.Current?.Achievements?.Clear(GauntletCompletionRegistry.Kind, LastClearScore);
+            }
 
             float delay = gameSettings == null ? 0f : GauntletCompletionRegistry.Kind switch
             {
@@ -335,6 +346,7 @@ namespace CrowdPunch.Mono.Levels
             LoadError = null;
             endScreenAt = null;
             transitionInProgress = true;
+            PlatformSession.Current?.Achievements?.End();
             LoadingMenuPreview = menuPreview;
             LoadingLevelIndex = menuPreview ? -1 : levelIndex;
             Screen = menuPreview ? CampaignScreen.MainMenu : CampaignScreen.Playing;
@@ -425,6 +437,8 @@ namespace CrowdPunch.Mono.Levels
             if (!menuPreview)
             {
                 LevelEntrySequence++;
+                if (HasCampaign && !EditorPreview)
+                    PlatformSession.Current?.Achievements?.Begin(campaign.Get(levelIndex).id, playerHealth);
             }
             observedCompletionSequence = GauntletCompletionRegistry.Sequence;
             observedFailureSequence = GauntletFailureRegistry.Sequence;

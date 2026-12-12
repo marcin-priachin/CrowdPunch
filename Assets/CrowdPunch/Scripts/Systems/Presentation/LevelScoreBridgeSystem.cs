@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CrowdPunch.Components;
 using CrowdPunch.Mono.Player;
+using CrowdPunch.Mono.Platform;
 using CrowdPunch.Mono.UI;
 using CrowdPunch.Systems.Groups;
 using Unity.Entities;
@@ -25,6 +26,15 @@ namespace CrowdPunch.Systems.Presentation
                 defeatsByPunch.Clear();
             }
 
+            var achievements = World == World.DefaultGameObjectInjectionWorld
+                ? PlatformSession.Current?.Achievements : null;
+            EntityManager.CompleteDependencyBeforeRW<AchievementSignal>();
+            if (SystemAPI.TryGetSingletonBuffer<AchievementSignal>(out var signals))
+            {
+                if (achievements != null)
+                    foreach (var signal in signals) achievements.Observe(signal);
+                signals.Clear();
+            }
             var defeats = SystemAPI.GetSingletonBuffer<ScoredDefeat>();
             var score = SystemAPI.GetSingleton<LevelClearScore>();
 
@@ -50,10 +60,10 @@ namespace CrowdPunch.Systems.Presentation
                     bridge.ReceiveScoreAward(defeat.WorldPosition, LevelClearScore.PointsPerDefeat);
             }
 
-            if (bridge != null)
+            foreach (uint punch in updateOrder)
             {
-                foreach (uint punch in updateOrder)
-                    bridge.ReceivePunchChainScore(punch, defeatsByPunch[punch]);
+                achievements?.Chain(defeatsByPunch[punch]);
+                if (bridge != null) bridge.ReceivePunchChainScore(punch, defeatsByPunch[punch]);
             }
 
             updatedPunches.Clear();

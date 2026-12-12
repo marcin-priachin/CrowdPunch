@@ -136,6 +136,8 @@ namespace CrowdPunch.Systems.Combat
             em.SetComponentEnabled<DamageRequest>(target, true);
             EnemyDamageResolution.ApplyPending(em, target, now, EnemyLaunchOwner.Player, shot.Source,
                 shot.ChainDepth, shot.SourceLifetime, trigger);
+            if (em.GetComponentData<Health>(target).Current <= 0f)
+                AchievementRecording.Unlock(em, CampaignAchievement.Needlework);
         }
     }
 }

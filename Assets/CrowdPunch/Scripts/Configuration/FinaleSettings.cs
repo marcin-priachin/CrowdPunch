@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace CrowdPunch.Configuration
 {
-    [CreateAssetMenu(menuName = "Crowd Punch/Finale Settings")]
+    [CreateAssetMenu(menuName = "Crowd Punch/The Wraith Settings")]
     public sealed class FinaleSettings : ScriptableObject
     {
         [Min(1)] public float health = 6000;

@@ -38,6 +38,10 @@ namespace CrowdPunch.Systems.Combat
                 hand.Phase=BossHandPhase.Staggered; hand.Duration=hand.Remaining=tuning.StaggerDuration;
                 hand.StaggerProtectedUntil=now+tuning.StaggerDuration+tuning.StaggerProtection;
                 hand.PlayerHit=1;
+                var other = p.Kind == BossPartKind.LeftHand ? boss.RightHand : boss.LeftHand;
+                if (other != part && em.HasComponent<BossHand>(other)
+                    && em.GetComponentData<BossHand>(other).Phase == BossHandPhase.Staggered)
+                    AchievementRecording.Unlock(em, CampaignAchievement.HandsOff);
                 em.SetComponentData(part,hand);
                 RecordImpact(em, part, BossHitCue.HandStun, point, direction);
                 return true;

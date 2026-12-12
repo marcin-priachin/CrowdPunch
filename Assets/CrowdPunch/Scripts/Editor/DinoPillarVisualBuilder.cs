@@ -19,7 +19,7 @@ namespace CrowdPunch.Editor
         private const string VisualName = "KayKit Pillar";
         private static readonly string[] PartNames = { "Stone", "Collar", "Brass" };
 
-        [MenuItem("Crowd Punch/Bosses/Apply KayKit Pillars To Dino Arenas")]
+        [MenuItem("Crowd Punch/Bosses/Apply KayKit Pillars To Ironclad Arenas")]
         public static void Apply()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)

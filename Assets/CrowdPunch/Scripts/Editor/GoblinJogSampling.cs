@@ -16,7 +16,7 @@ namespace CrowdPunch.Editor
         public const string ControllerPath = "Assets/CrowdPunch/Animation/EnemyMovement.controller";
         private const int FrameCount = 32;
 
-        [MenuItem("Crowd Punch/Animation/Fix Elite And Dino Jog Pelvis")]
+        [MenuItem("Crowd Punch/Animation/Fix Elite And Ironclad Jog Pelvis")]
         public static void ApplyEliteAndDinoPelvis()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)

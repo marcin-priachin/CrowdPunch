@@ -29,6 +29,8 @@ namespace CrowdPunch.Systems.Combat
             if (changes || track.ConsumeNonMovingHits != 0)
                 history.Add(new BarricadeHitHistory { Source = source, LaunchSequence = sequence });
             if (!changes) return false;
+            if (next < state.TargetStep)
+                AchievementRecording.Record(em, new AchievementSignal { Event = AchievementEvent.CargoReversed });
             if (state.Moving == 0) em.GetBuffer<TrackPushHistory>(target).Clear();
             state.PushPunch = punch;
             if (next > state.TargetStep && em.HasBuffer<TrackStepCredit>(target))

@@ -18,7 +18,7 @@ namespace CrowdPunch.Editor
         public const string ControllerPath = "Assets/CrowdPunch/Data/ChickenBoss/Chicken.controller";
         public const string AnimationFolder = "Assets/Goblin Trooper Giant Evolution Modular Pack Cute Series/Goblin Giant Modular Pack Cute Series/Animations";
 
-        [MenuItem("Crowd Punch/Bosses/Apply Player Standing Turns To Chicken")]
+        [MenuItem("Crowd Punch/Bosses/Apply Player Standing Turns To The Archmage")]
         public static void ApplyPlayerStandingTurns()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -41,7 +41,7 @@ namespace CrowdPunch.Editor
             finally { EditorSceneManager.ClosePreviewScene(scene); }
         }
 
-        [MenuItem("Crowd Punch/Bosses/Apply Goblin Chicken Model")]
+        [MenuItem("Crowd Punch/Bosses/Apply The Archmage Model")]
         public static void Apply()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)

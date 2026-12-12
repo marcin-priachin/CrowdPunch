@@ -1,0 +1,26 @@
+﻿"api_name (required, unique; the name your game passes to the API)",setid (optional; the id of a set that already exists),"permission (one of Client, GameServer, OfficialGameServer)",spoiler (true or false),archived (true or false),"progress_stat_name (optional; the name of a stat that already exists, blank for no progress bar)","progress_stat_min (number, no lower than the stat's own min)","progress_stat_max (number, above min and no higher than the stat's own max)"
+ACH_FIRST_IMPRESSIONS,,Client,false,false,,0,0
+ACH_THE_BIGGER_THEY_ARE,,Client,false,false,,0,0
+ACH_STOP_DROP_AND_ROLL,,Client,false,false,,0,0
+ACH_SPELL_BROKEN,,Client,false,false,,0,0
+ACH_KNOCK_KNOCK,,Client,false,false,,0,0
+ACH_BRING_DOWN_THE_SKY,,Client,true,false,,0,0
+ACH_THREE_FOR_ONE,,Client,false,false,,0,0
+ACH_CROWD_CONTROL,,Client,false,false,,0,0
+ACH_WHOLESALE_VIOLENCE,,Client,false,false,,0,0
+ACH_SECOND_OPINION,,Client,false,false,,0,0
+ACH_DOUBLE_TROUBLE,,Client,false,false,,0,0
+ACH_CHAIN_REACTION,,Client,false,false,,0,0
+ACH_LASER_SHOW,,Client,false,false,,0,0
+ACH_NEEDLEWORK,,Client,false,false,,0,0
+ACH_CUT_THE_CORD,,Client,false,false,,0,0
+ACH_TAILSPIN,,Client,false,false,,0,0
+ACH_FRIENDLY_FIRE,,Client,false,false,,0,0
+ACH_SPECIAL_DELIVERY,,Client,false,false,,0,0
+ACH_ECONOMY_OF_MOTION,,Client,false,false,,0,0
+ACH_UNTOUCHABLE,,Client,false,false,,0,0
+ACH_TIMBER,,Client,false,false,,0,0
+ACH_BEFORE_YOU_ROLL,,Client,false,false,,0,0
+ACH_RETURN_TO_SENDER,,Client,false,false,,0,0
+ACH_HANDS_OFF,,Client,false,false,,0,0
+ACH_GROUNDED,,Client,true,false,,0,0

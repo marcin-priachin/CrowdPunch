@@ -30,8 +30,10 @@ namespace CrowdPunch.Systems.Combat
                     if(PillarFallGeometry.SweptContact(t,p,b.PreviousPosition,bossPosition,bt.BodyRadius,bt.BodyHeight*.5f))
                     {
                         var health=em.GetComponentData<Health>(p.Boss);
+                        bool charging = b.Phase == DinoPhase.Burst;
                         if(PillarDamageResolution.HitBoss(ref p,ref b,ref health,bt))
                         {
+                            if (charging) AchievementRecording.Unlock(em, CampaignAchievement.Timber);
                             // Keep the burst on the boss's body even if presentation sees the fall a frame later.
                             p.BossImpactPosition = bossPosition + math.up() * (bt.BodyHeight * .12f);
                             ObjectiveScoreCredit.Record(em, p.Boss, p.PunchSequence, ObjectiveScoreCredit.DinoPillar, p.BossImpactPosition);

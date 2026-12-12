@@ -18,6 +18,8 @@ namespace CrowdPunch.Mono.Platform
         internal static bool BlocksInput => Current != null && (Current.overlayActive || Current.overlayClosedFrame == Time.frameCount);
 
         private SteamSession steam;
+        private SteamAchievementStore achievementStore;
+        internal CampaignAchievements Achievements { get; private set; }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private MockSteamSession mock;
         private bool showPanel;
@@ -86,6 +88,7 @@ namespace CrowdPunch.Mono.Platform
                     Argument("-platform-mock-init") == "fail", SetOverlayActive);
                 Status = mock.Ready ? "Mock Steam" : "Mock Steam initialization failed";
                 if (!mock.Ready) return;
+                Achievements = new CampaignAchievements(null);
                 GameLanguage = mock.Language;
                 AccountId = mock.AccountId;
                 AccountName = mock.AccountName;
@@ -106,7 +109,12 @@ namespace CrowdPunch.Mono.Platform
             AccountId = steam.AccountId;
             AccountName = steam.AccountName;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            if (AccountId != 0) CampaignCloud = new SteamCampaignCloud(AccountId);
+            if (AccountId != 0)
+            {
+                CampaignCloud = new SteamCampaignCloud(AccountId);
+                achievementStore = new SteamAchievementStore(AccountId);
+                Achievements = new CampaignAchievements(achievementStore.Unlock);
+            }
 #endif
         }
 
@@ -120,6 +128,7 @@ namespace CrowdPunch.Mono.Platform
             mock?.PumpCallbacks();
 #endif
             steam?.PumpCallbacks();
+            achievementStore?.Pump(Time.unscaledTimeAsDouble);
             if (steam != null && Time.unscaledTimeAsDouble >= nextControllerScan)
             {
                 nextControllerScan = Time.unscaledTimeAsDouble + .5d;
@@ -183,6 +192,7 @@ namespace CrowdPunch.Mono.Platform
             if (Current != this) return;
             if (overlayActive) RestoreCursor();
             RestoreMenuInput();
+            achievementStore?.Dispose();
             steam?.Dispose();
             Current = null;
         }

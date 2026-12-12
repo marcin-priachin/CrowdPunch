@@ -13,7 +13,18 @@ namespace CrowdPunch.Mono.Player
         [SerializeField] private float maxHealth = 100f;
 
         private float currentHealth;
-        internal bool DebugInvincible { get; set; }
+        private bool debugInvincible;
+        internal bool TookDamage { get; private set; }
+        internal bool UsedDebugInvincibility { get; private set; }
+        internal bool DebugInvincible
+        {
+            get => debugInvincible;
+            set
+            {
+                debugInvincible = value;
+                UsedDebugInvincibility |= value;
+            }
+        }
         private float invincibilityRemainingSeconds;
 
         public event Action<float, float> Changed;
@@ -97,6 +108,8 @@ namespace CrowdPunch.Mono.Player
         {
             invincibilityRemainingSeconds = 0f;
             SetHealth(maxHealth);
+            TookDamage = false;
+            UsedDebugInvincibility = DebugInvincible;
         }
 
         private void TryApplyEnemyContactHit(float damagePercent, float invincibilitySeconds, Vector3 pushImpulse)
@@ -143,6 +156,7 @@ namespace CrowdPunch.Mono.Player
                 return;
             }
 
+            TookDamage |= clampedHealth < currentHealth;
             currentHealth = clampedHealth;
             Publish();
             Changed?.Invoke(currentHealth, maxHealth);

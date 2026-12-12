@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CrowdPunch.Configuration
 {
-    [CreateAssetMenu(menuName = "Crowd Punch/Dino Pillar Boss Settings")]
+    [CreateAssetMenu(menuName = "Crowd Punch/The Ironclad Settings")]
     public sealed class DinoBossSettings : ScriptableObject
     {
         [Header("Pillar-only health and chase stages")]

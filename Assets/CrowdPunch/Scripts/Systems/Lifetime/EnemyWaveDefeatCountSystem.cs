@@ -24,6 +24,8 @@ namespace CrowdPunch.Systems.Lifetime
         {
             Entity score = state.EntityManager.CreateEntity(typeof(LevelClearScore), typeof(LevelClearSubject));
             state.EntityManager.AddBuffer<ScoredDefeat>(score);
+            state.EntityManager.AddBuffer<AchievementSignal>(score);
+            state.EntityManager.AddComponentData(state.SystemHandle, new AchievementInbox { Score = score });
             state.EntityManager.AddBuffer<ShotScoreAward>(score);
             state.EntityManager.AddBuffer<ObjectiveScoreHit>(score);
             eliteSequences = new EntityQueryBuilder(Allocator.Temp).WithAll<EliteWaveSequence>()

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CrowdPunch.Configuration
 {
-    [CreateAssetMenu(menuName = "Crowd Punch/Chicken Boss Settings")]
+    [CreateAssetMenu(menuName = "Crowd Punch/The Archmage Settings")]
     public sealed class ChickenBossSettings : ScriptableObject
     {
         [Header("Health and stages")]

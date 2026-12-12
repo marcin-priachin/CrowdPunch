@@ -19,6 +19,7 @@ namespace CrowdPunch.Components
         public uint PlayerLayers, PunchSequence;
         public LaunchChainOrigin FallbackChain;
         public int ChainDepth;
+        public int EnemiesHit;
         public EnemyLaunchOwner Owner;
         public bool HitPlayer, FollowEmitter, InPlace;
     }

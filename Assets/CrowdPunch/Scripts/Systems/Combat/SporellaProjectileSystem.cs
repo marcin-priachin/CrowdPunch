@@ -90,8 +90,16 @@ namespace CrowdPunch.Systems.Combat
                         if (hit.Fraction > stopAt || ((coverHit || playerHit) && hit.Fraction >= stopAt)) break;
                         if (skipEmitter && hit.Entity == shot.Emitter)
                             continue;
-                        if (BodyProjectileDamage.ResolveHit(em, hit.Entity, entity, history, shot.EnemyDamage,
-                            shot.PunchSequence, now, shot.ChainDepth, shot.FallbackChain) == BodyProjectileHitOutcome.Ignored) continue;
+                        var outcome = BodyProjectileDamage.ResolveHit(em, hit.Entity, entity, history, shot.EnemyDamage,
+                            shot.PunchSequence, now, shot.ChainDepth, shot.FallbackChain);
+                        if (outcome == BodyProjectileHitOutcome.Ignored) continue;
+                        if (outcome == BodyProjectileHitOutcome.Damaged && shot.PunchSequence != 0
+                            && em.GetComponentData<Health>(hit.Entity).Current <= 0f)
+                            AchievementRecording.Record(em, new AchievementSignal
+                            {
+                                Event = AchievementEvent.SporellaKnockout, Punch = shot.PunchSequence,
+                                Emitter = shot.Emitter, Lifetime = shot.EmitterLifetime
+                            });
                         bridge?.ReceiveProjectileBurst(visual, hit.Position, hit.SurfaceNormal, owner: owner);
                         enemyStop = true;
                         stopAt = hit.Fraction;

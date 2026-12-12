@@ -4,10 +4,11 @@
 
 | Boss | Introduction | Rematch |
 | --- | --- | --- |
-| Dino | 10, Sunlit Border Village | 50, Twilight Necropolis |
-| Rolling Blob | 20, Emberworks Foundry | 60, Sunscarred Canyon Outpost |
-| Chicken | 30, Highland Quarry and Aqueduct | 70, Frostbound Vault |
+| The Ironclad | 10, Sunlit Border Village | 50, Twilight Necropolis |
+| The Wrecking Ball | 20, Emberworks Foundry | 60, Sunscarred Canyon Outpost |
+| The Archmage | 30, Highland Quarry and Aqueduct | 70, Frostbound Vault |
 | The Gatekeeper | 40, Overgrown Observatory | 80, Ashen Crown Citadel |
+| The Wraith | 81, Bring Down the Sky | None |
 
 Each fight carries its player entry, arena collision, boss settings, crowd supply and
 rematch hazards to its new slot. The destination scene keeps its catalog ID and
@@ -5214,6 +5215,27 @@ for `GauntletSequence` before the ordinary transition. `CampaignProgress` stores
 eligible clear by stable level ID in the existing version-1 save, comparing total points before
 punches. Earlier saves acquire a best when the level is cleared again. Campaign editor preview
 uses the existing save isolation.
+
+## Steam achievements (ACH-001, SCORE-001, LOOP-007)
+
+The boss titles above apply to achievements and editor settings. Serialized paths, level
+titles and the Dino, Rolling, Chicken, Boss and Finale code identifiers stay stable.
+
+Combat resolvers record accepted events in the score entity's AchievementSignal buffer.
+EnemyWaveDefeatCountSystem owns it and stores the destination in its AchievementInbox.
+Collision jobs write through a buffer lookup. GameRestartSystem clears queued events.
+LevelScoreBridgeSystem drains them with the existing cumulative per-punch KO counts.
+CampaignAchievements counts explosions by punch and Sporella KOs by punch, emitter and
+lifetime. GauntletSequence opens attempts for actual campaign play, closes them on
+exit, failure or completion and restores milestones from saved level IDs. PlayerHealth
+remembers damage and debug invincibility until reset. Debug invincibility suppresses
+challenge awards while saved completion still counts for progression milestones.
+
+PlatformSession owns SteamAchievementStore in a real Windows player. Pending bits are
+local to the Steam account, survive campaign resets and are retried until UserStatsStored
+acknowledges StoreStats. The mock records awards in memory. Keep the bit positions and
+[API IDs](../../Steam/5756220-achievements-definitions.csv) stable. The separate
+[English text](../../Steam/5756220-achievements-english.csv) pairs each ID with its display copy.
 
 ## Steam session and localization
 

@@ -15,7 +15,7 @@ namespace CrowdPunch.Editor
         private const int Frames = 32;
         private const string ElitePath = "Assets/CrowdPunch/Prefabs/EliteEnemy.prefab";
 
-        [MenuItem("Crowd Punch/Animation/Apply Elite And Dino Standing Turns")]
+        [MenuItem("Crowd Punch/Animation/Apply Elite And Ironclad Standing Turns")]
         public static void Apply()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)

@@ -179,8 +179,12 @@ namespace CrowdPunch.Systems.Combat
                 if (hit.Entity == beam.Emitter) continue;
                 if (BodyProjectileDamage.ResolveHit(em, hit.Entity, entity, history,
                     beam.Damage, beam.PunchSequence, now, beam.ChainDepth, beam.FallbackChain) == BodyProjectileHitOutcome.Damaged)
+                {
+                    if (++beam.EnemiesHit == 3)
+                        AchievementRecording.Unlock(em, CampaignAchievement.LaserShow);
                     bridge?.ReceiveProjectileBurst(ProjectileVisualKind.MushroomBeam, hit.Position, hit.SurfaceNormal,
                         .9f, beam.Owner);
+                }
             }
         }
 

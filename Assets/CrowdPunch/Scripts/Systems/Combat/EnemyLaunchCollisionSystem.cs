@@ -35,8 +35,11 @@ namespace CrowdPunch.Systems.Combat
             EntityQuery correctionCandidateQuery = SystemAPI.QueryBuilder()
                 .WithAll<LocalTransform>().WithAny<Enemy, Barricade, FallingPillar>()
                 .Build();
+            SystemAPI.TryGetSingletonEntity<LevelClearScore>(out var score);
             var damage = new CollisionDamageQueue
             {
+                Score = score,
+                Signals = SystemAPI.GetBufferLookup<AchievementSignal>(),
                 Requests = SystemAPI.GetComponentLookup<DamageRequest>(),
                 History = SystemAPI.GetBufferLookup<CollisionDamageHistory>(),
                 Health = SystemAPI.GetComponentLookup<Health>(true),
@@ -397,6 +400,9 @@ namespace CrowdPunch.Systems.Combat
                 float threshold = math.min(MinimumDamageImpulse, MinimumPropagationImpulse);
                 if (Armors.HasComponent(target) && Armors[target].Stages > 0)
                     threshold = MinimumPropagationImpulse;
+                if (triggeringLaunch.Owner == EnemyLaunchOwner.Player && estimatedImpulse >= math.max(.01f, threshold)
+                    && SnakeSegments.TryGetComponent(source, out var orb) && orb.Detached != 0)
+                    Damage.Unlock(CampaignAchievement.Tailspin);
                 if (triggeringLaunch.Owner == EnemyLaunchOwner.Player
                     && estimatedImpulse >= math.max(.01f, threshold)
                     && (SpikeBursts.HasBuffer(source) || SpikeBursts.HasBuffer(target)))
@@ -776,6 +782,15 @@ namespace CrowdPunch.Systems.Combat
 
         private struct CollisionDamageQueue
         {
+            public Entity Score;
+            public BufferLookup<AchievementSignal> Signals;
+
+            public void Unlock(CampaignAchievement award)
+            {
+                if (Score != Entity.Null && Signals.TryGetBuffer(Score, out var events))
+                    events.Add(new AchievementSignal { Award = award });
+            }
+
             public ComponentLookup<DamageRequest> Requests;
             public BufferLookup<CollisionDamageHistory> History;
             [ReadOnly] public ComponentLookup<Health> Health;
@@ -805,10 +820,14 @@ namespace CrowdPunch.Systems.Combat
                     SourceLaunchSequence = launch.LaunchSequence,
                     SourceWallBankCount = bankCount
                 };
-                if (index == history.Length) history.Add(hit);
+                bool repeated = index < history.Length;
+                if (!repeated) history.Add(hit);
                 else history[index] = hit;
 
                 var request = Requests.IsComponentEnabled(target) ? Requests[target] : default;
+                if (repeated && bankCount > 0 && launch.Owner == EnemyLaunchOwner.Player
+                    && Health[target].Current > request.Amount)
+                    Unlock(CampaignAchievement.DoubleTrouble);
                 request.Add(damage, Health[target].Current, launch.OriginatingPunchSequence, playDefeatAnimation: true);
                 Requests[target] = request;
                 Requests.SetComponentEnabled(target, true);

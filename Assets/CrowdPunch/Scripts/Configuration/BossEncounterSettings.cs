@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CrowdPunch.Configuration
 {
-    [CreateAssetMenu(menuName = "Crowd Punch/Boss Encounter Settings")]
+    [CreateAssetMenu(menuName = "Crowd Punch/The Gatekeeper Settings")]
     public sealed class BossEncounterSettings : ScriptableObject
     {
         [Header("BOSS-001: baked tuning (changes require SubScene rebaking)")]

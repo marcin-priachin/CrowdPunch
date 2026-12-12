@@ -32,10 +32,13 @@ namespace CrowdPunch.Systems.Combat
                     if(duplicate) continue;
                     history.Add(new RollingHitHistory { Source=hit.Source,Launch=hit.Launch,Lifetime=hit.Lifetime });
                     ref var rolling = ref boss.ValueRW;
+                    bool windingUp = rolling.Phase == RollingPhase.WindUp;
                     float before = health.ValueRO.Current;
                     if (!RollingDamageResolution.Apply(ref rolling, ref health.ValueRW, tuning.ValueRO, hit.Damage,
                         SystemAPI.Time.ElapsedTime)) continue;
 
+                    if (windingUp && health.ValueRO.Current <= 0f)
+                        AchievementRecording.Unlock(em, CampaignAchievement.BeforeYouRoll);
                     if (hit.PunchSequence != 0 && em.HasComponent<LocalTransform>(e))
                         ObjectiveScoreCredit.Record(em, e, hit.PunchSequence, ObjectiveScoreCredit.HealthLoss(before,
                             health.ValueRO.Current, health.ValueRO.Max, ObjectiveScoreCredit.BossHealth), em.GetComponentData<LocalTransform>(e).Position);

@@ -39,6 +39,7 @@ namespace CrowdPunch.Systems.Initialization
             {
                 score.ValueRW = default;
                 SystemAPI.GetSingletonBuffer<ScoredDefeat>().Clear();
+                if (SystemAPI.TryGetSingletonBuffer<AchievementSignal>(out var signals)) signals.Clear();
                 SystemAPI.GetSingletonBuffer<ShotScoreAward>().Clear();
                 foreach (var hits in SystemAPI.Query<DynamicBuffer<ObjectiveScoreHit>>()) hits.Clear();
             }

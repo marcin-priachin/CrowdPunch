@@ -20,7 +20,7 @@ namespace CrowdPunch.Editor
             "Assets/CrowdPunch/Scenes/Campaign/Campaign_20/Campaign_20 Sub Scene.unity",
             "Assets/CrowdPunch/Scenes/Campaign/Campaign_60/Campaign_60 Sub Scene.unity" };
 
-        [MenuItem("Crowd Punch/Bosses/Apply Rolling Spike Model")]
+        [MenuItem("Crowd Punch/Bosses/Apply The Wrecking Ball Model")]
         public static void Apply()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)

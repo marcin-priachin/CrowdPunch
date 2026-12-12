@@ -160,6 +160,8 @@ namespace CrowdPunch.Systems.Combat
             }
             else if (EnemyLaunchTransition.IsLaunchable(tier))
             {
+                if (punch.Cause == EnemyLaunchCause.PlayerPunch && launch.Phase == EnemyLaunchPhase.Launched)
+                    AchievementRecording.Unlock(manager, CampaignAchievement.SecondOpinion);
                 EnemyLaunchTransition.Begin(ref launch, punch.Cause, punch.Damage,
                     EnemyLaunchOwnership.FromCause(punch.Cause), punch.PunchSequence);
                 launch.HomingTarget = punch.HasAssistedLaunchDirection != 0

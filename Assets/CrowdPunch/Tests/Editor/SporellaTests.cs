@@ -203,6 +203,32 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Ach001_Sporella002_ThreeLethalSeedsFromOneSweep()
+        {
+            var owner = world.GetOrCreateSystem<EnemyWaveDefeatCountSystem>();
+            var emitter = em.CreateEntity();
+            for (int i = 0; i < 3; i++)
+            {
+                var origin = new float3(i * 3, .94f, 0);
+                var target = Body(origin + 3 * math.forward(), true);
+                em.SetComponentData(target, new Health { Current = 5, Max = 5 });
+                var shot = Shot(origin, math.forward(), SporellaShotKind.ImpactShot);
+                var seed = em.GetComponentData<SporellaProjectile>(shot);
+                seed.Emitter = emitter;
+                seed.PunchSequence = 77;
+                em.SetComponentData(shot, seed);
+            }
+            RebuildPhysics();
+            Tick<SporellaProjectileSystem>(1f);
+            var awards = new List<CampaignAchievement>();
+            var attempt = new CampaignAchievements(awards.Add);
+            attempt.Begin("cp-043", null);
+            foreach (var signal in em.GetBuffer<AchievementSignal>(em.GetComponentData<AchievementInbox>(owner).Score))
+                attempt.Observe(signal);
+            CollectionAssert.AreEqual(new[] { CampaignAchievement.FriendlyFire }, awards);
+        }
+
+        [Test]
         public void Enemy013_LethalSporellaSeedDetonatesAndCarriesThePunchIntoTheNextGroup()
         {
             var origin = new float3(0, .94f, 0);

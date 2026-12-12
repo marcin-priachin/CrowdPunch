@@ -59,6 +59,7 @@ namespace CrowdPunch.Systems.Combat
 
                     requestEnabled.ValueRW = false;
                     var trigger = request.ValueRO.Trigger;
+                    bool fromTether = request.ValueRO.TriggeredByTether;
                     request.ValueRW = default;
                     if (explosiveState.ValueRO.HasExploded != 0)
                     {
@@ -69,6 +70,12 @@ namespace CrowdPunch.Systems.Combat
                     var launch = SystemAPI.GetComponent<EnemyLaunchState>(explosive);
                     if (trigger.Owner == EnemyLaunchOwner.None && launch.Phase == EnemyLaunchPhase.Launched)
                         trigger = EnemyLaunchTransition.CaptureChain(EntityManager, explosive, launch);
+                    if (trigger.Owner == EnemyLaunchOwner.Player)
+                    {
+                        if (fromTether) AchievementRecording.Unlock(EntityManager, CampaignAchievement.CutTheCord);
+                        if (trigger.PunchSequence != 0) AchievementRecording.Record(EntityManager,
+                            new AchievementSignal { Event = AchievementEvent.Explosion, Punch = trigger.PunchSequence });
+                    }
                     ResolveExplosion(explosive, transform.ValueRO.Position, settings.ValueRO, player, trigger,
                         launch.LaunchSequence, invincibilitySeconds);
                     resolvedExplosion = true;
@@ -222,11 +229,11 @@ namespace CrowdPunch.Systems.Combat
             }
         }
 
-        internal static void RequestDetonation(EntityManager entityManager, Entity enemy, in LaunchChainAttribution trigger)
+        internal static void RequestDetonation(EntityManager entityManager, Entity enemy, in LaunchChainAttribution trigger, bool fromTether = false)
         {
             if (entityManager.IsComponentEnabled<ExplosiveDetonationRequest>(enemy)
                 && !PreferPlayerTrigger(entityManager.GetComponentData<ExplosiveDetonationRequest>(enemy), trigger)) return;
-            entityManager.SetComponentData(enemy, new ExplosiveDetonationRequest { Trigger = trigger });
+            entityManager.SetComponentData(enemy, new ExplosiveDetonationRequest { Trigger = trigger, TriggeredByTether = fromTether });
             entityManager.SetComponentEnabled<ExplosiveDetonationRequest>(enemy, true);
         }
 

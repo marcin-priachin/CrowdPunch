@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CrowdPunch.Configuration
 {
-    [CreateAssetMenu(menuName = "Crowd Punch/Rolling Boss Settings")]
+    [CreateAssetMenu(menuName = "Crowd Punch/The Wrecking Ball Settings")]
     public sealed class RollingBossSettings : ScriptableObject
     {
         [Header("Health and three stages")]

@@ -121,7 +121,7 @@ The player approaches or is pressured by a crowd, chooses position and launch di
 
 Status: Must
 
-The campaign contains 81 levels: the existing eight chapters of ten plus a one-level ninth chapter containing the final encounter (FINALE-001..007). Every tenth level in Chapters 1-8 is a boss. Introduce Dino, Rolling Blob, Chicken and the Gatekeeper in Chapters 1-4 and revisit them in that order in Chapters 5-8. Introduce the original eight enemy archetypes, objectives and static hazards by level 40; later enemies follow LOOP-009 and the three-shooter integration follows LOOP-011. Each level has one main objective. Use distinct authored enclosed layouts; retain each boss's arena footprint and gameplay geometry for introduction and rematch, with surfaces, scenery and lighting dressed for the destination chapter. Compact layouts are the default, with protected-point lanes, TRACK-006's progressive routes, BARRICADE-007's room chains and LOOP-008's large crowd arenas as exceptions. The accepted encounter table is [Campaign80Proposal.md](Campaign80Proposal.md); implementation proceeds in chapter batches.
+The campaign contains 81 levels: the existing eight chapters of ten plus a one-level ninth chapter containing the final encounter (FINALE-001..007). Every tenth level in Chapters 1-8 is a boss. Introduce the Ironclad, the Wrecking Ball, the Archmage and the Gatekeeper in Chapters 1-4 and revisit them in that order in Chapters 5-8. Introduce the original eight enemy archetypes, objectives and static hazards by level 40; later enemies follow LOOP-009 and the three-shooter integration follows LOOP-011. Each level has one main objective. Use distinct authored enclosed layouts; retain each boss's arena footprint and gameplay geometry for introduction and rematch, with surfaces, scenery and lighting dressed for the destination chapter. Compact layouts are the default, with protected-point lanes, TRACK-006's progressive routes, BARRICADE-007's room chains and LOOP-008's large crowd arenas as exceptions. The accepted encounter table is [Campaign80Proposal.md](Campaign80Proposal.md); implementation proceeds in chapter batches.
 
 Existing numbered gauntlet placements and single-introduction restrictions elsewhere in this document describe the preserved legacy encounters. They do not constrain campaign placement or repetition. Mechanic eligibility, damage, ownership, ammunition and lifecycle rules remain mandatory. Preserve all 27 legacy encounters outside campaign progression and player builds; retain them in the existing Level Play Editor window without modifying campaign saves. Campaign wave and objective/boss tuning must not overwrite legacy assets or shared ordinary-enemy profiles.
 
@@ -393,8 +393,8 @@ KO bonuses. A multi-KO punch still shows its chain even when it earns zero point
 | Remove a shell layer with a player-caused blast | 300 |
 | Damage the exposed core, including a direct punch | 300 across its full health |
 | Move the rail cart past a new forward step for the first time | 100 per step |
-| Drop a pillar onto Dino | 1,000 |
-| Remove vulnerable Rolling Blob HP, Chicken HP, or Gatekeeper head HP | 30 per 1% of maximum HP |
+| Drop a pillar onto the Ironclad | 1,000 |
+| Remove vulnerable Wrecking Ball HP, Archmage HP, or Gatekeeper head HP | 30 per 1% of maximum HP |
 | Remove downed finale boss HP | 60 per 1% of maximum HP |
 
 Use actual HP removed and retain fractional credit across hits. Finale anchors, protected
@@ -404,6 +404,20 @@ gameplay HUD free of encounter descriptions. Rank clears by points then fewer ex
 punches, including misses and blocked punches. Results retain defeats and punches.
 On the final defeat-gated wave, include credited lethal hits as soon as all remaining
 enemies reach zero health. Preserve pooling, completion and replay flow (LOOP-006/007).
+
+### ACH-001 - Steam achievements
+
+Status: Must
+
+Use the 25 [achievement names and conditions](../../Steam/5756220-achievements-english.csv).
+Reward six campaign milestones, six punch and chain feats, five enemy interactions, three
+objective challenges and five boss challenges. Allow replays and both appearances of each
+returning boss. Keep new campaigns independent of earned awards. Hide the two finale awards.
+
+Use The Ironclad (PILLAR), The Wrecking Ball (ROLL), The Archmage (CHICKEN),
+The Gatekeeper (BOSS) and The Wraith (FINALE) as boss titles. Earlier references to Dino,
+Rolling Blob and Chicken identify the same encounters. Preserve level names and numbered
+selection, existing IDs, and the minimal HUD (INFO-002/007).
 
 ## Final Encounter - Level 81
 
@@ -1713,7 +1727,7 @@ Status: Unresolved
 
 Whether weapons are permanent possessions, temporary run pickups, replace one another, or use another acquisition model is intentionally undecided. See `OpenQuestions.md`.
 
-## First Boss Encounter
+## The Gatekeeper
 
 ### BOSS-001 - Crowd-Mediated Head Damage
 
@@ -1809,7 +1823,7 @@ Status: Must
 
 The MVP must support a start-through-boss-and-later-gauntlets-to-win-or-loss run rather than only a combat sandbox.
 
-## Chicken Boss (Agreed 2026-10-07)
+## The Archmage (Agreed 2026-10-07)
 
 ### CHICKEN-001 - Three-Stage Shot And Rush Cycle
 
@@ -1922,7 +1936,7 @@ Status: Should
 
 Target a roughly 2-3 minute fight through balance tuning, without a forced fight timer.
 
-## Rolling Blob Boss (Agreed 2026-10-07)
+## The Wrecking Ball (Agreed 2026-10-07)
 
 ### ROLL-001 - Committed Vulnerability Cycle
 
@@ -1990,7 +2004,7 @@ launch/push and presentation tuning. Composition/replenishment remain wave-owned
 boss health bar per INFO-007 without vulnerability countdown. Distinguish pause, wind-up, rolling and temporary
 hit protection. Numbers, layout and minor presentation are delegated.
 
-## Dino Pillar Boss (Agreed 2026-10-08)
+## The Ironclad (Agreed 2026-10-08)
 
 ### PILLAR-001 - Continuous Pursuit And Pillar-Only Defeat
 

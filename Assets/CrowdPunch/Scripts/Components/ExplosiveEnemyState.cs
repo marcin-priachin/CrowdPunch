@@ -11,5 +11,6 @@ namespace CrowdPunch.Components
     public struct ExplosiveDetonationRequest : IComponentData, IEnableableComponent
     {
         public LaunchChainAttribution Trigger;
+        public bool TriggeredByTether;
     }
 }

@@ -7,6 +7,7 @@ using CrowdPunch.Systems.Combat;
 using CrowdPunch.Systems.Groups;
 using CrowdPunch.Systems.InputBridge;
 using CrowdPunch.Systems.Movement;
+using CrowdPunch.Systems.Lifetime;
 using CrowdPunch.Systems.Physics;
 using CrowdPunch.Systems.Presentation;
 using CrowdPunch.Utilities;
@@ -946,6 +947,7 @@ namespace CrowdPunch.Tests
         [TestCase(false, true)]
         public void Combat012_OnlyARealWallBankReopensEliteBodyDamage(bool bouncy, bool assist)
         {
+            var owner = world.GetOrCreateSystem<EnemyWaveDefeatCountSystem>();
             Wall(3.5f, bouncy);
             Entity elite = DamageEliteBeforeWallBank();
             Entity fresh = Body(new float3(.9f, 0, -.8f), colliders[0], true);
@@ -982,6 +984,9 @@ namespace CrowdPunch.Tests
             em.SetComponentData(source, new PhysicsVelocity { Linear = -12f * math.forward() });
             for (int i = 0; i < 3; i++) ResolveElitePhysicsStep();
             Assert.That(em.GetComponentData<Health>(elite).Current, Is.EqualTo(bouncy ? 80f : 90f));
+            var signals = em.GetBuffer<AchievementSignal>(em.GetComponentData<AchievementInbox>(owner).Score);
+            Assert.AreEqual(bouncy ? 1 : 0, signals.Length, "ACH-001 counts only the real return hit.");
+            if (bouncy) Assert.AreEqual(CampaignAchievement.DoubleTrouble, signals[0].Award);
             Assert.That(em.GetBuffer<CollisionDamageHistory>(elite).Length, Is.EqualTo(1));
         }
 
@@ -1017,6 +1022,54 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<EnemyLaunchState>(source).WallBankCount, Is.EqualTo(wallPresent ? 1u : 0u));
             Assert.That(em.GetComponentData<Health>(elite).Current, Is.EqualTo(expectedHealth));
             Assert.That(em.GetBuffer<CollisionDamageHistory>(elite).Length, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Ach001_Combat014_OnlyRepunchingALaunchedEnemyCounts()
+        {
+            var owner = world.GetOrCreateSystem<EnemyWaveDefeatCountSystem>();
+            var punch = new PunchSpecification
+            {
+                Cause = EnemyLaunchCause.PlayerPunch, PunchSequence = 1, Direction = math.forward(),
+                Range = 1, Radius = 1, AffectActive = 1, AffectLaunched = 1, Strength = 12
+            };
+            var score = em.GetComponentData<AchievementInbox>(owner).Score;
+            Assert.IsTrue(PunchResolution.TryApply(em, source, punch));
+            Assert.AreEqual(0, em.GetBuffer<AchievementSignal>(score).Length);
+            punch.PunchSequence++;
+            Assert.IsTrue(PunchResolution.TryApply(em, source, punch));
+            Assert.AreEqual(CampaignAchievement.SecondOpinion, em.GetBuffer<AchievementSignal>(score)[0].Award);
+        }
+
+        [Test]
+        public void Ach001_Snake003_DetachedOrbEmitsTailspinOnContactInACrowd()
+        {
+            var owner = world.GetOrCreateSystem<EnemyWaveDefeatCountSystem>();
+            em.AddComponentData(source, new SnakeSegment { Detached = 1, Radius = .5f });
+            for (int i = 0; i < 144; i++)
+                Body(new float3(i % 12 * 1.1f, 0, 2 + i / 12 * 1.1f), colliders[0], true);
+            var launch = new EnemyLaunchState();
+            EnemyLaunchTransition.Begin(ref launch, EnemyLaunchCause.PlayerPunch, 10f, EnemyLaunchOwner.Player, 1);
+            em.SetComponentData(source, launch);
+            em.SetComponentData(source, new PhysicsVelocity { Linear = 12f * math.forward() });
+            var collisions = world.GetOrCreateSystem<EnemyLaunchCollisionSystem>();
+            var score = em.GetComponentData<AchievementInbox>(owner).Score;
+            bool hit = false;
+            var timer = new System.Diagnostics.Stopwatch();
+            for (int frame = 0; frame < 24; frame++)
+            {
+                PhysicsStep();
+                em.CompleteAllTrackedJobs();
+                if (frame > 0) timer.Start();
+                collisions.Update(world.Unmanaged);
+                em.CompleteAllTrackedJobs();
+                timer.Stop();
+                var signals = em.GetBuffer<AchievementSignal>(score);
+                foreach (var signal in signals) hit |= signal.Award == CampaignAchievement.Tailspin;
+                signals.Clear();
+            }
+            TestContext.WriteLine($"144 enemies, 23 collision steps including job completion: {timer.Elapsed.TotalMilliseconds:F2} ms");
+            Assert.IsTrue(hit);
         }
 
         private Entity DamageEliteBeforeWallBank()
