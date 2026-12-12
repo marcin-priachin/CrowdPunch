@@ -13,6 +13,9 @@ namespace CrowdPunch.Systems.Presentation
     public partial struct RollingBossFeedbackSystem : ISystem
     {
         private bool wasSpinning;
+        private Entity observedBoss;
+        private uint observedRoll;
+        private int observedBounces;
 
         public void OnUpdate(ref SystemState state)
         {
@@ -20,12 +23,19 @@ namespace CrowdPunch.Systems.Presentation
             bool showSpin = available && !FeedbackTimeController.IsSuspended;
             float spinRadius = 0f;
             float3 spinGround = default, spinDirection = default;
-            foreach (var (bossRef, tuning, pose) in
-                SystemAPI.Query<RefRW<RollingBoss>, RefRO<RollingTuning>, RefRO<LocalTransform>>())
+            foreach (var (bossRef, tuning, pose, entity) in
+                SystemAPI.Query<RefRW<RollingBoss>, RefRO<RollingTuning>, RefRO<LocalTransform>>().WithEntityAccess())
             {
                 var boss = bossRef.ValueRO;
                 var body = tuning.ValueRO;
                 float3 center = pose.ValueRO.Position;
+                if (boss.Phase == RollingPhase.Roll && boss.RollSequence != 0
+                    && (entity != observedBoss || boss.RollSequence != observedRoll || boss.Bounces > observedBounces))
+                    bridge?.ReceiveBossAttack(center, body.BodyRadius);
+                observedBoss = entity;
+                observedRoll = boss.RollSequence;
+                observedBounces = boss.Bounces;
+
                 if (boss.HitEffectPending != 0)
                 {
                     bossRef.ValueRW.HitEffectPending = 0;

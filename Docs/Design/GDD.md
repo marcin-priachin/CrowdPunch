@@ -178,6 +178,10 @@ Main Menu and Pause both open the Ringside Settings page with Controls, Audio, A
 
 Accessibility offers a Reduced Camera Motion toggle, off by default. On suppresses hit kick, shake, and dash zoom and holds the gameplay view through clear and failure results (LOOP-006, PLAYER-004).
 
+Accessibility offers a Haptics toggle, on by default and saved locally. On enables short pulses on supported devices for dash starts, confirmed punches, launched-body hits on enemies and interactive objects, nearby explosions, boss attacks, and damage taken. Confirmed punches use a heavier pulse than crowd contacts (PLAYER-004/009, COMBAT-002/008, PILLAR-002).
+
+Dino pillars cue haptics when they land and when they hit the boss. A player-reflected orb cues haptics on Chicken contact, with a stronger pattern for confirmed boss damage (PILLAR-003/006, CHICKEN-004/005).
+
 Display offers VSync Off or On, plus Render Scale, Anti-Aliasing and Effects Quality. VSync starts On. Standard graphics use 100% scale, SMAA and full effects. Performance uses 85% scale, FXAA and full effects. Effects Quality may independently reduce decorative particles and accents while preserving trails, blast radius, threats and the dotted aim indication (VISION-005/006, INFO-005).
 
 ### LOOP-008 - Large Crowd Level And Difficulty Rhythm

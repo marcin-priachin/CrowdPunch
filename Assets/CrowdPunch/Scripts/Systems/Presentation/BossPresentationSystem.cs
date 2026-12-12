@@ -49,6 +49,7 @@ namespace CrowdPunch.Systems.Presentation
                 float3 direction = hand.Attack == BossAttack.Sweep ? math.cross(math.up(), hand.Direction) : hand.Direction;
                 BossAttackTelegraphs.Strike(hand.Attack, strike, direction, attack.Width, contact);
                 bridge?.ReceiveGatekeeperStrike(hand.Attack, strike, direction, contact);
+                bridge?.ReceiveBossAttack(strike, attack.Width);
             }
         }
 

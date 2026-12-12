@@ -5097,6 +5097,23 @@ Reduced Effects drops decorative strokes and the echo. Reduced Flashes keeps a d
 radius ring. Reduced Camera Motion clears every camera impulse, including the dash spring.
 GameplaySfx reuses its existing voices and volume controls for stronger punch and dash cues,
 collision pitch variation, and a deeper detonation for larger blasts.
+`CombatFeedback` queues Nice Vibrations presets on dash starts, confirmed punches, nearby blasts,
+and accepted player damage. The combat contact mailboxes also cue launched-body enemy and
+objective hits, including shell contacts and Dino column topples. Contacts from other launch
+owners cue haptics within nine metres of the player. Boss presentation forwards committed
+Dino and Rolling charges, Rolling wall hits, Chicken shot releases, Gatekeeper strikes, and
+resolved Wraith attacks through `PlayerEcsBridge`. The spatial cues use the attack footprint
+with a six-metre margin. `CombatHaptics` plays the highest-priority cue per frame and can hold
+one short-lived impact to follow a heavier punch or damage pulse. Objective impacts can finish
+during the level-clear slowdown. Pause, focus loss, and gameplay reset clear pending and active
+cues. `PlayerPreferences` applies the local Haptics toggle at startup and when changed in
+Ringside Settings (LOOP-007, PLAYER-004/009, COMBAT-002/008, PILLAR-002).
+
+`PillarImpactEffectSystem` supplies the floor-landing and Dino damage cues. The landing can
+wait briefly behind the boss damage pattern when both contacts occur in one presentation frame.
+`ChickenProjectileSystem` records reflected orb contact, and `ChickenFeedbackSystem` emits one
+cue per presentation update using the damage pattern when the hit is accepted (PILLAR-003/006,
+CHICKEN-004/005).
 `EnemyRespawnSystem` posts one disappearance cue at the defeated body's last location as it
 moves the body into the pool. `CombatFeedbackBridgeSystem` consumes the cue through its per-frame
 impact budget, and the pooled comic mesh draws a low cream dust puff for 0.25 seconds.

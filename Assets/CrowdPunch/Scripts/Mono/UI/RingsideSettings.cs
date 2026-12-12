@@ -205,6 +205,7 @@ namespace CrowdPunch.Mono.UI
         {
             Toggle("Reduced Camera Motion", PlayerPreference.CameraMotion, invertedDisplay: true);
             Toggle("Reduced Flashes", PlayerPreference.ReducedFlashes);
+            Toggle("Haptics", PlayerPreference.Haptics);
         }
 
         private void BuildDisplay()
@@ -342,7 +343,7 @@ namespace CrowdPunch.Mono.UI
                     break;
                 case 1: Reset(Audio); break;
                 case 2:
-                    Reset(PlayerPreference.CameraMotion, PlayerPreference.ReducedFlashes);
+                    Reset(PlayerPreference.CameraMotion, PlayerPreference.ReducedFlashes, PlayerPreference.Haptics);
                     break;
                 case 3:
                     Reset(PlayerPreference.VSync, PlayerPreference.FrameLimit, PlayerPreference.RenderScale,

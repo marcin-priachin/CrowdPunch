@@ -11,7 +11,7 @@ namespace CrowdPunch.Systems.Presentation
     [UpdateInGroup(typeof(GamePresentationGroup))]
     public partial struct DinoPresentationSystem : ISystem
     {
-        private bool wasDashing;
+        private bool wasDashing, wasBursting;
 
         public void OnUpdate(ref SystemState state)
         {
@@ -23,26 +23,33 @@ namespace CrowdPunch.Systems.Presentation
         {
             if (!PlayerBridgeRegistry.TryGetBridge(out var bridge))
             {
-                wasDashing = false;
+                wasDashing = wasBursting = false;
                 return;
             }
 
-            if (!FeedbackTimeController.IsSuspended && SystemAPI.TryGetSingleton<ArenaGroundPlane>(out var floor))
+            float radius = 0f;
+            float3 ground = default, direction = default;
+            if (SystemAPI.TryGetSingleton<ArenaGroundPlane>(out var floor))
             {
                 foreach (var (boss, tuning, pose, velocity) in
                          SystemAPI.Query<RefRO<DinoBoss>, RefRO<DinoTuning>, RefRO<LocalTransform>, RefRO<PhysicsVelocity>>())
                 {
                     if (boss.ValueRO.Phase != DinoPhase.Burst) continue;
-                    float3 ground = pose.ValueRO.Position;
+                    ground = pose.ValueRO.Position;
                     ground.y = floor.SurfaceHeight;
-                    float3 direction = new float3(velocity.ValueRO.Linear.x, 0f, velocity.ValueRO.Linear.z);
-                    bridge.ReceiveDinoDash(ground, math.normalizesafe(direction, boss.ValueRO.Direction), tuning.ValueRO.BodyRadius);
-                    wasDashing = true;
-                    return;
+                    direction = math.normalizesafe(new float3(velocity.ValueRO.Linear.x, 0f, velocity.ValueRO.Linear.z),
+                        boss.ValueRO.Direction);
+                    radius = tuning.ValueRO.BodyRadius;
+                    break;
                 }
             }
-            if (wasDashing) bridge.ReceiveDinoDash(default, default, 0f);
-            wasDashing = false;
+            bool bursting = radius > 0f;
+            if (bursting && !wasBursting) bridge.ReceiveBossAttack(ground, radius);
+            wasBursting = bursting;
+            bool showDash = bursting && !FeedbackTimeController.IsSuspended;
+            if (showDash) bridge.ReceiveDinoDash(ground, direction, radius);
+            else if (wasDashing) bridge.ReceiveDinoDash(default, default, 0f);
+            wasDashing = showDash;
         }
 
         private void TintPillars(ref SystemState state)

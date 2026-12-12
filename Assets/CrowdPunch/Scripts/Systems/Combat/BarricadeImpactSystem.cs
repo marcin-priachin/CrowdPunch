@@ -172,8 +172,10 @@ namespace CrowdPunch.Systems.Combat
                     float impulse = inverseMass > .0001f ? math.max(0, -math.dot(incoming, closest.SurfaceNormal)) / inverseMass : 0;
                     float damage = SystemAPI.HasSingleton<EnemyLaunchSettings>()
                         ? EnemyCollisionDamage.Calculate(launch.ValueRO.LaunchDamage, impulse, SystemAPI.GetSingleton<EnemyLaunchSettings>()) : 0;
-                    ShellHitResolution.Impact(em, closest.Entity, source, launch.ValueRO.LaunchSequence, damage, now,
+                    bool hitCore = ShellHitResolution.Impact(em, closest.Entity, source, launch.ValueRO.LaunchSequence, damage, now,
                         closest.Position, invincibilitySeconds, ObjectiveScoreCredit.PlayerPunch(launch.ValueRO));
+                    ImpactFeedbackRecording.RecordObjectContact(em, source, launch.ValueRO, closest.Position,
+                        closest.SurfaceNormal, incoming, now, confirmedHit: hitCore);
                 }
                 else
                 {

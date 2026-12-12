@@ -13,6 +13,9 @@ namespace CrowdPunch.Mono.Player
     {
         private const float DashTakeoffIntensity = .9f;
         private const float DashTravelIntensity = .55f;
+        private const float NearbyImpactRadius = 9f;
+        private const float BossHapticMargin = 6f;
+        private readonly CombatHaptics haptics = new();
 
         private PlayerEcsBridge bridge;
         private PlayerHealth health;
@@ -83,6 +86,7 @@ namespace CrowdPunch.Mono.Player
             bridge.ExplosionReceived += OnExplosion;
             bridge.PillarImpactReceived += OnPillarImpact;
             bridge.GatekeeperStrikeReceived += OnGatekeeperStrike;
+            bridge.BossAttackReceived += OnBossAttack;
             bridge.RollingBossSpinReceived += OnRollingBossSpin;
             bridge.DinoDashReceived += OnDinoDash;
             bridge.LaunchReceived += OnLaunch;
@@ -128,6 +132,7 @@ namespace CrowdPunch.Mono.Player
             if (!isActiveAndEnabled || sequence != bridge.PunchSequence || sequence == observedPunch) return;
             observedPunch = sequence;
             if (!hit || FeedbackTimeController.IsSuspended || !bridge.gameObject.activeInHierarchy) return;
+            haptics.Request(CombatHapticCue.Punch);
             punchAnimation?.ConfirmContactPose();
             cameraFeedback?.Impulse(bridge.PunchDirection, settings.PunchKick, 1f);
             FeedbackTimeController.Freeze(settings.PunchHitStop);
@@ -138,6 +143,7 @@ namespace CrowdPunch.Mono.Player
             if (!isActiveAndEnabled || (FeedbackTimeController.IsSuspended && !resolvingClear)
                 || !bridge.gameObject.activeInHierarchy) return;
             pillarImpacts?.Show(position, direction, width, length, bossHit);
+            haptics.Request(bossHit ? CombatHapticCue.BossDamage : CombatHapticCue.PillarLanding);
             if (bossHit || cameraFeedback == null) return;
 
             Vector3 fromHinge = Vector3.ProjectOnPlane((Vector3)bridge.Position - position, Vector3.up);
@@ -149,13 +155,15 @@ namespace CrowdPunch.Mono.Player
         {
             if (!isActiveAndEnabled || FeedbackTimeController.IsSuspended || !bridge.gameObject.activeInHierarchy) return;
             comicImpacts?.ShowBlast(position, radius);
-            double now = Time.unscaledTimeAsDouble;
-            if (cameraFeedback == null || settings.ExplosionKick <= 0f || radius <= 0f || now < nextExplosionCameraTime)
-                return;
+            if (radius <= 0f) return;
             Vector3 away = Vector3.ProjectOnPlane(bridge.transform.position - position, Vector3.up);
             float range = Mathf.Min(settings.CameraImpactRange, Mathf.Max(radius * 3f, 6f));
+            if (range <= 0f) return;
             float attenuation = 1f - Mathf.Clamp01(away.magnitude / range);
-            if (attenuation <= 0f) return;
+            if (attenuation >= .55f) haptics.Request(CombatHapticCue.Blast);
+            double now = Time.unscaledTimeAsDouble;
+            if (cameraFeedback == null || settings.ExplosionKick <= 0f || attenuation <= 0f || now < nextExplosionCameraTime)
+                return;
             Vector3 direction = away.normalized + Vector3.up * .45f;
             cameraFeedback.Impulse(direction, settings.ExplosionKick * attenuation, attenuation);
             nextExplosionCameraTime = now + settings.CollisionCameraInterval;
@@ -176,6 +184,24 @@ namespace CrowdPunch.Mono.Player
             float trauma = slam ? 1.55f : attack == BossAttack.Lunge ? 1.12f : .93f;
             float weight = attenuation * (slam || contact ? 1f : .62f);
             cameraFeedback.Impulse(axis, strength * weight, trauma * weight);
+        }
+
+        private void OnBossAttack(Vector3 position, float width, Vector3 direction, float length)
+        {
+            if (!isActiveAndEnabled || FeedbackTimeController.IsSuspended || !bridge.gameObject.activeInHierarchy) return;
+
+            Vector3 offset = (Vector3)bridge.Position - position;
+            offset.y = 0f;
+            if (length > 0f)
+            {
+                float along = Vector3.Dot(offset, direction);
+                float across = Vector3.Dot(offset, Vector3.Cross(Vector3.up, direction));
+                offset = new Vector3(Mathf.Max(0f, Mathf.Abs(along) - length * .5f), 0f,
+                    Mathf.Max(0f, Mathf.Abs(across) - width * .5f));
+                width = 0f;
+            }
+            float range = width + BossHapticMargin;
+            if (offset.sqrMagnitude <= range * range) haptics.Request(CombatHapticCue.BossAttack);
         }
 
         private void OnRollingBossSpin(Vector3 groundPosition, Vector3 direction, float radius)
@@ -234,6 +260,17 @@ namespace CrowdPunch.Mono.Player
             bool resolvingClear = (objectImpact || defeatDust || bossHit) && FeedbackTimeController.AllowsLaunchTrails;
             if (!isActiveAndEnabled || (FeedbackTimeController.IsSuspended && !resolvingClear)
                 || !bridge.gameObject.activeInHierarchy) return;
+            if (message.Kind == CombatImpactKind.OrbBossContact)
+            {
+                haptics.Request(CombatHapticCue.ObjectiveImpact);
+                return;
+            }
+            if (message.Kind == CombatImpactKind.OrbReturnHit)
+                haptics.Request(CombatHapticCue.BossDamage);
+            else if (bossHit || (objectImpact && (message.PlayerOwned || IsNearbyImpact(message.Position))))
+                haptics.Request(CombatHapticCue.ObjectiveImpact);
+            else if (message.Kind == CombatImpactKind.EnemyCollision && (message.PlayerOwned || IsNearbyImpact(message.Position)))
+                haptics.Request(CombatHapticCue.CrowdImpact);
             if (bossHit)
             {
                 comicImpacts.Show(message.Kind, message.Position, message.Direction, message.Intensity,
@@ -284,6 +321,14 @@ namespace CrowdPunch.Mono.Player
             else return;
             nextCameraTime = Time.unscaledTimeAsDouble + settings.CollisionCameraInterval;
         }
+
+        private bool IsNearbyImpact(Vector3 position)
+        {
+            Vector3 offset = (Vector3)bridge.Position - position;
+            offset.y = 0f;
+            return offset.sqrMagnitude <= NearbyImpactRadius * NearbyImpactRadius;
+        }
+
         private void OnLaunch(Vector3 position, Vector3 direction, Vector3 size)
         {
             if (!isActiveAndEnabled || FeedbackTimeController.IsSuspended || !bridge.gameObject.activeInHierarchy) return;
@@ -296,6 +341,7 @@ namespace CrowdPunch.Mono.Player
             // Repeated hazard ticks still deal damage; their strongest feedback cannot prolong a freeze.
             if (Time.unscaledTimeAsDouble < nextDamageTime) return;
             nextDamageTime = Time.unscaledTimeAsDouble + .25;
+            haptics.Request(CombatHapticCue.Damage);
             Vector3 contact = bridge.transform.position - direction * bridge.Radius + Vector3.up * .65f;
             particles.Show(CombatImpactKind.PlayerDamage, contact, -direction, 1f);
             comicImpacts.Show(CombatImpactKind.PlayerDamage, contact, direction, 1f);
@@ -310,6 +356,7 @@ namespace CrowdPunch.Mono.Player
         private void OnDashStart()
         {
             if (!isActiveAndEnabled || FeedbackTimeController.IsSuspended) return;
+            haptics.Request(CombatHapticCue.Dash);
             dashDirection = controller.DashDirection;
             dashEndPending = false;
             dashRemaining = settings.DashMovementInterval;
@@ -348,7 +395,16 @@ namespace CrowdPunch.Mono.Player
             if (!bound) return;
             if (feedbackCamera == null) feedbackCamera = UnityEngine.Camera.main;
             if (bridge != null && bridge.gameObject.activeInHierarchy && !FeedbackTimeController.IsSuspended)
+            {
+                haptics.PlayPending();
                 ShowDashParticles();
+            }
+            else if (bridge != null && bridge.gameObject.activeInHierarchy && CanFinishObjectiveHaptics)
+            {
+                haptics.Stop(keepObjectiveImpact: true);
+                haptics.PlayPending();
+            }
+            else haptics.Stop();
             comicImpacts?.Tick(Time.unscaledDeltaTime, feedbackCamera);
             launchDepartures?.Tick(Time.unscaledDeltaTime, feedbackCamera);
             pillarImpacts?.Tick(Time.unscaledDeltaTime, feedbackCamera);
@@ -374,8 +430,14 @@ namespace CrowdPunch.Mono.Player
         }
         public void ResetFeedback() => ResetFeedback(preserveClearEffects: false);
 
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) haptics.Stop();
+        }
+
         private void ResetFeedback(bool preserveClearEffects)
         {
+            haptics.Stop(keepObjectiveImpact: preserveClearEffects && CanFinishObjectiveHaptics);
             if (bridge != null) observedPunch = bridge.PunchSequence;
             if (explosions == null && bridge != null) explosions = bridge.GetComponent<ExplosionFeedback>();
             explosions?.Clear();
@@ -402,6 +464,9 @@ namespace CrowdPunch.Mono.Player
             }
             FeedbackTimeController.CancelEffects();
         }
+
+        private static bool CanFinishObjectiveHaptics => FeedbackTimeController.IsLevelClearSlowMotion
+            && FeedbackTimeController.AllowsLaunchTrails && !FeedbackTimeController.IsPaused;
         private void OnEnable()
         {
             // Unity retains object references during script reload but not the managed pools.
@@ -443,6 +508,7 @@ namespace CrowdPunch.Mono.Player
                 bridge.ExplosionReceived -= OnExplosion;
                 bridge.PillarImpactReceived -= OnPillarImpact;
                 bridge.GatekeeperStrikeReceived -= OnGatekeeperStrike;
+                bridge.BossAttackReceived -= OnBossAttack;
                 bridge.RollingBossSpinReceived -= OnRollingBossSpin;
                 bridge.DinoDashReceived -= OnDinoDash;
                 bridge.LaunchReceived -= OnLaunch;

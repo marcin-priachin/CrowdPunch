@@ -113,6 +113,8 @@ namespace CrowdPunch.Mono.Player
                 {
                     a.attacks.Resolve(resolvedAttack,resolvedCenter,resolvedDirection,resolvedLength,resolvedWidth);
                     a.ShakeAttack((FinaleAttack)resolvedAttack,resolvedCenter,resolvedDirection,resolvedLength,resolvedWidth);
+                    if (PlayerBridgeRegistry.TryGetBridge(out var bridge))
+                        bridge.ReceiveBossAttack(resolvedCenter, resolvedWidth, resolvedDirection, resolvedLength);
                 }
                 a.downing.Present(phase,landing,Vector3.zero,Vector3.zero,position,progress,
                     a.settings!=null?Mathf.Max(a.settings.colliderSize.x,a.settings.colliderSize.z)*.5f+1:6,stunned,stunProgress);

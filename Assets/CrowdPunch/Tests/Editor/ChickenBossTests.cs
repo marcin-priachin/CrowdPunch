@@ -482,7 +482,7 @@ namespace CrowdPunch.Tests
         [TestCase(false, false)]
         [TestCase(false, true)]
         [TestCase(true, false)]
-        public void Chicken004_ReturnConsumesOrbAndPublishesBurstOnlyWhenDamageIsAccepted(bool protectedBoss, bool lethal)
+        public void Chicken004_ReturnConsumesOrbAndPublishesOneContactCue(bool protectedBoss, bool lethal)
         {
             var state = em.GetComponentData<ChickenBoss>(boss);
             if (protectedBoss) state.InvulnerableUntil = 20;
@@ -509,9 +509,9 @@ namespace CrowdPunch.Tests
             float expectedHealth = protectedBoss ? health : math.max(0f, health - t.ReturnedBossDamage);
             Assert.That(em.GetComponentData<Health>(boss).Current, Is.EqualTo(expectedHealth));
             var feedback = ReadFeedback();
-            Assert.That(feedback.Count, Is.EqualTo(protectedBoss ? 0 : 1));
+            Assert.That(feedback.Count, Is.EqualTo(1));
+            Assert.That(feedback[0].Kind, Is.EqualTo(protectedBoss ? CombatImpactKind.OrbBossContact : CombatImpactKind.OrbReturnHit));
             if (protectedBoss) return;
-            Assert.That(feedback[0].Kind, Is.EqualTo(CombatImpactKind.OrbReturnHit));
             Assert.That(feedback[0].Direction, Is.EqualTo(Vector3.back));
             Assert.That(feedback[0].Position.z, Is.EqualTo(center.z - t.BodyRadius).Within(.001f));
         }

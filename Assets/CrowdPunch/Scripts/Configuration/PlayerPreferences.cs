@@ -1,3 +1,4 @@
+using Lofelt.NiceVibrations;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
@@ -10,13 +11,13 @@ namespace CrowdPunch.Configuration
         Master, Music, Effects, CrowdImpacts, MenuSounds,
         CameraMotion, ReducedFlashes,
         VSync, FrameLimit, WindowMode, Width, Height,
-        RenderScale, AntiAliasing, ReducedEffects
+        RenderScale, AntiAliasing, ReducedEffects, Haptics
     }
 
     internal static class PlayerPreferences
     {
         private const string Prefix = "CrowdPunch.Settings.";
-        private static readonly int?[] Values = new int?[(int)PlayerPreference.ReducedEffects + 1];
+        private static readonly int?[] Values = new int?[(int)PlayerPreference.Haptics + 1];
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetCache() => System.Array.Clear(Values, 0, Values.Length);
@@ -25,6 +26,8 @@ namespace CrowdPunch.Configuration
         private static void ApplyStartup()
         {
             AudioListener.volume = Gain(PlayerPreference.Master);
+            HapticController.Init();
+            HapticController.hapticsEnabled = Enabled(PlayerPreference.Haptics);
             PlayerDisplayPreferences.ApplySaved();
         }
 
@@ -34,7 +37,7 @@ namespace CrowdPunch.Configuration
                 or PlayerPreference.Music or PlayerPreference.Effects or PlayerPreference.CrowdImpacts
                 or PlayerPreference.MenuSounds or PlayerPreference.RenderScale => 100,
             PlayerPreference.StickDeadZone => Mathf.RoundToInt(InputSystem.settings.defaultDeadzoneMin * 100),
-            PlayerPreference.VSync or PlayerPreference.CameraMotion => 1,
+            PlayerPreference.VSync or PlayerPreference.CameraMotion or PlayerPreference.Haptics => 1,
             PlayerPreference.AntiAliasing => 2,
             PlayerPreference.FrameLimit or PlayerPreference.WindowMode => -1,
             _ => 0
@@ -98,6 +101,7 @@ namespace CrowdPunch.Configuration
             Values[(int)option] = value;
             PlayerPrefs.SetInt(Prefix + option, value);
             if (option == PlayerPreference.Master) AudioListener.volume = Gain(option);
+            if (option == PlayerPreference.Haptics) HapticController.hapticsEnabled = Enabled(option);
         }
 
         internal static string LoadBindings(string name) => PlayerPrefs.GetString(Prefix + "Binding." + name);

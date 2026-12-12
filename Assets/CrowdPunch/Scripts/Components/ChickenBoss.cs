@@ -21,7 +21,7 @@ namespace CrowdPunch.Components
         public uint ShotSequence, TeleportSequence;
         public float3 TeleportDeparture, TeleportArrival;
         public ReturnedOrbContact ReturnedOrbImpact;
-        public byte RushHitPlayer, AlternateSide, TeleportEffectPending;
+        public byte RushHitPlayer, AlternateSide, TeleportEffectPending, OrbContactPending;
     }
 
     public struct ChickenTuning : IComponentData
