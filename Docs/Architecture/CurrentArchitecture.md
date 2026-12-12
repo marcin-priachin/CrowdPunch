@@ -1961,6 +1961,8 @@ project-root `LocalSaves/` folder. Absolute directories are also supported. Both
 configuration and `LocalSaves/` are ignored by Git. Empty or unreadable configurations fail
 rather than falling back to a personal save. Player builds never read the override. Worktrees
 keep the shared product name and ProjectSettings; window labels remain local Editor tooling.
+Each successful playable campaign entry snapshots whether the level was already complete.
+Retry, Next Level and level selection therefore use the same replay rule (LOOP-006).
 Replays cannot regress saves. Unavailable future chapters can be unlocked but never loaded.
 Chapter completion offers Continue into the next implemented chapter. Level 80 unlocks
 the level 81 finale. Finishing the finale opens CampaignComplete, with index 81 as the

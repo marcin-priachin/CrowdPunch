@@ -288,7 +288,6 @@ namespace CrowdPunch.Mono.Levels
                 return;
             }
             if (HasCampaign && !CanSelect(levelIndex)) return;
-            replay = HasCampaign && Progress.IsComplete(campaign.Get(levelIndex).id);
             StartCoroutine(LoadLevel(levelIndex));
         }
 
@@ -345,6 +344,7 @@ namespace CrowdPunch.Mono.Levels
 
             LoadError = null;
             endScreenAt = null;
+            replay = false;
             transitionInProgress = true;
             PlatformSession.Current?.Achievements?.End();
             LoadingMenuPreview = menuPreview;
@@ -436,6 +436,8 @@ namespace CrowdPunch.Mono.Levels
             while (PlatformSession.OverlayActive) yield return null;
             if (!menuPreview)
             {
+                // LOOP-006: capture progress on entry so the first clear stays a first clear.
+                replay = HasCampaign && Progress.IsComplete(campaign.Get(levelIndex).id);
                 LevelEntrySequence++;
                 if (HasCampaign && !EditorPreview)
                     PlatformSession.Current?.Achievements?.Begin(campaign.Get(levelIndex).id, playerHealth);
