@@ -41,8 +41,12 @@ namespace CrowdPunch.Systems.Combat
                 var armor=ArmorHitResolution.Resolve(em,e,boss,b.AttackSequence,em.World.Time.ElapsedTime,t.EnemyDamage);
                 if (armor==ArmorHitOutcome.Blocked) continue;
                 if (armor==ArmorHitOutcome.Ordinary && em.HasComponent<DamageRequest>(e)) {
-                    var damage=em.GetComponentData<DamageRequest>(e); damage.Amount+=t.EnemyDamage;
-                    em.SetComponentData(e,damage); em.SetComponentEnabled<DamageRequest>(e,true);
+                    var damage = em.IsComponentEnabled<DamageRequest>(e)
+                        ? em.GetComponentData<DamageRequest>(e)
+                        : default;
+                    damage.Add(t.EnemyDamage, em.GetComponentData<Health>(e).Current, punchSequence: 0);
+                    em.SetComponentData(e, damage);
+                    em.SetComponentEnabled<DamageRequest>(e, true);
                 }
                 float3 velocity=Direction(b,p)*t.PushSpeed;
                 bool normal=em.GetComponentData<EnemyTier>(e).Value==EnemyCombatTier.Normal;
