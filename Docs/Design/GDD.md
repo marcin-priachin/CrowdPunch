@@ -1885,6 +1885,8 @@ Status: Must
 
 Before and after redirection, shots damage and launch ordinary enemies and continue through them.
 Each enemy can be hit once per projectile launch. Preserve armor and launch eligibility rules.
+A returned orb that deals lethal damage to an unexploded Exploder triggers its blast. The blast
+inherits player ownership and the redirecting punch's chain identity (ENEMY-013).
 Projectiles follow COMBAT-019. Launched-body chains remain dangerous to the player under COMBAT-015.
 Eligible player contact consumes a shot even when player protection rejects damage. A returned shot is
 consumed on boss contact whether or not boss invulnerability permits damage.

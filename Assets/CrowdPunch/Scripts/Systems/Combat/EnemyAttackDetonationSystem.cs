@@ -10,6 +10,7 @@ namespace CrowdPunch.Systems.Combat
     [CreateAfter(typeof(ExplosionResolutionSystem))]
     [UpdateInGroup(typeof(GamePostPhysicsGroup))]
     [UpdateAfter(typeof(SporellaProjectileSystem)), UpdateAfter(typeof(MushroomBeamSystem))]
+    [UpdateAfter(typeof(ChickenProjectileSystem))]
     [UpdateAfter(typeof(TrailDamageSystem))]
     [UpdateBefore(typeof(EnemyRecoverySystem)), UpdateBefore(typeof(PlayerContactDamageSystem))]
     [UpdateBefore(typeof(ChickenDamageSystem)), UpdateBefore(typeof(RollingDamageSystem))]

@@ -170,6 +170,8 @@ namespace CrowdPunch.Systems.Combat
             var launch=em.GetComponentData<EnemyLaunchState>(enemy);
             var owner=p.Redirected!=0?EnemyLaunchOwner.Player:EnemyLaunchOwner.Boss;
             EnemyLaunchTransition.Begin(ref launch,EnemyLaunchCause.BossAttack,t.ProjectileDamage,owner,p.PunchSequence);
+            if (owner == EnemyLaunchOwner.Player && p.PunchSequence == 0)
+                launch.FallbackChain = new LaunchChainOrigin { Source = source, Sequence = p.Launch };
             em.SetComponentData(enemy,launch);
             EnemyLaunchTransition.QueueLaunchAttack(em, enemy, em.GetComponentData<LocalTransform>(enemy).Position, direction, launch);
             velocity.Linear=direction*t.ProjectileLaunchSpeed; velocity.Angular=0; em.SetComponentData(enemy,velocity);
@@ -180,7 +182,8 @@ namespace CrowdPunch.Systems.Combat
             damage.Add(t.ProjectileDamage, em.GetComponentData<Health>(enemy).Current, p.PunchSequence, playDefeatAnimation: true);
             em.SetComponentData(enemy, damage);
             em.SetComponentEnabled<DamageRequest>(enemy, true);
-            EnemyDamageResolution.ApplyPending(em, enemy, now, owner, source, owner == EnemyLaunchOwner.Player ? 1 : 0);
+            var trigger = EnemyLaunchTransition.CaptureChain(source, 0, launch);
+            EnemyDamageResolution.ApplyPending(em, enemy, now, owner, source, trigger.Depth, detonationTrigger: trigger);
         }
     }
 }

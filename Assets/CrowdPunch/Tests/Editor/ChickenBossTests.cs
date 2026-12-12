@@ -4,6 +4,7 @@ using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Levels;
 using CrowdPunch.Systems.AI;
 using CrowdPunch.Systems.Combat;
+using CrowdPunch.Systems.Groups;
 using CrowdPunch.Systems.Initialization;
 using CrowdPunch.Systems.InputBridge;
 using CrowdPunch.Systems.Lifetime;
@@ -552,8 +553,9 @@ namespace CrowdPunch.Tests
             Assert.AreEqual(t.Health-damage,em.GetComponentData<Health>(boss).Current);
         }
 
-        [Test]
-        public void Chicken005_ReturnedOrbTakesPriorityOverBodyInSameStep()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Chicken005_ReturnedOrbTakesPriorityOverBodyInSameStep(bool exploderInPath)
         {
             var settings = UnityEditor.AssetDatabase.LoadAssetAtPath<ChickenBossSettings>(
                 "Assets/CrowdPunch/Data/Campaign/Settings/L30_Chicken.asset");
@@ -568,10 +570,20 @@ namespace CrowdPunch.Tests
             ChickenDamageResolution.QueueBody(em, boss, source, 20, launchSettings);
 
             float3 center = em.GetComponentData<LocalTransform>(boss).Position;
-            var shot = Shot(center - math.forward() * (tuning.BodyRadius + tuning.ProjectileRadius + .05f),
+            float3 shotPosition = center - math.forward() * (tuning.BodyRadius + tuning.ProjectileRadius + .05f);
+            var shot = Shot(shotPosition,
                 math.forward() * tuning.ReturnSpeed, redirected: 1);
-            Projectiles();
-            Damage();
+            if (exploderInPath)
+            {
+                var exploder = AddOrbTarget(shotPosition, 5, explosive: true);
+                OrbContactGroup(settleBossDamage: true).Update();
+                Assert.That(em.GetComponentData<ExplosiveEnemyState>(exploder).HasExploded, Is.EqualTo(1));
+            }
+            else
+            {
+                Projectiles();
+                Damage();
+            }
 
             var state = em.GetComponentData<ChickenBoss>(boss);
             Assert.That(em.Exists(shot), Is.False);
@@ -584,6 +596,116 @@ namespace CrowdPunch.Tests
             ChickenDamageResolution.QueueBody(em, boss, source, 20, launchSettings);
             Damage();
             Assert.That(em.GetComponentData<Health>(boss).Current, Is.EqualTo(initialHealth - tuning.ReturnedBossDamage));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Chicken004_Enemy013_ReturnedOrbDetonatesAndCreditsTheChain(bool playerOwnedAttacksDamagePlayer)
+        {
+            const uint punch = 42;
+            var position = new float3(0, 1, 0);
+            var first = AddOrbTarget(position, 5, explosive: true);
+            var second = AddOrbTarget(position + new float3(3, 0, 0), 5, explosive: true);
+            var survivor = AddOrbTarget(position + new float3(6, 0, 0), 100);
+            em.SetComponentData(player, new PlayerSnapshot
+            {
+                IsAvailable = true, Position = new float3(0, 1, -3), Radius = .5f,
+                PlayerOwnedAttacksDamagePlayer = playerOwnedAttacksDamagePlayer
+            });
+            float3 shotPosition = position - math.forward();
+            var shot = Shot(shotPosition, -math.forward());
+            var orb = em.GetComponentData<ChickenProjectile>(shot);
+            ChickenProjectilePunch.Redirect(em, shot, ref orb, shotPosition,
+                new PunchSpecification { Origin = shotPosition, Direction = math.forward(), PunchSequence = punch }, t);
+            em.SetComponentData(shot, orb);
+
+            var root = new GameObject("Returned orb explosion test");
+            var bridge = root.AddComponent<PlayerEcsBridge>();
+            PlayerBridgeRegistry.TryGetBridge(out var previousBridge);
+            PlayerBridgeRegistry.Register(bridge);
+            try
+            {
+                int blasts = 0;
+                float receivedDamage = 0;
+                bridge.PublishPlayerHealth(100, 100);
+                bridge.ExplosionReceived += (_, _, _, _) => blasts++;
+                bridge.EnemyContactHitReceived += (fraction, _, _) => receivedDamage += 100 * fraction;
+                var group = OrbContactGroup();
+                world.SetTime(new TimeData(10, 2 / t.ReturnSpeed));
+                group.Update();
+
+                Assert.That(em.Exists(shot), Is.True, "An Exploder contact does not consume the orb.");
+                Assert.That(em.GetBuffer<ChickenProjectileHit>(shot).Length, Is.EqualTo(1));
+                Assert.That(em.GetComponentData<Health>(first).Current, Is.Zero);
+                Assert.That(em.GetComponentData<EnemyDamageState>(first).DefeatPunchSequence, Is.EqualTo(punch));
+                Assert.That(em.GetComponentData<ExplosiveEnemyState>(first).HasExploded, Is.EqualTo(1));
+                Assert.That(em.GetComponentData<ExplosiveEnemyState>(second).HasExploded, Is.EqualTo(1));
+                Assert.That(blasts, Is.EqualTo(2));
+                var launch = em.GetComponentData<EnemyLaunchState>(survivor);
+                Assert.That(launch.Owner, Is.EqualTo(EnemyLaunchOwner.Player));
+                Assert.That(launch.OriginatingPunchSequence, Is.EqualTo(punch));
+                Assert.That(launch.FeedbackChainDepth, Is.EqualTo(3));
+                Assert.That(em.GetComponentData<DamageRequest>(survivor).Amount, Is.EqualTo(10));
+                Assert.That(receivedDamage, Is.EqualTo(10).Within(.0001f), "Independent blasts retain their player damage rule.");
+
+                group.Update();
+                Assert.That(blasts, Is.EqualTo(2), "Each Exploder detonates only once.");
+            }
+            finally
+            {
+                PlayerBridgeRegistry.Unregister(bridge);
+                if (previousBridge != null) PlayerBridgeRegistry.Register(previousBridge);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [TestCase((byte)0, 5)]
+        [TestCase((byte)1, 100)]
+        public void Chicken004_Enemy013_OnlyLethalReturnedOrbDamageTriggersDetonation(byte redirected, int health)
+        {
+            var position = new float3(0, 1, 0);
+            var exploder = AddOrbTarget(position, health, explosive: true);
+            var shot = Shot(position - math.forward(), math.forward() * 100, redirected);
+            OrbContactGroup().Update();
+
+            Assert.That(em.Exists(shot), Is.True);
+            Assert.That(em.GetComponentData<Health>(exploder).Current, Is.EqualTo(math.max(0, health - t.ProjectileDamage)));
+            Assert.That(em.GetComponentData<ExplosiveEnemyState>(exploder).HasExploded, Is.Zero);
+            Assert.That(em.IsComponentEnabled<ExplosiveDetonationRequest>(exploder), Is.False);
+        }
+
+        private GamePostPhysicsGroup OrbContactGroup(bool settleBossDamage = false)
+        {
+            var group = world.GetOrCreateSystemManaged<GamePostPhysicsGroup>();
+            group.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ExplosionResolutionSystem>());
+            group.AddSystemToUpdateList(world.GetOrCreateSystem<ChickenProjectileSystem>());
+            group.AddSystemToUpdateList(world.GetOrCreateSystemManaged<EnemyAttackDetonationSystem>());
+            if (settleBossDamage) group.AddSystemToUpdateList(world.GetOrCreateSystem<ChickenDamageSystem>());
+            group.SortSystems();
+            return group;
+        }
+
+        private Entity AddOrbTarget(float3 position, float health, bool explosive = false)
+        {
+            var target = em.CreateEntity(typeof(Enemy), typeof(EnemyTier), typeof(EnemyLaunchState), typeof(EnemyDamageState),
+                typeof(Health), typeof(LocalTransform), typeof(PhysicsVelocity), typeof(EnemyContactDamageSettings),
+                typeof(RespawnRequest), typeof(DamageRequest), typeof(DeathRequest), typeof(ExternalImpulse), typeof(EnemyHealthBarVisibility));
+            em.SetComponentData(target, LocalTransform.FromPosition(position));
+            em.SetComponentData(target, new Health { Current = health, Max = health });
+            em.SetComponentData(target, new EnemyContactDamageSettings { ContactRadius = .5f });
+            em.SetComponentEnabled<RespawnRequest>(target, false);
+            em.SetComponentEnabled<DamageRequest>(target, false);
+            em.SetComponentEnabled<DeathRequest>(target, false);
+            em.SetComponentEnabled<ExternalImpulse>(target, false);
+            em.SetComponentEnabled<EnemyHealthBarVisibility>(target, false);
+            if (explosive)
+            {
+                em.AddComponentData(target, new ExplosiveEnemySettings { Radius = 4, Damage = 10 });
+                em.AddComponent<ExplosiveEnemyState>(target);
+                em.AddComponent<ExplosiveDetonationRequest>(target);
+                em.SetComponentEnabled<ExplosiveDetonationRequest>(target, false);
+            }
+            return target;
         }
 
         [Test] public void Chicken005_ImpactAndBlastResolveHigherOnceAndProtectedContactIsConsumed()

@@ -1699,9 +1699,11 @@ changes restart recoil; pooling resets playback. Optional ground spawning remain
 at its existing setting.
 
 `EnemyDamageResolution` queues an attributed detonation when accepted player-owned damage from
-an enemy shot, Mushroom beam, Trail section, or Wizard impact zone reduces the Exploder's health to zero
-(ENEMY-013). `EnemyAttackDetonationSystem` drains requests created after the initial explosion pass
-through the same resolver before recovery and defeat counting.
+an enemy shot, returned Chicken orb, Mushroom beam, Trail section, or Wizard impact zone reduces
+the Exploder's health to zero (ENEMY-013, CHICKEN-004). `EnemyAttackDetonationSystem` drains requests
+created after the initial explosion pass through the same resolver before boss damage, recovery
+and defeat counting. A returned orb continues through the Exploder and retains priority over a
+blast when both reach the Chicken in the same step.
 
 After defeat, `EnemyLandingAnimation.OrdinaryDefeatDuration` allows the Bomb's Die clip to finish;
 an exploded body instead uses the short Explode duration, including when contact
