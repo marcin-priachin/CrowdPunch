@@ -22,6 +22,33 @@ namespace CrowdPunch.Tests
     public sealed class EnemySpawnSpacingTests
     {
         [Test]
+        public void Info006_OverlappingWarningsReserveOnlyOnceWhenBothBecomeDue()
+        {
+            using var world = new World("Simultaneous warnings");
+            var em = world.EntityManager;
+            var a = Enemy(em, float3.zero, 3);
+            var b = Enemy(em, float3.zero, 3);
+            foreach (var enemy in new[] { a, b })
+            {
+                em.AddComponentData(enemy, new EnemySpawnWarning { SecondsRemaining = .15f });
+                em.SetEnabled(enemy, false);
+            }
+            var system = world.GetOrCreateSystem<EnemySpawnWarningSystem>();
+            Tick(world, system, 1);
+            Assert.IsTrue(em.HasComponent<Disabled>(a) && em.HasComponent<Disabled>(b));
+            Tick(world, system, 2);
+            Assert.AreNotEqual(em.HasComponent<Disabled>(a), em.HasComponent<Disabled>(b));
+            var active = em.HasComponent<Disabled>(a) ? b : a;
+            em.AddComponent<RespawnRequest>(active);
+            em.SetComponentEnabled<RespawnRequest>(active, false);
+            Tick(world, system, 3);
+            Assert.AreNotEqual(em.HasComponent<Disabled>(a), em.HasComponent<Disabled>(b));
+            em.SetComponentEnabled<RespawnRequest>(active, true);
+            Tick(world, system, 4);
+            Assert.IsFalse(em.HasComponent<Disabled>(a) || em.HasComponent<Disabled>(b));
+        }
+
+        [Test]
         public void Info006_WarningStaysReservedUntilMovingEnemyClearsMinimumDistance()
         {
             using var world = new World("Spawn warning clearance");

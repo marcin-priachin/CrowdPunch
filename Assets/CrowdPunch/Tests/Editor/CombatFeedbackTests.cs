@@ -354,6 +354,19 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void ProjectileRibbonCanClearAfterRendererTeardown()
+        {
+            var parent = new GameObject("Ribbon teardown");
+            try
+            {
+                var ribbon = new ProjectileRibbon(parent.transform, "Ribbon", null, .25f);
+                Object.DestroyImmediate(parent.GetComponentInChildren<LineRenderer>());
+                Assert.DoesNotThrow(ribbon.Clear);
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [Test]
         public void Combat001LaunchTrailUsesVisibleModelAltitudeAndSizeInsteadOfPhysicsRoot()
         {
             using var world = new World("Launch trail model bounds");
@@ -441,6 +454,17 @@ namespace CrowdPunch.Tests
                 em.SetComponentData(enemy, flight);
                 system.Update(world.Unmanaged);
                 Assert.That(trail.startColor, Is.EqualTo(authoredTrailColor));
+
+                flight.Phase = EnemyLaunchPhase.Recovering;
+                em.SetComponentData(enemy, flight);
+                var bounds = world.GetOrCreateSystem<EnemyTrailBoundsSystem>();
+                bounds.Update(world.Unmanaged);
+                Assert.That(em.GetComponentData<EnemyTrailVisual>(visual).Size, Is.EqualTo(float3.zero));
+                bounds.Update(world.Unmanaged);
+                flight.Phase = EnemyLaunchPhase.Launched;
+                em.SetComponentData(enemy, flight);
+                bounds.Update(world.Unmanaged);
+                Assert.That(math.cmax(em.GetComponentData<EnemyTrailVisual>(visual).Size), Is.GreaterThan(0f));
             }
             finally
             {

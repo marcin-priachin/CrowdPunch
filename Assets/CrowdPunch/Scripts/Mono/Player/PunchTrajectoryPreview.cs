@@ -119,8 +119,13 @@ namespace CrowdPunch.Mono.Player
             float impactRadius = (settings != null ? settings.TrajectoryImpactDiameter : 1.1f) * .5f;
             var impacts = ecsBridge.TrajectoryPreviewImpacts;
             float totalLength = 0f;
-            foreach (var segment in segments)
+            for (int i = 0; i < segments.Count; i++)
+            {
+                var segment = segments[i];
                 if (segment.IsDotted) totalLength += math.distance(segment.Start.xz, segment.End.xz);
+            }
+            float clearance = impactRadius + diameter * .5f;
+            float clearanceSq = impactRadius > 0f ? clearance * clearance : 0f;
             // Preserve the whole path at extreme tuning/crowd sizes by reducing dot density.
             spacing = Mathf.Max(spacing, totalLength / 16000f);
             float nextDot = 0f;
@@ -142,10 +147,7 @@ namespace CrowdPunch.Mono.Player
                 while (nextDot <= length && (!endpoint || nextDot < length - diameter))
                 {
                     Vector3 position = start + direction * nextDot;
-                    bool insideAccent = false;
-                    foreach (var impact in impacts)
-                        insideAccent |= math.distancesq(impact.Position.xz, new float2(position.x, position.z))
-                            < (impactRadius + diameter * .5f) * (impactRadius + diameter * .5f) && impactRadius > 0f;
+                    bool insideAccent = InsideImpact(position, impacts, clearanceSq);
                     if (!insideAccent) AddDot(GroundPosition(position, diameter * .5f), diameter * .5f, color);
                     nextDot += spacing;
                 }
@@ -153,17 +155,19 @@ namespace CrowdPunch.Mono.Player
                 if (endpoint)
                 {
                     Vector3 end = GroundPosition(segment.End, diameter * .5f);
-                    bool insideAccent = false;
-                    foreach (var impact in impacts)
-                        insideAccent |= math.distancesq(impact.Position.xz, new float2(end.x, end.z))
-                            < (impactRadius + diameter * .5f) * (impactRadius + diameter * .5f) && impactRadius > 0f;
+                    bool insideAccent = InsideImpact(end, impacts, clearanceSq);
                     if (!insideAccent) AddDot(end, diameter * .5f, color);
                 }
             }
             if (impactRadius > 0f)
-                foreach (var impact in impacts)
+            {
+                for (int i = 0; i < impacts.Count; i++)
+                {
+                    var impact = impacts[i];
                     AddImpactAccent(GroundPosition(impact.Position, impactRadius),
                         ToVector3(impact.Direction), impactRadius, color);
+                }
+            }
             dottedMesh.Clear();
             if (dotVertices.Count == 0) return;
             dottedMesh.SetVertices(dotVertices);
@@ -172,6 +176,16 @@ namespace CrowdPunch.Mono.Player
             arrowProperties.SetFloat(OpacityProperty, 1f);
             Graphics.DrawMesh(dottedMesh, Matrix4x4.identity, lineMaterial, gameObject.layer, null, 0, arrowProperties,
                 ShadowCastingMode.Off, false, null, LightProbeUsage.Off);
+        }
+
+        private static bool InsideImpact(Vector3 position,
+            IReadOnlyList<PlayerEcsBridge.TrajectoryPreviewImpact> impacts, float clearanceSq)
+        {
+            if (clearanceSq <= 0f) return false;
+            var point = new float2(position.x, position.z);
+            for (int i = 0; i < impacts.Count; i++)
+                if (math.distancesq(impacts[i].Position.xz, point) < clearanceSq) return true;
+            return false;
         }
 
         private Vector3 GroundPosition(float3 position, float footprintRadius = 0f)

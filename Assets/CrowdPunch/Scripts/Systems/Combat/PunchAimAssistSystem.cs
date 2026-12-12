@@ -21,8 +21,13 @@ namespace CrowdPunch.Systems.Combat
         public void OnCreate(ref SystemState state)
         {
             state.RequireForUpdate<PhysicsWorldSingleton>();
-            candidates = new EntityQueryBuilder(Allocator.Temp).WithAll<LocalTransform>()
-                .WithAny<Enemy, BossEncounter, Barricade, ChickenBoss, RollingBoss, FallingPillar>().Build(ref state);
+            // Only ordinary enemies require health, launch state and no pending respawn.
+            // Objectives retain their own eligibility rules, even if they also carry Enemy.
+            candidates = new EntityQueryBuilder(Allocator.Temp)
+                .WithAll<LocalTransform, Enemy, Health, EnemyLaunchState>().WithNone<RespawnRequest, DinoBoss>()
+                .AddAdditionalQuery()
+                .WithAll<LocalTransform>().WithAny<BossEncounter, Barricade, ChickenBoss, RollingBoss, FallingPillar>()
+                .WithNone<DinoBoss>().Build(ref state);
             gatekeeperHeads = new EntityQueryBuilder(Allocator.Temp).WithAll<LocalTransform, BossEncounter>().Build(ref state);
         }
 
@@ -95,7 +100,7 @@ namespace CrowdPunch.Systems.Combat
                 return;
             }
             // PLAYER-004: eligibility and unassisted snapshot clearing still run without gathering targets.
-            snapshot.GatherIfNeeded();
+            snapshot.PrepareAim();
             PunchAimAssist.UpdateInputTurn(ref aim, bridge.AimInputRotationDegrees, bridge.AimInputResetSequence, now,
                 bridge.PunchPreviewIntentMemorySeconds);
             bool retain = PunchAimAssist.IsValidTarget(em, source, aim.Target)
@@ -112,7 +117,10 @@ namespace CrowdPunch.Systems.Combat
                     || !PunchAimAssist.IsWithinAssistLimits(em, preferred, position, facing,
                         bridge.PunchPreviewAimAssistRange, bridge.PunchPreviewAimAssistMaximumAngleDegrees)
                     || !Clear(em, world, visibility, source, preferred, position))
+                {
+                    snapshot.GatherFallback();
                     preferred = Fallback(em, world, visibility, source, position, facing, bridge, snapshot.Entities, snapshot.Poses);
+                }
             }
             float switchDelay = bridge.PunchPreviewSwitchDelay;
             if (retain && preferred != Entity.Null && preferred != aim.Target
@@ -151,17 +159,20 @@ namespace CrowdPunch.Systems.Combat
             public NativeArray<Entity> Entities, Heads;
             public NativeArray<LocalTransform> Poses, HeadPoses;
             public NativeList<RaycastHit> Hits;
-            private bool gathered;
 
-            public void GatherIfNeeded()
+            public void PrepareAim()
             {
-                if (gathered) return;
-                Entities = Candidates.ToEntityArray(Allocator.Temp);
-                Poses = Candidates.ToComponentDataArray<LocalTransform>(Allocator.Temp);
+                if (Hits.IsCreated) return;
                 Heads = GatekeeperHeads.ToEntityArray(Allocator.Temp);
                 HeadPoses = GatekeeperHeads.ToComponentDataArray<LocalTransform>(Allocator.Temp);
                 Hits = new NativeList<RaycastHit>(Allocator.Temp);
-                gathered = true;
+            }
+
+            public void GatherFallback()
+            {
+                if (Entities.IsCreated) return;
+                Entities = Candidates.ToEntityArray(Allocator.Temp);
+                Poses = Candidates.ToComponentDataArray<LocalTransform>(Allocator.Temp);
             }
 
             public void Dispose()

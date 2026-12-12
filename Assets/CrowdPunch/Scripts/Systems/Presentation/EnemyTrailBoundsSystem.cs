@@ -22,6 +22,7 @@ namespace CrowdPunch.Systems.Presentation
         public void OnUpdate(ref SystemState state)
         {
             state.Dependency.Complete();
+            bool hadSelection = !selected.IsEmpty;
             selected.Clear();
             int capacity = PlayerBridgeRegistry.TryGetBridge(out var bridge) && bridge.FeedbackSettings != null
                 && bridge.isActiveAndEnabled && FeedbackTimeController.AllowsLaunchTrails
@@ -37,6 +38,9 @@ namespace CrowdPunch.Systems.Presentation
                 selected.Add(entity);
                 selectedCount++;
             }
+            // Run once on transition to idle to clear the last selected pose sizes.
+            if (selectedCount == 0 && !hadSelection) return;
+
             // The bridge consumes these bounds immediately. Run the small capped job here
             // rather than waking workers and immediately waiting for them again.
             new PoseBoundsJob

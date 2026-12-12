@@ -57,43 +57,7 @@ namespace CrowdPunch.Systems.Presentation
             poseBounds.Clear();
             backgroundImpacts.Clear();
             objectImpacts.Clear();
-            if (!reset)
-            {
-                int count = visuals.CalculateEntityCount();
-                if (modelBounds.Capacity < count) modelBounds.Capacity = math.ceilpow2(count);
-                if (poseBounds.Capacity < count) poseBounds.Capacity = math.ceilpow2(count);
-                foreach (var (owner, bounds, world) in SystemAPI.Query<RefRO<EnemyVisualOwner>, RefRO<RenderBounds>, RefRO<LocalToWorld>>()
-                    .WithNone<DisableRendering>())
-                {
-                    var local = bounds.ValueRO.Value;
-                    var matrix = world.ValueRO.Value;
-                    float3 centre = math.transform(matrix, local.Center);
-                    float3 extents = math.abs(matrix.c0.xyz) * local.Extents.x
-                        + math.abs(matrix.c1.xyz) * local.Extents.y + math.abs(matrix.c2.xyz) * local.Extents.z;
-                    float3 min = centre - extents, max = centre + extents;
-                    if (modelBounds.TryGetValue(owner.ValueRO.Value, out var previous))
-                    {
-                        min = math.min(min, previous.Center - previous.Extents);
-                        max = math.max(max, previous.Center + previous.Extents);
-                    }
-                    modelBounds[owner.ValueRO.Value] = new AABB { Center = (min + max) * .5f, Extents = (max - min) * .5f };
-                }
-                foreach (var visual in SystemAPI.Query<RefRO<EnemyTrailVisual>>())
-                {
-                    var v = visual.ValueRO;
-                    if (math.cmax(v.Size) <= .001f || !SystemAPI.HasComponent<PhysicsVelocity>(v.Owner)) continue;
-                    float3 forward = math.normalizesafe(SystemAPI.GetComponent<PhysicsVelocity>(v.Owner).Linear * new float3(1, 0, 1), new float3(0, 0, 1));
-                    float3 right = new float3(forward.z, 0, -forward.x);
-                    float3 centre = new float3(math.dot(v.Center, right), v.Center.y, math.dot(v.Center, forward));
-                    float3 min = centre - v.Size * .5f, max = centre + v.Size * .5f;
-                    if (poseBounds.TryGetValue(v.Owner, out var previous))
-                    {
-                        min = math.min(min, previous.Center - previous.Extents);
-                        max = math.max(max, previous.Center + previous.Extents);
-                    }
-                    poseBounds[v.Owner] = new AABB { Center = (min + max) * .5f, Extents = (max - min) * .5f };
-                }
-            }
+            bool boundsReady = false;
             float dt = UnityEngine.Time.unscaledDeltaTime;
             float launchDelta = trailsOnly ? UnityEngine.Time.deltaTime : dt;
             int emitted = 0;
@@ -212,6 +176,11 @@ namespace CrowdPunch.Systems.Presentation
                 float3 centre = transform.ValueRO.Position, size = new float3(1);
                 if (launched)
                 {
+                    if (!boundsReady)
+                    {
+                        GatherLaunchBounds(ref state);
+                        boundsReady = true;
+                    }
                     float3 forward = math.normalizesafe(velocity.ValueRO.Linear * new float3(1, 0, 1), new float3(0, 0, 1));
                     float3 right = new float3(forward.z, 0, -forward.x);
                     if (poseBounds.TryGetValue(entity, out var pose))
@@ -254,6 +223,49 @@ namespace CrowdPunch.Systems.Presentation
                 for (int i = 0; i < remaining; i++) Publish(bridge, backgroundImpacts[i]);
             }
             bridge?.EndTrails();
+        }
+
+        private void GatherLaunchBounds(ref SystemState state)
+        {
+            var launches = SystemAPI.GetComponentLookup<EnemyLaunchState>(true);
+            var respawns = SystemAPI.GetComponentLookup<RespawnRequest>(true);
+            int count = visuals.CalculateEntityCount();
+            if (modelBounds.Capacity < count) modelBounds.Capacity = math.ceilpow2(count);
+            if (poseBounds.Capacity < count) poseBounds.Capacity = math.ceilpow2(count);
+            foreach (var (owner, bounds, world) in SystemAPI.Query<RefRO<EnemyVisualOwner>, RefRO<RenderBounds>, RefRO<LocalToWorld>>()
+                .WithNone<DisableRendering>())
+            {
+                Entity root = owner.ValueRO.Value;
+                if (!launches.TryGetComponent(root, out var launch) || launch.Phase != EnemyLaunchPhase.Launched
+                    || respawns.HasComponent(root) && respawns.IsComponentEnabled(root)) continue;
+                var local = bounds.ValueRO.Value;
+                var matrix = world.ValueRO.Value;
+                float3 centre = math.transform(matrix, local.Center);
+                float3 extents = math.abs(matrix.c0.xyz) * local.Extents.x
+                    + math.abs(matrix.c1.xyz) * local.Extents.y + math.abs(matrix.c2.xyz) * local.Extents.z;
+                float3 min = centre - extents, max = centre + extents;
+                if (modelBounds.TryGetValue(root, out var previous))
+                {
+                    min = math.min(min, previous.Center - previous.Extents);
+                    max = math.max(max, previous.Center + previous.Extents);
+                }
+                modelBounds[root] = new AABB { Center = (min + max) * .5f, Extents = (max - min) * .5f };
+            }
+            foreach (var visual in SystemAPI.Query<RefRO<EnemyTrailVisual>>())
+            {
+                var v = visual.ValueRO;
+                if (math.cmax(v.Size) <= .001f || !SystemAPI.HasComponent<PhysicsVelocity>(v.Owner)) continue;
+                float3 forward = math.normalizesafe(SystemAPI.GetComponent<PhysicsVelocity>(v.Owner).Linear * new float3(1, 0, 1), new float3(0, 0, 1));
+                float3 right = new float3(forward.z, 0, -forward.x);
+                float3 centre = new float3(math.dot(v.Center, right), v.Center.y, math.dot(v.Center, forward));
+                float3 min = centre - v.Size * .5f, max = centre + v.Size * .5f;
+                if (poseBounds.TryGetValue(v.Owner, out var previous))
+                {
+                    min = math.min(min, previous.Center - previous.Extents);
+                    max = math.max(max, previous.Center + previous.Extents);
+                }
+                poseBounds[v.Owner] = new AABB { Center = (min + max) * .5f, Extents = (max - min) * .5f };
+            }
         }
 
         private void CollectObjectImpact(ref EnemyImpactFeedback feedback, Configuration.CombatFeedbackSettings settings, double time)

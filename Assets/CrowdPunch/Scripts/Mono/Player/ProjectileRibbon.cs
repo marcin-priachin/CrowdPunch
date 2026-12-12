@@ -74,6 +74,7 @@ namespace CrowdPunch.Mono.Player
         public void Clear()
         {
             count = 0;
+            if (renderer == null) return;
             renderer.positionCount = 0;
             renderer.enabled = false;
         }

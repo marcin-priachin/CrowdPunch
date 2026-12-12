@@ -37,6 +37,7 @@ namespace CrowdPunch.Systems.Presentation
         private readonly Matrix4x4[] transforms = new Matrix4x4[BatchSize];
         private readonly float[] strengths = new float[BatchSize];
         private readonly Plane[] frustum = new Plane[6];
+        private readonly HashSet<Entity> pooledOwners = new(256);
         private readonly Dictionary<Entity, float2> footRadii = new(128);
         private readonly Dictionary<Entity, float2> animatedCenters = new(16);
         private Dictionary<Entity, ShadowHistory> previousShadows = new(128);
@@ -98,6 +99,12 @@ namespace CrowdPunch.Systems.Presentation
 
             float floor = SystemAPI.GetSingleton<ArenaGroundPlane>().SurfaceHeight;
             float blend = 1f - math.exp(-math.max(0f, SystemAPI.Time.DeltaTime) / FootprintSmoothingTime);
+            // Only enabled requests participate. A queued defeat can still be visible.
+            // Build membership once for the body, feet and animated anchor passes.
+            pooledOwners.Clear();
+            foreach (var (request, owner) in SystemAPI.Query<RefRO<RespawnRequest>>().WithEntityAccess())
+                if (request.ValueRO.IsPooled != 0) pooledOwners.Add(owner);
+
             CollectEnemyFootprints();
             CollectDefeatedFootprints();
 
@@ -117,9 +124,7 @@ namespace CrowdPunch.Systems.Presentation
             }
             else shadowPlayer = null;
 
-            EntityManager.CompleteDependencyBeforeRO<RespawnRequest>();
             EntityManager.CompleteDependencyBeforeRO<EnemyLifetime>();
-            var respawns = SystemAPI.GetComponentLookup<RespawnRequest>(true);
             var launches = SystemAPI.GetComponentLookup<EnemyLaunchState>(true);
             var lifetimes = SystemAPI.GetComponentLookup<EnemyLifetime>(true);
             var landingAnimations = SystemAPI.GetComponentLookup<EnemyLandingAnimation>(true);
@@ -130,7 +135,7 @@ namespace CrowdPunch.Systems.Presentation
                          .WithAll<Enemy>().WithEntityAccess())
             {
                 // A queued respawn leaves the enemy visible until it enters the pool.
-                if (respawns.HasComponent(enemy) && respawns.IsComponentEnabled(enemy) && respawns[enemy].IsPooled != 0)
+                if (pooledOwners.Contains(enemy))
                     continue;
 
                 float3 anchor = pose.ValueRO.Position;
@@ -254,6 +259,7 @@ namespace CrowdPunch.Systems.Presentation
                          .WithAll<SkinMatrix>().WithEntityAccess())
             {
                 Entity owner = animation.ValueRO.Owner;
+                if (pooledOwners.Contains(owner)) continue;
                 if (!poses.TryGetComponent(owner, out var pose)
                     || !poses.TryGetComponent(footprint.ValueRO.Root, out var root)) continue;
 
@@ -274,6 +280,7 @@ namespace CrowdPunch.Systems.Presentation
                      SystemAPI.Query<RefRO<EnemyShadowAnchor>, RefRO<EnemyAnimation>>()
                          .WithAll<SkinMatrix>().WithEntityAccess())
             {
+                if (pooledOwners.Contains(animation.ValueRO.Owner)) continue;
                 ref readonly var sample = ref anchor.ValueRO;
                 if (!poses.TryGetComponent(sample.Root, out var root)) continue;
                 var skin = skins[entity];
@@ -292,6 +299,7 @@ namespace CrowdPunch.Systems.Presentation
             // The draw consumes the result in the same frame.
             new DefeatedFootprintJob
             {
+                Respawns = SystemAPI.GetComponentLookup<RespawnRequest>(true),
                 Launches = SystemAPI.GetComponentLookup<EnemyLaunchState>(true),
                 Poses = SystemAPI.GetComponentLookup<LocalToWorld>(true),
                 ArmorVisuals = SystemAPI.GetComponentLookup<EnemyArmorVisual>(true),
@@ -309,6 +317,7 @@ namespace CrowdPunch.Systems.Presentation
         [BurstCompile]
         private partial struct DefeatedFootprintJob : IJobEntity
         {
+            [ReadOnly] public ComponentLookup<RespawnRequest> Respawns;
             [ReadOnly] public ComponentLookup<EnemyLaunchState> Launches;
             [ReadOnly] public ComponentLookup<LocalToWorld> Poses;
             [ReadOnly] public ComponentLookup<EnemyArmorVisual> ArmorVisuals;
@@ -318,6 +327,8 @@ namespace CrowdPunch.Systems.Presentation
             private void Execute(Entity entity, in EnemyTrailVisual visual, in DynamicBuffer<SkinMatrix> skin)
             {
                 if (!Launches.TryGetComponent(visual.Owner, out var launch) || launch.Phase != EnemyLaunchPhase.Defeated
+                    || Respawns.HasComponent(visual.Owner) && Respawns.IsComponentEnabled(visual.Owner)
+                    && Respawns[visual.Owner].IsPooled != 0
                     || !visual.Probes.IsCreated || !Poses.TryGetComponent(visual.Owner, out var owner)
                     || !Poses.TryGetComponent(visual.Root, out var root) || skin.Length == 0) return;
 

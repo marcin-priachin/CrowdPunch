@@ -15,8 +15,13 @@ namespace CrowdPunch.Systems.Initialization
     [UpdateInGroup(typeof(GamePrePhysicsGroup))]
     public partial struct EnemyWaveSpawnSystem : ISystem
     {
+        private EntityQuery supplyQuery;
+
         public void OnCreate(ref SystemState state)
         {
+            supplyQuery = new EntityQueryBuilder(Allocator.Temp)
+                .WithAll<EnemyWaveOwnership, EnemyLaunchState, Health, EnemyTier>()
+                .WithOptions(EntityQueryOptions.IncludeDisabledEntities).Build(ref state);
             state.RequireForUpdate<EnemyWaveSequence>();
             state.RequireForUpdate<PhysicsWorldSingleton>();
         }
@@ -28,13 +33,9 @@ namespace CrowdPunch.Systems.Initialization
             PhysicsWorldSingleton physicsWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>();
             PlayerSnapshot player = SystemAPI.HasSingleton<PlayerSnapshot>() ? SystemAPI.GetSingleton<PlayerSnapshot>() : default;
             int rejectedNavigation = 0;
-            NativeList<float4> occupiedEnemies = new NativeList<float4>(Allocator.Temp);
-            EntityCommandBuffer commands = new EntityCommandBuffer(Allocator.Temp);
-            using var spacing = EnemySpawnSpacing.Capture(state.EntityManager);
-            foreach ((RefRO<Unity.Transforms.LocalTransform> transform, RefRO<EnemySpawnClearance> clearance) in
-                     SystemAPI.Query<RefRO<Unity.Transforms.LocalTransform>, RefRO<EnemySpawnClearance>>().WithAll<Enemy>()
-                         .WithOptions(EntityQueryOptions.IncludeDisabledEntities))
-                occupiedEnemies.Add(new float4(transform.ValueRO.Position, clearance.ValueRO.Value));
+            NativeList<float4> occupiedEnemies = default;
+            NativeList<EnemySpawnSpacing.Occupant> spacing = default;
+            using var commands = new EntityCommandBuffer(Allocator.Temp);
 
             foreach ((RefRW<EnemyWaveSequence> sequenceReference,
                          DynamicBuffer<EnemyWaveDefinition> waves,
@@ -90,15 +91,12 @@ namespace CrowdPunch.Systems.Initialization
                     if (wave.AmmunitionSafeguard != 0 && now >= sequence.NextAmmunitionCheckAt)
                     {
                         sequence.NextAmmunitionCheckAt = now + .25d;
+                        CaptureOccupancy(ref state, ref occupiedEnemies, ref spacing);
                         ArmoredAmmunitionSupply.TrySpawn(state.EntityManager, commands, sequenceEntity, ref sequence,
                             wave, ranges, physicsWorld, navigationGrid, player, occupiedEnemies, spacing);
                     }
                     if (wave.WizardAmmunitionSafeguard != 0)
                     {
-                        using var supplyQuery = state.EntityManager.CreateEntityQuery(new EntityQueryDesc {
-                            All = new[] { ComponentType.ReadOnly<EnemyWaveOwnership>(), ComponentType.ReadOnly<EnemyLaunchState>(),
-                                ComponentType.ReadOnly<Health>(), ComponentType.ReadOnly<EnemyTier>() },
-                            Options = EntityQueryOptions.IncludeDisabledEntities });
                         using var supplyEnemies = supplyQuery.ToEntityArray(Allocator.Temp);
                         bool needed = ArmoredAmmunitionSupply.NeedsAmmunition(state.EntityManager, supplyEnemies, sequenceEntity,
                             sequence.RunGeneration, true, sequence.CurrentWaveIndex);
@@ -106,6 +104,7 @@ namespace CrowdPunch.Systems.Initialization
                         else if (sequence.WizardSupplyAt == 0) sequence.WizardSupplyAt = now + math.max(.001f, wave.WizardAmmunitionDelay);
                         else if (now >= sequence.WizardSupplyAt)
                         {
+                            CaptureOccupancy(ref state, ref occupiedEnemies, ref spacing);
                             ArmoredAmmunitionSupply.TrySpawn(state.EntityManager, commands, sequenceEntity, ref sequence,
                                 wave, ranges, physicsWorld, navigationGrid, player, occupiedEnemies, spacing, true);
                             sequence.WizardSupplyAt = now + math.max(.001f, wave.WizardAmmunitionDelay);
@@ -163,6 +162,7 @@ namespace CrowdPunch.Systems.Initialization
                 int requested = wave.SpawnMode == (byte)EnemyWaveSpawnMode.AllAtOnce
                     ? remaining
                     : math.min(remaining, math.max(1, wave.BatchSize));
+                CaptureOccupancy(ref state, ref occupiedEnemies, ref spacing);
                 int spawned = SpawnBatch(commands, state.EntityManager, navigationGrid, physicsWorld, player, sequenceEntity, wave, profiles, eliteProfiles, ranges,
                     occupiedEnemies, spacing, ref sequence, requested, ref rejectedNavigation);
 
@@ -190,8 +190,21 @@ namespace CrowdPunch.Systems.Initialization
             if (SystemAPI.HasSingleton<NavigationDiagnostics>())
             { var d = SystemAPI.GetSingleton<NavigationDiagnostics>(); d.RejectedSpawns += rejectedNavigation; SystemAPI.SetSingleton(d); }
             commands.Playback(state.EntityManager);
-            commands.Dispose();
-            occupiedEnemies.Dispose();
+            if (spacing.IsCreated) spacing.Dispose();
+            if (occupiedEnemies.IsCreated) occupiedEnemies.Dispose();
+        }
+
+        // All batches and ammunition suppliers in this tick append their reservations to the same lists.
+        private void CaptureOccupancy(ref SystemState state, ref NativeList<float4> occupiedEnemies,
+            ref NativeList<EnemySpawnSpacing.Occupant> spacing)
+        {
+            if (spacing.IsCreated) return;
+            spacing = EnemySpawnSpacing.Capture(state.EntityManager);
+            occupiedEnemies = new NativeList<float4>(Allocator.Temp);
+            foreach (var (transform, clearance) in
+                     SystemAPI.Query<RefRO<Unity.Transforms.LocalTransform>, RefRO<EnemySpawnClearance>>()
+                         .WithAll<Enemy>().WithOptions(EntityQueryOptions.IncludeDisabledEntities))
+                occupiedEnemies.Add(new float4(transform.ValueRO.Position, clearance.ValueRO.Value));
         }
 
         private static bool HasParticipatingSpawnSpace(NavigationGrid grid, EnemyWaveDefinition wave,

@@ -29,7 +29,6 @@ namespace CrowdPunch.Systems.Presentation
                          .WithOptions(EntityQueryOptions.IgnoreComponentEnabledState)
                          .WithEntityAccess())
             {
-                if (SystemAPI.HasComponent<EnemyArmor>(enemy) || SystemAPI.HasComponent<TrailEmitter>(enemy) || SystemAPI.HasComponent<DragonTuning>(enemy)) continue;
                 EnemyLaunchPhase phase = launchState.ValueRO.Phase;
                 bool alwaysVisible = policy.ValueRO.Value == EnemyHealthBarPolicyKind.AlwaysWhileAlive;
                 if (respawnRequest.ValueRO || phase == EnemyLaunchPhase.Defeated
@@ -37,6 +36,8 @@ namespace CrowdPunch.Systems.Presentation
                 {
                     continue;
                 }
+
+                if (SystemAPI.HasComponent<EnemyArmor>(enemy) || SystemAPI.HasComponent<TrailEmitter>(enemy) || SystemAPI.HasComponent<DragonTuning>(enemy)) continue;
 
                 // The canvas adds its shared 1.5m offset; the Giant needs 3.5m
                 // above its physics root to keep the bar clear of its head.

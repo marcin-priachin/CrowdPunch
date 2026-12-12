@@ -39,8 +39,8 @@ namespace CrowdPunch.Systems.Lifetime
         public void OnUpdate(ref SystemState state)
         {
             double elapsedTime = SystemAPI.Time.ElapsedTime;
-            using var spacing = EnemySpawnSpacing.Capture(state.EntityManager);
-            using var groundHazards = GroundHazardSpawnClearance.Capture(state.EntityManager);
+            NativeList<EnemySpawnSpacing.Occupant> spacing = default;
+            NativeList<GroundHazard> groundHazards = default;
             using var commands = new EntityCommandBuffer(Allocator.Temp);
             ArenaBounds arenaBounds = SystemAPI.GetSingleton<ArenaBounds>();
             bool hasFloor = SystemAPI.TryGetSingleton<ArenaGroundPlane>(out var floor);
@@ -278,6 +278,12 @@ namespace CrowdPunch.Systems.Lifetime
                     continue;
                 }
 
+                if (!spacing.IsCreated)
+                {
+                    spacing = EnemySpawnSpacing.Capture(state.EntityManager);
+                    groundHazards = GroundHazardSpawnClearance.Capture(state.EntityManager);
+                }
+
                 uint seed = (uint)math.max(1, enemy.Index + 1)
                     ^ ((uint)math.max(1, enemy.Version + 1) * 747796405u)
                     ^ ((uint)math.max(1, (int)math.round((float)elapsedTime * 1000f)) * 2891336453u);
@@ -324,6 +330,8 @@ namespace CrowdPunch.Systems.Lifetime
                     commands.SetSharedComponent(enemy, new PhysicsWorldIndex());
                 Initialization.EnemySpawnInitialization.QueueWarning(commands, enemy, respawnPosition, radius);
             }
+            if (spacing.IsCreated) spacing.Dispose();
+            if (groundHazards.IsCreated) groundHazards.Dispose();
             commands.Playback(state.EntityManager);
         }
 

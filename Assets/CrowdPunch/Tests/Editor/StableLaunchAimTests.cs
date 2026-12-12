@@ -116,6 +116,26 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Player004_FallbackSkipsPendingRespawnsAndReacquiresReusedBodies()
+        {
+            em.AddComponent<RespawnRequest>(target);
+            Aim(0);
+            Assert.That(em.GetComponentData<PunchAimAssistTarget>(source).Target, Is.EqualTo(other));
+
+            em.AddComponent<RespawnRequest>(other);
+            em.SetComponentEnabled<RespawnRequest>(target, false);
+            Aim(.02);
+            Assert.That(em.GetComponentData<PunchAimAssistTarget>(source).Target, Is.EqualTo(target));
+
+            var pillar = em.CreateEntity(typeof(LocalTransform), typeof(FallingPillar));
+            em.SetComponentData(pillar, LocalTransform.FromPosition(new float3(0, 0, 6)));
+            em.SetComponentData(pillar, new FallingPillar { Phase = PillarPhase.Upright });
+            em.SetComponentEnabled<RespawnRequest>(target, true);
+            Aim(.04);
+            Assert.That(em.GetComponentData<PunchAimAssistTarget>(source).Target, Is.EqualTo(pillar));
+        }
+
+        [Test]
         public void Player004_UnavailablePreviewClearsLocksAndReacquiresOnResume()
         {
             Aim(0);

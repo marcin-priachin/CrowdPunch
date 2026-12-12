@@ -26,10 +26,8 @@ namespace CrowdPunch.Systems.Initialization
         public void OnUpdate(ref SystemState state)
         {
             using var commands = new EntityCommandBuffer(Allocator.Temp);
-            // Activation tests physical occupants. Append each activation immediately so
-            // legacy authored reservations that overlap cannot mutually wait forever.
-            using var spacing = EnemySpawnSpacing.Capture(state.EntityManager, false);
-            using var hazards = GroundHazardSpawnClearance.Capture(state.EntityManager);
+            NativeList<EnemySpawnSpacing.Occupant> spacing = default;
+            NativeList<GroundHazard> hazards = default;
             var pairManager = state.EntityManager;
             bool hasFloor = SystemAPI.HasSingleton<ArenaGroundPlane>();
             bool pairHasGround = hasFloor && SystemAPI.HasSingleton<PhysicsWorldSingleton>();
@@ -44,7 +42,9 @@ namespace CrowdPunch.Systems.Initialization
                 var a = SystemAPI.GetComponent<EnemySpawnWarning>(p.A); var b = SystemAPI.GetComponent<EnemySpawnWarning>(p.B);
                 a.SecondsRemaining -= SystemAPI.Time.DeltaTime; b.SecondsRemaining -= SystemAPI.Time.DeltaTime;
                 SystemAPI.SetComponent(p.A, a); SystemAPI.SetComponent(p.B, b);
-                if (a.SecondsRemaining > 0 || b.SecondsRemaining > 0 || !PairClear(p.A, a) || !PairClear(p.B, b)) continue;
+                if (a.SecondsRemaining > 0 || b.SecondsRemaining > 0) continue;
+                CaptureOccupancy(ref state, ref spacing, ref hazards);
+                if (!PairClear(p.A, a) || !PairClear(p.B, b)) continue;
                 float spawnDuration = math.max(Activate(p.A, a), Activate(p.B, b));
                 if (spawnDuration > 0)
                 {
@@ -71,6 +71,7 @@ namespace CrowdPunch.Systems.Initialization
                 }
                 warning.ValueRW.SecondsRemaining -= SystemAPI.Time.DeltaTime;
                 if (warning.ValueRO.SecondsRemaining > 0) continue;
+                CaptureOccupancy(ref state, ref spacing, ref hazards);
                 var w = warning.ValueRO;
                 float radius = SystemAPI.HasComponent<NavigationAgent>(enemy)
                     ? SystemAPI.GetComponent<NavigationAgent>(enemy).Radius : w.Radius;
@@ -90,6 +91,8 @@ namespace CrowdPunch.Systems.Initialization
                     MinimumDistance = SystemAPI.HasComponent<EnemyMovementSettings>(enemy)
                         ? EnemySpawnSpacing.Minimum(SystemAPI.GetComponent<EnemyMovementSettings>(enemy)) : 0f });
             }
+            if (spacing.IsCreated) spacing.Dispose();
+            if (hazards.IsCreated) hazards.Dispose();
             commands.Playback(state.EntityManager);
 
             float Activate(Entity enemy, EnemySpawnWarning warning)
@@ -136,6 +139,20 @@ namespace CrowdPunch.Systems.Initialization
                 Entity = enemy, Position = warning.Position,
                 MinimumDistance = pairManager.HasComponent<EnemyMovementSettings>(enemy)
                     ? EnemySpawnSpacing.Minimum(pairManager.GetComponentData<EnemyMovementSettings>(enemy)) : 0 });
+        }
+
+        private void CaptureOccupancy(ref SystemState state, ref NativeList<EnemySpawnSpacing.Occupant> spacing,
+            ref NativeList<GroundHazard> hazards)
+        {
+            if (spacing.IsCreated) return;
+            hazards = GroundHazardSpawnClearance.Capture(state.EntityManager);
+            spacing = new NativeList<EnemySpawnSpacing.Occupant>(Allocator.Temp);
+            // Only physical occupants block activation. Reserve newly activated roots immediately,
+            // so overlapping warnings cannot block one another forever (LINK-007, GROUND-006).
+            foreach (var (pose, movement, enemy) in SystemAPI.Query<RefRO<LocalTransform>, RefRO<EnemyMovementSettings>>()
+                         .WithAll<Enemy>().WithNone<EnemySpawnWarning, RespawnRequest>().WithEntityAccess())
+                spacing.Add(new EnemySpawnSpacing.Occupant { Entity = enemy, Position = pose.ValueRO.Position,
+                    MinimumDistance = EnemySpawnSpacing.Minimum(movement.ValueRO) });
         }
     }
 }
