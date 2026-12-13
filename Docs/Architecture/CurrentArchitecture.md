@@ -2403,6 +2403,13 @@ When moving between campaign chapters, the sequence awaits `Resources.UnloadUnus
 under black after the destination scene loads and before the readiness timer starts.
 This lets shared scenery remain referenced and releases unused lightmap textures.
 
+CP-LS-01 limits the Entities 6.6.0 SubScene loader's additional asset roots to
+each active load operation. The loader releases those roots after the destination
+world takes ownership or after deserialization finishes on cancellation. Live
+Entities and graphics asset references continue to protect the current scene.
+The [local package patch](../../Tools/UnityPatches/README.md) applies to the
+built-in package from Unity 6000.6.11f1. Install it before building from a fresh checkout.
+
 After `GameRestartSystem` acknowledges the request, one regular Unity Physics update rebuilds the collision world with the gameplay groups and hybrid movement resolution gated. The post-physics group signals readiness and freezes scaled time again. The overlay fades in over 0.2 seconds before player input, the wave clock, and combat resume. Fade timing and the delayed loading label use unscaled time. When readiness times out, the incomplete scene unloads under black and the flow returns to the available campaign or legacy menu.
 
 For LOOP-010, Bootstrap's `CampaignMusicPlayer` owns two scheduled 2D music sources

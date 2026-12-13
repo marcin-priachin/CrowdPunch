@@ -110,3 +110,6 @@ InitTestScene*.unity*
 # Per-workspace Editor save configuration and campaign progress
 /UserSettings/CampaignSaveDirectory.txt
 /LocalSaves/
+
+# Generated from the pinned Unity Editor by Tools/UnityPatches.
+/Packages/com.unity.entities/
