@@ -109,9 +109,10 @@ namespace CrowdPunch.Mono.UI
                 if (item.marker.gameObject.activeSelf)
                 {
                     item.marker.texture = atlas?.FaceMarker;
+                    item.marker.color = RingsideUi.Ink;
                     var rect = item.marker.rectTransform;
                     rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
-                    rect.sizeDelta = Vector2.one * (iconHeight * .24f);
+                    rect.sizeDelta = Vector2.one * (iconHeight * .34f);
                     rect.anchoredPosition = (face switch
                     {
                         FaceButton.South => Vector2.down,
