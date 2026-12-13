@@ -1,0 +1,79 @@
+--- a/Unity.Scenes/AsyncLoadSceneOperation.cs
++++ b/Unity.Scenes/AsyncLoadSceneOperation.cs
+@@ -1,4 +1,5 @@
+ using System;
++using System.Collections.Generic;
+ using Unity.Entities.Content;
+ using System.Runtime.InteropServices;
+ using Unity.Assertions;
+@@ -90,6 +91,15 @@
+ 
+         public void Dispose()
+         {
++            if (_LoadingUnityObjectRoots.IsCreated)
++            {
++                // In the normal path the section has moved to the destination world.
++                // Cancellation can reach Dispose before the reader has finished.
++                _EntityManager.ExclusiveEntityTransactionDependency.Complete();
++                s_OperationsWithUnityObjectRoots.Remove(this);
++                _LoadingUnityObjectRoots.Dispose();
++            }
++
+             if (_LoadingStatus == LoadingStatus.WaitingForResourcesLoad || _LoadingStatus == LoadingStatus.WaitingForEntitiesLoad)
+             {
+                 var freeJob = new FreeJob { Ptr = _FileContent, DeserializationStatus = _DeserializationStatus, ReadCommands = _ReadCommands, ReadHandle = _ReadHandle };
+@@ -118,7 +128,7 @@
+             public long                         FileLength;
+ 
+             public GCHandle                     LoadingOperationHandle;
+-            [DeallocateOnJobCompletion]
++            [ReadOnly]
+             public NativeArray<EntityId> UnityObjectRefs;
+ 
+             public ExclusiveEntityTransaction   Transaction;
+@@ -184,6 +194,9 @@
+         bool                    _BlockUntilFullyLoaded => _Data.BlockUntilFullyLoaded;
+ 
+         UntypedWeakReferenceId _UnityObjectRefId;
++        // The deserializer and the asset collector both read these IDs. Keep them
++        // until the operation hands off the section or the stream is discarded.
++        NativeArray<EntityId> _LoadingUnityObjectRoots;
+ #if UNITY_EDITOR
+         RuntimeContentManager.InstanceHandle _UnityObjectRefsHandle;
+ #endif
+@@ -440,7 +453,9 @@
+             {
+                 unityObjectRefs = new NativeArray<EntityId>(0, Allocator.Persistent);
+             }
+-            s_UnityObjectsRefs.AddRange(unityObjectRefs);
++            _LoadingUnityObjectRoots = unityObjectRefs;
++            if (unityObjectRefs.Length != 0)
++                s_OperationsWithUnityObjectRoots.Add(this);
+ 
+             _Data.BlobHeaderOwner.Retain();
+ 
+@@ -544,10 +559,19 @@
+ #endif
+         public static void EditorInitializeOnLoadMethod()
+         {
+-            UnityObjectRefUtility.RegisterAdditionalRootsHandlerForEntitiesAssetGC(
+-                state => UnityObjectRefUtility.MarkInstanceIDsAsRoot(s_UnityObjectsRefs.AsArray(), state));
+-            s_UnityObjectsRefs = new NativeList<EntityId>(Allocator.Domain);
+-        }
+-        static NativeList<EntityId> s_UnityObjectsRefs;
++            UnityObjectRefUtility.RegisterAdditionalRootsHandlerForEntitiesAssetGC(MarkLoadingUnityObjectRoots);
++        }
++
++        static readonly HashSet<AsyncLoadSceneOperation> s_OperationsWithUnityObjectRoots = new();
++
++        static void MarkLoadingUnityObjectRoots(IntPtr state)
++        {
++            foreach (var operation in s_OperationsWithUnityObjectRoots)
++            {
++                var roots = operation._LoadingUnityObjectRoots;
++                UnityObjectRefUtility.MarkInstanceIDsAsRootForEntitiesAssetGC(
++                    (IntPtr)NativeArrayUnsafeUtility.GetUnsafeReadOnlyPtr(roots), roots.Length, state);
++            }
++        }
+     }
+ }
