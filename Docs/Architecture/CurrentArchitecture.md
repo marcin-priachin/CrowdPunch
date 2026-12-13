@@ -2399,9 +2399,12 @@ its baked lighting when its path and level marker still match. The blackout, str
 section readiness, player entry, ECS reset and physics warm-up still run. Level changes,
 menu previews, level selection and legacy gauntlets retain the additive load path.
 Encounter state must reset through the restart sequence even without a scene unload.
-When moving between campaign chapters, the sequence awaits `Resources.UnloadUnusedAssets`
-under black after the destination scene loads and before the readiness timer starts.
-This lets shared scenery remain referenced and releases unused lightmap textures.
+For CP-LS-02 (LOOP-005/006/007), the sequence awaits `Resources.UnloadUnusedAssets`
+on return to the menu, on chapter changes, and after three consecutive campaign scene
+replacements without a cleanup. Cleanup runs under black after the destination scene
+loads and before the readiness timer starts. The incoming scene keeps its shared
+scenery referenced while unused meshes and lightmap textures can be released.
+Initial load and in-place Retry leave the replacement count unchanged.
 
 CP-LS-01 limits the Entities 6.6.0 SubScene loader's additional asset roots to
 each active load operation. The loader releases those roots after the destination
