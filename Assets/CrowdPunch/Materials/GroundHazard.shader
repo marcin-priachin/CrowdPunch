@@ -15,7 +15,8 @@ Shader "CrowdPunch/GroundHazard"
     }
     SubShader
     {
-        Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent" }
+        // Draw the floor footprint before transparent attacks and their warnings (INFO-004).
+        Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent-1" "RenderType"="Transparent" }
         Pass
         {
             Blend SrcAlpha OneMinusSrcAlpha
