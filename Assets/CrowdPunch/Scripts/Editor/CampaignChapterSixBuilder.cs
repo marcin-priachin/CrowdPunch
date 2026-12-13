@@ -227,7 +227,7 @@ namespace CrowdPunch.Editor
             new Level { Name="Clean Break", Outline=new[]{new Vector2(-16,-21),new Vector2(16,-21),new Vector2(16,-6),new Vector2(12,21),new Vector2(-12,21),new Vector2(-16,-6)},
                 Spacing=new Vector2(26,36), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Clean Ammunition",12,new[]{Range(-10,-2,3,20),Range(10,-2,3,20)},x:2) } },
-            new Level { Name="Long Watch", Outline=Rectangle(32,96), Spacing=new Vector2(30,94), Entry=new Vector2(0,-36), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+            new Level { Name="Long Watch", Outline=Rectangle(32,96), Spacing=new Vector2(30,94), Entry=new Vector2(0,-43), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Distant Watch",10,new[]{Range(0,41,24,8)},r:4,d:2,next:6,batch:4,interval:4),
                 W("Charging Watch",12,new[]{Range(0,41,24,8)},d:5,x:3,delay:0,next:6,batch:4,interval:4),
                 new Wave {Name="Explosive Watch",B=12,R=4,X=4,Trail=2,Batch=4,Interval=4,Delay=0,Ranges=new[]{Range(0,41,24,8)}} } },

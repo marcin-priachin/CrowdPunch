@@ -38,7 +38,7 @@ namespace CrowdPunch.Editor
                 new Wave {Name="Moving Perimeter",ReplenishWhileBossLives=false,B=17,R=8,Trail=5,Batch=7,Interval=5,NextAfter=4,Ranges=new[]{Range(-19,7,9,24)}},
                 new Wave {Name="East Sweeps",ReplenishWhileBossLives=false,B=20,R=7,Mushroom=6,D=5,Delay=0,Batch=8,Interval=5,NextAfter=4,Ranges=new[]{Range(19,5,9,24)}},
                 new Wave {Name="Three Bays",ReplenishWhileBossLives=false,B=24,D=8,Trail=8,Mushroom=6,Delay=0,Batch=8,Interval=5,Ranges=new[]{Range(-17,18,11,10),Range(17,16,11,10)}} } },
-            new Level { Name="Distant Defense", Outline=Rectangle(32,96), Spacing=new Vector2(30,94), Entry=new Vector2(0,-36), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+            new Level { Name="Distant Defense", Outline=Rectangle(32,96), Spacing=new Vector2(30,94), Entry=new Vector2(0,-43), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Distant Fire",10,new[]{Range(0,41,24,8)},r:3,x:1,next:6,batch:4,interval:4),
                 W("Closing Charge",11,new[]{Range(0,41,24,8)},d:4,x:3,delay:0,next:6,batch:4,interval:4),
                 new Wave {Name="Caster Advance",B=12,R=4,D=3,Wizard=1,Delay=0,Batch=4,Interval=4,Ranges=new[]{Range(0,41,24,8)}} } },

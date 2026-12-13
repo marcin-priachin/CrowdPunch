@@ -47,7 +47,7 @@ namespace CrowdPunch.Editor
                     ReplenishWhileBossLives=false,Ranges=new[]{Range(-16,21,16,12),Range(21,-15,12,16)}} } },
             new Level { Name="Measured Push", Outline=Clipped(36,40,4), Spacing=new Vector2(30,34), Entry=new Vector2(0,-15), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Measured Push",10,new[]{Range(-12,0,4,24),Range(12,0,4,24)},x:2) } },
-            new Level { Name="Divided Approach", Outline=Rectangle(32,96), Spacing=new Vector2(30,94), Entry=new Vector2(0,-36), Lanes=Array.Empty<Vector4>(), Waves=new[]{
+            new Level { Name="Divided Approach", Outline=Rectangle(32,96), Spacing=new Vector2(30,94), Entry=new Vector2(0,-43), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Split Shooters",10,new[]{Range(0,41,24,8)},r:4,x:2,next:6,batch:4,interval:4),
                 W("Split Dashers",12,new[]{Range(0,41,24,8)},d:5,x:3,delay:0,next:6,batch:4,interval:4),
                 W("Divided Command",13,new[]{Range(0,41,24,8)},r:4,d:3,x:2,delay:0,batch:4,interval:4) } },

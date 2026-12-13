@@ -29,7 +29,7 @@ namespace CrowdPunch.Editor
                 W("Supported Fist",19,new[]{Range(15,-1,14,18),Range(-11,13,14,16)},r:5,next:4,batch:6,interval:4,replenishWhileBossLives:false),
                 W("Broken Line",19,new[]{Range(-15,-6,14,18),Range(13,12,14,16)},x:5,d:4,delay:0,next:4,batch:7,interval:4,replenishWhileBossLives:false),
                 W("Second Command",24,new[]{Range(-13,10,16,18),Range(15,-6,14,18)},r:5,x:4,e:1,delay:0,batch:8,interval:4,replenishWhileBossLives:false) } },
-            new Level { Name="Hold the Line",Outline=Rectangle(32,96),Spacing=new Vector2(30,94),Entry=new Vector2(0,-36),Lanes=Array.Empty<Vector4>(),Waves=new[]{
+            new Level { Name="Hold the Line",Outline=Rectangle(32,96),Spacing=new Vector2(30,94),Entry=new Vector2(0,-43),Lanes=Array.Empty<Vector4>(),Waves=new[]{
                 W("First Advance",12,new[]{Range(0,41,24,8)},batch:4,interval:4),
                 W("Second Advance",16,new[]{Range(0,41,24,8)},delay:5,batch:4,interval:4),
                 W("Final Advance",20,new[]{Range(0,41,24,8)},delay:5,batch:4,interval:4) } },
