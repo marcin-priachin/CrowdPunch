@@ -912,6 +912,29 @@ namespace CrowdPunch.Tests
             return entity;
         }
 
+        [Test]
+        public void Mushroom003_BeamHistoryAppliesOnlyToTheCurrentLifetime()
+        {
+            var origin = new float3(0, .95f, 0);
+            var target = Body(origin + math.forward() * 4, true);
+            if (!em.HasComponent<EnemyLifetime>(target)) em.AddComponent<EnemyLifetime>(target);
+            em.SetComponentData(target, new Health { Current = 20, Max = 20 });
+            RebuildCollision();
+            var entity = HostileBeam(Entity.Null, origin, math.forward());
+            var beam = em.GetComponentData<MushroomBeam>(entity);
+            beam.Owner = EnemyLaunchOwner.Player;
+            beam.Damage = 5;
+            em.SetComponentData(entity, beam);
+            em.AddBuffer<BodyProjectileHit>(entity);
+            Beam(.02f);
+            Beam(.02f);
+            Assert.That(em.GetComponentData<Health>(target).Current, Is.EqualTo(15));
+            em.SetComponentData(target, new EnemyLifetime { Generation = 2 });
+            Beam(.02f);
+            Assert.That(em.GetComponentData<Health>(target).Current, Is.EqualTo(10));
+            Assert.That(em.GetBuffer<BodyProjectileHit>(entity).Length, Is.EqualTo(2));
+        }
+
         [TestCase(5, true)]
         [TestCase(6, false)]
         public void Enemy013_PlayerBeamDetonatesOnLethalDamage(float health, bool detonates)

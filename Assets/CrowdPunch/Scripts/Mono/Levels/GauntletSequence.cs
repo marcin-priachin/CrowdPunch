@@ -256,7 +256,7 @@ namespace CrowdPunch.Mono.Levels
         {
             if (!transitionInProgress && currentLevelIndex >= 0)
             {
-                StartCoroutine(LoadLevel(currentLevelIndex));
+                StartCoroutine(LoadLevel(currentLevelIndex, retry: true));
             }
         }
 
@@ -318,7 +318,7 @@ namespace CrowdPunch.Mono.Levels
                 StartCoroutine(LoadLevel(0, menuPreview: true));
         }
 
-        private IEnumerator LoadLevel(int levelIndex, bool menuPreview = false)
+        private IEnumerator LoadLevel(int levelIndex, bool menuPreview = false, bool retry = false)
         {
             string sceneName = HasCampaign ? campaign.Get(levelIndex).scenePath : levelSceneNames[levelIndex];
             if (string.IsNullOrWhiteSpace(sceneName))
@@ -366,23 +366,32 @@ namespace CrowdPunch.Mono.Levels
             yield return null; // Render an opaque frame before any scene can unload or appear.
 
             double blackoutStart = Time.unscaledTimeAsDouble;
-            if (hasOutgoingLevel)
+            // LOOP-005/006: an explicit retry can keep its streamed scene and baked lightmaps.
+            // Still run readiness, player placement, the complete ECS reset and physics warm-up.
+            bool reuseScene = retry && HasCampaign && hasOutgoingLevel && levelIndex == currentLevelIndex
+                && currentLevelScene.path == sceneName && FindLevelMarker(currentLevelScene) != null;
+            bool changingChapter = HasCampaign && hasOutgoingLevel
+                && campaign.ChapterFor(currentLevelIndex) != campaign.ChapterFor(levelIndex);
+            if (!reuseScene)
             {
-                AsyncOperation unload = SceneManager.UnloadSceneAsync(currentLevelScene);
-                if (unload != null)
-                    yield return WaitBehindBlackout(() => unload.isDone, blackoutStart);
-            }
+                if (hasOutgoingLevel)
+                {
+                    AsyncOperation unload = SceneManager.UnloadSceneAsync(currentLevelScene);
+                    if (unload != null)
+                        yield return WaitBehindBlackout(() => unload.isDone, blackoutStart);
+                }
 
-            AsyncOperation load;
+                AsyncOperation load;
 #if UNITY_EDITOR
-            load = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(editorPath,
-                new LoadSceneParameters(LoadSceneMode.Additive));
+                load = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(editorPath,
+                    new LoadSceneParameters(LoadSceneMode.Additive));
 #else
-            load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+                load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
 #endif
-            if (load != null)
-                yield return WaitBehindBlackout(() => load.isDone, blackoutStart);
-            currentLevelScene = SceneManager.GetSceneByName(Path.GetFileNameWithoutExtension(sceneName));
+                if (load != null)
+                    yield return WaitBehindBlackout(() => load.isDone, blackoutStart);
+                currentLevelScene = SceneManager.GetSceneByName(Path.GetFileNameWithoutExtension(sceneName));
+            }
             currentLevelIndex = menuPreview ? -1 : levelIndex;
 
             GauntletLevel level = FindLevelMarker(currentLevelScene);
@@ -390,6 +399,14 @@ namespace CrowdPunch.Mono.Levels
             {
                 yield return FailLevelEntry(sceneName, "The scene is missing or has no level marker.");
                 yield break;
+            }
+
+            // Keep shared scenery referenced by the incoming chapter. Reclaim old lightmaps
+            // under the blackout, outside the encounter readiness timeout and normal retries.
+            if (changingChapter)
+            {
+                AsyncOperation cleanup = Resources.UnloadUnusedAssets();
+                yield return WaitBehindBlackout(() => cleanup.isDone, blackoutStart);
             }
 
             double deadline = Time.unscaledTimeAsDouble + ReadinessTimeout;

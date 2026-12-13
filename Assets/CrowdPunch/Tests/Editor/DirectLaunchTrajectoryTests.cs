@@ -287,6 +287,38 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Player003_ReusedMotionReflectsRespawnAndNewVelocityOnTheNextTrace()
+        {
+            Entity victim = Body(new float3(0, 0, 4));
+            em.AddComponent<RespawnRequest>(victim);
+            using var physics = Physics(source, victim);
+            using var scratch = new LaunchTrajectoryScratch(Allocator.Persistent);
+            var shot = new LaunchPreviewSource { Entity = source, Direction = math.forward(), Speed = 12 };
+            using var punched = new NativeArray<LaunchPreviewSource>(new[] { shot }, Allocator.Temp);
+            using var points = new NativeList<float3>(Allocator.Temp);
+            using var contacts = new NativeList<LaunchTrajectoryContact>(Allocator.Temp);
+            settings.AimLeadSeconds = .5f;
+            settings.AimLeadMaximumDistance = 3f;
+
+            void Predict() => DirectLaunchTrajectoryPrediction.Trace(em, physics.CollisionWorld, shot, punched,
+                settings, 1, 60, points, scratch, firstContact: contacts);
+
+            Predict();
+            Assert.That(contacts.Length, Is.Zero);
+            em.SetComponentEnabled<RespawnRequest>(victim, false);
+            Predict();
+            Assert.That(contacts.Length, Is.EqualTo(1));
+            float stationary = contacts[0].Position.z;
+            em.SetComponentData(victim, new PhysicsVelocity { Linear = -math.forward() * 4 });
+            Predict();
+            Assert.That(contacts.Length, Is.EqualTo(1));
+            Assert.That(contacts[0].Position.z, Is.LessThan(stationary));
+            em.SetComponentEnabled<RespawnRequest>(victim, true);
+            Predict();
+            Assert.That(contacts.Length, Is.Zero);
+        }
+
+        [Test]
         public void Player003_ReusedScratchPreservesEveryOutputAcrossSourcesAndEarlyReturn()
         {
             Entity victim = Body(new float3(0, 0, 6));

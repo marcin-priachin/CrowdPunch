@@ -17,6 +17,8 @@ namespace CrowdPunch.Systems.Presentation
     [UpdateInGroup(typeof(GamePresentationGroup))]
     public partial struct PresentationBridgeSystem : ISystem
     {
+        private static readonly Unity.Profiling.ProfilerMarker TraceMarker = new("CrowdPunch.Preview.Trace");
+        private static readonly Unity.Profiling.ProfilerMarker PublishMarker = new("CrowdPunch.Preview.Publish");
         private EntityQuery correctionCandidates;
         private NativeHashMap<Entity, CollisionPreviewState> collisionStates;
         private LaunchTrajectoryScratch trajectoryScratch;
@@ -286,12 +288,15 @@ namespace CrowdPunch.Systems.Presentation
                 EnemyDefeatBounds? defeatBounds = SystemAPI.TryGetSingleton<EnemyDefeatBounds>(out var bounds) ? bounds : null;
                 float fixedTimestep = state.World.GetExistingSystemManaged<FixedStepSimulationSystemGroup>()?.Timestep
                     ?? DirectLaunchTrajectoryPrediction.DefaultTimestep;
+                var previewPlayer = SystemAPI.GetComponent<PlayerSnapshot>(playerEntity);
                 foreach (var source in sources)
                 {
-                    DirectLaunchTrajectoryPrediction.Trace(state.EntityManager, trajectoryPhysics.CollisionWorld,
-                        source, sources.AsArray(), trajectorySettings, bridge.TrajectoryMaximumSeconds,
-                        bridge.TrajectorySteps, points, trajectoryScratch, gravity, defeatBounds, impacts,
-                        SystemAPI.GetComponent<PlayerSnapshot>(playerEntity), fixedTimestep, rebounds: rebounds, path: path, firstContact: firstContact);
+                    using (TraceMarker.Auto())
+                        DirectLaunchTrajectoryPrediction.Trace(state.EntityManager, trajectoryPhysics.CollisionWorld,
+                            source, sources.AsArray(), trajectorySettings, bridge.TrajectoryMaximumSeconds,
+                            bridge.TrajectorySteps, points, trajectoryScratch, gravity, defeatBounds, impacts,
+                            previewPlayer, fixedTimestep, rebounds: rebounds, path: path, firstContact: firstContact);
+                    using var publish = PublishMarker.Auto();
                     if (SystemAPI.HasBuffer<DisplayedLaunchPathPoint>(source.Entity))
                     {
                         var displayedPath = SystemAPI.GetBuffer<DisplayedLaunchPathPoint>(source.Entity);

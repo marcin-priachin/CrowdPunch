@@ -37,6 +37,7 @@ namespace CrowdPunch.Systems.Presentation
     {
         public NativeList<ColliderCastHit> Hits;
         public NativeList<int> Nearby;
+        public LaunchMotionSnapshot Motion;
         public NativeList<RaycastHit> Rays;
         public NativeHashSet<Entity> Departed, MarkedTargets, AssistExcluded, CountedWalls;
 
@@ -44,6 +45,7 @@ namespace CrowdPunch.Systems.Presentation
         {
             Hits = new NativeList<ColliderCastHit>(16, allocator);
             Nearby = new NativeList<int>(16, allocator);
+            Motion = new LaunchMotionSnapshot(allocator);
             Rays = new NativeList<RaycastHit>(16, allocator);
             Departed = new NativeHashSet<Entity>(16, allocator);
             MarkedTargets = new NativeHashSet<Entity>(16, allocator);
@@ -61,6 +63,7 @@ namespace CrowdPunch.Systems.Presentation
         {
             if (Hits.IsCreated) Hits.Dispose();
             if (Nearby.IsCreated) Nearby.Dispose();
+            if (Motion.Nearby.IsCreated) Motion.Dispose();
             if (Rays.IsCreated) Rays.Dispose();
             if (Departed.IsCreated) Departed.Dispose();
             if (MarkedTargets.IsCreated) MarkedTargets.Dispose();
@@ -108,11 +111,12 @@ namespace CrowdPunch.Systems.Presentation
             if (!collider.IsCreated || source.Speed <= 0f) return;
             var pose = em.GetComponentData<LocalTransform>(source.Entity);
             float3 velocity = math.normalizesafe(source.Direction) * source.Speed;
-            bool grounded = em.HasComponent<EnemyGroundConstraint>(source.Entity)
-                && em.GetComponentData<EnemyGroundConstraint>(source.Entity).HasGround != 0;
+            var ground = em.HasComponent<EnemyGroundConstraint>(source.Entity)
+                ? em.GetComponentData<EnemyGroundConstraint>(source.Entity) : default;
+            bool grounded = ground.HasGround != 0;
             if (grounded)
             {
-                pose.Position.y = em.GetComponentData<EnemyGroundConstraint>(source.Entity).Height;
+                pose.Position.y = ground.Height;
                 velocity.y = 0f;
             }
             bool dasher = em.HasComponent<DasherSettings>(source.Entity);
@@ -159,6 +163,7 @@ namespace CrowdPunch.Systems.Presentation
             var assistExcluded = scratch.AssistExcluded;
             var countedWalls = scratch.CountedWalls;
             foreach (var body in punched) assistExcluded.Add(body.Entity);
+            scratch.Motion.Begin(em, source.Entity, punched, source.Speed);
             var hits = scratch.Hits; var nearby = scratch.Nearby; var rays = scratch.Rays;
             for (int step = 0; step < math.clamp(steps, 16, 400); step++)
             {
@@ -203,7 +208,7 @@ namespace CrowdPunch.Systems.Presentation
                 for (int contact = 0; contact < 4 && remaining > .00001f; contact++)
                 {
                     LaunchImpactPrediction.CastStep(em, world, source, punched, collider, pose, velocity,
-                        elapsed + dt - remaining, remaining, source.Speed, settings, ref hits, ref nearby);
+                        elapsed + dt - remaining, remaining, scratch.Motion, settings, ref hits, ref nearby);
                     bool found = false;
                     ColliderCastHit closest = default;
                     float3 hitVelocity = default;
@@ -299,7 +304,7 @@ namespace CrowdPunch.Systems.Presentation
                     // Small separation keeps a zero-fraction surface from consuming every later cast.
                     pose.Position += closest.SurfaceNormal * .002f;
                 }
-                if (grounded) pose.Position.y = em.GetComponentData<EnemyGroundConstraint>(source.Entity).Height;
+                if (grounded) pose.Position.y = ground.Height;
                 velocity *= math.clamp(1f - damping * dt, 0f, 1f);
                 elapsed += dt;
                 // Match post-physics overrides and reacquisition. No guidance acts during the

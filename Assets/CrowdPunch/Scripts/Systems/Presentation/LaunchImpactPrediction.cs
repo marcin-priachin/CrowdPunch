@@ -20,6 +20,59 @@ namespace CrowdPunch.Systems.Presentation
         public byte HasAimPoint;
     }
 
+    // A trace is synchronous. Only cache inputs which cannot change between its substeps.
+    // Keep world-body colliders separate from the co-punched ECS collider overrides.
+    internal struct LaunchMotionSnapshot : System.IDisposable
+    {
+        internal struct Motion
+        {
+            public LocalTransform Pose;
+            public float3 Velocity;
+            public float Stop;
+            public bool IgnoreStatic, PredictMotion;
+        }
+
+        internal struct Companion
+        {
+            public RigidBody Body;
+            public float3 Velocity;
+        }
+
+        public NativeHashMap<Entity, Motion> Nearby;
+        public NativeList<Companion> Companions;
+
+        public LaunchMotionSnapshot(Allocator allocator)
+        {
+            Nearby = new NativeHashMap<Entity, Motion>(32, allocator);
+            Companions = new NativeList<Companion>(8, allocator);
+        }
+
+        public void Begin(EntityManager em, Entity source, NativeArray<LaunchPreviewSource> punched, float strength)
+        {
+            Nearby.Clear();
+            Companions.Clear();
+            foreach (var other in punched)
+            {
+                if (other.Entity == source || !em.HasComponent<PhysicsCollider>(other.Entity)) continue;
+                var collider = em.GetComponentData<PhysicsCollider>(other.Entity).Value;
+                if (!collider.IsCreated) continue;
+                var pose = em.GetComponentData<LocalTransform>(other.Entity);
+                Companions.Add(new Companion
+                {
+                    Body = new RigidBody { Entity = other.Entity, Collider = collider, Scale = pose.Scale,
+                        WorldFromBody = new RigidTransform(pose.Rotation, pose.Position) },
+                    Velocity = LaunchImpactPrediction.Velocity(em, other.Entity, punched, strength)
+                });
+            }
+        }
+
+        public void Dispose()
+        {
+            Nearby.Dispose();
+            Companions.Dispose();
+        }
+    }
+
     // PLAYER-003/004: bounded local forecast. It never writes gameplay state or simulates a chain.
     internal static class LaunchImpactPrediction
     {
@@ -65,6 +118,8 @@ namespace CrowdPunch.Systems.Presentation
             using var nearbyOwner = new NativeList<int>(Allocator.Temp);
             using var raysOwner = new NativeList<RaycastHit>(Allocator.Temp);
             var nearby = nearbyOwner; var rays = raysOwner;
+            using var snapshot = new LaunchMotionSnapshot(Allocator.Temp);
+            snapshot.Begin(em, source.Entity, punched, strength);
             float elapsed = 0f;
             for (int step = 0; step < steps; step++)
             {
@@ -88,7 +143,7 @@ namespace CrowdPunch.Systems.Presentation
                     remainingHoming = math.max(0f, remainingHoming - dt);
                 }
                 float3 end = pose.Position + velocity * dt;
-                CastStep(em, world, source, punched, collider, pose, velocity, elapsed, dt, strength, settings,
+                CastStep(em, world, source, punched, collider, pose, velocity, elapsed, dt, snapshot, settings,
                     ref hits, ref nearby);
                 ColliderCastHit closest = default;
                 float fraction = float.MaxValue;
@@ -148,7 +203,7 @@ namespace CrowdPunch.Systems.Presentation
 
         internal static void CastStep(EntityManager em, CollisionWorld world, LaunchPreviewSource source,
             NativeArray<LaunchPreviewSource> punched, BlobAssetReference<Collider> collider, LocalTransform pose,
-            float3 velocity, float elapsed, float dt, float strength, in EnemyLaunchSettings settings,
+            float3 velocity, float elapsed, float dt, LaunchMotionSnapshot snapshot, in EnemyLaunchSettings settings,
             ref NativeList<ColliderCastHit> hits, ref NativeList<int> nearby)
         {
             float3 end = pose.Position + velocity * dt;
@@ -157,7 +212,8 @@ namespace CrowdPunch.Systems.Presentation
             // Launched bodies ignore the walking enclosure just as the solver contact filter does.
             // Crowd colliders move relative to this short flight step.
             for (int i = hits.Length - 1; i >= 0; i--)
-                if (em.HasComponent<Enemy>(hits[i].Entity) || em.HasComponent<CoverEnclosure>(hits[i].Entity)) hits.RemoveAtSwapBack(i);
+                if (hits[i].Entity == source.Entity
+                    || MotionFor(em, hits[i].Entity, punched, snapshot, settings).IgnoreStatic) hits.RemoveAtSwapBack(i);
             var bounds = collider.Value.CalculateAabb(new RigidTransform(pose.Rotation, pose.Position), pose.Scale);
             float3 travel = end - pose.Position;
             nearby.Clear();
@@ -168,34 +224,41 @@ namespace CrowdPunch.Systems.Presentation
             {
                 var body = world.Bodies[index];
                 Entity candidate = body.Entity;
-                if (candidate == source.Entity || !em.HasComponent<Enemy>(candidate)
-                    || !em.HasComponent<LocalTransform>(candidate) || !body.Collider.IsCreated
-                    || EnemyLaunchTransition.IsOutOfPlay(em, candidate) || Punched(candidate, punched)) continue;
-                var targetPose = em.GetComponentData<LocalTransform>(candidate);
-                body.WorldFromBody = new RigidTransform(targetPose.Rotation, targetPose.Position); body.Scale = targetPose.Scale;
-                CastMovingBody(em, body, collider, pose, velocity, elapsed, dt, punched, strength, settings, ref hits);
+                if (candidate == source.Entity || !body.Collider.IsCreated) continue;
+                var motion = MotionFor(em, candidate, punched, snapshot, settings);
+                if (!motion.PredictMotion) continue;
+                body.WorldFromBody = new RigidTransform(motion.Pose.Rotation, motion.Pose.Position);
+                body.Scale = motion.Pose.Scale;
+                CastMovingBody(body, collider, pose, velocity, elapsed, dt, motion.Velocity, motion.Stop, ref hits);
             }
-            // Co-punched bodies depart at replacement velocity, rather than remaining at their initial positions.
-            foreach (var other in punched)
-            {
-                if (other.Entity == source.Entity || !em.HasComponent<PhysicsCollider>(other.Entity)) continue;
-                var targetCollider = em.GetComponentData<PhysicsCollider>(other.Entity).Value;
-                if (!targetCollider.IsCreated) continue;
-                var targetPose = em.GetComponentData<LocalTransform>(other.Entity);
-                var body = new RigidBody { Entity = other.Entity, Collider = targetCollider, Scale = targetPose.Scale,
-                    WorldFromBody = new RigidTransform(targetPose.Rotation, targetPose.Position) };
-                CastMovingBody(em, body, collider, pose, velocity, elapsed, dt, punched, strength, settings, ref hits);
-            }
+            // Co-punched bodies depart at replacement velocity, even outside the original broadphase.
+            foreach (var other in snapshot.Companions)
+                CastMovingBody(other.Body, collider, pose, velocity, elapsed, dt, other.Velocity, float.MaxValue, ref hits);
         }
 
-        private static void CastMovingBody(EntityManager em, RigidBody body, BlobAssetReference<Collider> collider,
-            LocalTransform pose, float3 velocity, float elapsed, float dt, NativeArray<LaunchPreviewSource> punched,
-            float strength, in EnemyLaunchSettings settings, ref NativeList<ColliderCastHit> hits)
+        private static LaunchMotionSnapshot.Motion MotionFor(EntityManager em, Entity target,
+            NativeArray<LaunchPreviewSource> punched, LaunchMotionSnapshot snapshot, in EnemyLaunchSettings settings)
         {
-            float3 targetVelocity = Velocity(em, body.Entity, punched, strength);
-            float stop = Punched(body.Entity, punched) ? float.MaxValue
-                : math.min(math.max(0f, settings.AimLeadSeconds), math.max(0f, settings.AimLeadMaximumDistance)
-                    / math.max(.0001f, math.length(targetVelocity.xz)));
+            if (snapshot.Nearby.TryGetValue(target, out var motion)) return motion;
+            bool enemy = em.HasComponent<Enemy>(target);
+            motion.IgnoreStatic = enemy || em.HasComponent<CoverEnclosure>(target);
+            if (enemy && em.HasComponent<LocalTransform>(target)
+                && !EnemyLaunchTransition.IsOutOfPlay(em, target) && !Punched(target, punched))
+            {
+                motion.PredictMotion = true;
+                motion.Pose = em.GetComponentData<LocalTransform>(target);
+                motion.Velocity = WalkingVelocity(em, target);
+                motion.Stop = math.min(math.max(0f, settings.AimLeadSeconds), math.max(0f, settings.AimLeadMaximumDistance)
+                    / math.max(.0001f, math.length(motion.Velocity.xz)));
+            }
+            snapshot.Nearby.Add(target, motion);
+            return motion;
+        }
+
+        private static void CastMovingBody(RigidBody body, BlobAssetReference<Collider> collider,
+            LocalTransform pose, float3 velocity, float elapsed, float dt,
+            float3 targetVelocity, float stop, ref NativeList<ColliderCastHit> hits)
+        {
             float split = math.clamp(stop - elapsed, 0f, dt);
             AppendMotionHits(body, collider, pose, velocity, dt, 0f, split,
                 targetVelocity * math.min(elapsed, stop), targetVelocity * math.min(elapsed + split, stop), ref hits);
@@ -222,6 +285,11 @@ namespace CrowdPunch.Systems.Presentation
         {
             foreach (var source in punched) if (source.Entity == target)
                 return source.Direction * (source.Speed > 0f ? source.Speed : strength);
+            return WalkingVelocity(em, target);
+        }
+
+        private static float3 WalkingVelocity(EntityManager em, Entity target)
+        {
             var velocity = em.HasComponent<PhysicsVelocity>(target) ? em.GetComponentData<PhysicsVelocity>(target).Linear : float3.zero;
             return new float3(velocity.x, 0f, velocity.z);
         }

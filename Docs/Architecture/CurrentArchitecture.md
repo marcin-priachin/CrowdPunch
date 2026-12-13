@@ -2394,6 +2394,15 @@ MonoBehaviours do not retain or query enemy entities. `PlayerBridgeRegistry` exp
 
 For LOOP-005/006, a persistent overlay fades to black in 0.15 seconds before the outgoing scene unloads. `LevelEntryReadinessSystem` confirms the incoming scene's auto-loaded ECS sections and reports the baked `ArenaBounds` centre through `LevelEntryRegistry`. Under black, the player snaps to the entry position with the camera and player facing inward. At a centred entry, the authored heading supplies the direction. The player resets movement, health, and presentation to its idle and punch-ready pose before the ECS restart.
 
+An explicit campaign retry through `RestartCurrentLevel` reuses the loaded scene and
+its baked lighting when its path and level marker still match. The blackout, streamed
+section readiness, player entry, ECS reset and physics warm-up still run. Level changes,
+menu previews, level selection and legacy gauntlets retain the additive load path.
+Encounter state must reset through the restart sequence even without a scene unload.
+When moving between campaign chapters, the sequence awaits `Resources.UnloadUnusedAssets`
+under black after the destination scene loads and before the readiness timer starts.
+This lets shared scenery remain referenced and releases unused lightmap textures.
+
 After `GameRestartSystem` acknowledges the request, one regular Unity Physics update rebuilds the collision world with the gameplay groups and hybrid movement resolution gated. The post-physics group signals readiness and freezes scaled time again. The overlay fades in over 0.2 seconds before player input, the wave clock, and combat resume. Fade timing and the delayed loading label use unscaled time. When readiness times out, the incomplete scene unloads under black and the flow returns to the available campaign or legacy menu.
 
 For LOOP-010, Bootstrap's `CampaignMusicPlayer` owns two scheduled 2D music sources
@@ -2768,8 +2777,11 @@ arrow mode retain their existing output. MonoBehaviours receive no entity identi
 Allocation-only optimisation (2026-11-13, PLAYER-003/004, INFO-005):
 `PresentationBridgeSystem` owns persistent `LaunchTrajectoryScratch` lists and sets,
 reusing their capacity across synchronous direct-body forecasts and presentation frames.
-Each trace clears all scratch contents, including early-return cases; system destruction
-disposes the storage. Standalone callers retain a temporary-storage overload. Forecast
+Each trace clears its output and contact scratch before any early return. Before
+the first cast, `LaunchMotionSnapshot` resets its inputs and gathers co-punched bodies
+in input order. Nearby poses, planar velocities, lead limits and eligibility are read
+on first use per trace. World casts still run for each substep. No motion is reused
+by another source or frame. System destruction disposes the storage. Standalone callers retain a temporary-storage overload. Forecast
 steps, contact order, complete committed paths and rendered output are unchanged.
 `PunchAimAssistSystem` gathers its update-local candidate snapshot only when an eligible
 source needs enabled aim assistance; normal lock clearing still runs for every source.
@@ -3751,8 +3763,10 @@ its length. Hostile beams hit only the player and end early when their emitter i
 launched or removed. Player-owned beams pierce eligible enemies and use the shared
 projectile hit history to deduplicate damage per enemy lifetime. When player-owned attack
 damage is enabled, these beams use the hostile beam's player damage, cover and one-hit rule.
-The player beam
-samples the arc and muzzle movement between physics steps, clips each sample at cover, and publishes
+For MUSHROOM-003 each player beam rebuilds its set of already damaged entities from
+current lifetime matches once per tick. The collector finds nearest cover per ray
+and the damage pass sorts remaining candidates by fraction and entity index.
+The player beam samples the arc and muzzle movement between physics steps, clips each sample at cover, and publishes
 the current ray for presentation. Wave-clear results wait for outstanding launch beams.
 Both resolve in
 post-physics, expire after the configured hold, and clean up on restart or arena

@@ -36,6 +36,7 @@ namespace CrowdPunch.Systems.Combat
             double now = SystemAPI.Time.ElapsedTime;
             using var commands = new EntityCommandBuffer(Allocator.Temp);
             var hits = new NativeList<ColliderCastHit>(Allocator.Temp);
+            var damaged = new NativeHashSet<Entity>(16, Allocator.Temp);
             foreach (var (beamRef, entity) in SystemAPI.Query<RefRW<MushroomBeam>>().WithEntityAccess())
             {
                 ref var beam = ref beamRef.ValueRW;
@@ -52,8 +53,16 @@ namespace CrowdPunch.Systems.Combat
                 if (!hostile)
                 {
                     var history = em.GetBuffer<BodyProjectileHit>(entity);
+                    // A lifetime can change between ticks, never between rays of this synchronous sweep.
+                    damaged.Clear();
+                    foreach (var hit in history)
+                    {
+                        uint generation = em.HasComponent<EnemyLifetime>(hit.Enemy)
+                            ? em.GetComponentData<EnemyLifetime>(hit.Enemy).Generation : 0;
+                        if (hit.Lifetime == generation) damaged.Add(hit.Enemy);
+                    }
                     float3 muzzle = TrackMuzzle(em, ref beam);
-                    ResolveLaunchBeam(ref beam, muzzle, entity, world, enemies, bounds, ground, em, history, player, bridge, now, ref hits);
+                    ResolveLaunchBeam(ref beam, muzzle, entity, world, enemies, bounds, ground, em, history, player, bridge, now, damaged, ref hits);
                     if (beam.InPlace && em.HasComponent<MushroomWarningLane>(beam.Emitter))
                     {
                         var lane = em.GetComponentData<MushroomWarningLane>(beam.Emitter);
@@ -79,6 +88,7 @@ namespace CrowdPunch.Systems.Combat
             }
             commands.Playback(em);
             hits.Dispose();
+            damaged.Dispose();
         }
 
         private static float3 TrackMuzzle(EntityManager em, ref MushroomBeam beam)
@@ -108,12 +118,12 @@ namespace CrowdPunch.Systems.Combat
         private static void ResolveLaunchBeam(ref MushroomBeam beam, float3 muzzle, Entity entity, in CollisionWorld world,
             ComponentLookup<Enemy> enemies, in Aabb bounds, float ground, EntityManager em,
             DynamicBuffer<BodyProjectileHit> history, in PlayerSnapshot player, PlayerEcsBridge bridge, double now,
-            ref NativeList<ColliderCastHit> hits)
+            NativeHashSet<Entity> damaged, ref NativeList<ColliderCastHit> hits)
         {
             if (beam.SweepHalfAngle <= 0f)
             {
                 beam.Origin = muzzle;
-                ResolveLaunchRay(ref beam, entity, world, enemies, ground, em, history, player, bridge, now, ref hits);
+                ResolveLaunchRay(ref beam, entity, world, enemies, ground, em, history, player, bridge, now, damaged, ref hits);
                 return;
             }
 
@@ -145,41 +155,38 @@ namespace CrowdPunch.Systems.Combat
                 beam.Direction = math.mul(quaternion.RotateY(angle), beam.LaunchDirection);
                 beam.Origin = beam.InPlace ? MushroomShotGeometry.StationaryMuzzle(beam, beam.Direction)
                     : math.lerp(previousMuzzle, muzzle, fraction);
-                ResolveLaunchRay(ref beam, entity, world, enemies, ground, em, history, player, bridge, now, ref hits);
+                ResolveLaunchRay(ref beam, entity, world, enemies, ground, em, history, player, bridge, now, damaged, ref hits);
             }
             beam.SweepProgress = progress;
         }
 
         private static void ResolveLaunchRay(ref MushroomBeam beam, Entity entity, in CollisionWorld world,
             ComponentLookup<Enemy> enemies, float ground, EntityManager em, DynamicBuffer<BodyProjectileHit> history,
-            in PlayerSnapshot player, PlayerEcsBridge bridge, double now, ref NativeList<ColliderCastHit> hits)
+            in PlayerSnapshot player, PlayerEcsBridge bridge, double now, NativeHashSet<Entity> damaged, ref NativeList<ColliderCastHit> hits)
         {
             hits.Clear();
-            world.SphereCastAll(beam.Origin, beam.Radius, beam.Direction, beam.Range, ref hits,
-                MushroomShotGeometry.Filter, QueryInteraction.IgnoreTriggers);
-            hits.Sort(new ContactOrder());
-            float end = 1f;
-            Entity contact = Entity.Null;
-            foreach (var hit in hits)
+            var collector = new LaunchCollector
             {
-                if (hit.Entity == beam.Emitter || !MushroomShotGeometry.IsCover(hit, enemies, ground)) continue;
-                contact = hit.Entity;
-                end = hit.Fraction;
-                if (contact != beam.CoverContact)
-                    bridge?.ReceiveProjectileBurst(ProjectileVisualKind.MushroomBeam, hit.Position, hit.SurfaceNormal,
-                        owner: beam.Owner, playSound: false);
-                break;
-            }
+                Emitter = beam.Emitter, Enemies = enemies, Ground = ground, Damaged = damaged, Hits = hits
+            };
+            world.SphereCastCustom(beam.Origin, beam.Radius, beam.Direction, beam.Range, ref collector,
+                MushroomShotGeometry.Filter, QueryInteraction.IgnoreTriggers);
+            Entity contact = collector.Cover.Entity;
+            float end = contact == Entity.Null ? 1f : collector.Cover.Fraction;
+            if (contact != Entity.Null && contact != beam.CoverContact)
+                bridge?.ReceiveProjectileBurst(ProjectileVisualKind.MushroomBeam, collector.Cover.Position,
+                    collector.Cover.SurfaceNormal, owner: beam.Owner, playSound: false);
             beam.CoverContact = contact;
             beam.Length = beam.Range * end;
             ResolvePlayerHit(ref beam, player, end, bridge);
+            if (hits.Length > 1) hits.Sort(new ContactOrder());
             foreach (var hit in hits)
             {
                 if (contact != Entity.Null && hit.Fraction >= end) break;
-                if (hit.Entity == beam.Emitter) continue;
                 if (BodyProjectileDamage.ResolveHit(em, hit.Entity, entity, history,
                     beam.Damage, beam.PunchSequence, now, beam.ChainDepth, beam.FallbackChain) == BodyProjectileHitOutcome.Damaged)
                 {
+                    damaged.Add(hit.Entity);
                     if (++beam.EnemiesHit == 3)
                         AchievementRecording.Unlock(em, CampaignAchievement.LaserShow);
                     bridge?.ReceiveProjectileBurst(ProjectileVisualKind.MushroomBeam, hit.Position, hit.SurfaceNormal,
@@ -216,6 +223,37 @@ namespace CrowdPunch.Systems.Combat
                 && (!em.HasComponent<RangedAttackState>(emitter)
                     || em.GetComponentData<RangedAttackState>(emitter).Phase != RangedAttackPhase.FiringInPlace)
                 && (!em.HasComponent<RespawnRequest>(emitter) || !em.IsComponentEnabled<RespawnRequest>(emitter));
+
+        // MUSHROOM-003: preserve nearest cover, including ties. Only damage candidates need sorting.
+        private struct LaunchCollector : ICollector<ColliderCastHit>
+        {
+            public Entity Emitter;
+            public ComponentLookup<Enemy> Enemies;
+            public float Ground;
+            public NativeHashSet<Entity> Damaged;
+            public NativeList<ColliderCastHit> Hits;
+            public ColliderCastHit Cover;
+
+            public bool EarlyOutOnFirstHit => false;
+            public float MaxFraction => 1f;
+            public int NumHits => Hits.Length + (Cover.Entity == Entity.Null ? 0 : 1);
+
+            public bool AddHit(ColliderCastHit hit)
+            {
+                if (hit.Entity == Emitter) return false;
+                if (Enemies.HasComponent(hit.Entity))
+                {
+                    if (Damaged.Contains(hit.Entity) || Cover.Entity != Entity.Null && hit.Fraction >= Cover.Fraction)
+                        return false;
+                    Hits.Add(hit);
+                    return true;
+                }
+                if (!MushroomShotGeometry.IsCover(hit, Enemies, Ground)
+                    || Cover.Entity != Entity.Null && new ContactOrder().Compare(hit, Cover) >= 0) return false;
+                Cover = hit;
+                return true;
+            }
+        }
 
         private struct ContactOrder : IComparer<ColliderCastHit>
         {
