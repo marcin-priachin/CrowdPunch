@@ -45208,6 +45208,7 @@ MonoBehaviour:
   equator: {r: 0.13, g: 0.075, b: 0.2, a: 1}
   ground: {r: 0.065, g: 0.035, b: 0.1, a: 1}
   ambientMultiplier: 1
+  characterShadowFill: 0.07
   sun: {fileID: 823487444}
   overrideAtmosphere: 1
   skybox: {fileID: 2100000, guid: 189a126838abd5347814a050645ced2c, type: 2}

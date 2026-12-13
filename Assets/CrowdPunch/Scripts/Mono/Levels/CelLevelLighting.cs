@@ -11,6 +11,8 @@ namespace CrowdPunch.Mono.Levels
         public Color equator = new(.114f, .125f, .133f);
         public Color ground = new(.047f, .043f, .035f);
         public float ambientMultiplier = 1.08f;
+        [Range(0f, .2f), Tooltip("Extra texture-colored fill in the darker cel bands of player and enemy materials.")]
+        public float characterShadowFill;
         public Light sun;
         public bool overrideAtmosphere;
         public Material skybox;
@@ -39,6 +41,7 @@ namespace CrowdPunch.Mono.Levels
         private static readonly int SceneryHazeSettings = Shader.PropertyToID("_CrowdPunchSceneryHazeSettings");
         private static readonly int SceneryHazeEdges = Shader.PropertyToID("_CrowdPunchSceneryHazeEdges");
         private static readonly int SceneryHazeEdgeCount = Shader.PropertyToID("_CrowdPunchSceneryHazeEdgeCount");
+        private static readonly int CharacterShadowFill = Shader.PropertyToID("_CrowdPunchCharacterShadowFill");
         private readonly Vector4[] edgeUpload = new Vector4[MaxHazeEdges];
         private Vector4[] previousHazeEdges;
         private int previousHazeEdgeCount;
@@ -51,6 +54,7 @@ namespace CrowdPunch.Mono.Levels
         private FogMode previousFogMode;
         private Color previousFogColor;
         private float previousFogStart, previousFogEnd;
+        private float previousCharacterShadowFill;
         private Vector4 previousHazeBounds, previousHazeColor, previousHazeSettings;
 
         private void OnEnable()
@@ -66,6 +70,7 @@ namespace CrowdPunch.Mono.Levels
             previousFogColor = RenderSettings.fogColor;
             previousFogStart = RenderSettings.fogStartDistance;
             previousFogEnd = RenderSettings.fogEndDistance;
+            previousCharacterShadowFill = Shader.GetGlobalFloat(CharacterShadowFill);
             previousHazeBounds = Shader.GetGlobalVector(SceneryHazeBounds);
             previousHazeColor = Shader.GetGlobalVector(SceneryHazeColor);
             previousHazeSettings = Shader.GetGlobalVector(SceneryHazeSettings);
@@ -80,6 +85,7 @@ namespace CrowdPunch.Mono.Levels
             RenderSettings.ambientSkyColor = sky * ambientMultiplier;
             RenderSettings.ambientEquatorColor = equator * ambientMultiplier;
             RenderSettings.ambientGroundColor = ground * ambientMultiplier;
+            if (Application.isPlaying) Shader.SetGlobalFloat(CharacterShadowFill, characterShadowFill);
             if (sun != null) RenderSettings.sun = sun;
             if (overrideAtmosphere)
             {
@@ -130,6 +136,7 @@ namespace CrowdPunch.Mono.Levels
             RenderSettings.ambientGroundColor = previousGround;
             RenderSettings.ambientMode = previousMode;
             RenderSettings.sun = previousSun;
+            Shader.SetGlobalFloat(CharacterShadowFill, previousCharacterShadowFill);
             Shader.SetGlobalVector(SceneryHazeBounds, previousHazeBounds);
             Shader.SetGlobalVector(SceneryHazeColor, previousHazeColor);
             Shader.SetGlobalVector(SceneryHazeSettings, previousHazeSettings);

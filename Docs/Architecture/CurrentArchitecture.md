@@ -1011,6 +1011,10 @@ passes. The chapter uses purple painted light, darker decorative masonry and a
 scoped purple dusk profile. It reuses Chapter Four's floor-outline scenery fog:
 exterior earth and decoration fade into purple banks while combat floors and
 dynamic objective cues remain outside the fog material roles.
+For VISION-005/006, `CelLevelLighting` gives the player and enemy cel shaders
+0.07 extra texture-colored fill in their shaded bands. It restores the prior
+shader value on scene unload. The terrain, atmosphere and effect shaders keep
+their own lighting.
 `CelLevelLighting.sceneryHazeDepth` defaults to a 24 m fade. Chapter Five selects
 48 m and uses material role 3 for exterior ground and decoration. Painted detail
 fades toward a purple silhouette 12–32 m beyond the floor outline. The low bank

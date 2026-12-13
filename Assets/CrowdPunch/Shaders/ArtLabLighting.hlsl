@@ -4,6 +4,9 @@
 float _ArtLabEnvironmentStyle;
 float _ArtLabCharacterStyle;
 float _CrowdPunchBakedShadowsOnly;
+#if defined(CROWD_PUNCH_CHARACTER_SHADOW_FILL)
+    half _CrowdPunchCharacterShadowFill;
+#endif
 
 half4 ArtLabFragment(InputData inputData, SurfaceData surface)
 {
@@ -44,11 +47,17 @@ half4 ArtLabFragment(InputData inputData, SurfaceData surface)
         result += surface.albedo * light.color * saturate(dot(n,light.direction))
             * light.distanceAttenuation * light.shadowAttenuation * .5;
     LIGHT_LOOP_END
-    #if defined(CROWD_PUNCH_ENEMY_BANDS)
+    #if defined(CROWD_PUNCH_ENEMY_BANDS) || defined(CROWD_PUNCH_CHARACTER_SHADOW_FILL)
         half litBand = smoothstep(.25,.95,band);
+    #endif
+    #if defined(CROWD_PUNCH_ENEMY_BANDS)
         result *= lerp(half3(.86,.90,.97), half3(1.05,1.035,1), litBand);
         // Bring back face and costume detail in shadow using the enemy's own paint.
         result += sqrt(saturate(surface.albedo)) * (.17h * (1-litBand));
+    #endif
+    #if defined(CROWD_PUNCH_CHARACTER_SHADOW_FILL)
+        // Use the body paint and keep the lift out of the lit band and emission.
+        result += sqrt(saturate(surface.albedo)) * (_CrowdPunchCharacterShadowFill * (1-litBand));
     #endif
     result += surface.emission;
     #if defined(_PLAYER_RIM) || (defined(CROWD_PUNCH_ENEMY_BANDS) && !defined(_PLAIN_ENEMY))

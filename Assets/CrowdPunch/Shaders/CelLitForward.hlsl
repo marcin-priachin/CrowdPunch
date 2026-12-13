@@ -1,5 +1,8 @@
 // Fixed production shading; independent of Editor preview globals.
 #define CROWD_PUNCH_FULL_CEL
+#if defined(_PLAYER_RIM)
+    #define CROWD_PUNCH_CHARACTER_SHADOW_FILL
+#endif
 #include "Assets/CrowdPunch/Shaders/ArtLabLighting.hlsl"
 
 #if defined(_PLAYER_RIM)
