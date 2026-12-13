@@ -24,6 +24,7 @@ namespace CrowdPunch.Mono.Levels
         private const float FadeInSeconds = .2f;
         private const double LoadingLabelDelay = 1d;
         private const double ReadinessTimeout = 20d;
+        private const int CampaignSceneReplacementsBeforeCleanup = 3;
 
 #if UNITY_EDITOR
         public const string EditorStartLevelKey = "CrowdPunch.LevelLauncher.StartLevel";
@@ -37,6 +38,7 @@ namespace CrowdPunch.Mono.Levels
 
         private int currentLevelIndex = -1;
         private Scene currentLevelScene;
+        private int campaignSceneReplacementsSinceCleanup;
         private uint observedCompletionSequence;
         private uint observedFailureSequence;
         private double? endScreenAt;
@@ -372,13 +374,21 @@ namespace CrowdPunch.Mono.Levels
                 && currentLevelScene.path == sceneName && FindLevelMarker(currentLevelScene) != null;
             bool changingChapter = HasCampaign && hasOutgoingLevel
                 && campaign.ChapterFor(currentLevelIndex) != campaign.ChapterFor(levelIndex);
+            bool replacedCampaignScene = false;
             if (!reuseScene)
             {
                 if (hasOutgoingLevel)
                 {
                     AsyncOperation unload = SceneManager.UnloadSceneAsync(currentLevelScene);
                     if (unload != null)
+                    {
                         yield return WaitBehindBlackout(() => unload.isDone, blackoutStart);
+                        if (HasCampaign)
+                        {
+                            campaignSceneReplacementsSinceCleanup++;
+                            replacedCampaignScene = true;
+                        }
+                    }
                 }
 
                 AsyncOperation load;
@@ -401,12 +411,14 @@ namespace CrowdPunch.Mono.Levels
                 yield break;
             }
 
-            // Keep shared scenery referenced by the incoming chapter. Reclaim old lightmaps
-            // under the blackout, outside the encounter readiness timeout and normal retries.
-            if (changingChapter)
+            // CP-LS-02 (LOOP-005/006/007): keep the incoming scene's scenery referenced
+            // and reclaim old assets under black. Menu loops may never cross a chapter boundary.
+            if (replacedCampaignScene && (menuPreview || changingChapter
+                || campaignSceneReplacementsSinceCleanup >= CampaignSceneReplacementsBeforeCleanup))
             {
                 AsyncOperation cleanup = Resources.UnloadUnusedAssets();
                 yield return WaitBehindBlackout(() => cleanup.isDone, blackoutStart);
+                campaignSceneReplacementsSinceCleanup = 0;
             }
 
             double deadline = Time.unscaledTimeAsDouble + ReadinessTimeout;
