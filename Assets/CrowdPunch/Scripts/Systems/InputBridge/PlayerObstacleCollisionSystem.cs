@@ -37,7 +37,7 @@ namespace CrowdPunch.Systems.InputBridge
 
         public void OnUpdate(ref SystemState state)
         {
-            if (FeedbackTimeController.IsTransitioning
+            if (FeedbackTimeController.IsTransitioning || FeedbackTimeController.IsMenuPreview
                 || !PlayerBridgeRegistry.TryGetBridge(out PlayerEcsBridge bridge) || !bridge.HasPendingMovement)
             {
                 return;

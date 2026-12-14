@@ -7,6 +7,8 @@ using CrowdPunch.Mono.Camera;
 using CrowdPunch.Mono.Platform;
 using CrowdPunch.Mono.Player;
 using CrowdPunch.Mono.UI;
+using CrowdPunch.Systems.Groups;
+using Unity.Entities;
 using Unity.Scenes;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -46,6 +48,8 @@ namespace CrowdPunch.Mono.Levels
         private bool transitionInProgress;
         private bool legacyMode;
         private bool replay;
+        private bool clearSaved;
+        private bool clearSuperseded;
         private bool protectedPointFailed;
         private int editorStartIndex = -1;
         private PlayerHealth playerHealth;
@@ -79,6 +83,8 @@ namespace CrowdPunch.Mono.Levels
         internal bool ShowingClear => !transitionInProgress && Screen is (CampaignScreen.LevelComplete
             or CampaignScreen.ChapterComplete or CampaignScreen.CampaignComplete or CampaignScreen.ReplayComplete);
         internal bool ShowingFailure => RunFailed && !transitionInProgress && Screen == CampaignScreen.Playing;
+        internal bool CanRetryCurrentLevel => currentLevelIndex >= 0
+            && (!clearSuperseded || CanSelect(currentLevelIndex));
         internal Vector3? FailureFocus => protectedPointFailed ? GauntletFailureRegistry.Focus : null;
         internal bool PlayerDefeated => playerHealth != null && playerHealth.IsDefeated;
         internal bool ShowingReplayShot => Screen == CampaignScreen.ReplayComplete
@@ -164,7 +170,8 @@ namespace CrowdPunch.Mono.Levels
                     endScreenAt = null;
                     // Already-launched bodies can finish a scoring shot during the victory delay.
                     var settled = GauntletCompletionRegistry.Score;
-                    if (HasCampaign && settled.UsesObjectiveScoring && settled.Points >= LastClearScore.Points)
+                    if (HasCampaign && !clearSuperseded && settled.UsesObjectiveScoring
+                        && settled.Points >= LastClearScore.Points)
                         RecordClear(settled);
                     ShowCompletion();
                 }
@@ -198,8 +205,6 @@ namespace CrowdPunch.Mono.Levels
             if (HasCampaign)
             {
                 RecordClear(GauntletCompletionRegistry.Score);
-                if (!EditorPreview)
-                    PlatformSession.Current?.Achievements?.Clear(GauntletCompletionRegistry.Kind, LastClearScore);
             }
 
             float delay = gameSettings == null ? 0f : GauntletCompletionRegistry.Kind switch
@@ -223,15 +228,22 @@ namespace CrowdPunch.Mono.Levels
             LastClearScore = score;
             if (EditorPreview) return;
             string levelId = campaign.Get(currentLevelIndex).id;
-            bool newBest = score.IsBetterThan(Progress.GetBestClear(levelId));
-            if (Progress.Complete(levelId, score) && newBest) LastClearIsBest = true;
+            clearSaved = Progress.Complete(levelId, score, out bool newBest, out clearSuperseded);
+            LastClearIsBest = clearSaved && (newBest || LastClearIsBest);
         }
 
         private void ShowCompletion()
         {
             if (HasCampaign)
             {
-                if (replay) Screen = CampaignScreen.ReplayComplete;
+                if (!EditorPreview)
+                {
+                    var achievements = PlatformSession.Current?.Achievements;
+                    if (clearSaved) achievements?.Clear(GauntletCompletionRegistry.Kind, LastClearScore);
+                    else achievements?.End();
+                }
+                if (clearSuperseded) Screen = CampaignScreen.LevelComplete;
+                else if (replay) Screen = CampaignScreen.ReplayComplete;
                 else if (currentLevelIndex == campaign.Count - 1) Screen = CampaignScreen.CampaignComplete;
                 else if (currentLevelIndex + 1 == campaign.ChapterEnd(campaign.ChapterFor(currentLevelIndex))) Screen = CampaignScreen.ChapterComplete;
                 else Screen = CampaignScreen.LevelComplete;
@@ -256,7 +268,7 @@ namespace CrowdPunch.Mono.Levels
 
         public void RestartCurrentLevel()
         {
-            if (!transitionInProgress && currentLevelIndex >= 0)
+            if (!transitionInProgress && CanRetryCurrentLevel)
             {
                 StartCoroutine(LoadLevel(currentLevelIndex, retry: true));
             }
@@ -347,6 +359,7 @@ namespace CrowdPunch.Mono.Levels
             LoadError = null;
             endScreenAt = null;
             replay = false;
+            clearSaved = clearSuperseded = false;
             transitionInProgress = true;
             PlatformSession.Current?.Achievements?.End();
             LoadingMenuPreview = menuPreview;
@@ -379,6 +392,7 @@ namespace CrowdPunch.Mono.Levels
             {
                 if (hasOutgoingLevel)
                 {
+                    PrepareForLevelUnload();
                     AsyncOperation unload = SceneManager.UnloadSceneAsync(currentLevelScene);
                     if (unload != null)
                     {
@@ -493,7 +507,10 @@ namespace CrowdPunch.Mono.Levels
             LoadError = $"Could not enter {levelName}. {reason}";
             Debug.LogError($"Could not enter level '{sceneName}'. {reason}", this);
             if (currentLevelScene.IsValid() && currentLevelScene.isLoaded)
+            {
+                PrepareForLevelUnload();
                 yield return SceneManager.UnloadSceneAsync(currentLevelScene);
+            }
             currentLevelScene = default;
 
             if (HasCampaign)
@@ -508,6 +525,19 @@ namespace CrowdPunch.Mono.Levels
                 FeedbackTimeController.SetPaused(true);
             }
             FinishTransition();
+        }
+
+        private static void PrepareForLevelUnload()
+        {
+            if (PlayerBridgeRegistry.TryGetBridge(out var bridge))
+            {
+                bridge.ClearMovement();
+                bridge.ClearPunch();
+            }
+
+            // Hybrid movement can run before the first fixed physics tick after unloading.
+            World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<GamePrePhysicsGroup>()
+                ?.RequestPhysicsRebuild();
         }
 
         private void FinishTransition()

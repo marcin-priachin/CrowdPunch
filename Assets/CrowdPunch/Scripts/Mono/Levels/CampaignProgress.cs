@@ -52,20 +52,55 @@ namespace CrowdPunch.Mono.Levels
         }
         public bool IsUnlocked(CampaignCatalog catalog, int index)
             => index >= 0 && index < catalog.Count && (AllLevelsUnlocked || index <= NextUnfinished(catalog));
-        public LevelClearScore GetBestClear(string id)
+        public LevelClearScore GetBestClear(string id) => GetBestClear(data, id);
+
+        private static LevelClearScore GetBestClear(Save save, string id)
         {
-            int index = data.bestClears.FindIndex(entry => entry.id == id);
-            return index < 0 ? default : data.bestClears[index].score;
+            int index = save.bestClears.FindIndex(entry => entry.id == id);
+            return index < 0 ? default : save.bestClears[index].score;
         }
 
-        public bool Complete(string id, LevelClearScore score = default)
+        public bool Complete(string id, LevelClearScore score = default) =>
+            Complete(id, score, out _, out _);
+
+        internal bool Complete(string id, LevelClearScore score, out bool newBest, out bool superseded)
         {
-            bool changed = RecordCompletion(data, id);
-            changed |= RecordBest(data, new BestClear { id = id, score = score });
+            newBest = superseded = false;
             // A worse replay leaves the save and backup alone. Retry earlier failed writes.
-            bool saveRequired = changed || Error != null;
-            if (saveRequired && !Write()) return false;
-            if (saveRequired || syncPending) SyncCloud();
+            if (IsComplete(id) && !score.IsBetterThan(GetBestClear(id)) && Error == null && !syncPending)
+                return true;
+
+            bool cloudReady = TryReadCloud(out Save remote);
+            Save reconciled = ReconcileCloud(remote, out bool upload);
+            superseded = reconciled.resetTicks > data.resetTicks;
+            bool recordedBest = false;
+            bool changed = !superseded && (!reconciled.completed.Contains(id)
+                || score.IsBetterThan(GetBestClear(reconciled, id)));
+            if (changed)
+            {
+                if (reconciled == data)
+                {
+                    // Keep the last committed unlocks and scores if the local write fails.
+                    reconciled = new Save
+                    {
+                        version = data.version,
+                        resetTicks = data.resetTicks,
+                        completed = new List<string>(data.completed),
+                        bestClears = new List<BestClear>(data.bestClears)
+                    };
+                }
+                RecordCompletion(reconciled, id);
+                recordedBest = RecordBest(reconciled, new BestClear { id = id, score = score });
+            }
+
+            if (!Commit(reconciled, cloudReady, upload || changed)) return false;
+            if (superseded)
+            {
+                Error = "A newer Steam Cloud campaign reset was applied. This clear was not saved.";
+                return false;
+            }
+
+            newBest = recordedBest;
             return true;
         }
         public bool Reset()
@@ -128,48 +163,68 @@ namespace CrowdPunch.Mono.Levels
             return true;
         }
 
-        private void SyncCloud()
+        private bool TryReadCloud(out Save remote)
         {
-            if (cloud == null) return;
+            remote = null;
+            if (cloud == null) return false;
             syncPending = true;
-            if (!cloud.TryRead(out string json)) return;
-            if (json == null)
+            if (!cloud.TryRead(out string json)) return false;
+            if (json == null) return true;
+            if (!TryParse(json, out remote))
             {
-                // A fresh install has nothing to publish. A confirmed reset does.
-                syncPending = (data.resetTicks != 0 || data.completed.Count > 0)
-                    && !cloud.TryWrite(JsonUtility.ToJson(data));
-                return;
-            }
-            if (!TryParse(json, out var remote))
-            {
+                remote = null;
                 Debug.LogWarning("[Steam Cloud] Unreadable or unsupported campaign file. Sync deferred.");
-                return;
+                return false;
             }
-
-            bool upload = data.resetTicks > remote.resetTicks;
-            if (!upload)
-            {
-                if (data.resetTicks == remote.resetTicks)
-                {
-                    foreach (string id in data.completed) upload |= RecordCompletion(remote, id);
-                    foreach (var best in data.bestClears) upload |= RecordBest(remote, best);
-                }
-                if (JsonUtility.ToJson(data) != JsonUtility.ToJson(remote) || Error != null)
-                {
-                    data = remote;
-                    if (!Write()) return;
-                }
-            }
-            syncPending = upload && !cloud.TryWrite(JsonUtility.ToJson(data));
+            return true;
         }
 
-        private bool Write()
+        private Save ReconcileCloud(Save remote, out bool upload)
+        {
+            // A fresh install has nothing to publish. A confirmed reset does.
+            upload = remote == null ? data.resetTicks != 0 || data.completed.Count > 0
+                : data.resetTicks > remote.resetTicks;
+            if (remote == null || upload) return data;
+            if (data.resetTicks == remote.resetTicks)
+            {
+                foreach (string id in data.completed) upload |= RecordCompletion(remote, id);
+                foreach (var best in data.bestClears) upload |= RecordBest(remote, best);
+            }
+            return JsonUtility.ToJson(data) == JsonUtility.ToJson(remote) ? data : remote;
+        }
+
+        private void SyncCloud()
+        {
+            if (!TryReadCloud(out Save remote)) return;
+            Save reconciled = ReconcileCloud(remote, out bool upload);
+            if (remote == null || data.resetTicks > remote.resetTicks)
+            {
+                PublishCloud(upload);
+                return;
+            }
+            Commit(reconciled, true, upload);
+        }
+
+        private bool Commit(Save reconciled, bool cloudReady, bool upload)
+        {
+            if ((reconciled != data || Error != null) && !Write(reconciled)) return false;
+            data = reconciled;
+            if (cloudReady) PublishCloud(upload);
+            return true;
+        }
+
+        private void PublishCloud(bool upload) =>
+            syncPending = upload && !cloud.TryWrite(JsonUtility.ToJson(data));
+
+        private bool Write() => Write(data);
+
+        private bool Write(Save save)
         {
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 string temporary = path + ".tmp";
-                string json = JsonUtility.ToJson(data, true);
+                string json = JsonUtility.ToJson(save, true);
                 for (int attempt = 0; ; attempt++)
                 {
                     try

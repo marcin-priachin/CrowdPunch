@@ -261,7 +261,7 @@ namespace CrowdPunch.Mono.UI
                         if (!sequence.TransitionInProgress && !string.IsNullOrEmpty(sequence.LoadError))
                             Show(Page.LevelClear);
                     }, sequence.CanSelect(sequence.CurrentLevelIndex + 1), primary: true);
-                    Button("Retry", sequence.RestartCurrentLevel);
+                    Button("Retry", sequence.RestartCurrentLevel, sequence.CanRetryCurrentLevel);
                     Button("Level Select", () => OpenBrowser(Page.LevelClear));
                     Button("Main Menu", ReturnToMain);
                     break;
