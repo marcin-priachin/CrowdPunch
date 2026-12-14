@@ -2015,6 +2015,13 @@ replacement delay. Build registration now contains Bootstrap plus forty encounte
 replacement locks with a bounded total delay of 70ms. Persistent I/O failures still surface in
 the existing error path. Tests exercise a deliberately locked backup and replay backup stability.
 
+A new campaign save generation commits to the local backup before replacing the primary.
+On load, the newer reset generation wins, with the primary preferred within the same
+generation. This keeps pre-reset completions and scores out of recovery after a corrupt
+primary or an interrupted reset. A normal save rotates only a readable primary from its
+own generation into the backup. A readable reset from an older build refreshes any
+known stale backup (LC-07, LOOP-007).
+
 `CampaignTests` covers progress persistence, corruption recovery, sequential unlocks, asset
 references and the large-wave specification. `CampaignLifecycleCheck` is an explicit Editor-only
 controlled probe using an isolated temporary save and injected defeats. It checks loaded ECS
@@ -2424,6 +2431,12 @@ After `GameRestartSystem` acknowledges the request, one regular Unity Physics up
 Before unloading an outgoing or failed arena, the sequence clears bridge movement and punch
 requests and invalidates the previous physics build. The hybrid obstacle reader skips menu preview,
 including the fallback menu without a loaded arena (LC-01, LOOP-006).
+
+Level entry waits up to 20 real seconds for the SubScenes, then gives the encounter reset and
+physics warm-up up to five seconds each after the preceding acknowledgement. The three
+readiness stages share a 30-second ceiling. Slow entries and timeout logs include the stage
+durations and most recent acknowledgement. A failed menu preview leaves the campaign menu
+usable for a new load (LC-06, LOOP-005/006).
 
 For LOOP-010, Bootstrap's `CampaignMusicPlayer` owns two scheduled 2D music sources
 and a victory sting source routed to the campaign music mixer. The settings asset
@@ -3062,6 +3075,17 @@ builds the numbered results rail with Next Level, Retry, Level Select, and Main 
 Clear presentation locks player input and damage while allowing the slowed simulation.
 Launch speed lines continue following eligible airborne bodies during the clear shot and
 hold with the paused arena. The other combat feedback remains suspended (VISION-005).
+
+During campaign play, `CampaignMenu` tracks the device used for movement, camera look, punch and
+dash. Disconnecting the active controller opens the ordinary Pause page after the input events
+for that update have settled. A connected replacement that has supplied gameplay input takes
+ownership. Removed devices no longer supply menu glyphs. The Steam overlay keeps input ownership
+until it closes, and reconnecting after the pause requires an explicit Resume (LC-04, LOOP-005/007).
+
+`PauseMenu` remembers OS focus loss during play and opens the ordinary Pause page. Returning to the
+window leaves the game paused until the player resumes. Loading and results keep their existing
+flow. If a level becomes playable in the background, it opens paused. An open Steam overlay keeps
+control until it closes, then any pending focus pause is applied (LC-05, LOOP-005/007).
 
 `CampaignMenu` also routes Main Menu and Pause to `RingsideSettings` and returns focus to the originating Settings button. `RingsideSettingsLayout` uses the existing EventSystem, with explicit controller navigation, scroll-to-focus, and mouse controls. `SettingsBindings` applies overrides to the existing Move, Look, Attack, Dash and Pause actions. `PlayerPreferences` stores local options and binding overrides in PlayerPrefs independently of `CampaignProgress`. Camera, flash and audio consumers apply preferences on top of authored tuning. Display timing updates immediately, while window mode and resolution use a timed trial before the new values are saved (LOOP-007, PLAYER-010/011). The campaign punch asset continues to supply the dotted, first-contact aim indication (PLAYER-003, INFO-005).
 

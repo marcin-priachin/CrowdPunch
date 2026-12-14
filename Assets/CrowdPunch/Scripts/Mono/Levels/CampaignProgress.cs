@@ -106,30 +106,47 @@ namespace CrowdPunch.Mono.Levels
         }
         public bool Reset()
         {
-            Save previous = data;
-            data = Save.Empty();
-            data.resetTicks = Math.Max(DateTime.UtcNow.Ticks, previous.resetTicks + 1);
-            if (Write())
-            {
-                SyncCloud();
-                return true;
-            }
-            data = previous;
-            return false;
+            Save reset = Save.Empty();
+            reset.resetTicks = Math.Max(DateTime.UtcNow.Ticks, data.resetTicks + 1);
+            if (!Write(reset)) return false;
+            data = reset;
+            SyncCloud();
+            return true;
         }
+
         private void Load()
         {
-            if (TryRead(path) || TryRead(path + ".bak")) return;
-            if (File.Exists(path)) Error = "Campaign save could not be read. The original file has been retained.";
+            string backupPath = path + ".bak";
+            bool primaryReadable = TryRead(path, out Save primary);
+            bool backupReadable = TryRead(backupPath, out Save backup);
+            if (primaryReadable && (!backupReadable || primary.resetTicks >= backup.resetTicks))
+            {
+                data = primary;
+                // Repair known pre-reset backups created by older builds while the newer primary is readable.
+                if (backupReadable && primary.resetTicks > backup.resetTicks)
+                {
+                    string failure = WriteFile(backupPath, JsonUtility.ToJson(primary, true), flushToDisk: true);
+                    if (failure != null) Debug.LogWarning("Could not update the campaign reset backup: " + failure);
+                }
+                return;
+            }
+            if (backupReadable)
+            {
+                data = backup;
+                Error = primaryReadable ? "A newer campaign reset was recovered from the backup."
+                    : "Campaign progress was recovered from the backup.";
+                return;
+            }
+            if (File.Exists(path) || File.Exists(backupPath))
+                Error = "Campaign save could not be read. The original files have been retained.";
         }
-        private bool TryRead(string source)
+
+        private static bool TryRead(string source, out Save saved)
         {
+            saved = null;
             try
             {
-                if (!File.Exists(source)) return false;
-                if (!TryParse(File.ReadAllText(source), out var saved)) return false;
-                data = saved;
-                return true;
+                return File.Exists(source) && TryParse(File.ReadAllText(source), out saved);
             }
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException || exception is ArgumentException)
             { return false; }
@@ -217,23 +234,66 @@ namespace CrowdPunch.Mono.Levels
         private void PublishCloud(bool upload) =>
             syncPending = upload && !cloud.TryWrite(JsonUtility.ToJson(data));
 
-        private bool Write() => Write(data);
-
         private bool Write(Save save)
+        {
+            string json = JsonUtility.ToJson(save, true);
+            string backupPath = path + ".bak";
+            bool newGeneration = save.resetTicks > data.resetTicks;
+            if (newGeneration)
+            {
+                // The new backup commits the reset. A crash or failed primary write must leave it recoverable.
+                string backupFailure = WriteFile(backupPath, json, flushToDisk: true);
+                if (backupFailure != null)
+                {
+                    Error = "The campaign reset could not be saved: " + backupFailure;
+                    Debug.LogError(Error);
+                    return false;
+                }
+            }
+
+            // Only rotate a readable primary from this generation into the backup.
+            string rotateTo = !newGeneration && TryRead(path, out Save previous) && previous.resetTicks == save.resetTicks
+                ? backupPath : null;
+            string failure = WriteFile(path, json, rotateTo);
+            if (failure == null)
+            {
+                Error = null;
+                return true;
+            }
+            if (newGeneration)
+            {
+                Error = "The campaign reset was saved in the backup. The primary save could not be updated: " + failure;
+                Debug.LogWarning(Error);
+                return true;
+            }
+            Error = "Progress could not be saved: " + failure;
+            Debug.LogError(Error);
+            return false;
+        }
+
+        private static string WriteFile(string destination, string json, string backup = null, bool flushToDisk = false)
         {
             try
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(path));
-                string temporary = path + ".tmp";
-                string json = JsonUtility.ToJson(save, true);
+                Directory.CreateDirectory(Path.GetDirectoryName(destination));
+                string temporary = destination + ".tmp";
                 for (int attempt = 0; ; attempt++)
                 {
                     try
                     {
-                        File.WriteAllText(temporary, json);
-                        if (File.Exists(path)) File.Replace(temporary, path, path + ".bak");
-                        else File.Move(temporary, path);
-                        break;
+                        if (flushToDisk)
+                        {
+                            using var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write);
+                            using var writer = new StreamWriter(stream);
+                            writer.Write(json);
+                            writer.Flush();
+                            stream.Flush(flushToDisk: true);
+                        }
+                        else File.WriteAllText(temporary, json);
+
+                        if (File.Exists(destination)) File.Replace(temporary, destination, backup);
+                        else File.Move(temporary, destination);
+                        return null;
                     }
                     catch (IOException) when (attempt < 3)
                     {
@@ -242,14 +302,10 @@ namespace CrowdPunch.Mono.Levels
                         System.Threading.Thread.Sleep(10 << attempt);
                     }
                 }
-                Error = null;
-                return true;
             }
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
             {
-                Error = "Progress could not be saved: " + exception.Message;
-                Debug.LogError(Error);
-                return false;
+                return exception.Message;
             }
         }
     }

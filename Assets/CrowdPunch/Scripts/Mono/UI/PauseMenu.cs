@@ -25,10 +25,21 @@ namespace CrowdPunch.Mono.UI
         private Vector2 legacyViewport;
 
         private bool isPaused;
+        private bool hasApplicationFocus;
+        private bool focusLostWhilePlaying;
+        private int focusGainedFrame = -1;
+        private int automaticPauseFrame = -1;
         private CampaignMenu campaignMenu;
         private RuntimeDebugPanel debugPanel;
 
         internal bool IsMenuOpen => campaignMenu != null ? campaignMenu.IsOpen : isPaused;
+        internal bool CanResume => hasApplicationFocus && focusGainedFrame != Time.frameCount
+            && automaticPauseFrame != Time.frameCount && !PlatformSession.BlocksInput;
+        internal void BlockResumeThisFrame() => automaticPauseFrame = Time.frameCount;
+        private bool CanPauseAutomatically => campaignMenu != null ? campaignMenu.CanPauseAutomatically
+            : !isPaused && (gauntletSequence == null || (gauntletSequence.CurrentLevelIndex >= 0
+                && !gauntletSequence.TransitionInProgress && !gauntletSequence.WaitingForEndScreen
+                && !gauntletSequence.RunFailed && !gauntletSequence.RunComplete && !gauntletSequence.PlayerDefeated));
 
         public void Configure(InputActionAsset actions, PlayerMovementSettings movement = null, InputAction punch = null)
         {
@@ -65,6 +76,7 @@ namespace CrowdPunch.Mono.UI
 
         private void Awake()
         {
+            hasApplicationFocus = Application.isFocused;
             gauntletSequence = FindFirstObjectByType<GauntletSequence>();
             EnsureEventSystem();
             if (gauntletSequence != null)
@@ -75,7 +87,7 @@ namespace CrowdPunch.Mono.UI
             if (gauntletSequence != null && gauntletSequence.HasCampaign)
             {
                 campaignMenu = gameObject.AddComponent<CampaignMenu>();
-                campaignMenu.Configure(gauntletSequence);
+                campaignMenu.Configure(gauntletSequence, this);
                 return;
             }
             BuildMenu();
@@ -90,6 +102,7 @@ namespace CrowdPunch.Mono.UI
         private void OnDisable()
         {
             pauseAction?.Disable();
+            focusLostWhilePlaying = false;
             if (isPaused)
             {
                 SetPaused(false);
@@ -107,8 +120,18 @@ namespace CrowdPunch.Mono.UI
         private void Update()
         {
             debugPanel?.Tick();
-            if (campaignMenu != null) { campaignMenu.Tick(pauseAction); return; }
-            if (PlatformSession.BlocksInput) return;
+            bool inputBlocked = PlatformSession.BlocksInput;
+            bool canPause = CanPauseAutomatically;
+            bool pauseForFocus = canPause && (focusLostWhilePlaying || !hasApplicationFocus);
+            if (!canPause || !PlatformSession.OverlayActive) focusLostWhilePlaying = false;
+            if (campaignMenu != null) { campaignMenu.Tick(pauseAction, pauseForFocus); return; }
+            if (pauseForFocus && !PlatformSession.OverlayActive)
+            {
+                BlockResumeThisFrame();
+                SetPaused(true);
+                return;
+            }
+            if (inputBlocked) return;
             if (gauntletSequence != null && (gauntletSequence.TransitionInProgress || gauntletSequence.WaitingForEndScreen))
             {
                 if (isPaused) SetPaused(false);
@@ -132,7 +155,7 @@ namespace CrowdPunch.Mono.UI
                 firstButton.GetComponentInChildren<Text>().text = GameText.Get("Resume");
             }
 
-            if (!complete && pauseAction != null && pauseAction.WasPressedThisFrame())
+            if (!complete && (!isPaused || CanResume) && pauseAction != null && pauseAction.WasPressedThisFrame())
             {
                 SetPaused(!isPaused);
             }
@@ -166,10 +189,16 @@ namespace CrowdPunch.Mono.UI
 
         private void OnApplicationFocus(bool hasFocus)
         {
-            if (hasFocus && !PlatformSession.BlocksInput)
+            if (hasApplicationFocus == hasFocus) return;
+            hasApplicationFocus = hasFocus;
+            if (!hasFocus)
             {
-                ApplyCursorState(campaignMenu != null ? campaignMenu.IsOpen : isPaused);
+                // Remember even a brief loss between updates, including while the overlay owns input.
+                focusLostWhilePlaying |= CanPauseAutomatically;
+                return;
             }
+            focusGainedFrame = Time.frameCount;
+            if (!PlatformSession.BlocksInput) ApplyCursorState(IsMenuOpen);
         }
 
         private static void ApplyCursorState(bool paused)
@@ -230,7 +259,7 @@ namespace CrowdPunch.Mono.UI
             {
                 if (gauntletSequence != null && gauntletSequence.RunComplete) SelectLevel(0);
                 else if (gauntletSequence != null && gauntletSequence.RunFailed) SelectLevel(gauntletSequence.CurrentLevelIndex);
-                else SetPaused(false);
+                else if (CanResume) SetPaused(false);
             }, primary: true);
             RingsideUi.LetLabelGrow(CreateLabel(content, "SELECT LEVEL", 22, 48f), 48f);
 

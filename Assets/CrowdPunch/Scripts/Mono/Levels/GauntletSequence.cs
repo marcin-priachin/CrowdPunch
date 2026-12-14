@@ -25,7 +25,10 @@ namespace CrowdPunch.Mono.Levels
         private const float FadeOutSeconds = .15f;
         private const float FadeInSeconds = .2f;
         private const double LoadingLabelDelay = 1d;
-        private const double ReadinessTimeout = 20d;
+        private const double SubSceneReadinessTimeout = 20d;
+        private const double EncounterResetTimeout = 5d;
+        private const double PhysicsWarmupTimeout = 5d;
+        private const double EntryReadinessTimeout = SubSceneReadinessTimeout + EncounterResetTimeout + PhysicsWarmupTimeout;
         private const int CampaignSceneReplacementsBeforeCleanup = 3;
 
 #if UNITY_EDITOR
@@ -377,7 +380,7 @@ namespace CrowdPunch.Mono.Levels
                 yield return transitionOverlay.Fade(0f, 1f, FadeOutSeconds);
             yield return null; // Render an opaque frame before any scene can unload or appear.
 
-            double blackoutStart = Time.unscaledTimeAsDouble;
+            double blackoutStart = Time.realtimeSinceStartupAsDouble;
             // LOOP-005/006: an explicit retry can keep its streamed scene and baked lightmaps.
             // Still run readiness, player placement, the complete ECS reset and physics warm-up.
             bool reuseScene = retry && HasCampaign && hasOutgoingLevel && levelIndex == currentLevelIndex
@@ -432,38 +435,55 @@ namespace CrowdPunch.Mono.Levels
                 campaignSceneReplacementsSinceCleanup = 0;
             }
 
-            double deadline = Time.unscaledTimeAsDouble + ReadinessTimeout;
+            double readinessStart = Time.realtimeSinceStartupAsDouble;
+            double readinessDeadline = readinessStart + EntryReadinessTimeout;
+            double? resetSeconds = null, physicsSeconds = null;
+            string lastAcknowledged = "none";
             LevelEntryRegistry.RequiredSubScenes = GetRequiredSubScenes(currentLevelScene);
-            yield return WaitBehindBlackout(() => LevelEntryRegistry.SceneReady, blackoutStart, deadline);
+            yield return WaitBehindBlackout(() => LevelEntryRegistry.SceneReady, blackoutStart,
+                readinessStart + SubSceneReadinessTimeout);
+            double streamingSeconds = Time.realtimeSinceStartupAsDouble - readinessStart;
             if (!LevelEntryRegistry.SceneReady)
             {
-                yield return FailLevelEntry(sceneName, "The encounter data did not finish loading.");
+                yield return FailLevelEntry(sceneName, "The encounter data did not finish loading.", ReadinessTiming());
                 yield break;
             }
+            lastAcknowledged = "SubScenes";
 
             if (!PlacePlayer(level.PlayerEntryPoint, LevelEntryRegistry.ArenaCenter))
             {
-                yield return FailLevelEntry(sceneName, "The player could not be placed.");
+                yield return FailLevelEntry(sceneName, "The player could not be placed.", ReadinessTiming());
                 yield break;
             }
 
+            // Streaming, reset and physics each get a bounded wait, even on a slow first load.
+            double resetStart = Time.realtimeSinceStartupAsDouble;
             GameRestartRegistry.RequestRestart();
             uint restart = GameRestartRegistry.Sequence;
-            yield return WaitBehindBlackout(() => GameRestartRegistry.CompletedSequence == restart, blackoutStart, deadline);
+            yield return WaitBehindBlackout(() => GameRestartRegistry.CompletedSequence == restart, blackoutStart,
+                System.Math.Min(resetStart + EncounterResetTimeout, readinessDeadline));
+            resetSeconds = Time.realtimeSinceStartupAsDouble - resetStart;
             if (GameRestartRegistry.CompletedSequence != restart)
             {
-                yield return FailLevelEntry(sceneName, "The encounter reset did not finish.");
+                yield return FailLevelEntry(sceneName, "The encounter reset did not finish.", ReadinessTiming());
                 yield break;
             }
+            lastAcknowledged = "encounter reset";
 
+            double physicsStart = Time.realtimeSinceStartupAsDouble;
             LevelEntryRegistry.WaitingForPhysics = true;
             FeedbackTimeController.SetTransitionPhysicsWarmup(true);
-            yield return WaitBehindBlackout(() => !LevelEntryRegistry.WaitingForPhysics, blackoutStart, deadline);
+            yield return WaitBehindBlackout(() => !LevelEntryRegistry.WaitingForPhysics, blackoutStart,
+                System.Math.Min(physicsStart + PhysicsWarmupTimeout, readinessDeadline));
+            physicsSeconds = Time.realtimeSinceStartupAsDouble - physicsStart;
             if (LevelEntryRegistry.WaitingForPhysics)
             {
-                yield return FailLevelEntry(sceneName, "The collision world did not finish initializing.");
+                yield return FailLevelEntry(sceneName, "The collision world did not finish initializing.", ReadinessTiming());
                 yield break;
             }
+            lastAcknowledged = "physics warm-up";
+            if (Time.realtimeSinceStartupAsDouble - readinessStart >= SubSceneReadinessTimeout)
+                Debug.Log($"Finished slow level entry for '{sceneName}'. {ReadinessTiming()}", this);
 
             FeedbackTimeController.SetTransitionPhysicsWarmup(false);
             transitionOverlay.ShowLoading(false);
@@ -485,24 +505,31 @@ namespace CrowdPunch.Mono.Levels
             observedCompletionSequence = GauntletCompletionRegistry.Sequence;
             observedFailureSequence = GauntletFailureRegistry.Sequence;
             FinishTransition();
+
+            string ReadinessTiming() =>
+                $"SubScenes {streamingSeconds:F2}s, reset {FormatStageTime(resetSeconds)}, " +
+                $"physics warm-up {FormatStageTime(physicsSeconds)}. Last acknowledgement: {lastAcknowledged}.";
         }
+
+        private static string FormatStageTime(double? seconds) =>
+            seconds is double elapsed ? $"{elapsed:F2}s" : "not started";
 
         private IEnumerator WaitBehindBlackout(System.Func<bool> ready, double started, double deadline = double.PositiveInfinity)
         {
-            while (!ready() && Time.unscaledTimeAsDouble < deadline)
+            while (!ready() && Time.realtimeSinceStartupAsDouble < deadline)
             {
-                transitionOverlay.ShowLoading(Time.unscaledTimeAsDouble - started >= LoadingLabelDelay);
+                transitionOverlay.ShowLoading(Time.realtimeSinceStartupAsDouble - started >= LoadingLabelDelay);
                 yield return null;
             }
         }
 
-        private IEnumerator FailLevelEntry(string sceneName, string reason)
+        private IEnumerator FailLevelEntry(string sceneName, string reason, string timing = null)
         {
             FeedbackTimeController.SetTransitionPhysicsWarmup(false);
             string levelName = GetLevelName(currentLevelIndex);
             if (string.IsNullOrEmpty(levelName)) levelName = Path.GetFileNameWithoutExtension(sceneName);
             LoadError = $"Could not enter {levelName}. {reason}";
-            Debug.LogError($"Could not enter level '{sceneName}'. {reason}", this);
+            Debug.LogError($"Could not enter level '{sceneName}'. {reason} {timing}", this);
             if (currentLevelScene.IsValid() && currentLevelScene.isLoaded)
             {
                 PrepareForLevelUnload();
