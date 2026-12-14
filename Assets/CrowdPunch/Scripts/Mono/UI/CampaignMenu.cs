@@ -33,6 +33,7 @@ namespace CrowdPunch.Mono.UI
         private Button settingsEntry;
         private CampaignScreen observedScreen;
         private string observedLoadError;
+        private uint observedLocalSaveRevision;
         private bool observedFailure;
         private InputDevice lastPromptDevice;
         private Gamepad activeGameplayGamepad, disconnectedGameplayGamepad;
@@ -116,6 +117,8 @@ namespace CrowdPunch.Mono.UI
                 Close();
                 return;
             }
+            bool saveRecovered = observedLocalSaveRevision != sequence.LocalSaveRevision;
+            observedLocalSaveRevision = sequence.LocalSaveRevision;
             if (observedScreen != sequence.Screen)
             {
                 observedScreen = sequence.Screen;
@@ -130,10 +133,11 @@ namespace CrowdPunch.Mono.UI
                 else Show(Page.Milestone);
             }
             else if (sequence.Screen == CampaignScreen.MainMenu && !sequence.TransitionInProgress
-                && (!IsOpen || observedLoadError != sequence.LoadError))
+                && (!IsOpen || observedLoadError != sequence.LoadError || saveRecovered && page == Page.Main))
             {
                 Show(Page.Main);
             }
+            else if (saveRecovered) RefreshLevelAccess();
             if (!sequence.TransitionInProgress) observedLoadError = sequence.LoadError;
             if (sequence.RunFailed && !observedFailure)
             {

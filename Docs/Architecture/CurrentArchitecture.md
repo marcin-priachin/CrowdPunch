@@ -2024,6 +2024,23 @@ primary or an interrupted reset. A normal save rotates only a readable primary f
 own generation into the backup. A readable reset from an older build refreshes any
 known stale backup (LC-07, LOOP-007).
 
+Local and Steam saves validate the original v1 JSON tokens before completion or reset
+precedence is applied. The version must be an integer and the completion array must be
+explicit, with nonblank string IDs. The reset timestamp may be omitted for legacy saves.
+When present it must be an integer in the supported tick range. An explicit empty array
+with a valid newer reset remains supported. Malformed cloud data defers synchronization.
+Before overwriting a malformed local file, the game preserves its bytes in a sibling
+`.corrupt-<id>` copy that is excluded from recovery and cloud sync (PI-01, LOOP-007).
+
+An inaccessible primary or backup leaves campaign writes and cloud publication paused.
+Only a missing-file exception counts as an absent copy. Before committing, the game
+re-reads both copies and merges completion IDs and best scores within the same reset
+generation. The newer reset still supersedes older data. Clears earned during a read
+failure remain queued in memory and the sequence retries recovery once per second
+on the main menu and result screens when no scene transition is active. A successful retry updates the
+campaign menu. Closing the game before recovery discards the in-memory queue
+(PI-02, LOOP-007, SCORE-001).
+
 `CampaignTests` covers progress persistence, corruption recovery, sequential unlocks, asset
 references and the large-wave specification. `CampaignLifecycleCheck` is an explicit Editor-only
 controlled probe using an isolated temporary save and injected defeats. It checks loaded ECS
