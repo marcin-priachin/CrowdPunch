@@ -264,6 +264,147 @@ namespace CrowdPunch.Tests
             Assert.That(cloud.Json, Is.EqualTo(unreadable));
         }
 
+        [TestCase("{\"version\":1,\"resetTicks\":1}")]
+        [TestCase("{\"version\":1,\"resetTicks\":1,\"completed\":null}")]
+        [TestCase("{\"version\":1,\"resetTicks\":1,\"completed\":42}")]
+        [TestCase("{\"version\":1,\"resetTicks\":1,\"completed\":[\"cp-001\",42]}")]
+        [TestCase("{\"version\":1,\"resetTicks\":1,\"completed\":[\"\"]}")]
+        [TestCase("{\"version\":1,\"resetTicks\":1,\"resetTicks\":2,\"completed\":[]}")]
+        [TestCase("{\"version\":1,\"version\":1,\"resetTicks\":1,\"completed\":[]}")]
+        [TestCase("{\"version\":1.0,\"resetTicks\":1,\"completed\":[]}")]
+        [TestCase("{\"version\":1,\"resetTicks\":null,\"completed\":[]}")]
+        [TestCase("{\"version\":1,\"resetTicks\":1,\"completed\":[]}{}")]
+        public void Loop007_MalformedCloudResetLeavesBothLocalFilesByteForByte(string malformed)
+        {
+            const string primary = "{\"version\":1,\"completed\":[\"cp-001\",\"cp-002\"]}";
+            const string backup = "{\"version\":1,\"completed\":[\"cp-001\"]}";
+            File.WriteAllText(DeviceA, primary);
+            File.WriteAllText(DeviceA + ".bak", backup);
+            byte[] primaryBytes = File.ReadAllBytes(DeviceA);
+            byte[] backupBytes = File.ReadAllBytes(DeviceA + ".bak");
+            cloud.Json = malformed;
+
+            var progress = new CampaignProgress(DeviceA, cloud);
+            Assert.That(progress.IsComplete("cp-002"), Is.True);
+            Assert.That(progress.Complete("cp-002"), Is.True);
+            Assert.That(File.ReadAllBytes(DeviceA), Is.EqualTo(primaryBytes));
+            Assert.That(File.ReadAllBytes(DeviceA + ".bak"), Is.EqualTo(backupBytes));
+            Assert.That(cloud.Json, Is.EqualTo(malformed));
+            Assert.That(cloud.Writes, Is.Zero);
+        }
+
+        [Test]
+        public void Loop007_ExplicitEmptyCloudResetReplacesThePreviousGeneration()
+        {
+            var progress = new CampaignProgress(DeviceA);
+            Assert.That(progress.Complete("cp-001"), Is.True);
+            Assert.That(progress.Complete("cp-002"), Is.True);
+            cloud.Json = "{\"version\":1,\"resetTicks\":638000000000000001,\"completed\":[]}";
+
+            var synced = new CampaignProgress(DeviceA, cloud);
+            Assert.That(synced.IsComplete("cp-001"), Is.False);
+            Assert.That(File.ReadAllText(DeviceA), Does.Contain("638000000000000001"));
+            Assert.That(File.ReadAllText(DeviceA + ".bak"), Is.EqualTo(File.ReadAllText(DeviceA)));
+            Assert.That(cloud.Writes, Is.Zero);
+        }
+
+        [TestCase(null, false)]
+        [TestCase("{\"version\":1,\"completed\":[\"cp-001\"]}", false)]
+        [TestCase("{\"version\":1,\"resetTicks\":1,\"completed\":[]}", true)]
+        public void Loop007_LockedCopiesDeferCloudUntilLocalProgressCanBeReconciled(string remote, bool resetWins)
+        {
+            var original = new CampaignProgress(DeviceA);
+            Assert.That(original.Complete("cp-001"), Is.True);
+            Assert.That(original.Complete("cp-002", new LevelClearScore { IsScored = true, Defeats = 12 }), Is.True);
+            string originalPrimary = File.ReadAllText(DeviceA);
+            string originalBackup = File.ReadAllText(DeviceA + ".bak");
+            cloud.Json = remote;
+
+            CampaignProgress progress;
+            using (File.Open(DeviceA, FileMode.Open, FileAccess.Read, FileShare.None))
+            using (File.Open(DeviceA + ".bak", FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                progress = new CampaignProgress(DeviceA, cloud);
+                Assert.That(progress.Complete("cp-003"), Is.False);
+                Assert.That(cloud.Json, Is.EqualTo(remote));
+                Assert.That(cloud.Writes, Is.Zero);
+            }
+
+            Assert.That(File.ReadAllText(DeviceA), Is.EqualTo(originalPrimary));
+            Assert.That(File.ReadAllText(DeviceA + ".bak"), Is.EqualTo(originalBackup));
+            Assert.That(progress.RetryPendingClears(out bool superseded), Is.EqualTo(!resetWins));
+            Assert.That(superseded, Is.EqualTo(resetWins));
+            var reloaded = new CampaignProgress(DeviceA);
+            Assert.That(reloaded.IsComplete("cp-002"), Is.EqualTo(!resetWins));
+            Assert.That(reloaded.IsComplete("cp-003"), Is.EqualTo(!resetWins));
+            Assert.That(reloaded.GetBestClear("cp-002").Points, Is.EqualTo(resetWins ? 0 : 1200));
+            if (resetWins)
+            {
+                Assert.That(File.ReadAllText(DeviceA + ".bak"), Is.EqualTo(File.ReadAllText(DeviceA)));
+                Assert.That(cloud.Writes, Is.Zero);
+            }
+            else
+            {
+                Assert.That(cloud.Writes, Is.EqualTo(1));
+                Assert.That(new CampaignProgress(DeviceB, cloud).IsComplete("cp-003"), Is.True);
+            }
+        }
+
+        [Test]
+        public void Loop007_UnsupportedLocalFormatPreventsCloudReplacement()
+        {
+            const string future = "{\"version\":2,\"completed\":[\"cp-001\",\"cp-002\"]}";
+            File.WriteAllText(DeviceA, future);
+            const string remote = "{\"version\":1,\"completed\":[\"cp-001\"]}";
+            cloud.Json = remote;
+
+            var progress = new CampaignProgress(DeviceA, cloud);
+            Assert.That(progress.Status, Is.EqualTo(CampaignSaveStatus.Unsupported));
+            Assert.That(progress.Complete("cp-001"), Is.False);
+            Assert.That(progress.Reset(), Is.False);
+            Assert.That(File.ReadAllText(DeviceA), Is.EqualTo(future));
+            Assert.That(File.Exists(DeviceA + ".bak"), Is.False);
+            Assert.That(cloud.Json, Is.EqualTo(remote));
+            Assert.That(cloud.Writes, Is.Zero);
+        }
+
+        [Test]
+        public void Loop007_ResultScreenRetriesQueuedClearWithoutReplaying()
+        {
+            var progress = new CampaignProgress(DeviceA, cloud);
+            for (int level = 1; level < 10; level++) Assert.That(progress.Complete($"cp-{level:000}"), Is.True);
+            var root = new GameObject("Deferred campaign save result");
+            try
+            {
+                var sequence = root.AddComponent<GauntletSequence>();
+                const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+                var type = typeof(GauntletSequence);
+                var catalog = AssetDatabase.LoadAssetAtPath<CampaignCatalog>(CrowdPunch.Editor.CampaignBuildRegistration.CatalogPath);
+                type.GetField("campaign", fields).SetValue(sequence, catalog);
+                type.GetField("currentLevelIndex", fields).SetValue(sequence, 9);
+                type.GetProperty(nameof(GauntletSequence.Progress)).SetValue(sequence, progress);
+                type.GetProperty(nameof(GauntletSequence.Screen)).SetValue(sequence, CampaignScreen.Playing);
+                using (File.Open(DeviceA, FileMode.Open, FileAccess.Read, FileShare.None))
+                {
+                    var score = new LevelClearScore { IsScored = true, Defeats = 7 };
+                    type.GetMethod("RecordClear", fields).Invoke(sequence, new object[] { score });
+                    type.GetMethod("ShowCompletion", fields).Invoke(sequence, null);
+                    Assert.That(sequence.Screen, Is.EqualTo(CampaignScreen.LevelComplete));
+                    Assert.That(progress.HasPendingClear("cp-010"), Is.True);
+                    Assert.That(sequence.CanSelect(10), Is.False);
+                }
+
+                type.GetField("nextLocalSaveRetry", fields).SetValue(sequence, 0d);
+                type.GetMethod("Update", fields).Invoke(sequence, null);
+                Assert.That(sequence.LocalSaveRevision, Is.EqualTo(1));
+                Assert.That(sequence.Screen, Is.EqualTo(CampaignScreen.ChapterComplete));
+                Assert.That(sequence.CanSelect(10), Is.True);
+                Assert.That(sequence.LastClearIsBest, Is.True);
+                Assert.That(new CampaignProgress(DeviceA).IsComplete("cp-010"), Is.True);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
         [Test]
         public void Loop007_OnlyTheFirstSteamAccountInheritsTheLocalSave()
         {

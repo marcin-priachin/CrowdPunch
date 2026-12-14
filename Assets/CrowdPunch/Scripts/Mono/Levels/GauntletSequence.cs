@@ -54,6 +54,7 @@ namespace CrowdPunch.Mono.Levels
         private uint observedFailureSequence;
         private double? endScreenAt;
         private double replayShotUntil;
+        private double nextLocalSaveRetry;
         private bool transitionInProgress;
         private bool sceneOperationTimedOut;
         private bool legacyMode;
@@ -87,6 +88,7 @@ namespace CrowdPunch.Mono.Levels
         public bool RunFailed { get; private set; }
         public uint LevelEntrySequence { get; private set; }
         internal uint AcceptedClearSequence { get; private set; }
+        internal uint LocalSaveRevision { get; private set; }
         public LevelClearScore LastClearScore { get; private set; }
         public bool LastClearIsBest { get; private set; }
         internal GameRuntimeSettings RuntimeSettings => gameSettings;
@@ -133,7 +135,7 @@ namespace CrowdPunch.Mono.Levels
                 if (steamAccount == 0) cloud = null;
 #endif
                 Progress = new CampaignProgress(path, cloud);
-                if (!EditorPreview) session?.Achievements?.Restore(campaign, Progress);
+                if (!EditorPreview && !Progress.NeedsLocalRetry) session?.Achievements?.Restore(campaign, Progress);
             }
         }
 
@@ -177,6 +179,7 @@ namespace CrowdPunch.Mono.Levels
                     replayShotUntil += Time.unscaledDeltaTime;
                 return;
             }
+            RetryLocalSave();
             if (currentLevelIndex < 0 || transitionInProgress || (HasCampaign && Screen != CampaignScreen.Playing)) return;
             if (endScreenAt is double deadline)
             {
@@ -246,6 +249,32 @@ namespace CrowdPunch.Mono.Levels
             string levelId = campaign.Get(currentLevelIndex).id;
             clearSaved = Progress.Complete(levelId, score, out bool newBest, out clearSuperseded);
             LastClearIsBest = clearSaved && (newBest || LastClearIsBest);
+            if (Progress.NeedsLocalRetry) nextLocalSaveRetry = Time.unscaledTimeAsDouble + 1d;
+        }
+
+        private void RetryLocalSave()
+        {
+            double now = Time.unscaledTimeAsDouble;
+            if (EditorPreview || transitionInProgress || Screen == CampaignScreen.Playing || Progress?.NeedsLocalRetry != true
+                || now < nextLocalSaveRetry) return;
+
+            nextLocalSaveRetry = now + 1d;
+            string levelId = ShowingClear ? campaign.Get(currentLevelIndex)?.id : null;
+            bool retryingResult = levelId != null && Progress.HasPendingClear(levelId);
+            var previousBest = retryingResult ? Progress.GetBestClear(levelId) : default;
+            var previousStatus = Progress.Status;
+            bool saved = Progress.RetryPendingClears(out bool superseded);
+            if (!saved && Progress.NeedsLocalRetry && previousStatus == Progress.Status) return;
+
+            LocalSaveRevision++;
+            if (saved || superseded && !Progress.NeedsLocalRetry)
+                PlatformSession.Current?.Achievements?.Restore(campaign, Progress);
+            if (!retryingResult || Progress.HasPendingClear(levelId)) return;
+            clearSaved = saved;
+            clearSuperseded = superseded;
+            Screen = saved ? CompletedScreen() : CampaignScreen.LevelComplete;
+            if (saved && LastClearScore.IsBetterThan(previousBest))
+                LastClearIsBest = !Progress.GetBestClear(levelId).IsBetterThan(LastClearScore);
         }
 
         private void ShowCompletion()
@@ -259,11 +288,7 @@ namespace CrowdPunch.Mono.Levels
                     else achievements?.End();
                 }
                 // Keep unsaved clears on the ordinary result so they do not imply a saved milestone or auto-advance.
-                if (!EditorPreview && !clearSaved) Screen = CampaignScreen.LevelComplete;
-                else if (replay) Screen = CampaignScreen.ReplayComplete;
-                else if (currentLevelIndex == campaign.Count - 1) Screen = CampaignScreen.CampaignComplete;
-                else if (currentLevelIndex + 1 == campaign.ChapterEnd(campaign.ChapterFor(currentLevelIndex))) Screen = CampaignScreen.ChapterComplete;
-                else Screen = CampaignScreen.LevelComplete;
+                Screen = !EditorPreview && !clearSaved ? CampaignScreen.LevelComplete : CompletedScreen();
                 float slowSeconds = gameSettings != null ? gameSettings.LevelClearSlowSeconds : 1.25f;
                 float cameraSeconds = gameSettings != null && gameSettings.LevelClearCameraEnabled
                     && PlayerPreferences.Enabled(PlayerPreference.CameraMotion)
@@ -281,6 +306,14 @@ namespace CrowdPunch.Mono.Levels
             {
                 RunComplete = true;
             }
+        }
+
+        private CampaignScreen CompletedScreen()
+        {
+            if (replay) return CampaignScreen.ReplayComplete;
+            if (currentLevelIndex == campaign.Count - 1) return CampaignScreen.CampaignComplete;
+            return currentLevelIndex + 1 == campaign.ChapterEnd(campaign.ChapterFor(currentLevelIndex))
+                ? CampaignScreen.ChapterComplete : CampaignScreen.LevelComplete;
         }
 
         public void RestartCurrentLevel()

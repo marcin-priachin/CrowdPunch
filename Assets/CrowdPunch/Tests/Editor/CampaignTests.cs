@@ -27,7 +27,10 @@ namespace CrowdPunch.Tests
         }
         [TearDown] public void TearDown()
         {
-            foreach(var file in new[]{path,path+".bak",path+".tmp",path+".bak.tmp"}) if(File.Exists(file)) File.Delete(file);
+            string directory = Path.GetDirectoryName(path);
+            if (!Directory.Exists(directory)) return;
+            foreach (string file in Directory.GetFiles(directory, Path.GetFileName(path) + "*"))
+                File.Delete(file);
         }
 
         [TestCase(GauntletCompletionKind.Gauntlet, 0f)]
@@ -272,6 +275,55 @@ namespace CrowdPunch.Tests
             Assert.That(new CampaignProgress(path).GetBestClear(levelId).Points, Is.EqualTo(2100));
         }
 
+        [TestCase("{\"version\":1,\"resetTicks\":1}")]
+        [TestCase("{\"version\":1,\"resetTicks\":1,\"completed\":null}")]
+        [TestCase("{\"version\":1,\"resetTicks\":1,\"completed\":42}")]
+        [TestCase("{\"version\":1,\"resetTicks\":1,\"completed\":[\"cp-001\",null]}")]
+        [TestCase("{\"version\":1,\"resetTicks\":1,\"completed\":[\"cp-001\",\" \"]}")]
+        [TestCase("{\"version\":1,\"resetTicks\":1,\"completed\":[],\"completed\":[\"cp-001\"]}")]
+        [TestCase("{\"version\":\"1\",\"resetTicks\":1,\"completed\":[]}")]
+        [TestCase("{\"version\":1,\"resetTicks\":\"1\",\"completed\":[]}")]
+        [TestCase("{\"version\":1,\"resetTicks\":1.5,\"completed\":[]}")]
+        [TestCase("{\"version\":1,\"resetTicks\":3155378976000000000,\"completed\":[]}")]
+        public void Loop007_MalformedPrimaryRecoversBackupAndPreservesOriginal(string malformed)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            const string backup = "{\"version\":1,\"completed\":[\"cp-001\",\"cp-002\",\"old-content-id\"]}";
+            File.WriteAllText(path, malformed);
+            File.WriteAllText(path + ".bak", backup);
+            byte[] original = File.ReadAllBytes(path);
+
+            var progress = new CampaignProgress(path);
+            Assert.That(progress.Status, Is.EqualTo(CampaignSaveStatus.RecoveredBackup));
+            Assert.That(progress.NextUnfinished(catalog), Is.EqualTo(2));
+            Assert.That(File.ReadAllBytes(path), Is.EqualTo(original));
+            Assert.That(progress.Complete("cp-003"), Is.True);
+
+            string[] preserved = Directory.GetFiles(Path.GetDirectoryName(path), Path.GetFileName(path) + ".corrupt-*");
+            Assert.That(preserved, Has.Length.EqualTo(1));
+            Assert.That(File.ReadAllBytes(preserved[0]), Is.EqualTo(original));
+            Assert.That(File.ReadAllText(path + ".bak"), Is.EqualTo(backup));
+            var recovered = new CampaignProgress(path);
+            Assert.That(recovered.NextUnfinished(catalog), Is.EqualTo(3));
+            Assert.That(recovered.IsComplete("old-content-id"), Is.True);
+        }
+
+        [Test]
+        public void Loop007_MalformedBackupCannotSupersedePrimaryAndIsPreservedBeforeRotation()
+        {
+            SaveTwoClears();
+            const string invalidBackup = "{\"version\":1,\"resetTicks\":1,\"completed\":[9]}";
+            File.WriteAllText(path + ".bak", invalidBackup);
+
+            var progress = new CampaignProgress(path);
+            Assert.That(progress.NextUnfinished(catalog), Is.EqualTo(2));
+            Assert.That(progress.Complete("cp-003"), Is.True);
+            string preserved = Directory.GetFiles(Path.GetDirectoryName(path),
+                Path.GetFileName(path) + ".bak.corrupt-*").Single();
+            Assert.That(File.ReadAllText(preserved), Is.EqualTo(invalidBackup));
+            Assert.That(File.ReadAllText(path + ".bak"), Does.Contain("cp-002"));
+        }
+
         [Test] public void Loop007_CorruptPrimaryRecoversBackupWithoutInventingCompletion()
         {
             var progress=new CampaignProgress(path);
@@ -366,6 +418,84 @@ namespace CrowdPunch.Tests
             Assert.That(progress.IsComplete("cp-002"), Is.False);
             Assert.That(progress.IsUnlocked(catalog, 1), Is.False);
             Assert.That(progress.GetBestClear("cp-001").IsScored, Is.False);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Loop007_LockedPrimaryCannotRollBackCampaign(bool hasBackup)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            const string backup = "{\"version\":1,\"completed\":[\"cp-001\"]}";
+            if (hasBackup) File.WriteAllText(path + ".bak", backup);
+            File.WriteAllText(path, "{\"version\":1,\"completed\":[\"cp-001\",\"cp-002\",\"cp-003\"]," +
+                "\"bestClears\":[{\"id\":\"cp-002\",\"score\":{\"IsScored\":true,\"Defeats\":20,\"Punches\":3}}]}");
+            string original = File.ReadAllText(path);
+
+            CampaignProgress progress;
+            using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                progress = new CampaignProgress(path);
+                Assert.That(progress.NextUnfinished(catalog), Is.EqualTo(hasBackup ? 1 : 0));
+                Assert.That(progress.Complete("cp-004"), Is.False);
+                Assert.That(progress.NeedsLocalRetry, Is.True);
+                Assert.That(progress.IsComplete("cp-004"), Is.False);
+                Assert.That(progress.Reset(), Is.False);
+                if (hasBackup) Assert.That(File.ReadAllText(path + ".bak"), Is.EqualTo(backup));
+                else Assert.That(File.Exists(path + ".bak"), Is.False);
+            }
+
+            Assert.That(File.ReadAllText(path), Is.EqualTo(original));
+            Assert.That(progress.RetryPendingClears(out bool superseded), Is.True);
+            Assert.That(superseded, Is.False);
+            Assert.That(progress.NeedsLocalRetry, Is.False);
+            Assert.That(progress.Status, Is.EqualTo(CampaignSaveStatus.Ready));
+            Assert.That(progress.Complete("cp-001", new LevelClearScore { IsScored = true, Defeats = 10 }), Is.True);
+            Assert.That(progress.Complete("cp-002", new LevelClearScore { IsScored = true, Defeats = 5 }), Is.True);
+            var reloaded = new CampaignProgress(path);
+            Assert.That(reloaded.NextUnfinished(catalog), Is.EqualTo(4));
+            Assert.That(reloaded.GetBestClear("cp-002").Points, Is.EqualTo(2000));
+            Assert.That(new CampaignProgress(path + ".bak").NextUnfinished(catalog), Is.EqualTo(4));
+        }
+
+        [Test]
+        public void Loop007_PendingClearsKeepTheirBestScoreUntilBothCopiesCanBeRead()
+        {
+            var progress = SaveTwoClears();
+            string original = File.ReadAllText(path);
+            string backup = path + ".bak";
+            using (File.Open(backup, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                Assert.That(progress.Complete("cp-003", new LevelClearScore { IsScored = true, Defeats = 8 }), Is.False);
+                Assert.That(progress.Complete("cp-003", new LevelClearScore { IsScored = true, Defeats = 5 }), Is.False);
+                Assert.That(progress.Complete("cp-004"), Is.False);
+                Assert.That(progress.RetryPendingClears(out _), Is.False);
+                Assert.That(File.ReadAllText(path), Is.EqualTo(original));
+            }
+
+            Assert.That(progress.RetryPendingClears(out _), Is.True);
+            var reloaded = new CampaignProgress(path);
+            Assert.That(reloaded.NextUnfinished(catalog), Is.EqualTo(4));
+            Assert.That(reloaded.GetBestClear("cp-003").Points, Is.EqualTo(800));
+        }
+
+        [Test]
+        public void Loop007_AResetInTheLockedBackupSupersedesPendingClears()
+        {
+            SaveTwoClears();
+            File.WriteAllText(path + ".bak", "{\"version\":1,\"resetTicks\":1,\"completed\":[]}");
+            CampaignProgress progress;
+            using (File.Open(path + ".bak", FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                progress = new CampaignProgress(path);
+                Assert.That(progress.Complete("cp-003"), Is.False);
+            }
+
+            Assert.That(progress.RetryPendingClears(out bool superseded), Is.False);
+            Assert.That(superseded, Is.True);
+            Assert.That(progress.NeedsLocalRetry, Is.False);
+            Assert.That(progress.Status, Is.EqualTo(CampaignSaveStatus.LocalClearSuperseded));
+            AssertEmptyCampaign(new CampaignProgress(path));
+            Assert.That(new CampaignProgress(path).IsComplete("cp-003"), Is.False);
         }
 
         [Test] public void Loop007_BriefBackupLockDoesNotLoseCompletion()

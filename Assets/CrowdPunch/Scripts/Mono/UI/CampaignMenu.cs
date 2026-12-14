@@ -33,6 +33,7 @@ namespace CrowdPunch.Mono.UI
         private Button settingsEntry;
         private CampaignScreen observedScreen;
         private bool observedLevelLoadFailed;
+        private uint observedLocalSaveRevision;
         private bool observedFailure;
         private InputDevice lastPromptDevice;
         private Gamepad activeGameplayGamepad, disconnectedGameplayGamepad;
@@ -116,6 +117,8 @@ namespace CrowdPunch.Mono.UI
                 Close();
                 return;
             }
+            bool saveRecovered = observedLocalSaveRevision != sequence.LocalSaveRevision;
+            observedLocalSaveRevision = sequence.LocalSaveRevision;
             if (observedScreen != sequence.Screen)
             {
                 observedScreen = sequence.Screen;
@@ -130,10 +133,11 @@ namespace CrowdPunch.Mono.UI
                 else Show(Page.Milestone);
             }
             else if (sequence.Screen == CampaignScreen.MainMenu && !sequence.TransitionInProgress
-                && (!IsOpen || observedLevelLoadFailed != sequence.LevelLoadFailed))
+                && (!IsOpen || observedLevelLoadFailed != sequence.LevelLoadFailed || saveRecovered && page == Page.Main))
             {
                 Show(Page.Main);
             }
+            else if (saveRecovered) RefreshLevelAccess();
             if (!sequence.TransitionInProgress) observedLevelLoadFailed = sequence.LevelLoadFailed;
             if (sequence.RunFailed && !observedFailure)
             {
@@ -405,6 +409,9 @@ namespace CrowdPunch.Mono.UI
         {
             string warning = sequence.LevelLoadFailed ? "The level could not be loaded." : sequence.Progress.Status switch
             {
+                CampaignSaveStatus.TemporarilyUnavailable => "The campaign save is temporarily unavailable. Saving will retry.",
+                CampaignSaveStatus.Unsupported => "This campaign save uses an unsupported version. Saving is paused.",
+                CampaignSaveStatus.LocalClearSuperseded => "A newer local campaign reset was recovered. This clear was not saved.",
                 CampaignSaveStatus.Unreadable => "Could not read the campaign save.",
                 CampaignSaveStatus.RecoveredBackup => "Campaign progress recovered from a backup.",
                 CampaignSaveStatus.WriteFailed => "Progress could not be saved on this device.",
