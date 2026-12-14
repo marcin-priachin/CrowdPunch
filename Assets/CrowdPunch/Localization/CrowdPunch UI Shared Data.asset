@@ -601,6 +601,54 @@ MonoBehaviour:
     m_Key: "Campaign save could not be cleared."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409546
+    m_Key: "Previously saved progress is kept."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409547
+    m_Key: "Could not read the campaign save."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409548
+    m_Key: "Campaign progress recovered from a backup."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409549
+    m_Key: "Progress could not be saved on this device."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409550
+    m_Key: "Campaign reset saved in the backup."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409551
+    m_Key: "Steam Cloud reset this campaign. This clear was not saved."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409552
+    m_Key: "The level could not be loaded."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409553
+    m_Key: "Loading is taking too long. You can wait or exit the game."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409554
+    m_Key: "Move a stick or press the D-pad"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409555
+    m_Key: "Press a controller button"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409556
+    m_Key: "Press a keyboard key"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409557
+    m_Key: "Binding timed out. Try again."
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

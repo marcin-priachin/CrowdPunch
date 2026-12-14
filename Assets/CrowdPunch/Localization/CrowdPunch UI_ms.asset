@@ -604,6 +604,54 @@ MonoBehaviour:
     m_Localized: "Data simpanan kempen tidak dapat dipadam."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409546
+    m_Localized: "Kemajuan yang telah disimpan dikekalkan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409547
+    m_Localized: "Data simpanan kempen tidak dapat dibaca."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409548
+    m_Localized: "Kemajuan kempen dipulihkan daripada salinan sandaran."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409549
+    m_Localized: "Kemajuan tidak dapat disimpan pada peranti ini."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409550
+    m_Localized: "Penetapan semula kempen disimpan dalam salinan sandaran."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409551
+    m_Localized: "Steam Cloud menetapkan semula kempen ini. Penyelesaian tahap ini tidak disimpan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409552
+    m_Localized: "Tahap tidak dapat dimuatkan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409553
+    m_Localized: "Pemuatan mengambil masa terlalu lama. Anda boleh menunggu atau keluar daripada permainan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409554
+    m_Localized: "Gerakkan kayu analog atau tekan pad arah"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409555
+    m_Localized: "Tekan butang pada alat kawalan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409556
+    m_Localized: "Tekan kekunci pada papan kekunci"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409557
+    m_Localized: "Masa untuk menetapkan kawalan tamat. Cuba lagi."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -604,6 +604,54 @@ MonoBehaviour:
     m_Localized: "Data simpanan kampanye tidak dapat dihapus."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409546
+    m_Localized: "Progres yang sebelumnya disimpan tetap tersimpan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409547
+    m_Localized: "Data simpanan kampanye tidak dapat dibaca."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409548
+    m_Localized: "Progres kampanye dipulihkan dari cadangan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409549
+    m_Localized: "Progres tidak dapat disimpan di perangkat ini."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409550
+    m_Localized: "Reset kampanye disimpan dalam cadangan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409551
+    m_Localized: "Steam Cloud mereset kampanye ini. Penyelesaian level ini tidak disimpan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409552
+    m_Localized: "Level tidak dapat dimuat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409553
+    m_Localized: "Pemuatan terlalu lama. Kamu dapat menunggu atau keluar dari game."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409554
+    m_Localized: "Gerakkan stik atau tekan D-pad"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409555
+    m_Localized: "Tekan tombol pengontrol"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409556
+    m_Localized: "Tekan tombol pada papan ketik"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409557
+    m_Localized: "Waktu untuk menetapkan kontrol habis. Coba lagi."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

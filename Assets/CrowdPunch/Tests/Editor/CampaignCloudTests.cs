@@ -1,12 +1,14 @@
 using System;
 using System.IO;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using CrowdPunch.Components;
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Levels;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace CrowdPunch.Tests
 {
@@ -49,6 +51,47 @@ namespace CrowdPunch.Tests
 
         [TearDown]
         public void TearDown() => Directory.Delete(directory, true);
+
+        [Test]
+        public void Loop007_LocalSaveStatusDistinguishesReadAndWriteFailuresAndClearsAfterRecovery()
+        {
+            File.WriteAllText(DeviceA, "{}");
+            var progress = new CampaignProgress(DeviceA);
+            Assert.That(progress.Status, Is.EqualTo(CampaignSaveStatus.Unreadable));
+            Assert.That(File.ReadAllText(DeviceA), Is.EqualTo("{}"));
+
+            using (new FileStream(DeviceA + ".tmp", FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+            {
+                LogAssert.Expect(LogType.Error, new Regex("^Progress could not be saved:"));
+                Assert.That(progress.Complete("cp-001"), Is.False);
+            }
+
+            Assert.That(progress.Status, Is.EqualTo(CampaignSaveStatus.WriteFailed));
+            Assert.That(progress.IsComplete("cp-001"), Is.False);
+            Assert.That(progress.Complete("cp-001"), Is.True);
+            Assert.That(progress.Status, Is.EqualTo(CampaignSaveStatus.Ready));
+            Assert.That(new CampaignProgress(DeviceA).IsComplete("cp-001"), Is.True);
+        }
+
+        [Test]
+        public void Loop007_FailedLocalWriteDoesNotTreatTheCloudResetAsApplied()
+        {
+            cloud.Readable = false;
+            var progress = new CampaignProgress(DeviceA, cloud);
+            Assert.That(progress.Complete("cp-001"), Is.True);
+            cloud.Json = "{\"version\":1,\"resetTicks\":1,\"completed\":[]}";
+            cloud.Readable = true;
+
+            using (new FileStream(DeviceA + ".bak.tmp", FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+            {
+                LogAssert.Expect(LogType.Error, new Regex("^The campaign reset could not be saved:"));
+                Assert.That(progress.Complete("cp-001", default, out _, out bool superseded), Is.False);
+                Assert.That(superseded, Is.False);
+            }
+
+            Assert.That(progress.Status, Is.EqualTo(CampaignSaveStatus.WriteFailed));
+            Assert.That(progress.IsComplete("cp-001"), Is.True);
+        }
 
         [Test]
         public void Loop007_LegacyLocalAndRemoteClearsUnlockTheNextChapterOnBothDevices()
@@ -123,7 +166,7 @@ namespace CrowdPunch.Tests
             // Adopting a newer reset from the cloud also leaves a local backup for offline recovery.
             File.WriteAllText(DeviceB, "{}");
             Assert.That(new CampaignProgress(DeviceB).HasCompletedLevels, Is.False);
-            Assert.That(new CampaignProgress(DeviceB).Error, Does.Contain("recovered from the backup"));
+            Assert.That(new CampaignProgress(DeviceB).Status, Is.EqualTo(CampaignSaveStatus.RecoveredBackup));
         }
 
         [Test]
@@ -137,14 +180,14 @@ namespace CrowdPunch.Tests
             cloud.Readable = true;
             var score = new LevelClearScore { IsScored = true, Defeats = 4, Punches = 2 };
             Assert.That(progress.Complete("cp-002", score), Is.False);
-            Assert.That(progress.Error, Does.Contain("newer Steam Cloud campaign reset"));
+            Assert.That(progress.Status, Is.EqualTo(CampaignSaveStatus.ClearSuperseded));
             Assert.That(progress.IsComplete("cp-002"), Is.False);
             Assert.That(progress.GetBestClear("cp-002").IsScored, Is.False);
             Assert.That(new CampaignProgress(DeviceA).IsComplete("cp-002"), Is.False);
             Assert.That(cloud.Writes, Is.Zero);
 
             Assert.That(progress.Complete("cp-002", score), Is.True, "A fresh attempt uses the reconciled campaign.");
-            Assert.That(progress.Error, Is.Null);
+            Assert.That(progress.Status, Is.EqualTo(CampaignSaveStatus.Ready));
             Assert.That(new CampaignProgress(DeviceA).GetBestClear("cp-002").Points, Is.EqualTo(400));
             Assert.That(new CampaignProgress(DeviceB, cloud).IsComplete("cp-002"), Is.True);
         }
@@ -185,7 +228,7 @@ namespace CrowdPunch.Tests
                 Assert.That(sequence.Screen, Is.EqualTo(CampaignScreen.LevelComplete));
                 Assert.That(sequence.CanRetryCurrentLevel, Is.False);
                 Assert.That(sequence.LastClearIsBest, Is.False);
-                Assert.That(progress.Error, Does.Contain("newer Steam Cloud campaign reset"));
+                Assert.That(progress.Status, Is.EqualTo(CampaignSaveStatus.ClearSuperseded));
                 Assert.That(progress.IsComplete("cp-010"), Is.False);
                 Assert.That(cloud.Writes, Is.Zero);
             }

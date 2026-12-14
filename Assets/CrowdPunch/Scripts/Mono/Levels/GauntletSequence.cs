@@ -71,7 +71,7 @@ namespace CrowdPunch.Mono.Levels
         internal bool UsesGuestCampaign { get; private set; }
         public CampaignProgress Progress { get; private set; }
         public CampaignScreen Screen { get; private set; } = CampaignScreen.MainMenu;
-        public string LoadError { get; private set; }
+        public bool LevelLoadFailed { get; private set; }
         public bool IsReplay => replay;
         public int NextUnfinished => Progress.NextUnfinished(campaign);
         public bool CanSelect(int index) => HasCampaign && campaign.Get(index)?.Available == true
@@ -258,7 +258,8 @@ namespace CrowdPunch.Mono.Levels
                     if (clearSaved) achievements?.Clear(GauntletCompletionRegistry.Kind, LastClearScore);
                     else achievements?.End();
                 }
-                if (clearSuperseded) Screen = CampaignScreen.LevelComplete;
+                // Keep unsaved clears on the ordinary result so they do not imply a saved milestone or auto-advance.
+                if (!EditorPreview && !clearSaved) Screen = CampaignScreen.LevelComplete;
                 else if (replay) Screen = CampaignScreen.ReplayComplete;
                 else if (currentLevelIndex == campaign.Count - 1) Screen = CampaignScreen.CampaignComplete;
                 else if (currentLevelIndex + 1 == campaign.ChapterEnd(campaign.ChapterFor(currentLevelIndex))) Screen = CampaignScreen.ChapterComplete;
@@ -350,6 +351,7 @@ namespace CrowdPunch.Mono.Levels
             string sceneName = HasCampaign ? campaign.Get(levelIndex).scenePath : levelSceneNames[levelIndex];
             if (string.IsNullOrWhiteSpace(sceneName))
             {
+                if (!menuPreview) LevelLoadFailed = true;
                 Debug.LogError($"Gauntlet scene name at index {levelIndex} is empty.", this);
                 yield break;
             }
@@ -363,13 +365,13 @@ namespace CrowdPunch.Mono.Levels
             {
                 if (!menuPreview)
                 {
-                    LoadError = $"Could not load level '{sceneName}'.";
-                    Debug.LogError(LoadError, this);
+                    LevelLoadFailed = true;
+                    Debug.LogError($"Could not load level '{sceneName}'.", this);
                 }
                 yield break;
             }
 
-            LoadError = null;
+            LevelLoadFailed = false;
             endScreenAt = null;
             replay = false;
             clearSaved = clearSuperseded = false;
@@ -589,7 +591,7 @@ namespace CrowdPunch.Mono.Levels
             };
             string reason = $"Unity took too long while {stageName}.";
             ReportLevelEntryFailure(sceneName, reason, $"Operation elapsed: {Time.realtimeSinceStartupAsDouble - started:F2}s.");
-            transitionOverlay.ShowRecovery(reason);
+            transitionOverlay.ShowRecovery();
 
             // Unity still owns the operation. Keep entry serialized and allow Exit while it drains.
             while (!Ready())
@@ -617,9 +619,7 @@ namespace CrowdPunch.Mono.Levels
 
         private void ReportLevelEntryFailure(string sceneName, string reason, string timing)
         {
-            string levelName = GetLevelName(LoadingMenuPreview ? 0 : LoadingLevelIndex);
-            if (string.IsNullOrEmpty(levelName)) levelName = Path.GetFileNameWithoutExtension(sceneName);
-            LoadError = $"Could not enter {levelName}. {reason}";
+            LevelLoadFailed = true;
             Debug.LogError($"Could not enter level '{sceneName}'. {reason} {timing}", this);
         }
 

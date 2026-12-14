@@ -32,7 +32,7 @@ namespace CrowdPunch.Mono.UI
         private Page page, browserOrigin, settingsOrigin;
         private Button settingsEntry;
         private CampaignScreen observedScreen;
-        private string observedLoadError;
+        private bool observedLevelLoadFailed;
         private bool observedFailure;
         private InputDevice lastPromptDevice;
         private Gamepad activeGameplayGamepad, disconnectedGameplayGamepad;
@@ -130,11 +130,11 @@ namespace CrowdPunch.Mono.UI
                 else Show(Page.Milestone);
             }
             else if (sequence.Screen == CampaignScreen.MainMenu && !sequence.TransitionInProgress
-                && (!IsOpen || observedLoadError != sequence.LoadError))
+                && (!IsOpen || observedLevelLoadFailed != sequence.LevelLoadFailed))
             {
                 Show(Page.Main);
             }
-            if (!sequence.TransitionInProgress) observedLoadError = sequence.LoadError;
+            if (!sequence.TransitionInProgress) observedLevelLoadFailed = sequence.LevelLoadFailed;
             if (sequence.RunFailed && !observedFailure)
             {
                 observedFailure = true;
@@ -265,7 +265,6 @@ namespace CrowdPunch.Mono.UI
                 CelComicUi.Stretch(viewport);
                 ringside = new RingsideMenuLayout(viewport, page == Page.Main, levelClear: page == Page.LevelClear);
                 BuildPage();
-                ShowErrors();
             }
 
             Canvas.ForceUpdateCanvases();
@@ -280,6 +279,7 @@ namespace CrowdPunch.Mono.UI
             switch (page)
             {
                 case Page.Main:
+                    ShowCampaignStatus();
                     if (sequence.EditorPreview) Description("EDITOR PREVIEW  /  SAVE ISOLATED", 32);
                     if (sequence.UsesGuestCampaign)
                         Description("Offline guest campaign. Sign in to Steam and restart to open your Steam campaign.", 64);
@@ -296,6 +296,7 @@ namespace CrowdPunch.Mono.UI
                     break;
                 case Page.Pause:
                     ringside.Heading("PAUSED", LevelTag());
+                    ShowCampaignStatus();
                     Button("Resume", Resume, primary: true);
                     Button("Retry Level", sequence.RestartCurrentLevel);
                     Button("Level Select", () => OpenBrowser(Page.Pause));
@@ -305,11 +306,12 @@ namespace CrowdPunch.Mono.UI
                     break;
                 case Page.LevelClear:
                     ringside.Heading("LEVEL CLEAR!", LevelTag(), result: true);
+                    ShowCampaignStatus();
                     ShowClearScore(92);
                     resultNext = Button("Next Level", () =>
                     {
                         sequence.AdvanceFromLevelClear();
-                        if (!sequence.TransitionInProgress && !string.IsNullOrEmpty(sequence.LoadError))
+                        if (!sequence.TransitionInProgress && sequence.LevelLoadFailed)
                             Show(Page.LevelClear);
                     }, sequence.CanSelect(sequence.CurrentLevelIndex + 1), primary: true);
                     resultRetry = Button("Retry", sequence.RestartCurrentLevel, sequence.CanRetryCurrentLevel);
@@ -321,6 +323,7 @@ namespace CrowdPunch.Mono.UI
                     int chapter = sequence.Campaign.ChapterFor(sequence.CurrentLevelIndex);
                     ringside.Heading(campaignComplete ? "CAMPAIGN COMPLETE" : GameText.Format("CHAPTER {0:00} COMPLETE", chapter + 1),
                         LevelTag(includeChapter: campaignComplete), result: true);
+                    ShowCampaignStatus();
                     ShowClearScore(65);
                     bool nextAvailable = sequence.CanSelect(sequence.CurrentLevelIndex + 1);
                     if (!campaignComplete)
@@ -335,7 +338,7 @@ namespace CrowdPunch.Mono.UI
                     break;
                 case Page.Failure:
                     ringside.Heading("LEVEL FAILED", LevelTag(), result: true);
-                    Description("Completed levels and chapter unlocks are saved.", 52);
+                    ShowCampaignStatus("Previously saved progress is kept.");
                     Button("Retry Level", sequence.RestartCurrentLevel, primary: true);
                     Button("Level Select", () => OpenBrowser(Page.Failure));
                     Button("Main Menu", ReturnToMain);
@@ -398,10 +401,23 @@ namespace CrowdPunch.Mono.UI
             Show(Page.Main);
         }
 
-        private void ShowErrors()
+        private void ShowCampaignStatus(string normal = null)
         {
-            if (!string.IsNullOrEmpty(sequence.Progress.Error)) Description(sequence.Progress.Error, 64);
-            if (!string.IsNullOrEmpty(sequence.LoadError)) Description(sequence.LoadError, 64);
+            string warning = sequence.LevelLoadFailed ? "The level could not be loaded." : sequence.Progress.Status switch
+            {
+                CampaignSaveStatus.Unreadable => "Could not read the campaign save.",
+                CampaignSaveStatus.RecoveredBackup => "Campaign progress recovered from a backup.",
+                CampaignSaveStatus.WriteFailed => "Progress could not be saved on this device.",
+                CampaignSaveStatus.ResetSavedInBackup => "Campaign reset saved in the backup.",
+                CampaignSaveStatus.ClearSuperseded => "Steam Cloud reset this campaign. This clear was not saved.",
+                _ => null
+            };
+            string text = warning ?? normal;
+            if (text == null) return;
+            const float height = 52;
+            var label = RingsideUi.Label(ringside.Content, text, 26, height, warning == null ? RingsideUi.Sky : RingsideUi.Gold);
+            label.name = "Campaign status";
+            RingsideUi.LetLabelGrow(label, height);
         }
 
         private string LevelTag(bool includeChapter = true) =>

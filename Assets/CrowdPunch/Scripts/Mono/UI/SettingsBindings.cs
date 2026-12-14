@@ -4,6 +4,7 @@ using CrowdPunch.Mono.Platform;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace CrowdPunch.Mono.UI
 {
@@ -61,16 +62,27 @@ namespace CrowdPunch.Mono.UI
 
         internal bool IsFixed(int actionIndex, int slot) => actions[actionIndex].bindings[slot].path == "<Mouse>/delta";
 
-        internal void Begin(int actionIndex, int slot, bool controller, Func<Vector2, bool> cancelTarget, Action<string> finished)
+        internal string Begin(int actionIndex, int slot, bool controller, Func<Vector2, bool> cancelTarget, Action<string> finished)
         {
             var action = actions[actionIndex];
             var binding = action.bindings[slot];
             bool vector = !binding.isPartOfComposite && action.expectedControlType == "Vector2";
+            bool allowMouse = !controller && !binding.isPartOfComposite && !vector;
             bool wasEnabled = action.enabled;
             action.Disable();
-            string status = "Binding updated";
+            string status = "Binding canceled";
+            Mouse eventMouse = null;
+            Vector2 eventMousePosition = default;
+            void ReadMousePosition(InputEventPtr inputEvent, InputDevice device)
+            {
+                if (device is not Mouse mouse) return;
+                eventMouse = mouse;
+                eventMousePosition = mouse.position.ReadValueFromEvent(inputEvent, out Vector2 position)
+                    ? position : mouse.position.ReadValue();
+            }
             void Finish(InputActionRebindingExtensions.RebindingOperation operation, string message)
             {
+                if (allowMouse) InputSystem.onEvent -= ReadMousePosition;
                 capture = null;
                 operation.Dispose();
                 if (wasEnabled) action.Enable();
@@ -81,7 +93,9 @@ namespace CrowdPunch.Mono.UI
                 .WithExpectedControlType(vector ? "Vector2" : "Button")
                 .WithControlsHavingToMatchPath(controller ? "<Gamepad>" : "<Keyboard>")
                 .WithControlsExcluding("<Keyboard>/escape")
+                .WithControlsExcluding("<Keyboard>/anyKey")
                 .WithControlsExcluding("<Gamepad>/buttonEast")
+                .WithControlsExcluding("<Mouse>/press")
                 .WithControlsExcluding("<Mouse>/position")
                 .WithControlsExcluding("<Mouse>/delta")
                 .WithControlsExcluding("<Mouse>/scroll")
@@ -89,7 +103,8 @@ namespace CrowdPunch.Mono.UI
                 .OnPotentialMatch(operation =>
                 {
                     if (operation.selectedControl is ButtonControl button && button.device is Mouse mouse
-                        && button == mouse.leftButton && cancelTarget(mouse.position.ReadValue())) operation.RemoveCandidate(button);
+                        && button == mouse.leftButton && cancelTarget(mouse == eventMouse ? eventMousePosition : mouse.position.ReadValue()))
+                        operation.RemoveCandidate(button);
                 })
                 .OnMatchWaitForAnother(.08f)
                 .WithTimeout(8f)
@@ -97,23 +112,33 @@ namespace CrowdPunch.Mono.UI
                     + control.path.Substring(control.device.path.Length))
                 .OnApplyBinding((_, path) =>
                 {
-                    if (PlatformSession.BlocksInput) { status = "Binding canceled"; return; }
+                    if (PlatformSession.BlocksInput) return;
                     var conflict = FindConflict(actionIndex, slot, path);
                     if (conflict != null) { status = GameText.Format("Already assigned to {0}", GameText.Get(conflict)); return; }
                     action.ApplyBindingOverride(slot, path);
                     Save(actionIndex);
+                    status = "Binding updated";
                 })
-                .OnCancel(operation => Finish(operation, "Binding canceled"))
+                // Input System reports an elapsed capture through the same callback as Cancel.
+                .OnCancel(operation => Finish(operation, InputState.currentTime - operation.startTime > operation.timeout
+                    ? "Binding timed out. Try again."
+                    : "Binding canceled"))
                 .OnComplete(operation => Finish(operation, status));
 
-            if (!controller && !binding.isPartOfComposite && !vector)
+            if (allowMouse)
+            {
                 capture.WithControlsHavingToMatchPath("<Mouse>");
+                // A pointer move and click may arrive in the same event, before device state is updated.
+                InputSystem.onEvent += ReadMousePosition;
+            }
             if (controller && !vector)
                 capture.WithControlsExcluding("<Gamepad>/leftStick/*").WithControlsExcluding("<Gamepad>/rightStick/*");
             if (actionIndex == 4)
                 capture.WithControlsExcluding("<Gamepad>/buttonSouth").WithControlsExcluding("<Keyboard>/enter")
                     .WithControlsExcluding("<Keyboard>/numpadEnter").WithControlsExcluding("<Mouse>/leftButton");
             capture.Start();
+            if (controller) return vector ? "Move a stick or press the D-pad" : "Press a controller button";
+            return allowMouse ? "Press the new key or mouse button" : "Press a keyboard key";
         }
 
         private string FindConflict(int action, int slot, string path)

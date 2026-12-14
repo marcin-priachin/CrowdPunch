@@ -7,6 +7,8 @@ using UnityEngine;
 
 namespace CrowdPunch.Mono.Levels
 {
+    internal enum CampaignSaveStatus { Ready, Unreadable, RecoveredBackup, WriteFailed, ResetSavedInBackup, ClearSuperseded }
+
     /// <summary>Campaign completion and best clears keyed by stable level IDs (LOOP-007, SCORE-001).</summary>
     public sealed class CampaignProgress
     {
@@ -34,7 +36,7 @@ namespace CrowdPunch.Mono.Levels
         internal bool AllLevelsUnlocked { get; set; }
         internal bool HasCompletedLevels => data.completed.Count > 0;
         private Save data = Save.Empty();
-        public string Error { get; private set; }
+        internal CampaignSaveStatus Status { get; private set; }
         public CampaignProgress(string savePath) : this(savePath, null) { }
 
         internal CampaignProgress(string savePath, ICampaignCloud cloud)
@@ -68,14 +70,14 @@ namespace CrowdPunch.Mono.Levels
         {
             newBest = superseded = false;
             // A worse replay leaves the save and backup alone. Retry earlier failed writes.
-            if (IsComplete(id) && !score.IsBetterThan(GetBestClear(id)) && Error == null && !syncPending)
+            if (IsComplete(id) && !score.IsBetterThan(GetBestClear(id)) && Status == CampaignSaveStatus.Ready && !syncPending)
                 return true;
 
             bool cloudReady = TryReadCloud(out Save remote);
             Save reconciled = ReconcileCloud(remote, out bool upload);
-            superseded = reconciled.resetTicks > data.resetTicks;
+            bool newerReset = reconciled.resetTicks > data.resetTicks;
             bool recordedBest = false;
-            bool changed = !superseded && (!reconciled.completed.Contains(id)
+            bool changed = !newerReset && (!reconciled.completed.Contains(id)
                 || score.IsBetterThan(GetBestClear(reconciled, id)));
             if (changed)
             {
@@ -95,9 +97,11 @@ namespace CrowdPunch.Mono.Levels
             }
 
             if (!Commit(reconciled, cloudReady, upload || changed)) return false;
+            superseded = newerReset;
             if (superseded)
             {
-                Error = "A newer Steam Cloud campaign reset was applied. This clear was not saved.";
+                Status = CampaignSaveStatus.ClearSuperseded;
+                Debug.LogWarning("A newer Steam Cloud campaign reset was applied. This clear was not saved.");
                 return false;
             }
 
@@ -117,8 +121,10 @@ namespace CrowdPunch.Mono.Levels
         private void Load()
         {
             string backupPath = path + ".bak";
-            bool primaryReadable = TryRead(path, out Save primary);
-            bool backupReadable = TryRead(backupPath, out Save backup);
+            bool primaryReadable = TryRead(path, out Save primary, out string primaryFailure);
+            bool backupReadable = TryRead(backupPath, out Save backup, out string backupFailure);
+            if (primaryFailure != null) Debug.LogWarning($"Could not read campaign save '{path}': {primaryFailure}");
+            if (backupFailure != null) Debug.LogWarning($"Could not read campaign backup '{backupPath}': {backupFailure}");
             if (primaryReadable && (!backupReadable || primary.resetTicks >= backup.resetTicks))
             {
                 data = primary;
@@ -133,23 +139,30 @@ namespace CrowdPunch.Mono.Levels
             if (backupReadable)
             {
                 data = backup;
-                Error = primaryReadable ? "A newer campaign reset was recovered from the backup."
-                    : "Campaign progress was recovered from the backup.";
+                Status = CampaignSaveStatus.RecoveredBackup;
                 return;
             }
-            if (File.Exists(path) || File.Exists(backupPath))
-                Error = "Campaign save could not be read. The original files have been retained.";
+            if (primaryFailure != null || backupFailure != null) Status = CampaignSaveStatus.Unreadable;
         }
 
-        private static bool TryRead(string source, out Save saved)
+        private static bool TryRead(string source, out Save saved, out string failure)
         {
             saved = null;
+            failure = null;
             try
             {
-                return File.Exists(source) && TryParse(File.ReadAllText(source), out saved);
+                if (TryParse(File.ReadAllText(source), out saved)) return true;
+                failure = "The save data is invalid or uses an unsupported format.";
+            }
+            catch (Exception exception) when (exception is FileNotFoundException || exception is DirectoryNotFoundException)
+            {
+                // A missing file is normal when starting a campaign for the first time.
             }
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException || exception is ArgumentException)
-            { return false; }
+            {
+                failure = exception.Message;
+            }
+            return false;
         }
 
         private static bool TryParse(string json, out Save saved)
@@ -225,7 +238,7 @@ namespace CrowdPunch.Mono.Levels
 
         private bool Commit(Save reconciled, bool cloudReady, bool upload)
         {
-            if ((reconciled != data || Error != null) && !Write(reconciled)) return false;
+            if ((reconciled != data || Status != CampaignSaveStatus.Ready) && !Write(reconciled)) return false;
             data = reconciled;
             if (cloudReady) PublishCloud(upload);
             return true;
@@ -245,29 +258,29 @@ namespace CrowdPunch.Mono.Levels
                 string backupFailure = WriteFile(backupPath, json, flushToDisk: true);
                 if (backupFailure != null)
                 {
-                    Error = "The campaign reset could not be saved: " + backupFailure;
-                    Debug.LogError(Error);
+                    Status = CampaignSaveStatus.WriteFailed;
+                    Debug.LogError("The campaign reset could not be saved: " + backupFailure);
                     return false;
                 }
             }
 
             // Only rotate a readable primary from this generation into the backup.
-            string rotateTo = !newGeneration && TryRead(path, out Save previous) && previous.resetTicks == save.resetTicks
+            string rotateTo = !newGeneration && TryRead(path, out Save previous, out _) && previous.resetTicks == save.resetTicks
                 ? backupPath : null;
             string failure = WriteFile(path, json, rotateTo);
             if (failure == null)
             {
-                Error = null;
+                Status = CampaignSaveStatus.Ready;
                 return true;
             }
             if (newGeneration)
             {
-                Error = "The campaign reset was saved in the backup. The primary save could not be updated: " + failure;
-                Debug.LogWarning(Error);
+                Status = CampaignSaveStatus.ResetSavedInBackup;
+                Debug.LogWarning("The campaign reset was saved in the backup. The primary save could not be updated: " + failure);
                 return true;
             }
-            Error = "Progress could not be saved: " + failure;
-            Debug.LogError(Error);
+            Status = CampaignSaveStatus.WriteFailed;
+            Debug.LogError("Progress could not be saved: " + failure);
             return false;
         }
 

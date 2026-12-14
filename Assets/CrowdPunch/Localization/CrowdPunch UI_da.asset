@@ -602,6 +602,54 @@ MonoBehaviour:
     m_Localized: "Kampagnens gemte data kunne ikke slettes."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409546
+    m_Localized: "Tidligere gemte fremskridt er bevaret."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409547
+    m_Localized: "Kampagnens gemte data kunne ikke l\u00e6ses."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409548
+    m_Localized: "Kampagnefremskridt blev gendannet fra en sikkerhedskopi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409549
+    m_Localized: "Fremskridt kunne ikke gemmes p\u00e5 denne enhed."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409550
+    m_Localized: "Nulstillingen af kampagnen er gemt i sikkerhedskopien."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409551
+    m_Localized: "Steam Cloud nulstillede kampagnen. Gennemf\u00f8relsen af banen blev ikke gemt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409552
+    m_Localized: "Banen kunne ikke indl\u00e6ses."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409553
+    m_Localized: "Indl\u00e6sningen tager for lang tid. Du kan vente eller afslutte spillet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409554
+    m_Localized: "Bev\u00e6g en styrepind, eller tryk p\u00e5 retningsknappen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409555
+    m_Localized: "Tryk p\u00e5 en controllerknap"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409556
+    m_Localized: "Tryk p\u00e5 en tast"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409557
+    m_Localized: "Tiden til at tildele en knap udl\u00f8b. Pr\u00f8v igen."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

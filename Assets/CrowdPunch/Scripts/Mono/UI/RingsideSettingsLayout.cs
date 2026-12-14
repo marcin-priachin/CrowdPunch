@@ -339,7 +339,8 @@ namespace CrowdPunch.Mono.UI
             Position(track, 914, 8, 6, paneHeight - 16);
         }
 
-        internal void ShowModal(string text, string accept, UnityAction confirm, UnityAction cancel, bool destructive = false)
+        internal void ShowModal(string text, string accept, UnityAction confirm, UnityAction cancel, bool destructive = false,
+            string instruction = null)
         {
             // The overlay sits outside the disabled page CanvasGroup.
             modal = Block(viewport, "Confirmation overlay", 0, 0, 0, 0, new Color32(12, 17, 49, 220));
@@ -354,6 +355,18 @@ namespace CrowdPunch.Mono.UI
             modalText.alignment = TextAnchor.MiddleCenter;
             float textHeight = Mathf.Max(122, RingsideUi.TextHeight(modalText, 760) + 10);
             Position(modalText.rectTransform, 25, 25, 760, textHeight);
+            if (instruction != null)
+            {
+                var caption = Label(box, instruction, 25, 25, 760, 42, 28);
+                caption.name = "Binding instruction";
+                caption.alignment = TextAnchor.MiddleCenter;
+                float titleHeight = Mathf.Max(44, RingsideUi.TextHeight(modalText, 760));
+                float captionHeight = Mathf.Max(38, RingsideUi.TextHeight(caption, 760));
+                textHeight = Mathf.Max(122, titleHeight + captionHeight + 10);
+                float titleTop = 25 + (textHeight - titleHeight - captionHeight) * .5f;
+                Position(modalText.rectTransform, 25, titleTop, 760, titleHeight);
+                Position(caption.rectTransform, 25, titleTop + titleHeight, 760, captionHeight);
+            }
             float buttonsTop = textHeight + 52;
             modalBack = PlacedButton(box, accept == null || destructive ? "Cancel" : "Revert", accept == null ? 282 : 149,
                 buttonsTop, 246, 62, cancel, 29);

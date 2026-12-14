@@ -604,6 +604,54 @@ MonoBehaviour:
     m_Localized: "De opgeslagen campagnegegevens konden niet worden gewist."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409546
+    m_Localized: "Eerder opgeslagen voortgang blijft behouden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409547
+    m_Localized: "De opgeslagen campagne kon niet worden gelezen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409548
+    m_Localized: "De voortgang van de campagne is hersteld vanuit een back-up."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409549
+    m_Localized: "De voortgang kon niet worden opgeslagen op dit apparaat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409550
+    m_Localized: "De reset van de campagne is opgeslagen in de back-up."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409551
+    m_Localized: "Steam Cloud heeft de campagne gereset. Het voltooien van dit level is niet opgeslagen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409552
+    m_Localized: "Het level kon niet worden geladen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409553
+    m_Localized: "Het laden duurt te lang. Je kunt wachten of het spel afsluiten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409554
+    m_Localized: "Beweeg een stick of druk op het richtingskruis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409555
+    m_Localized: "Druk op een knop op de controller"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409556
+    m_Localized: "Druk op een toets op het toetsenbord"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409557
+    m_Localized: "De tijd voor het instellen is verstreken. Probeer het opnieuw."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

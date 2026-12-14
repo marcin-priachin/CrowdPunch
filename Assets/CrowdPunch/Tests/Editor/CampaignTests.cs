@@ -295,7 +295,7 @@ namespace CrowdPunch.Tests
 
             var recovered = new CampaignProgress(path);
             AssertEmptyCampaign(recovered);
-            Assert.That(recovered.Error, Does.Contain("recovered from the backup"));
+            Assert.That(recovered.Status, Is.EqualTo(CampaignSaveStatus.RecoveredBackup));
             Assert.That(recovered.Complete("cp-001"), Is.True);
 
             File.WriteAllText(path, "{}");
@@ -312,6 +312,7 @@ namespace CrowdPunch.Tests
             {
                 LogAssert.Expect(LogType.Error, new Regex("^The campaign reset could not be saved:"));
                 Assert.That(progress.Reset(), Is.False);
+                Assert.That(progress.Status, Is.EqualTo(CampaignSaveStatus.WriteFailed));
             }
             Assert.That(progress.NextUnfinished(catalog), Is.EqualTo(2));
             Assert.That(File.ReadAllText(path), Is.EqualTo(primaryBefore));
@@ -327,10 +328,11 @@ namespace CrowdPunch.Tests
             {
                 LogAssert.Expect(LogType.Warning, new Regex("^The campaign reset was saved in the backup."));
                 Assert.That(progress.Reset(), Is.True);
+                Assert.That(progress.Status, Is.EqualTo(CampaignSaveStatus.ResetSavedInBackup));
                 Assert.That(File.ReadAllText(path), Is.EqualTo(oldPrimary));
                 var recovered = new CampaignProgress(path);
                 AssertEmptyCampaign(recovered);
-                Assert.That(recovered.Error, Does.Contain("newer campaign reset"));
+                Assert.That(recovered.Status, Is.EqualTo(CampaignSaveStatus.RecoveredBackup));
             }
 
             var reloaded = new CampaignProgress(path);

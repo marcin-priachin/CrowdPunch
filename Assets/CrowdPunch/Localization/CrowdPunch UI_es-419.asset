@@ -602,6 +602,54 @@ MonoBehaviour:
     m_Localized: "No se pudieron borrar los datos guardados de la campa\u00f1a."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409546
+    m_Localized: "Se conserv\u00f3 el progreso guardado anteriormente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409547
+    m_Localized: "No se pudieron leer los datos guardados de la campa\u00f1a."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409548
+    m_Localized: "Se recuper\u00f3 el progreso de la campa\u00f1a desde una copia de seguridad."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409549
+    m_Localized: "No se pudo guardar el progreso en este dispositivo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409550
+    m_Localized: "El reinicio de la campa\u00f1a se guard\u00f3 en la copia de seguridad."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409551
+    m_Localized: "Steam Cloud reinici\u00f3 la campa\u00f1a. No se guard\u00f3 que completaste este nivel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409552
+    m_Localized: "No se pudo cargar el nivel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409553
+    m_Localized: "La carga est\u00e1 tardando demasiado. Puedes esperar o salir del juego."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409554
+    m_Localized: "Mueve una palanca o presiona la cruceta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409555
+    m_Localized: "Presiona un bot\u00f3n del control"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409556
+    m_Localized: "Presiona una tecla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409557
+    m_Localized: "Se agot\u00f3 el tiempo de asignaci\u00f3n. Int\u00e9ntalo de nuevo."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

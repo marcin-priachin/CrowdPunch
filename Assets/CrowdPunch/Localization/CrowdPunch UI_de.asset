@@ -602,6 +602,54 @@ MonoBehaviour:
     m_Localized: "Der Kampagnenspielstand konnte nicht gel\u00f6scht werden."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409546
+    m_Localized: "Bisher gespeicherter Fortschritt bleibt erhalten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409547
+    m_Localized: "Der Kampagnenspielstand konnte nicht gelesen werden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409548
+    m_Localized: "Der Kampagnenfortschritt wurde aus einer Sicherung wiederhergestellt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409549
+    m_Localized: "Der Fortschritt konnte auf diesem Ger\u00e4t nicht gespeichert werden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409550
+    m_Localized: "Das Zur\u00fccksetzen der Kampagne wurde in der Sicherung gespeichert."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409551
+    m_Localized: "Steam Cloud hat die Kampagne zur\u00fcckgesetzt. Dieser Levelabschluss wurde nicht gespeichert."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409552
+    m_Localized: "Das Level konnte nicht geladen werden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409553
+    m_Localized: "Das Laden dauert zu lange. Du kannst warten oder das Spiel beenden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409554
+    m_Localized: "Bewege einen Stick oder dr\u00fccke das Steuerkreuz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409555
+    m_Localized: "Dr\u00fccke eine Controller-Taste"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409556
+    m_Localized: "Dr\u00fccke eine Taste auf der Tastatur"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409557
+    m_Localized: "Zeit f\u00fcr die Tastenbelegung abgelaufen. Versuch es erneut."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

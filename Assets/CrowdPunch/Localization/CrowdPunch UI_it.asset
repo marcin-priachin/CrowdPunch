@@ -604,6 +604,54 @@ MonoBehaviour:
     m_Localized: "Impossibile cancellare il salvataggio della campagna."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409546
+    m_Localized: "I progressi gi\u00e0 salvati sono conservati."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409547
+    m_Localized: "Impossibile leggere il salvataggio della campagna."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409548
+    m_Localized: "I progressi della campagna sono stati recuperati da una copia di riserva."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409549
+    m_Localized: "Impossibile salvare i progressi su questo dispositivo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409550
+    m_Localized: "L\u2019azzeramento della campagna \u00e8 stato salvato nella copia di riserva."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409551
+    m_Localized: "Steam Cloud ha azzerato la campagna. Il completamento del livello non \u00e8 stato salvato."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409552
+    m_Localized: "Impossibile caricare il livello."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409553
+    m_Localized: "Il caricamento sta impiegando troppo tempo. Puoi aspettare o uscire dal gioco."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409554
+    m_Localized: "Muovi una levetta o premi la croce direzionale"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409555
+    m_Localized: "Premi un pulsante del controller"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409556
+    m_Localized: "Premi un tasto della tastiera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409557
+    m_Localized: "Tempo scaduto per l\u2019assegnazione. Riprova."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -602,6 +602,54 @@ MonoBehaviour:
     m_Localized: "Harek\u00e2t kay\u0131t verileri silinemedi."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409546
+    m_Localized: "\u00d6nceden kaydedilen ilerleme korunur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409547
+    m_Localized: "Sefer kay\u0131t dosyas\u0131 okunamad\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409548
+    m_Localized: "Sefer ilerlemesi yedekten geri y\u00fcklendi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409549
+    m_Localized: "\u0130lerleme bu cihaza kaydedilemedi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409550
+    m_Localized: "Seferin s\u0131f\u0131rlanmas\u0131 yede\u011fe kaydedildi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409551
+    m_Localized: "Steam Cloud seferi s\u0131f\u0131rlad\u0131. Bu seviyeyi tamamlad\u0131\u011f\u0131n kaydedilmedi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409552
+    m_Localized: "Seviye y\u00fcklenemedi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409553
+    m_Localized: "Y\u00fckleme \u00e7ok uzun s\u00fcr\u00fcyor. Bekleyebilir veya oyundan \u00e7\u0131kabilirsin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409554
+    m_Localized: "Bir \u00e7ubu\u011fu hareket ettir veya y\u00f6n tu\u015funa bas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409555
+    m_Localized: "Kontrolc\u00fcde bir d\u00fc\u011fmeye bas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409556
+    m_Localized: "Klavyede bir tu\u015fa bas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409557
+    m_Localized: "Atama s\u00fcresi doldu. Tekrar dene."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

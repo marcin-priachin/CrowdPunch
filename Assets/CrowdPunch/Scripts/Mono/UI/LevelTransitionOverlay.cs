@@ -64,7 +64,7 @@ namespace CrowdPunch.Mono.UI
 
         private bool ShowingRecovery => recovery != null && recovery.activeInHierarchy;
 
-        public void ShowRecovery(string reason)
+        public void ShowRecovery()
         {
             if (recovery == null)
             {
@@ -85,7 +85,7 @@ namespace CrowdPunch.Mono.UI
                 buttonRect.sizeDelta = new Vector2(320f, 64f);
                 buttonRect.anchoredPosition = new Vector2(0f, -92f);
             }
-            recoveryMessage.text = reason + "\n" + GameText.Get("You can exit now or wait for Unity to finish.");
+            recoveryMessage.text = GameText.Get("Loading is taking too long. You can wait or exit the game.");
             recoveryOpenedFrame = Time.frameCount;
             recovery.SetActive(true);
             ShowLoading(false);

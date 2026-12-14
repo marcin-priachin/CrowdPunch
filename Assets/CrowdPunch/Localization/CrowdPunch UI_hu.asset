@@ -602,6 +602,54 @@ MonoBehaviour:
     m_Localized: "A kamp\u00e1ny ment\u00e9s\u00e9t nem siker\u00fclt t\u00f6r\u00f6lni."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409546
+    m_Localized: "A kor\u00e1bban mentett el\u0151rehalad\u00e1s megmarad."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409547
+    m_Localized: "A kamp\u00e1ny ment\u00e9s\u00e9t nem siker\u00fclt beolvasni."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409548
+    m_Localized: "A kamp\u00e1ny el\u0151rehalad\u00e1sa helyre\u00e1llt a biztons\u00e1gi m\u00e1solatb\u00f3l."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409549
+    m_Localized: "Az el\u0151rehalad\u00e1st nem siker\u00fclt menteni ezen az eszk\u00f6z\u00f6n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409550
+    m_Localized: "A kamp\u00e1ny alaphelyzetbe \u00e1ll\u00edt\u00e1sa a biztons\u00e1gi m\u00e1solatba ker\u00fclt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409551
+    m_Localized: "A Steam Cloud alaphelyzetbe \u00e1ll\u00edtotta a kamp\u00e1nyt. A p\u00e1lya teljes\u00edt\u00e9se nem lett mentve."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409552
+    m_Localized: "A p\u00e1ly\u00e1t nem siker\u00fclt bet\u00f6lteni."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409553
+    m_Localized: "A bet\u00f6lt\u00e9s t\u00fal sok\u00e1ig tart. V\u00e1rhatsz, vagy kil\u00e9phetsz a j\u00e1t\u00e9kb\u00f3l."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409554
+    m_Localized: "Mozd\u00edts meg egy kart, vagy nyomd meg az ir\u00e1nygombot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409555
+    m_Localized: "Nyomj meg egy gombot a kontrolleren"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409556
+    m_Localized: "Nyomj meg egy billenty\u0171t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409557
+    m_Localized: "Lej\u00e1rt a hozz\u00e1rendel\u00e9s ideje. Pr\u00f3b\u00e1ld \u00fajra."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

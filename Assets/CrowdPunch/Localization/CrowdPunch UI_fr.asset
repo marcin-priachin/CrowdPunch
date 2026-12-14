@@ -604,6 +604,54 @@ MonoBehaviour:
     m_Localized: "Impossible d\u2019effacer la sauvegarde de la campagne."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409546
+    m_Localized: "La progression d\u00e9j\u00e0 enregistr\u00e9e est conserv\u00e9e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409547
+    m_Localized: "Impossible de lire la sauvegarde de la campagne."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409548
+    m_Localized: "La progression de la campagne a \u00e9t\u00e9 restaur\u00e9e depuis une copie de secours."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409549
+    m_Localized: "Impossible d\u2019enregistrer la progression sur cet appareil."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409550
+    m_Localized: "La r\u00e9initialisation de la campagne a \u00e9t\u00e9 enregistr\u00e9e dans la copie de secours."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409551
+    m_Localized: "Steam Cloud a r\u00e9initialis\u00e9 la campagne. La r\u00e9ussite de ce niveau n\u2019a pas \u00e9t\u00e9 enregistr\u00e9e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409552
+    m_Localized: "Impossible de charger le niveau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409553
+    m_Localized: "Le chargement prend trop de temps. Vous pouvez patienter ou quitter le jeu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409554
+    m_Localized: "Bougez un stick ou utilisez la croix directionnelle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409555
+    m_Localized: "Appuyez sur un bouton de la manette"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409556
+    m_Localized: "Appuyez sur une touche du clavier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409557
+    m_Localized: "Le d\u00e9lai d\u2019attribution est \u00e9coul\u00e9. R\u00e9essayez."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

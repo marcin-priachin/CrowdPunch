@@ -212,13 +212,12 @@ namespace CrowdPunch.Mono.UI
         private void Capture(int slot)
         {
             int row = view.RowIndex(EventSystem.current?.currentSelectedGameObject?.GetComponent<Button>());
-            view.ShowModal(GameText.Get(SettingsBindings.ActionLabels[bindingAction]).ToUpperInvariant() + "\n" +
-                GameText.Get(controller ? "Move a stick or press a controller button" : "Press the new key or mouse button"), null, null, bindings.Cancel);
+            string title = GameText.Get(SettingsBindings.ActionLabels[bindingAction]).ToUpperInvariant();
             dismissModal = bindings.Cancel;
             capturing = true;
             navigationWasEnabled = EventSystem.current.sendNavigationEvents;
             EventSystem.current.sendNavigationEvents = false;
-            bindings.Begin(bindingAction, slot, controller, view.IsCancelTarget, message =>
+            string prompt = bindings.Begin(bindingAction, slot, controller, view.IsCancelTarget, message =>
             {
                 capturing = false;
                 capturedFrame = Time.frameCount;
@@ -227,6 +226,7 @@ namespace CrowdPunch.Mono.UI
                 Build(row);
                 view.Status(message);
             });
+            view.ShowModal(title, null, null, bindings.Cancel, instruction: prompt);
         }
 
         private void BuildAudio()

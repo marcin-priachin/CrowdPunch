@@ -604,6 +604,54 @@ MonoBehaviour:
     m_Localized: "Kampanjens lagringsdata kunne ikke slettes."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409546
+    m_Localized: "Tidligere lagret fremdrift er beholdt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409547
+    m_Localized: "Den lagrede kampanjen kunne ikke leses."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409548
+    m_Localized: "Kampanjefremdriften ble gjenopprettet fra en sikkerhetskopi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409549
+    m_Localized: "Fremdriften kunne ikke lagres p\u00e5 denne enheten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409550
+    m_Localized: "Tilbakestillingen av kampanjen er lagret i sikkerhetskopien."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409551
+    m_Localized: "Steam Cloud tilbakestilte kampanjen. Fullf\u00f8ringen av banen ble ikke lagret."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409552
+    m_Localized: "Banen kunne ikke lastes inn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409553
+    m_Localized: "Innlastingen tar for lang tid. Du kan vente eller avslutte spillet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409554
+    m_Localized: "Beveg en styrespak eller trykk p\u00e5 styrekorset"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409555
+    m_Localized: "Trykk p\u00e5 en knapp p\u00e5 kontrolleren"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409556
+    m_Localized: "Trykk p\u00e5 en tast p\u00e5 tastaturet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409557
+    m_Localized: "Tiden for \u00e5 tilordne en kontroll utl\u00f8p. Pr\u00f8v igjen."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

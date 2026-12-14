@@ -602,6 +602,54 @@ MonoBehaviour:
     m_Localized: "Det gick inte att radera kampanjens spardata."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409546
+    m_Localized: "Tidigare sparade framsteg finns kvar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409547
+    m_Localized: "Kampanjens sparfil kunde inte l\u00e4sas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409548
+    m_Localized: "Kampanjframstegen \u00e5terst\u00e4lldes fr\u00e5n en s\u00e4kerhetskopia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409549
+    m_Localized: "Framstegen kunde inte sparas p\u00e5 den h\u00e4r enheten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409550
+    m_Localized: "\u00c5terst\u00e4llningen av kampanjen sparades i s\u00e4kerhetskopian."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409551
+    m_Localized: "Steam Cloud nollst\u00e4llde kampanjen. Den h\u00e4r banan registrerades inte som avklarad."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409552
+    m_Localized: "Banan kunde inte l\u00e4sas in."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409553
+    m_Localized: "Inl\u00e4sningen tar f\u00f6r l\u00e5ng tid. Du kan v\u00e4nta eller avsluta spelet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409554
+    m_Localized: "R\u00f6r en spak eller tryck p\u00e5 styrkorset"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409555
+    m_Localized: "Tryck p\u00e5 en knapp p\u00e5 handkontrollen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409556
+    m_Localized: "Tryck p\u00e5 en tangent"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409557
+    m_Localized: "Tiden f\u00f6r att tilldela en kontroll gick ut. F\u00f6rs\u00f6k igen."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

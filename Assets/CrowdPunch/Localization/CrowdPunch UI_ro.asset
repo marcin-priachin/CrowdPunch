@@ -602,6 +602,54 @@ MonoBehaviour:
     m_Localized: "Datele salvate ale campaniei nu au putut fi \u0219terse."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409546
+    m_Localized: "Progresul salvat anterior este p\u0103strat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409547
+    m_Localized: "Salvarea campaniei nu a putut fi citit\u0103."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409548
+    m_Localized: "Progresul campaniei a fost recuperat dintr-o copie de rezerv\u0103."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409549
+    m_Localized: "Progresul nu a putut fi salvat pe acest dispozitiv."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409550
+    m_Localized: "Resetarea campaniei a fost salvat\u0103 \u00een copia de rezerv\u0103."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409551
+    m_Localized: "Steam Cloud a resetat campania. Finalizarea acestui nivel nu a fost salvat\u0103."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409552
+    m_Localized: "Nivelul nu a putut fi \u00eenc\u0103rcat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409553
+    m_Localized: "\u00cenc\u0103rcarea dureaz\u0103 prea mult. Po\u021bi a\u0219tepta sau po\u021bi ie\u0219i din joc."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409554
+    m_Localized: "Mi\u0219c\u0103 un stick sau apas\u0103 pe D-pad"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409555
+    m_Localized: "Apas\u0103 un buton de pe controler"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409556
+    m_Localized: "Apas\u0103 o tast\u0103 de pe tastatur\u0103"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409557
+    m_Localized: "Timpul pentru atribuirea comenzii a expirat. \u00cencearc\u0103 din nou."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

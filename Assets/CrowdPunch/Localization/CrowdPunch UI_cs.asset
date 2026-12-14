@@ -602,6 +602,54 @@ MonoBehaviour:
     m_Localized: "Ulo\u017een\u00e1 data kampan\u011b se nepoda\u0159ilo vymazat."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409546
+    m_Localized: "D\u0159\u00edve ulo\u017een\u00fd postup z\u016fst\u00e1v\u00e1 zachov\u00e1n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409547
+    m_Localized: "Ulo\u017een\u00e1 data kampan\u011b se nepoda\u0159ilo na\u010d\u00edst."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409548
+    m_Localized: "Postup kampan\u011b byl obnoven ze z\u00e1lohy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409549
+    m_Localized: "Postup se na tomto za\u0159\u00edzen\u00ed nepoda\u0159ilo ulo\u017eit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409550
+    m_Localized: "Reset kampan\u011b byl ulo\u017een do z\u00e1lohy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409551
+    m_Localized: "Steam Cloud resetoval kampa\u0148. Dokon\u010den\u00ed t\u00e9to \u00farovn\u011b se neulo\u017eilo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409552
+    m_Localized: "\u00darove\u0148 se nepoda\u0159ilo na\u010d\u00edst."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409553
+    m_Localized: "Na\u010d\u00edt\u00e1n\u00ed trv\u00e1 p\u0159\u00edli\u0161 dlouho. M\u016f\u017eete po\u010dkat nebo hru ukon\u010dit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409554
+    m_Localized: "Pohn\u011bte p\u00e1\u010dkou nebo stiskn\u011bte sm\u011brov\u00fd k\u0159\u00ed\u017e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409555
+    m_Localized: "Stiskn\u011bte tla\u010d\u00edtko na ovlada\u010di"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409556
+    m_Localized: "Stiskn\u011bte kl\u00e1vesu na kl\u00e1vesnici"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409557
+    m_Localized: "\u010cas na p\u0159i\u0159azen\u00ed vypr\u0161el. Zkuste to znovu."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

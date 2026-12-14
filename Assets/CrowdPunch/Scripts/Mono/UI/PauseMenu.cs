@@ -143,7 +143,7 @@ namespace CrowdPunch.Mono.UI
             {
                 showingCompletion = true;
                 menuTitle.text = GameText.Get(!failed ? "RUN COMPLETE"
-                    : gauntletSequence.LoadError != null ? "LEVEL COULD NOT LOAD"
+                    : gauntletSequence.LevelLoadFailed ? "LEVEL COULD NOT LOAD"
                     : gauntletSequence.PlayerDefeated ? "LEVEL FAILED" : "PROTECTED ZONE BREACHED");
                 firstButton.GetComponentInChildren<Text>().text = GameText.Get(failed ? "Retry Level" : "Play Again");
                 SetPaused(true);

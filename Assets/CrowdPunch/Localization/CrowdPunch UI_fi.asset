@@ -602,6 +602,54 @@ MonoBehaviour:
     m_Localized: "Kampanjan tallennustietoja ei voitu tyhjent\u00e4\u00e4."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409546
+    m_Localized: "Aiemmin tallennettu edistyminen s\u00e4ilyy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409547
+    m_Localized: "Kampanjan tallennusta ei voitu lukea."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409548
+    m_Localized: "Kampanjan edistyminen palautettiin varmuuskopiosta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409549
+    m_Localized: "Edistymist\u00e4 ei voitu tallentaa t\u00e4ll\u00e4 laitteella."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409550
+    m_Localized: "Kampanjan nollaus tallennettiin varmuuskopioon."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409551
+    m_Localized: "Steam Cloud nollasi kampanjan. T\u00e4m\u00e4n kent\u00e4n l\u00e4p\u00e4isy\u00e4 ei tallennettu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409552
+    m_Localized: "Kentt\u00e4\u00e4 ei voitu ladata."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409553
+    m_Localized: "Lataus kest\u00e4\u00e4 liian kauan. Voit odottaa tai poistua pelist\u00e4."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409554
+    m_Localized: "Liikuta tattia tai paina suuntaohjainta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409555
+    m_Localized: "Paina ohjaimen painiketta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409556
+    m_Localized: "Paina n\u00e4pp\u00e4imist\u00f6n n\u00e4pp\u00e4int\u00e4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409557
+    m_Localized: "M\u00e4\u00e4rityksen aikakatkaisu. Yrit\u00e4 uudelleen."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

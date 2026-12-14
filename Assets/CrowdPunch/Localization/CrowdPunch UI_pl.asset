@@ -602,6 +602,54 @@ MonoBehaviour:
     m_Localized: "Nie uda\u0142o si\u0119 usun\u0105\u0107 zapisu kampanii."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409546
+    m_Localized: "Wcze\u015bniej zapisane post\u0119py zosta\u0142y zachowane."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409547
+    m_Localized: "Nie uda\u0142o si\u0119 odczyta\u0107 zapisu kampanii."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409548
+    m_Localized: "Post\u0119py kampanii przywr\u00f3cono z kopii zapasowej."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409549
+    m_Localized: "Nie uda\u0142o si\u0119 zapisa\u0107 post\u0119p\u00f3w na tym urz\u0105dzeniu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409550
+    m_Localized: "Reset kampanii zapisano w kopii zapasowej."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409551
+    m_Localized: "Steam Cloud zresetowa\u0142 kampani\u0119. Uko\u0144czenie tego poziomu nie zosta\u0142o zapisane."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409552
+    m_Localized: "Nie uda\u0142o si\u0119 wczyta\u0107 poziomu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409553
+    m_Localized: "Wczytywanie trwa zbyt d\u0142ugo. Mo\u017cesz poczeka\u0107 lub wyj\u015b\u0107 z gry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409554
+    m_Localized: "Porusz dr\u0105\u017ckiem lub naci\u015bnij krzy\u017cak"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409555
+    m_Localized: "Naci\u015bnij przycisk na kontrolerze"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409556
+    m_Localized: "Naci\u015bnij klawisz na klawiaturze"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409557
+    m_Localized: "Up\u0142yn\u0105\u0142 czas na przypisanie sterowania. Spr\u00f3buj ponownie."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

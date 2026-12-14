@@ -3097,6 +3097,9 @@ control until it closes, then any pending focus pause is applied (LC-05, LOOP-00
 
 `CampaignMenu` also routes Main Menu and Pause to `RingsideSettings` and returns focus to the originating Settings button. `RingsideSettingsLayout` uses the existing EventSystem, with explicit controller navigation, scroll-to-focus, and mouse controls. Wheel and scrollbar movement can leave a row focused offscreen. Navigation and Submit reveal that row before editing, and inline editing reveals it again after laying out the adjustment prompt (LOOP-007). `SettingsBindings` applies overrides to the existing Move, Look, Attack, Dash and Pause actions. `PlayerPreferences` stores local options and binding overrides in PlayerPrefs independently of `CampaignProgress`. Camera, flash and audio consumers apply preferences on top of authored tuning. Display timing updates immediately, while window mode and resolution use a timed trial before the new values are saved (LOOP-007, PLAYER-010/011). The campaign punch asset continues to supply the dotted, first-contact aim indication (PLAYER-003, INFO-005).
 
+The binding capture prompt uses the same slot filters as the Input System operation (LOOP-007).
+An expired capture reports a timeout separately from canceling and returns focus to the binding row.
+
 For LOOP-007, the Save Data tab confirms a campaign reset in Settings and restores focus to
 Clear Save Data on cancellation or a failed write. A successful reset uses the existing
 `CampaignProgress.Reset` local and Steam Cloud path, then returns to the main menu.
@@ -5364,6 +5367,10 @@ records a UTC timestamp so older campaign records cannot restore cleared progres
 Clear recording reconciles the cloud generation before adding the result. If it detects a newer
 reset, the result page explains why the earlier attempt was discarded and does not award a milestone.
 The objective score settlement skips a discarded attempt (LC-02, LOOP-007, SCORE-001, ACH-001).
+Campaign menus use the persistence outcome to show one localized status above the actions.
+Filesystem errors and level-entry diagnostics stay in the log. An unsaved clear stays on the
+ordinary result page, including replays and milestone levels. A successful local write clears
+the save warning independently of Steam Cloud sync.
 Unlocks are derived from completion. The local save works independently of Steam, and
 deferred sync retries on the next clear or launch. Display, controls, audio and sensitivity
 remain in device preferences. For App ID `5756220`, publish Steam Cloud quotas of at
