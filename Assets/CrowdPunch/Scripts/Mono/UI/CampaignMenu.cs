@@ -17,6 +17,7 @@ namespace CrowdPunch.Mono.UI
         private enum Page { Main, Browser, Pause, Settings, Milestone, Failure, LevelClear }
 
         private GauntletSequence sequence;
+        private PauseMenu pauseMenu;
         private GameObject root;
         private Image shade;
         private CanvasGroup controls, healthHud;
@@ -33,7 +34,6 @@ namespace CrowdPunch.Mono.UI
         private bool observedFailure;
         private InputDevice lastPromptDevice;
         private Gamepad activeGameplayGamepad, disconnectedGameplayGamepad;
-        private int controllerLossPauseFrame = -1;
         private InputAction moveAction, lookAction, punchAction, dashAction;
         private uint entry;
         private InputAction previousChapter, nextChapter, jump, back;
@@ -41,13 +41,14 @@ namespace CrowdPunch.Mono.UI
         private GameObject lastSelection;
         public bool IsOpen => root != null && root.activeSelf;
         internal bool IsBrowsingLevels => IsOpen && page == Page.Browser;
-        private bool CanPauseForControllerLoss => isActiveAndEnabled && sequence != null && !IsOpen
+        internal bool CanPauseAutomatically => isActiveAndEnabled && sequence != null && !IsOpen
             && sequence.Screen == CampaignScreen.Playing && !sequence.TransitionInProgress
             && !sequence.WaitingForEndScreen && !sequence.RunFailed && !sequence.PlayerDefeated;
 
-        public void Configure(GauntletSequence value)
+        internal void Configure(GauntletSequence value, PauseMenu owner)
         {
             sequence = value;
+            pauseMenu = owner;
             var playerHealth = GetComponentInChildren<PlayerHealthBar>();
             playerHealth?.StyleRingside();
             healthHud = GetHudGroup(playerHealth);
@@ -84,11 +85,14 @@ namespace CrowdPunch.Mono.UI
             settingsBindings = new SettingsBindings(moveAction, lookAction, punchAction, dashAction, pause);
         }
 
-        public void Tick(InputAction pause)
+        internal void Tick(InputAction pause, bool pauseForFocus)
         {
             if (PlatformSession.BlocksInput)
             {
                 settings?.CancelBindingCapture();
+                // Pause on the overlay's closing update without accepting that update's input.
+                if (!PlatformSession.OverlayActive && pauseForFocus && CanPauseAutomatically)
+                    OpenAutomaticPause();
                 return;
             }
             if (sequence.TransitionInProgress && !sequence.LoadingMenuPreview)
@@ -139,11 +143,16 @@ namespace CrowdPunch.Mono.UI
                 observedFailure = true;
                 Show(Page.Failure);
             }
+            if (pauseForFocus && CanPauseAutomatically)
+            {
+                OpenAutomaticPause();
+                return;
+            }
             if (disconnectedGameplayGamepad != null)
             {
                 var gamepad = disconnectedGameplayGamepad;
                 disconnectedGameplayGamepad = null;
-                if (CanPauseForControllerLoss)
+                if (CanPauseAutomatically)
                 {
                     if (gamepad.added)
                     {
@@ -151,8 +160,7 @@ namespace CrowdPunch.Mono.UI
                     }
                     else
                     {
-                        controllerLossPauseFrame = Time.frameCount;
-                        Show(Page.Pause);
+                        OpenAutomaticPause();
                         return;
                     }
                 }
@@ -407,9 +415,15 @@ namespace CrowdPunch.Mono.UI
             return button;
         }
 
+        private void OpenAutomaticPause()
+        {
+            pauseMenu.BlockResumeThisFrame();
+            Show(Page.Pause);
+        }
+
         private void Resume()
         {
-            if (Time.frameCount != controllerLossPauseFrame) Close();
+            if (pauseMenu.CanResume) Close();
         }
 
         private void Close()
@@ -450,7 +464,7 @@ namespace CrowdPunch.Mono.UI
             else if (control is ButtonControl button ? !button.isPressed : control.EvaluateMagnitude() < .35f) return;
             lastPromptDevice = device;
 
-            if (CanPauseForControllerLoss
+            if (CanPauseAutomatically
                 && (action == moveAction || action == lookAction || action == punchAction || action == dashAction))
             {
                 activeGameplayGamepad = device as Gamepad;
@@ -466,7 +480,7 @@ namespace CrowdPunch.Mono.UI
             if (device != activeGameplayGamepad) return;
 
             // Handle the pause after input events settle so a reconnect or replacement can take over.
-            if (CanPauseForControllerLoss) disconnectedGameplayGamepad = activeGameplayGamepad;
+            if (CanPauseAutomatically) disconnectedGameplayGamepad = activeGameplayGamepad;
             activeGameplayGamepad = null;
         }
 
