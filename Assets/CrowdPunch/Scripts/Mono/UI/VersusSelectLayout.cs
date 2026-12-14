@@ -15,6 +15,9 @@ namespace CrowdPunch.Mono.UI
         private const int ColumnStart = 13;
         private const int ColumnStride = 403;
         private const int ColumnWidth = 390;
+        private const float PromptLeft = 13;
+        private const float SummaryWidth = 224;
+        private const float ActionRight = 974;
         private static readonly Color Background = new Color32(17, 18, 55, 255);
         private static readonly Color Panel = new Color32(20, 28, 75, 255);
         private static readonly Color Stripe = new Color32(25, 35, 85, 255);
@@ -30,9 +33,14 @@ namespace CrowdPunch.Mono.UI
 
         private readonly RectTransform viewport, frame, chapters, ledger, rightHeader, deck, bottomTrim;
         private readonly Canvas canvas;
-        private readonly Text chapterTitle, clearCount, selectionTitle, selectionValue;
+        private readonly Text chapterTitle, clearCount;
+        private readonly LocalizedUiLabel selectionTitle, selectionValue;
         private readonly InputPromptStrip prompts;
         private readonly Choice play, back;
+        private readonly string[] playCaptions;
+        private readonly string scoredTitle;
+        private readonly string[] summaryValues;
+        private ControllerGlyphs promptProfile = new(GlyphFamily.Keyboard);
         private readonly float chapterStart, chapterRowHeight, levelStart, rowHeight, deckTop;
         private RectTransform replayStrip;
         private float textPixelsPerUnit;
@@ -105,11 +113,18 @@ namespace CrowdPunch.Mono.UI
             deckTop = panelTop + panelHeight + 15;
             deck = Block(frame, "Control deck", 20, deckTop, 984, 62, new Color32(36, 40, 92, 255));
             Block(deck, "Blue rule", 0, 0, 984, 2, Blue);
-            prompts = new InputPromptStrip(deck, 13, 8, 469, 46, 15, Pale);
+            prompts = new InputPromptStrip(deck, PromptLeft, 8, 469, 46, 15, Pale);
             selectionTitle = Label(deck, string.Empty, 498, 8, 224, 17, 13, Pale, right: true);
             selectionValue = Label(deck, string.Empty, 498, 25, 224, 29, 23, Score, right: true);
             back = Action(deck, "Back", 736, 9, 102, 44, goBack);
             play = Action(deck, "Play", 848, 9, 126, 44, launch);
+            playCaptions = new[] { GameText.Get("Play"), GameText.Get("Replay"), GameText.Get("Locked"), GameText.Get("Unavailable") };
+            scoredTitle = GameText.Format("LEVEL {0:00}", 10) + GameText.Get(" / BEST SCORE");
+            summaryValues = new[]
+            {
+                GameText.Get("READY"), GameText.Get("CLEARED"), GameText.Get("LOCKED"), GameText.Get("UNAVAILABLE"),
+                GameText.Format("{0} pts", int.MaxValue.ToString("N0", GameText.FormatProvider))
+            };
             FitDeck();
 
             void CatalogLine(string text, int size, float minimum, Color color)
@@ -123,21 +138,28 @@ namespace CrowdPunch.Mono.UI
         {
             Vector2 size = viewport.rect.size;
             if (size.x <= 0 || size.y <= 0) return;
-            float scale = Mathf.Min(size.x * .97f / Width, size.y * .97f / frame.sizeDelta.y);
-            frame.localScale = Vector3.one * scale;
+            // Footer reflow can change the fitted height, which can in turn change the raster density.
+            for (int pass = 0; pass < 3; pass++)
+            {
+                float height = frame.sizeDelta.y;
+                float scale = Mathf.Min(size.x * .97f / Width, size.y * .97f / height);
+                frame.localScale = Vector3.one * scale;
+                if (canvas == null) return;
 
-            if (canvas == null) return;
-            // uGUI Text uses the canvas density and misses scaling on the browser frame.
-            float density = canvas.scaleFactor * scale;
-            if (Mathf.Approximately(textPixelsPerUnit, density)) return;
-            textPixelsPerUnit = density;
-            foreach (var label in frame.GetComponentsInChildren<LocalizedUiLabel>(true))
-                label.SetRasterPixelsPerUnit(density);
+                float density = canvas.scaleFactor * scale;
+                if (Mathf.Approximately(textPixelsPerUnit, density)) return;
+                textPixelsPerUnit = density;
+                foreach (var label in frame.GetComponentsInChildren<LocalizedUiLabel>(true))
+                    label.SetRasterPixelsPerUnit(density);
+                FitDeck();
+                if (Mathf.Approximately(height, frame.sizeDelta.y)) return;
+            }
         }
 
         internal void SetPrompts(ControllerGlyphs profile)
         {
-            if (!prompts.ShowLevelSelect(profile)) return;
+            if (promptProfile.Equals(profile)) return;
+            promptProfile = profile;
             FitDeck();
             Fit();
         }
@@ -180,24 +202,43 @@ namespace CrowdPunch.Mono.UI
 
         private void FitDeck()
         {
-            float titleHeight = Mathf.Max(17, RingsideUi.TextHeight(selectionTitle, selectionTitle.rectTransform.rect.width));
-            float valueHeight = Mathf.Max(29, RingsideUi.TextHeight(selectionValue, selectionValue.rectTransform.rect.width));
+            // Reserve the widest caption so the action stays in the same place as the selection changes.
+            float playWidth = 126;
+            foreach (string caption in playCaptions)
+                playWidth = Mathf.Max(playWidth, play.DeckWidth(caption));
+            float backWidth = Mathf.Max(102, back.DeckWidth(back.Number.text));
+            float playLeft = ActionRight - playWidth;
+            float backLeft = playLeft - 10 - backWidth;
+            float summaryLeft = backLeft - 14 - SummaryWidth;
+            prompts.ShowLevelSelect(promptProfile, summaryLeft - 16 - PromptLeft, textPixelsPerUnit);
+
+            float titleHeight = Mathf.Max(17, DeckTextHeight(selectionTitle, SummaryWidth));
+            float valueHeight = Mathf.Max(29, DeckTextHeight(selectionValue, SummaryWidth));
+            // A wrapped best-score heading must not resize the browser when the player moves to another row.
+            float maxTitleHeight = Mathf.Max(titleHeight, DeckTextHeight(selectionTitle, SummaryWidth, scoredTitle));
+            float maxValueHeight = valueHeight;
+            foreach (string value in summaryValues)
+                maxValueHeight = Mathf.Max(maxValueHeight, DeckTextHeight(selectionValue, SummaryWidth, value));
+            float height = Mathf.Max(62, prompts.Height + 16, maxTitleHeight + maxValueHeight + 16,
+                play.DeckTextHeight(playWidth) + 18, back.DeckTextHeight(backWidth) + 18);
+            float summaryTop = (height - titleHeight - valueHeight) * .5f;
+            selectionTitle.rectTransform.anchoredPosition = new Vector2(summaryLeft, -summaryTop);
             selectionTitle.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, titleHeight);
-            selectionValue.rectTransform.anchoredPosition = new Vector2(498, -8 - titleHeight);
+            selectionValue.rectTransform.anchoredPosition = new Vector2(summaryLeft, -summaryTop - titleHeight);
             selectionValue.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, valueHeight);
-            float height = Mathf.Max(62, prompts.Height + 16, titleHeight + valueHeight + 16,
-                RingsideUi.TextHeight(play.Number, play.Number.rectTransform.rect.width) + 18,
-                RingsideUi.TextHeight(back.Number, back.Number.rectTransform.rect.width) + 18);
             deck.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
             prompts.CenterVertically(height);
-            play.SetHeight(height - 18);
-            back.SetHeight(height - 18);
+            play.SetDeckBounds(playLeft, playWidth, height - 18);
+            back.SetDeckBounds(backLeft, backWidth, height - 18);
             if (replayStrip != null)
                 replayStrip.anchoredPosition = new Vector2(20, -deckTop - 10 - height);
             float frameHeight = deckTop + height + 22 + (replayStrip == null ? 0 : replayStrip.rect.height + 12);
             frame.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, frameHeight);
             bottomTrim.anchoredPosition = new Vector2(0, -frameHeight + 5);
         }
+
+        private static float DeckTextHeight(LocalizedUiLabel label, float width, string value = null) =>
+            Mathf.Ceil(label.HeightForWidth(width, value, atRasterDensity: true)) + 4f;
 
         internal (Button retry, Button next) ReplayResult(string replayedTag, string nextTag, LevelClearScore result,
             LevelClearScore best, bool newBest, UnityAction retry, UnityAction next, bool canAdvance)
@@ -218,12 +259,13 @@ namespace CrowdPunch.Mono.UI
             }
             if (result.IsScored)
             {
-                var stats = Place(strip, "Score", 252, 20, 417, 45);
-                var row = RingsideUi.ScoreColumns(stats, result, 28);
+                const float statsTop = 14;
+                var stats = Place(strip, "Score", 252, statsTop, 417, 45);
+                var row = RingsideUi.ScoreColumns(stats, result, 28, minimumCaptionSize: 18);
                 CelComicUi.Stretch(row);
                 LayoutRebuilder.ForceRebuildLayoutImmediate(row);
                 stats.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, LayoutUtility.GetPreferredHeight(row) + 4);
-                height = Mathf.Max(height, stats.rect.height + 35);
+                height = Mathf.Max(height, statsTop + stats.rect.height + 12);
             }
             const float retryLeft = 689;
             const float nextLeft = 816;
@@ -314,7 +356,7 @@ namespace CrowdPunch.Mono.UI
             return image;
         }
 
-        private static Text Label(Transform parent, string value, float x, float y, float width, float height,
+        private static LocalizedUiLabel Label(Transform parent, string value, float x, float y, float width, float height,
             int size, Color color, bool heading = false, bool right = false, bool localized = true)
         {
             var text = Place(parent, "Text", x, y, width, height).gameObject.AddComponent<LocalizedUiLabel>();
@@ -346,8 +388,10 @@ namespace CrowdPunch.Mono.UI
 
         internal sealed class Choice
         {
+            private const float ActionTextLeft = 17;
+            private const float ActionTextRight = 7;
             internal readonly MenuFocusButton Button;
-            internal readonly Text Number, Value;
+            internal readonly LocalizedUiLabel Number, Value;
             private readonly Image face;
             private readonly GameObject slash;
             private readonly Color resting;
@@ -377,8 +421,8 @@ namespace CrowdPunch.Mono.UI
                     slash.SetActive(false);
                     Block(rect, "Row rule", 2, height - 1, width - 4, 1, Rule);
                 }
-                float numberInset = withSlash ? 28 : valueSize == 0 ? 17 : 14;
-                Number = Label(rect, string.Empty, numberInset, 0, valueSize == 0 ? width - numberInset - 7 : withSlash ? 54 : 26,
+                float numberInset = withSlash ? 28 : valueSize == 0 ? ActionTextLeft : 14;
+                Number = Label(rect, string.Empty, numberInset, 0, valueSize == 0 ? width - numberInset - ActionTextRight : withSlash ? 54 : 26,
                     height, numberSize, Paper, true, localized: valueSize == 0);
                 if (valueSize == 0) Number.alignment = TextAnchor.MiddleCenter;
                 else
@@ -390,12 +434,19 @@ namespace CrowdPunch.Mono.UI
                 Button.AddFocusArrow(rect, withSlash ? 17 : 15, withSlash ? 12 : 3, withSlash ? 26 : 14, Paper);
             }
 
-            internal void SetHeight(float height)
+            internal float DeckWidth(string caption) =>
+                Mathf.Ceil(Number.WidthOf(caption, atRasterDensity: true)) + ActionTextLeft + ActionTextRight + 8f;
+
+            internal float DeckTextHeight(float width) =>
+                VersusSelectLayout.DeckTextHeight(Number, width - ActionTextLeft - ActionTextRight);
+
+            internal void SetDeckBounds(float x, float width, float height)
             {
                 var rect = (RectTransform)Button.transform;
-                rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+                rect.anchoredPosition = new Vector2(x, rect.anchoredPosition.y);
+                rect.sizeDelta = new Vector2(width, height);
                 CelComicUi.Stretch(face.rectTransform, 2);
-                Number.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+                Number.rectTransform.sizeDelta = new Vector2(width - ActionTextLeft - ActionTextRight, height);
             }
 
             internal void Show(bool selected, string value, bool bright, bool scored = false)

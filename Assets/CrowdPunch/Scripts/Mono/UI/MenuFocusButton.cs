@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -8,6 +9,7 @@ namespace CrowdPunch.Mono.UI
     {
         private Text focusArrow;
         private bool focused;
+        internal event Action BeforeSubmit;
 
         internal void AddFocusArrow(Transform parent, int size, float left, float right, Color color,
             bool alignRight = false)
@@ -42,6 +44,12 @@ namespace CrowdPunch.Mono.UI
         {
             focused = false;
             base.OnDeselect(eventData);
+        }
+
+        public override void OnSubmit(BaseEventData eventData)
+        {
+            if (IsActive() && IsInteractable()) BeforeSubmit?.Invoke();
+            base.OnSubmit(eventData);
         }
 
         protected override void DoStateTransition(SelectionState state, bool instant)

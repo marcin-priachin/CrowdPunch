@@ -85,7 +85,13 @@ namespace CrowdPunch.Mono.UI
         {
             if (capturedFrame == Time.frameCount) return;
             if (dismissModal != null) dismissModal();
-            else if (editing != null) FinishEdit(false);
+            else if (editing != null)
+            {
+                var row = editing;
+                FinishEdit(false);
+                UpdatePrompts();
+                if (EventSystem.current?.currentSelectedGameObject == row.gameObject) view.RevealRow(row);
+            }
             else if (bindingAction >= 0) CloseBindings();
             else close();
         }
@@ -488,6 +494,9 @@ namespace CrowdPunch.Mono.UI
             row.navigation = new Navigation { mode = Navigation.Mode.None };
             finishEdit = finish;
             view.Status("Adjust the value, then confirm or cancel.");
+            // The adjustment prompt can resize the viewport, especially in translated menus.
+            UpdatePrompts();
+            view.RevealRow(row);
         }
 
         private void FinishEdit(bool accept)

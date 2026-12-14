@@ -86,7 +86,7 @@ namespace CrowdPunch.Mono.UI
             scroll.verticalNormalizedPosition = 1 - Mathf.Clamp01(desired / hidden);
         }
 
-        internal static Button Action(Transform parent, string label, UnityAction activate,
+        internal static MenuFocusButton Action(Transform parent, string label, UnityAction activate,
             bool enabled, bool primary, float height = 75, int size = 42, bool danger = false, bool levelClear = false,
             bool showFocusArrow = true)
         {
@@ -145,8 +145,9 @@ namespace CrowdPunch.Mono.UI
             return button;
         }
 
-        internal static RectTransform ScoreColumns(Transform parent, LevelClearScore score, int size)
+        internal static RectTransform ScoreColumns(Transform parent, LevelClearScore score, int size, int minimumCaptionSize = 0)
         {
+            int captionSize = Mathf.Max(minimumCaptionSize, Mathf.RoundToInt(size * .34f));
             var row = PauseMenu.CreateUiObject("Clear statistics", parent);
             var layout = row.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = size * .16f;
@@ -167,7 +168,6 @@ namespace CrowdPunch.Mono.UI
                 stack.childForceExpandHeight = false;
                 var number = Label(column.transform, value, size, size * .93f, Sky, heading: true);
                 LetLabelGrow(number, size * .93f);
-                int captionSize = Mathf.RoundToInt(size * .34f);
                 LetLabelGrow(Label(column.transform, label, captionSize, captionSize * 1.35f, Muted), captionSize * 1.35f);
                 Rule(column.transform, new Color32(118, 135, 255, 175), 2);
             }

@@ -14,6 +14,10 @@ namespace CrowdPunch.Mono.UI
         private int wrappedSize;
         private float rasterPixelsPerUnit;
 
+        private float RenderPixelsPerUnit => font != null && font.dynamic
+            ? Mathf.Max(pixelsPerUnit, rasterPixelsPerUnit)
+            : pixelsPerUnit;
+
         internal void SetRasterPixelsPerUnit(float density)
         {
             if (Mathf.Approximately(rasterPixelsPerUnit, density)) return;
@@ -41,20 +45,25 @@ namespace CrowdPunch.Mono.UI
 
         public override float preferredHeight => HeightForWidth(GetPixelAdjustedRect().width);
 
-        internal float WidthOf(string value)
+        internal float WidthOf(string value) => WidthOf(value, atRasterDensity: false);
+
+        internal float WidthOf(string value, bool atRasterDensity)
         {
             string visual = GameText.Locale?.Identifier.Code == "ar" ? ArabicUiText.Shape(value) : value;
-            return cachedTextGeneratorForLayout.GetPreferredWidth(visual, GetGenerationSettings(Vector2.zero)) / pixelsPerUnit;
+            var settings = GetGenerationSettings(Vector2.zero);
+            if (atRasterDensity) settings.scaleFactor = RenderPixelsPerUnit;
+            return cachedTextGeneratorForLayout.GetPreferredWidth(visual, settings) / settings.scaleFactor;
         }
 
-        internal float HeightForWidth(float width, string value = null)
+        internal float HeightForWidth(float width, string value = null, bool atRasterDensity = false)
         {
             var settings = GetGenerationSettings(new Vector2(Mathf.Max(1f, width), 0f));
             settings.resizeTextForBestFit = false;
+            if (atRasterDensity) settings.scaleFactor = RenderPixelsPerUnit;
             string visual = value == null ? VisualForWidth(width)
                 : GameText.Locale?.Identifier.Code == "ar" && horizontalOverflow == HorizontalWrapMode.Wrap
                     ? WrapArabic(value, width, ArabicUiText.Shape(value)) : value;
-            return cachedTextGeneratorForLayout.GetPreferredHeight(visual, settings) / pixelsPerUnit;
+            return cachedTextGeneratorForLayout.GetPreferredHeight(visual, settings) / settings.scaleFactor;
         }
 
         internal float HeightToContainInk(float width, float height)
