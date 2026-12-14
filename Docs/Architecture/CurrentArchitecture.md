@@ -2213,7 +2213,9 @@ With Unity 6.6, INFO-004 enemy renderers use a runtime mesh ID before Entities G
 deformation. The package's baked mesh lookup skips negative shared-component indices.
 `EnemyAnimationVisualBakingSystem` marks the additional skinned renderers for registration.
 `EnemyDeformationMeshRegistrationSystem` processes each renderer on its first visible update,
-retains its baked material and submesh, and reuses one mesh registration per asset per world.
+retains its baked material and submesh, and shares one registration among live users of a mesh.
+On scene teardown, each renderer's cleanup component releases its share. The system unregisters
+the mesh when its last renderer is destroyed (CP-LS-02, LOOP-006/007).
 [Unity issue UUM-146932](https://issuetracker.unity.com/issues/23375/skinneddeformed-entities-render-incorrectly-or-become-invisible-when-viewed-in-the-game-and-scene-views)
 
 This uses the installed Entities Graphics experimental deformation path; GPU work and mesh
