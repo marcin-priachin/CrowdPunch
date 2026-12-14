@@ -586,6 +586,22 @@ MonoBehaviour:
     m_Localized: "V\u00e4rin\u00e4"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409542
+    m_Localized: "Tallennustiedot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409543
+    m_Localized: "Tyhjenn\u00e4 tallennustiedot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409544
+    m_Localized: "Palaat p\u00e4\u00e4valikkoon."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409545
+    m_Localized: "Kampanjan tallennustietoja ei voitu tyhjent\u00e4\u00e4."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

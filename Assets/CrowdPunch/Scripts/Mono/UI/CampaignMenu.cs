@@ -14,7 +14,7 @@ namespace CrowdPunch.Mono.UI
     /// <summary>Campaign menu routing and pause ownership (LOOP-005/006/007).</summary>
     public sealed class CampaignMenu : MonoBehaviour
     {
-        private enum Page { Main, Browser, Pause, Settings, ConfirmNew, Milestone, Failure, LevelClear }
+        private enum Page { Main, Browser, Pause, Settings, Milestone, Failure, LevelClear }
 
         private GauntletSequence sequence;
         private GameObject root;
@@ -179,8 +179,7 @@ namespace CrowdPunch.Mono.UI
             first = null;
             settingsEntry = null;
 
-            shade.color = page == Page.Browser ? new Color32(17, 18, 55, 255)
-                : page == Page.ConfirmNew ? RingsideUi.ConfirmationShade : Color.clear;
+            shade.color = page == Page.Browser ? new Color32(17, 18, 55, 255) : Color.clear;
             if (page == Page.Browser)
             {
                 var viewport = (RectTransform)PauseMenu.CreateUiObject("Level Select", root.transform).transform;
@@ -196,7 +195,7 @@ namespace CrowdPunch.Mono.UI
                 panel = viewport;
                 CelComicUi.Stretch(viewport);
                 settings = new RingsideSettings(viewport, settingsBindings, ControllerGlyphs.ForDevice(lastPromptDevice),
-                    ReturnFromSettings, PreviewAudio);
+                    ReturnFromSettings, PreviewAudio, sequence.EditorPreview ? null : ClearSaveData);
                 first = settings.First;
             }
             else
@@ -204,8 +203,7 @@ namespace CrowdPunch.Mono.UI
                 var viewport = (RectTransform)PauseMenu.CreateUiObject("Ringside", root.transform).transform;
                 panel = viewport;
                 CelComicUi.Stretch(viewport);
-                ringside = new RingsideMenuLayout(viewport, page == Page.Main, page == Page.ConfirmNew,
-                    levelClear: page == Page.LevelClear);
+                ringside = new RingsideMenuLayout(viewport, page == Page.Main, levelClear: page == Page.LevelClear);
                 BuildPage();
                 ShowErrors();
             }
@@ -223,13 +221,14 @@ namespace CrowdPunch.Mono.UI
             {
                 case Page.Main:
                     if (sequence.EditorPreview) Description("EDITOR PREVIEW  /  SAVE ISOLATED", 32);
-                    bool finished = sequence.NextUnfinished >= sequence.LevelCount;
-                    bool available = sequence.CanSelect(sequence.NextUnfinished);
-                    Button(finished ? "Replay Campaign" : available ? "Continue" : "Next Chapter Not Yet Available",
+                    int nextLevel = sequence.NextUnfinished;
+                    bool finished = nextLevel >= sequence.LevelCount;
+                    bool available = sequence.CanSelect(nextLevel);
+                    string startLabel = sequence.Progress.HasCompletedLevels ? "Continue" : "New Campaign";
+                    Button(finished ? "Replay Campaign" : available ? startLabel : "Next Chapter Not Yet Available",
                         () => { if (finished) OpenBrowser(Page.Main); else sequence.ContinueCampaign(); },
                         finished || available, primary: true);
                     Button("Level Select", () => OpenBrowser(Page.Main));
-                    Button("New Campaign", () => Show(Page.ConfirmNew), !sequence.EditorPreview);
                     settingsEntry = Button("Settings", () => OpenSettings(Page.Main));
                     Button("Exit Game", PauseMenu.ExitGame);
                     break;
@@ -241,16 +240,6 @@ namespace CrowdPunch.Mono.UI
                     settingsEntry = Button("Settings", () => OpenSettings(Page.Pause));
                     Button("Main Menu", ReturnToMain);
                     Button("Exit Game", PauseMenu.ExitGame);
-                    break;
-                case Page.ConfirmNew:
-                    ringside.Heading("NEW CAMPAIGN?", "CAMPAIGN");
-                    Description("This clears saved level completion, best scores and chapter unlocks.", 80);
-                    Button("Cancel", () => Show(Page.Main), primary: true);
-                    Button("Clear Progress and Start", () =>
-                    {
-                        sequence.NewCampaign();
-                        if (!sequence.TransitionInProgress) Show(Page.ConfirmNew);
-                    }, danger: true);
                     break;
                 case Page.LevelClear:
                     ringside.Heading("LEVEL CLEAR!", LevelTag(), result: true);
@@ -317,7 +306,6 @@ namespace CrowdPunch.Mono.UI
                     if (sequence.Screen == CampaignScreen.ReplayComplete) ReturnToMain();
                     else Show(browserOrigin);
                     break;
-                case Page.ConfirmNew: Show(Page.Main); break;
             }
         }
 
@@ -332,6 +320,13 @@ namespace CrowdPunch.Mono.UI
             Show(settingsOrigin);
             settingsEntry?.Select();
             lastSelection = settingsEntry != null ? settingsEntry.gameObject : null;
+        }
+
+        private bool ClearSaveData()
+        {
+            if (!sequence.ClearCampaignProgress()) return false;
+            ReturnToMain();
+            return true;
         }
 
         private void ReturnToMain()
@@ -370,14 +365,13 @@ namespace CrowdPunch.Mono.UI
                 RingsideUi.LetLabelGrow(RingsideUi.Label(ringside.Content, "NEW BEST", 24, 36, RingsideUi.Gold), 36);
         }
 
-        private Button Button(string text, UnityAction action, bool enabled = true, bool primary = false, bool danger = false)
+        private Button Button(string text, UnityAction action, bool enabled = true, bool primary = false)
         {
             var button = RingsideUi.Action(ringside.Content, text, () =>
             {
                 ConfirmSound();
                 action();
-            }, enabled, primary, size: 51,
-                danger: danger, levelClear: page == Page.LevelClear);
+            }, enabled, primary, size: 51, levelClear: page == Page.LevelClear);
             RingsideUi.FitAction(button, ringside.Content.rect.width
                 - ringside.Content.GetComponent<VerticalLayoutGroup>().padding.horizontal, 75);
             if (first == null && enabled) first = button;

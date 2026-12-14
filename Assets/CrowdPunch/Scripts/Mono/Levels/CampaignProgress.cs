@@ -32,6 +32,7 @@ namespace CrowdPunch.Mono.Levels
         private readonly ICampaignCloud cloud;
         private bool syncPending;
         internal bool AllLevelsUnlocked { get; set; }
+        internal bool HasCompletedLevels => data.completed.Count > 0;
         private Save data = Save.Empty();
         public string Error { get; private set; }
         public CampaignProgress(string savePath) : this(savePath, null) { }

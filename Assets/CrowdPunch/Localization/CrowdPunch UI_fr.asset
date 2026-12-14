@@ -588,6 +588,22 @@ MonoBehaviour:
     m_Localized: "Vibrations"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409542
+    m_Localized: "Sauvegarde"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409543
+    m_Localized: "Effacer la sauvegarde"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409544
+    m_Localized: "Tu retourneras au menu principal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409545
+    m_Localized: "Impossible d\u2019effacer la sauvegarde de la campagne."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

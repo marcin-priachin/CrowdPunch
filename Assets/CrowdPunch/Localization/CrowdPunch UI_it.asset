@@ -588,6 +588,22 @@ MonoBehaviour:
     m_Localized: "Vibrazione"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409542
+    m_Localized: "Dati di salvataggio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409543
+    m_Localized: "Cancella dati di salvataggio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409544
+    m_Localized: "Tornerai al menu principale."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409545
+    m_Localized: "Impossibile cancellare il salvataggio della campagna."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

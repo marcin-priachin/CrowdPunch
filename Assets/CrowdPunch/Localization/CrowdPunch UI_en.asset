@@ -588,6 +588,22 @@ MonoBehaviour:
     m_Localized: "Haptics"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409542
+    m_Localized: "Save Data"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409543
+    m_Localized: "Clear Save Data"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409544
+    m_Localized: "You will return to the main menu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409545
+    m_Localized: "Campaign save could not be cleared."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

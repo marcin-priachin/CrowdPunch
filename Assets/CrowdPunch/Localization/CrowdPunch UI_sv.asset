@@ -586,6 +586,22 @@ MonoBehaviour:
     m_Localized: "Vibration"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409542
+    m_Localized: "Spardata"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409543
+    m_Localized: "Radera spardata"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409544
+    m_Localized: "Du \u00e5terg\u00e5r till huvudmenyn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409545
+    m_Localized: "Det gick inte att radera kampanjens spardata."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

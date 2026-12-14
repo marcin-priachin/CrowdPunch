@@ -586,6 +586,22 @@ MonoBehaviour:
     m_Localized: "Vibra\u00e7\u00e3o"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409542
+    m_Localized: "Dados guardados"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409543
+    m_Localized: "Apagar dados guardados"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409544
+    m_Localized: "Vais voltar ao menu principal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409545
+    m_Localized: "N\u00e3o foi poss\u00edvel apagar os dados guardados da campanha."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

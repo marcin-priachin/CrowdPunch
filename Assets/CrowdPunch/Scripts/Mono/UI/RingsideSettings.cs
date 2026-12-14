@@ -12,7 +12,10 @@ namespace CrowdPunch.Mono.UI
 {
     internal sealed class RingsideSettings
     {
-        private static readonly string[] Tabs = { "Controls", "Audio", "Accessibility", "Display" };
+        private const int SaveDataTab = 4;
+        private const string ClearSaveLabel = "Clear Save Data";
+        private const string ClearSaveDescription = "This clears saved level completion, best scores and chapter unlocks.";
+        private static readonly string[] PreferenceTabs = { "Controls", "Audio", "Accessibility", "Display" };
         private static readonly string[] DisplayModes = { "Windowed", "Borderless Fullscreen" };
         private static readonly string[] ToggleValues = { "Off", "On" };
         private static readonly int[] FrameRates = { -1, 30, 60, 90, 120, 144, 165, 240 };
@@ -23,6 +26,7 @@ namespace CrowdPunch.Mono.UI
         private readonly SettingsBindings bindings;
         private readonly Action close;
         private readonly Action<PlayerPreference> preview;
+        private readonly Func<bool> clearSaveData;
         private int tab, bindingAction = -1, bindingOrigin;
         private bool controller, capturing, navigationWasEnabled;
         private ControllerGlyphs promptProfile;
@@ -38,15 +42,17 @@ namespace CrowdPunch.Mono.UI
         internal Button First => view.First;
 
         internal RingsideSettings(RectTransform viewport, SettingsBindings bindings, ControllerGlyphs glyphs,
-            Action close, Action<PlayerPreference> preview)
+            Action close, Action<PlayerPreference> preview, Func<bool> clearSaveData)
         {
             this.bindings = bindings;
             this.close = close;
             this.preview = preview;
+            this.clearSaveData = clearSaveData;
             promptProfile = glyphs;
             controller = glyphs.IsGamepad;
             pendingMode = PlayerDisplayPreferences.Mode.Current;
-            view = new RingsideSettingsLayout(viewport, Tabs, SelectTab);
+            var tabs = clearSaveData == null ? PreferenceTabs : PreferenceTabs.Append("Save Data").ToArray();
+            view = new RingsideSettingsLayout(viewport, tabs, SelectTab);
             Build();
         }
 
@@ -111,15 +117,37 @@ namespace CrowdPunch.Mono.UI
                 case 1: BuildAudio(); break;
                 case 2: BuildAccessibility(); break;
                 case 3: BuildDisplay(); break;
+                case SaveDataTab:
+                    view.AddNote(ClearSaveDescription);
+                    view.AddDestructiveRow(ClearSaveLabel, ConfirmClearSaveData);
+                    break;
             }
-            if (bindingAction < 0)
+            if (bindingAction < 0 && tab < SaveDataTab)
             {
-                view.AddFooter("Reset " + Tabs[tab], 527, 219, ResetTab);
+                view.AddFooter("Reset " + PreferenceTabs[tab], 527, 219, ResetTab);
                 if (tab == 3 && HasPendingDisplay()) view.AddFooter("Apply", 761, 207, ApplyDisplay, true);
             }
             view.AddFooter("Back", 1001, 184, Back);
             view.Link(focusRow >= 0 ? view.RowAt(focusRow) : null);
             UpdatePrompts();
+        }
+
+        private void ConfirmClearSaveData()
+        {
+            void CloseConfirmation()
+            {
+                dismissModal = null;
+                view.CloseModal();
+                view.RowAt(0)?.Select();
+            }
+
+            dismissModal = CloseConfirmation;
+            string message = GameText.Get(ClearSaveDescription) + "\n" + GameText.Get("You will return to the main menu.");
+            view.ShowModal(message, ClearSaveLabel, () =>
+            {
+                CloseConfirmation();
+                if (!clearSaveData()) view.Status("Campaign save could not be cleared.");
+            }, CloseConfirmation, destructive: true);
         }
 
         private void BuildControls()
@@ -357,7 +385,7 @@ namespace CrowdPunch.Mono.UI
             Build();
             if (tab == 3 && HasPendingDisplay()) ApplyDisplay();
             else if (tab == 3) FinishDisplay(true);
-            else view.Status(GameText.IsLocalized ? "Reset to defaults" : Tabs[tab] + " reset to defaults");
+            else view.Status(GameText.IsLocalized ? "Reset to defaults" : PreferenceTabs[tab] + " reset to defaults");
         }
 
         private void Toggle(string name, PlayerPreference option, bool invertedDisplay = false)

@@ -14,7 +14,6 @@ namespace CrowdPunch.Mono.UI
         internal static readonly Color ScoreCyan = new Color32(0, 230, 240, 255);
         internal static readonly Color Sky = new Color32(199, 236, 255, 255);
         internal static readonly Color Muted = new Color32(197, 209, 237, 255);
-        internal static readonly Color ConfirmationShade = new Color32(21, 30, 80, 185);
 
         internal static void OutlineHud(Text text)
         {
@@ -88,13 +87,14 @@ namespace CrowdPunch.Mono.UI
         }
 
         internal static Button Action(Transform parent, string label, UnityAction activate,
-            bool enabled, bool primary, float height = 75, int size = 42, bool danger = false, bool levelClear = false)
+            bool enabled, bool primary, float height = 75, int size = 42, bool danger = false, bool levelClear = false,
+            bool showFocusArrow = true)
         {
             var border = Image(parent, label, Color.white);
             border.raycastTarget = true;
             border.canvasRenderer.cullTransparentMesh = false;
             border.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
-            var button = border.gameObject.AddComponent<Button>();
+            var button = border.gameObject.AddComponent<MenuFocusButton>();
             button.targetGraphic = border;
             button.onClick.AddListener(activate);
             var colors = button.colors;
@@ -128,21 +128,19 @@ namespace CrowdPunch.Mono.UI
                 !enabled ? Muted : primary ? Ink : Paper, heading: !levelClear);
             CelComicUi.Stretch(text.rectTransform);
             float inset = size * .45f;
-            text.rectTransform.offsetMin = new Vector2(primary && enabled && !levelClear ? inset * 2 : inset, 0);
-            text.rectTransform.offsetMax = new Vector2(primary && enabled && levelClear ? -inset * 3 : -inset, 0);
+            text.rectTransform.offsetMin = new Vector2(showFocusArrow && !levelClear ? inset * 2 : inset, 0);
+            text.rectTransform.offsetMax = new Vector2(showFocusArrow && levelClear ? -inset * 3 : -inset, 0);
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
             text.resizeTextForBestFit = true;
             text.resizeTextMinSize = Mathf.RoundToInt(size * .65f);
             text.resizeTextMaxSize = size;
 
-            if (enabled && primary)
+            if (showFocusArrow)
             {
-                var cursor = Label(face.transform, ">", Mathf.RoundToInt(size * .65f), height, Ink);
-                cursor.rectTransform.anchorMin = levelClear ? Vector2.right : Vector2.zero;
-                cursor.rectTransform.anchorMax = levelClear ? Vector2.one : Vector2.up;
-                cursor.rectTransform.offsetMin = new Vector2(inset * (levelClear ? -1.75f : .55f), 0);
-                cursor.rectTransform.offsetMax = new Vector2(inset * (levelClear ? -.55f : 1.75f), 0);
+                button.AddFocusArrow(face.transform, Mathf.RoundToInt(size * .65f),
+                    inset * (levelClear ? -1.75f : .55f), inset * (levelClear ? -.55f : 1.75f),
+                    primary ? Ink : Paper, alignRight: levelClear);
             }
             return button;
         }

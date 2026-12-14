@@ -586,6 +586,22 @@ MonoBehaviour:
     m_Localized: "Vibrace"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409542
+    m_Localized: "Ulo\u017een\u00e1 data"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409543
+    m_Localized: "Vymazat ulo\u017een\u00e1 data"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409544
+    m_Localized: "Vr\u00e1t\u00ed\u0161 se do hlavn\u00ed nab\u00eddky."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409545
+    m_Localized: "Ulo\u017een\u00e1 data kampan\u011b se nepoda\u0159ilo vymazat."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

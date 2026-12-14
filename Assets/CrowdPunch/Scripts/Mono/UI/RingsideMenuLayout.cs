@@ -16,24 +16,21 @@ namespace CrowdPunch.Mono.UI
         private readonly bool topAligned;
         internal RectTransform Content { get; }
 
-        internal RingsideMenuLayout(RectTransform viewport, bool main, bool confirmation, bool levelClear)
+        internal RingsideMenuLayout(RectTransform viewport, bool main, bool levelClear)
         {
             this.viewport = viewport;
             this.levelClear = levelClear;
             topAligned = main;
-            if (!confirmation)
-            {
-                var backdrop = PauseMenu.CreateUiObject("Ringside scrim", viewport).AddComponent<RingsideBackdrop>();
-                backdrop.MainMenu = main;
-                backdrop.LevelClear = levelClear;
-                backdrop.raycastTarget = false;
-                CelComicUi.Stretch(backdrop.rectTransform);
-            }
+            var backdrop = PauseMenu.CreateUiObject("Ringside scrim", viewport).AddComponent<RingsideBackdrop>();
+            backdrop.MainMenu = main;
+            backdrop.LevelClear = levelClear;
+            backdrop.raycastTarget = false;
+            CelComicUi.Stretch(backdrop.rectTransform);
 
             frame = (RectTransform)PauseMenu.CreateUiObject("Ringside frame", viewport).transform;
-            frame.anchorMin = frame.anchorMax = frame.pivot = new Vector2(confirmation ? .5f : .05f, .5f);
+            frame.anchorMin = frame.anchorMax = frame.pivot = new Vector2(.05f, .5f);
             frame.anchoredPosition = Vector2.zero;
-            frame.sizeDelta = new Vector2(confirmation ? 850 : 0, ReferenceHeight);
+            frame.sizeDelta = new Vector2(0, ReferenceHeight);
 
             if (main)
             {
@@ -47,8 +44,7 @@ namespace CrowdPunch.Mono.UI
                 CelComicUi.AddInkShadow(RingsideUi.Label(wordmark, "PUNCH", 168, 153, RingsideUi.Gold, true, localized: false), 5);
             }
 
-            Content = Stack(frame, "Campaign Panel", confirmation ? 850 : main ? 630 : levelClear ? 810 : 720,
-                main, -445, confirmation);
+            Content = Stack(frame, "Campaign Panel", main ? 630 : levelClear ? 810 : 720, main, -445);
             if (levelClear)
                 Content.GetComponent<VerticalLayoutGroup>().spacing = 10;
             if (main)
@@ -107,23 +103,16 @@ namespace CrowdPunch.Mono.UI
             player.PlayFeedbacks();
         }
 
-        private static RectTransform Stack(Transform parent, string name, float width, bool top, float y, bool boxed = false)
+        private static RectTransform Stack(Transform parent, string name, float width, bool top, float y)
         {
             var rect = (RectTransform)PauseMenu.CreateUiObject(name, parent).transform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(boxed ? .5f : 0, top ? 1 : .5f);
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, top ? 1 : .5f);
             rect.anchoredPosition = new Vector2(0, top ? y : 0);
             rect.sizeDelta = new Vector2(width, 0);
             var layout = rect.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.spacing = top && name == "Wordmark" ? 0 : 6;
             layout.childControlWidth = layout.childControlHeight = true;
             layout.childForceExpandHeight = false;
-            if (boxed)
-            {
-                layout.padding = new RectOffset(32, 32, 26, 26);
-                var image = rect.gameObject.AddComponent<Image>();
-                image.color = RingsideUi.Ink;
-                image.raycastTarget = false;
-            }
             rect.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             return rect;
         }

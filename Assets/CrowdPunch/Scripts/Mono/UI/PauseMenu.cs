@@ -312,7 +312,7 @@ namespace CrowdPunch.Mono.UI
             LayoutElement element = buttonObject.AddComponent<LayoutElement>();
             element.preferredHeight = 58f;
             Image image = buttonObject.AddComponent<Image>();
-            Button button = buttonObject.AddComponent<Button>();
+            var button = buttonObject.AddComponent<MenuFocusButton>();
             button.targetGraphic = image;
             button.onClick.AddListener(action);
 
@@ -327,6 +327,7 @@ namespace CrowdPunch.Mono.UI
             text.fontSize = 26;
             text.alignment = TextAnchor.MiddleCenter;
             CelComicUi.StyleButton(button, primary);
+            button.AddFocusArrow(button.transform, 18, 8, 24, primary ? RingsideUi.Ink : RingsideUi.Paper);
             return button;
         }
 

@@ -586,6 +586,22 @@ MonoBehaviour:
     m_Localized: "Wibracje"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409542
+    m_Localized: "Dane zapisu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409543
+    m_Localized: "Usu\u0144 dane zapisu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409544
+    m_Localized: "Wr\u00f3cisz do menu g\u0142\u00f3wnego."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409545
+    m_Localized: "Nie uda\u0142o si\u0119 usun\u0105\u0107 zapisu kampanii."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -334,11 +334,10 @@ namespace CrowdPunch.Mono.UI
 
         internal sealed class Choice
         {
-            internal readonly Button Button;
+            internal readonly MenuFocusButton Button;
             internal readonly Text Number, Value;
             private readonly Image face;
             private readonly GameObject slash;
-            private readonly Text cursor;
             private readonly Color resting;
 
             internal Choice(Transform parent, string name, float x, float y, float width, float height,
@@ -348,7 +347,7 @@ namespace CrowdPunch.Mono.UI
                 var rect = Place(parent, name, x, y, width, height);
                 var border = Fill(rect, Color.white, true);
                 border.canvasRenderer.cullTransparentMesh = false;
-                Button = rect.gameObject.AddComponent<Button>();
+                Button = rect.gameObject.AddComponent<MenuFocusButton>();
                 Button.targetGraphic = border;
                 Button.onClick.AddListener(activate);
                 var colors = Button.colors;
@@ -365,10 +364,9 @@ namespace CrowdPunch.Mono.UI
                     slash = Slash(fill, 20, 130, new Color32(255, 184, 46, 255)).gameObject;
                     slash.SetActive(false);
                     Block(rect, "Row rule", 2, height - 1, width - 4, 1, Rule);
-                    cursor = Label(rect, ">", 12, 0, 14, height, 17, Dark);
-                    cursor.gameObject.SetActive(false);
                 }
-                Number = Label(rect, string.Empty, 12, 0, valueSize == 0 ? width - 24 : withSlash ? 54 : 26,
+                float numberInset = withSlash ? 28 : valueSize == 0 ? 17 : 14;
+                Number = Label(rect, string.Empty, numberInset, 0, valueSize == 0 ? width - numberInset - 7 : withSlash ? 54 : 26,
                     height, numberSize, Paper, true, localized: valueSize == 0);
                 if (valueSize == 0) Number.alignment = TextAnchor.MiddleCenter;
                 else
@@ -377,6 +375,7 @@ namespace CrowdPunch.Mono.UI
                     Value = Label(rect, string.Empty, valueX, 0, width - valueX - (withSlash ? 12 : 8),
                         height, valueSize, Pale, right: true);
                 }
+                Button.AddFocusArrow(rect, withSlash ? 17 : 15, withSlash ? 12 : 3, withSlash ? 26 : 14, Paper);
             }
 
             internal void SetHeight(float height)
@@ -392,11 +391,10 @@ namespace CrowdPunch.Mono.UI
                 face.color = selected ? Gold : resting;
                 Number.color = selected ? Dark : bright ? Paper : Pale;
                 Value.color = selected ? Dark : bright ? Score : Pale;
+                Button.SetFocusArrowColor(selected ? Dark : Paper);
                 Value.text = GameText.Get(value);
                 if (slash == null) return;
                 slash.SetActive(selected);
-                cursor.gameObject.SetActive(selected);
-                Number.rectTransform.anchoredPosition = new Vector2(selected ? 28 : 12, 0);
                 Value.fontSize = scored ? 23 : 14;
             }
 
@@ -405,6 +403,7 @@ namespace CrowdPunch.Mono.UI
                 Button.interactable = enabled;
                 face.color = enabled && primary ? Gold : resting;
                 Number.color = !enabled ? Pale : primary ? Dark : Paper;
+                Button.SetFocusArrowColor(Number.color);
             }
         }
     }

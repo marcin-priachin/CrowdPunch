@@ -586,6 +586,22 @@ MonoBehaviour:
     m_Localized: "Vibraci\u00f3n"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409542
+    m_Localized: "Datos guardados"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409543
+    m_Localized: "Borrar datos guardados"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409544
+    m_Localized: "Volver\u00e1s al men\u00fa principal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409545
+    m_Localized: "No se pudieron borrar los datos guardados de la campa\u00f1a."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

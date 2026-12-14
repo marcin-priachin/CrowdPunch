@@ -588,6 +588,22 @@ MonoBehaviour:
     m_Localized: "Trilling"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409542
+    m_Localized: "Opgeslagen gegevens"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409543
+    m_Localized: "Wis opgeslagen gegevens"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409544
+    m_Localized: "Je keert terug naar het hoofdmenu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409545
+    m_Localized: "De opgeslagen campagnegegevens konden niet worden gewist."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

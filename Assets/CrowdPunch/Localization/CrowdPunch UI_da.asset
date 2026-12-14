@@ -586,6 +586,22 @@ MonoBehaviour:
     m_Localized: "Vibration"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409542
+    m_Localized: "Gemte data"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409543
+    m_Localized: "Slet gemte data"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409544
+    m_Localized: "Du vender tilbage til hovedmenuen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409545
+    m_Localized: "Kampagnens gemte data kunne ikke slettes."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

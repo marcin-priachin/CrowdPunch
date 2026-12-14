@@ -586,6 +586,22 @@ MonoBehaviour:
     m_Localized: "Vibration"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409542
+    m_Localized: "Spielstand"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409543
+    m_Localized: "Spielstand l\u00f6schen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409544
+    m_Localized: "Du kehrst zum Hauptmen\u00fc zur\u00fcck."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409545
+    m_Localized: "Der Kampagnenspielstand konnte nicht gel\u00f6scht werden."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

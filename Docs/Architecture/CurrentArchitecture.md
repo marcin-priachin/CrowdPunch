@@ -1974,8 +1974,8 @@ completed-save sentinel. Existing stable-ID saves need no migration.
 
 For LOOP-007, F5 in the runtime debug panel toggles `CampaignProgress.AllLevelsUnlocked`.
 This session flag starts off and bypasses sequential unlock checks while active. The panel refreshes
-open selection and results screens. Continue uses the next unfinished level, New Campaign retains
-the current toggle, and `CanSelect` still rejects unavailable catalog entries.
+open selection and results screens. Continue uses the next unfinished level. Clearing the campaign
+save retains the current debug toggle, and `CanSelect` still rejects unavailable catalog entries.
 
 `PauseMenu` routes campaign presentation to the uGUI `CampaignMenu`, retaining the pause input
 and EventSystem. `CelComicUi` references the imported fonts, Kenney button texture, prompts and
@@ -3060,6 +3060,11 @@ Launch speed lines continue following eligible airborne bodies during the clear 
 hold with the paused arena. The other combat feedback remains suspended (VISION-005).
 
 `CampaignMenu` also routes Main Menu and Pause to `RingsideSettings` and returns focus to the originating Settings button. `RingsideSettingsLayout` uses the existing EventSystem, with explicit controller navigation, scroll-to-focus, and mouse controls. `SettingsBindings` applies overrides to the existing Move, Look, Attack, Dash and Pause actions. `PlayerPreferences` stores local options and binding overrides in PlayerPrefs independently of `CampaignProgress`. Camera, flash and audio consumers apply preferences on top of authored tuning. Display timing updates immediately, while window mode and resolution use a timed trial before the new values are saved (LOOP-007, PLAYER-010/011). The campaign punch asset continues to supply the dotted, first-contact aim indication (PLAYER-003, INFO-005).
+
+For LOOP-007, the Save Data tab confirms a campaign reset in Settings and restores focus to
+Clear Save Data on cancellation or a failed write. A successful reset uses the existing
+`CampaignProgress.Reset` local and Steam Cloud path, then returns to the main menu.
+The Save Data tab is hidden in Editor Preview.
 
 `GameplayGraphics` owns the session's URP pipeline copy. `BakedShadowLighting` registers its level-owned copies so render scale applies on entry and when changed from Pause. `GameplayGraphics` applies the selected post-process anti-aliasing mode to the gameplay camera. Reduced Effects caps decorative particle overlap and omits launch departure puffs and extra impact stars in the existing pools. Aim, launch trails and threat cues continue through their existing presentation paths (LOOP-007, VISION-005/006, INFO-005).
 `LevelClearFixedStepSystem` scales the ECS timestep by the clear slowdown multiplier before
@@ -5307,7 +5312,7 @@ adopts the existing local campaign and backup. A local `.owner` file identifies 
 account. Other accounts use Steam ID subdirectories, and a launch without Steam
 resumes the last account used. Editor campaigns and Level Play previews use local files.
 
-At campaign load and after saving a clear, improved score or confirmed New Campaign,
+At campaign load and after saving a clear, improved score or confirmed campaign reset,
 the game reconciles one Steam file, `campaign-v1.json`. Within a campaign it combines
 completed IDs and keeps the best score by points, then fewest punches. A confirmed reset
 records a UTC timestamp so older campaign records cannot restore cleared progress.

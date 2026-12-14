@@ -15,6 +15,7 @@ namespace CrowdPunch.Mono.UI
         private const int RowTextSize = 33;
         private const float RowWidth = 902;
         private const float RowPadding = 18;
+        private const float CaptionInset = 36;
         private const float ArrowWidth = 44;
         private const float ArrowGap = 8;
         private static readonly Color Panel = new Color32(21, 30, 75, 255);
@@ -131,7 +132,7 @@ namespace CrowdPunch.Mono.UI
             Button button = RingsideUi.Action(content, "", click, true, false, RowHeight, RowTextSize);
             button.name = label;
             var rect = (RectTransform)button.transform;
-            var caption = Label(rect, label, RowPadding, 0, 450, RowHeight, RowTextSize);
+            var caption = Label(rect, label, CaptionInset, 0, 450 - CaptionInset, RowHeight, RowTextSize);
             valueLabel = Label(rect, value, 480, 0, 395, RowHeight, RowTextSize);
             valueLabel.alignment = TextAnchor.MiddleRight;
             valueLabel.color = RingsideUi.Sky;
@@ -142,15 +143,15 @@ namespace CrowdPunch.Mono.UI
             float wanted = candidates.Max(measuredValue.WidthOf) + 10;
             float controlsWidth = arrows ? ArrowWidth + ArrowGap : 0;
             float valueRight = RowWidth - RowPadding - controlsWidth;
-            float splitWidth = valueRight - controlsWidth - 16 - RowPadding;
+            float splitWidth = valueRight - controlsWidth - 16 - CaptionInset;
             float captionWanted = ((LocalizedUiLabel)caption).WidthOf(caption.text) + 10;
             float minimumValueWidth = arrows ? 288 : 320;
             bool stacked = !slider && wanted > 460 && Mathf.Max(180, captionWanted) + wanted > splitWidth;
             float maximumValueWidth = stacked ? valueRight - controlsWidth - RowPadding : splitWidth - 180;
             float valueWidth = slider ? 112 : Mathf.Clamp(wanted, minimumValueWidth, maximumValueWidth);
             float valueLeft = valueRight - valueWidth;
-            float captionWidth = stacked ? RowWidth - 2 * RowPadding
-                : slider ? 450 - RowPadding : valueLeft - controlsWidth - 16 - RowPadding;
+            float captionWidth = stacked ? RowWidth - RowPadding - CaptionInset
+                : slider ? 450 - CaptionInset : valueLeft - controlsWidth - 16 - CaptionInset;
             float captionHeight = RingsideUi.TextHeight(caption, captionWidth);
             float valueHeight = candidates.Max(candidate => measuredValue.HeightForWidth(valueWidth, candidate)) + 22;
             float height;
@@ -158,20 +159,33 @@ namespace CrowdPunch.Mono.UI
             {
                 valueHeight = Mathf.Max(56, valueHeight);
                 height = captionHeight + valueHeight + 12;
-                Position(caption.rectTransform, RowPadding, 8, captionWidth, captionHeight);
+                Position(caption.rectTransform, CaptionInset, 8, captionWidth, captionHeight);
                 Position(valueLabel.rectTransform, valueLeft, captionHeight + 8, valueWidth, valueHeight);
             }
             else
             {
                 height = Mathf.Max(RowHeight, captionHeight + 18, valueHeight);
-                Position(caption.rectTransform, RowPadding, 0, captionWidth, height);
+                Position(caption.rectTransform, CaptionInset, 0, captionWidth, height);
                 Position(valueLabel.rectTransform, valueLeft, 0, valueWidth, height);
             }
             button.GetComponent<LayoutElement>().preferredHeight = height;
-            rows.Add(button);
-            Hook(button, EventTriggerType.Select, _ => RingsideUi.RevealInScrollView(scroll, rect));
-            Hook(button, EventTriggerType.Scroll, data => scroll.OnScroll((PointerEventData)data));
+            RegisterRow(button);
             return button;
+        }
+
+        internal void AddDestructiveRow(string label, UnityAction click)
+        {
+            var button = RingsideUi.Action(content, label, click, enabled: true, primary: false,
+                RowHeight, RowTextSize, danger: true);
+            RingsideUi.FitAction(button, RowWidth, RowHeight);
+            RegisterRow(button);
+        }
+
+        private void RegisterRow(Button button)
+        {
+            rows.Add(button);
+            Hook(button, EventTriggerType.Select, _ => RingsideUi.RevealInScrollView(scroll, (RectTransform)button.transform));
+            Hook(button, EventTriggerType.Scroll, data => scroll.OnScroll((PointerEventData)data));
         }
 
         internal void AddNote(string text)
@@ -218,9 +232,9 @@ namespace CrowdPunch.Mono.UI
             float top = -value.rectTransform.anchoredPosition.y + (value.rectTransform.rect.height - 48) / 2;
             float valueLeft = value.rectTransform.anchoredPosition.x;
             var left = PlacedButton(rect, "<", valueLeft - ArrowGap - ArrowWidth, top, ArrowWidth, 48,
-                () => { row.Select(); step(-1); }, 24);
+                () => { row.Select(); step(-1); }, 24, showFocusArrow: false);
             var right = PlacedButton(rect, ">", RowWidth - RowPadding - ArrowWidth, top, ArrowWidth, 48,
-                () => { row.Select(); step(1); }, 24);
+                () => { row.Select(); step(1); }, 24, showFocusArrow: false);
             left.navigation = right.navigation = new Navigation { mode = Navigation.Mode.None };
         }
 
@@ -296,7 +310,7 @@ namespace CrowdPunch.Mono.UI
             Position(track, 914, 8, 6, paneHeight - 16);
         }
 
-        internal void ShowModal(string text, string accept, UnityAction confirm, UnityAction cancel)
+        internal void ShowModal(string text, string accept, UnityAction confirm, UnityAction cancel, bool destructive = false)
         {
             // The overlay sits outside the disabled page CanvasGroup.
             modal = Block(viewport, "Confirmation overlay", 0, 0, 0, 0, new Color32(12, 17, 49, 220));
@@ -312,15 +326,16 @@ namespace CrowdPunch.Mono.UI
             float textHeight = Mathf.Max(122, RingsideUi.TextHeight(modalText, 760) + 10);
             Position(modalText.rectTransform, 25, 25, 760, textHeight);
             float buttonsTop = textHeight + 52;
-            modalBack = PlacedButton(box, accept == null ? "Cancel" : "Revert", accept == null ? 282 : 149,
+            modalBack = PlacedButton(box, accept == null || destructive ? "Cancel" : "Revert", accept == null ? 282 : 149,
                 buttonsTop, 246, 62, cancel, 29);
             float buttonsHeight = ((RectTransform)modalBack.transform.parent).rect.height;
             if (accept != null)
             {
-                Button keep = PlacedButton(box, accept, 415, buttonsTop, 246, 62, confirm, 29, true);
-                buttonsHeight = Mathf.Max(buttonsHeight, ((RectTransform)keep.transform.parent).rect.height);
-                Navigate(modalBack, null, null, null, keep);
-                Navigate(keep, null, null, modalBack, null);
+                Button acceptButton = PlacedButton(box, accept, 415, buttonsTop, 246, 62, confirm, 29,
+                    primary: !destructive, danger: destructive);
+                buttonsHeight = Mathf.Max(buttonsHeight, ((RectTransform)acceptButton.transform.parent).rect.height);
+                Navigate(modalBack, null, null, null, acceptButton);
+                Navigate(acceptButton, null, null, modalBack, null);
             }
             box.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, buttonsTop + buttonsHeight + 29);
             modalBack.Select();
@@ -359,10 +374,11 @@ namespace CrowdPunch.Mono.UI
                 selectOnLeft = left, selectOnRight = right };
 
         private static Button PlacedButton(RectTransform parent, string text, float x, float y, float width, float height,
-            UnityAction click, int size, bool primary = false)
+            UnityAction click, int size, bool primary = false, bool showFocusArrow = true, bool danger = false)
         {
             var holder = Place(parent, text, x, y, width, height);
-            var button = RingsideUi.Action(holder, text, click, true, primary, height, size);
+            var button = RingsideUi.Action(holder, text, click, true, primary, height, size, danger: danger,
+                showFocusArrow: showFocusArrow);
             holder.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, RingsideUi.FitAction(button, width, height));
             CelComicUi.Stretch((RectTransform)button.transform);
             return button;

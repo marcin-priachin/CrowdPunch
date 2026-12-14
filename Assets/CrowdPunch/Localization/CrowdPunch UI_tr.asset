@@ -586,6 +586,22 @@ MonoBehaviour:
     m_Localized: "Titre\u015fim"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409542
+    m_Localized: "Kay\u0131t Verileri"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409543
+    m_Localized: "Kay\u0131t Verilerini Sil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409544
+    m_Localized: "Ana men\u00fcye d\u00f6neceksin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409545
+    m_Localized: "Harek\u00e2t kay\u0131t verileri silinemedi."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

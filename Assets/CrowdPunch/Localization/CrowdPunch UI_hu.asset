@@ -586,6 +586,22 @@ MonoBehaviour:
     m_Localized: "Rezg\u00e9s"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409542
+    m_Localized: "Mentett adatok"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409543
+    m_Localized: "Mentett adatok t\u00f6rl\u00e9se"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409544
+    m_Localized: "Visszat\u00e9rsz a f\u0151men\u00fcbe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409545
+    m_Localized: "A kamp\u00e1ny ment\u00e9s\u00e9t nem siker\u00fclt t\u00f6r\u00f6lni."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

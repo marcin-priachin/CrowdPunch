@@ -298,11 +298,8 @@ namespace CrowdPunch.Mono.Levels
             if (HasCampaign && CanSelect(NextUnfinished)) SelectLevel(NextUnfinished);
         }
 
-        public void NewCampaign()
-        {
-            if (!HasCampaign || transitionInProgress || EditorPreview) return;
-            if (CanSelect(0) && Progress.Reset()) SelectLevel(0);
-        }
+        internal bool ClearCampaignProgress() =>
+            HasCampaign && !transitionInProgress && !EditorPreview && Progress.Reset();
 
         public void ReturnToMenu()
         {

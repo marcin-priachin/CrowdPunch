@@ -586,6 +586,22 @@ MonoBehaviour:
     m_Localized: "Vibra\u021bii"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409542
+    m_Localized: "Date salvate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409543
+    m_Localized: "\u0218terge datele salvate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409544
+    m_Localized: "Vei reveni la meniul principal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409545
+    m_Localized: "Datele salvate ale campaniei nu au putut fi \u0219terse."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
