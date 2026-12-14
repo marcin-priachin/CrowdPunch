@@ -32,12 +32,18 @@ namespace CrowdPunch.Mono.UI
         private string observedLoadError;
         private bool observedFailure;
         private InputDevice lastPromptDevice;
+        private Gamepad activeGameplayGamepad, disconnectedGameplayGamepad;
+        private int controllerLossPauseFrame = -1;
+        private InputAction moveAction, lookAction, punchAction, dashAction;
         private uint entry;
         private InputAction previousChapter, nextChapter, jump, back;
         private AudioSource menuAudio;
         private GameObject lastSelection;
         public bool IsOpen => root != null && root.activeSelf;
         internal bool IsBrowsingLevels => IsOpen && page == Page.Browser;
+        private bool CanPauseForControllerLoss => isActiveAndEnabled && sequence != null && !IsOpen
+            && sequence.Screen == CampaignScreen.Playing && !sequence.TransitionInProgress
+            && !sequence.WaitingForEndScreen && !sequence.RunFailed && !sequence.PlayerDefeated;
 
         public void Configure(GauntletSequence value)
         {
@@ -63,6 +69,7 @@ namespace CrowdPunch.Mono.UI
             back = MenuAction("Menu Back", "<Gamepad>/buttonEast", "<Keyboard>/escape");
             lastPromptDevice = Gamepad.current;
             InputSystem.onActionChange += TrackInputDevice;
+            InputSystem.onDeviceChange += TrackDeviceAvailability;
 
             observedScreen = sequence.Screen;
             Show(Page.Main);
@@ -70,8 +77,11 @@ namespace CrowdPunch.Mono.UI
 
         internal void ConfigureInput(PlayerMovementSettings movement, InputAction punch, InputAction pause)
         {
-            settingsBindings = new SettingsBindings(movement?.FindMoveAction(), movement?.FindLookAction(),
-                punch, movement?.FindDashAction(), pause);
+            moveAction = movement?.FindMoveAction();
+            lookAction = movement?.FindLookAction();
+            punchAction = punch;
+            dashAction = movement?.FindDashAction();
+            settingsBindings = new SettingsBindings(moveAction, lookAction, punchAction, dashAction, pause);
         }
 
         public void Tick(InputAction pause)
@@ -83,6 +93,7 @@ namespace CrowdPunch.Mono.UI
             }
             if (sequence.TransitionInProgress && !sequence.LoadingMenuPreview)
             {
+                activeGameplayGamepad = disconnectedGameplayGamepad = null;
                 Close();
                 return;
             }
@@ -127,6 +138,24 @@ namespace CrowdPunch.Mono.UI
             {
                 observedFailure = true;
                 Show(Page.Failure);
+            }
+            if (disconnectedGameplayGamepad != null)
+            {
+                var gamepad = disconnectedGameplayGamepad;
+                disconnectedGameplayGamepad = null;
+                if (CanPauseForControllerLoss)
+                {
+                    if (gamepad.added)
+                    {
+                        activeGameplayGamepad = gamepad;
+                    }
+                    else
+                    {
+                        controllerLossPauseFrame = Time.frameCount;
+                        Show(Page.Pause);
+                        return;
+                    }
+                }
             }
             if (IsOpen)
             {
@@ -234,7 +263,7 @@ namespace CrowdPunch.Mono.UI
                     break;
                 case Page.Pause:
                     ringside.Heading("PAUSED", LevelTag());
-                    Button("Resume", Close, primary: true);
+                    Button("Resume", Resume, primary: true);
                     Button("Retry Level", sequence.RestartCurrentLevel);
                     Button("Level Select", () => OpenBrowser(Page.Pause));
                     settingsEntry = Button("Settings", () => OpenSettings(Page.Pause));
@@ -300,7 +329,7 @@ namespace CrowdPunch.Mono.UI
         {
             switch (page)
             {
-                case Page.Pause: Close(); break;
+                case Page.Pause: Resume(); break;
                 case Page.Settings: settings.Back(); break;
                 case Page.Browser:
                     if (sequence.Screen == CampaignScreen.ReplayComplete) ReturnToMain();
@@ -378,6 +407,11 @@ namespace CrowdPunch.Mono.UI
             return button;
         }
 
+        private void Resume()
+        {
+            if (Time.frameCount != controllerLossPauseFrame) Close();
+        }
+
         private void Close()
         {
             if (!IsOpen) return;
@@ -408,13 +442,32 @@ namespace CrowdPunch.Mono.UI
             if (PlatformSession.BlocksInput || change != InputActionChange.ActionPerformed || source is not InputAction action) return;
             var control = action.activeControl;
             var device = control?.device;
-            if (device == lastPromptDevice || device is not (Gamepad or Keyboard or Mouse)) return;
+            if (device is not (Gamepad or Keyboard or Mouse)) return;
             if (device is Mouse mouse && control == mouse.position)
             {
                 if (mouse.delta.ReadValue().sqrMagnitude < 4f) return;
             }
             else if (control is ButtonControl button ? !button.isPressed : control.EvaluateMagnitude() < .35f) return;
             lastPromptDevice = device;
+
+            if (CanPauseForControllerLoss
+                && (action == moveAction || action == lookAction || action == punchAction || action == dashAction))
+            {
+                activeGameplayGamepad = device as Gamepad;
+                disconnectedGameplayGamepad = null;
+            }
+        }
+
+        private void TrackDeviceAvailability(InputDevice device, InputDeviceChange change)
+        {
+            if (change is not (InputDeviceChange.Disconnected or InputDeviceChange.Removed)) return;
+
+            if (device == lastPromptDevice) lastPromptDevice = null;
+            if (device != activeGameplayGamepad) return;
+
+            // Handle the pause after input events settle so a reconnect or replacement can take over.
+            if (CanPauseForControllerLoss) disconnectedGameplayGamepad = activeGameplayGamepad;
+            activeGameplayGamepad = null;
         }
 
         private static InputAction MenuAction(string name, params string[] bindings)
@@ -452,6 +505,7 @@ namespace CrowdPunch.Mono.UI
         {
             settings?.Dispose();
             InputSystem.onActionChange -= TrackInputDevice;
+            InputSystem.onDeviceChange -= TrackDeviceAvailability;
             previousChapter?.Dispose();
             nextChapter?.Dispose();
             jump?.Dispose();
