@@ -30,6 +30,7 @@ namespace CrowdPunch.Mono.UI
         private readonly List<Button> actions = new List<Button>();
         private RectTransform modal, modalBox;
         private Button modalBack;
+        private Button scrollbarFocus;
         private Text modalText;
         private int selectedTab;
 
@@ -90,6 +91,12 @@ namespace CrowdPunch.Mono.UI
             CelComicUi.Stretch(bar.handleRect);
             scroll.verticalScrollbar = bar;
             scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+            Hook(bar, EventTriggerType.PointerDown, _ =>
+            {
+                scrollbarFocus?.Select();
+                scrollbarFocus = null;
+            });
+            Hook(bar, EventTriggerType.Scroll, data => scroll.OnScroll((PointerEventData)data));
             content = Place(clip, "Options", 0, 0, 902, 0);
             var stack = content.gameObject.AddComponent<VerticalLayoutGroup>();
             stack.spacing = 6;
@@ -118,6 +125,7 @@ namespace CrowdPunch.Mono.UI
         internal void BeginTab(int tab)
         {
             selectedTab = tab;
+            scrollbarFocus = null;
             for (int i = 0; i < tabs.Length; i++) tabs[i].transform.Find("Active tab").gameObject.SetActive(i == tab);
             foreach (Transform child in content) Remove(child);
             foreach (var action in actions) Remove(action.transform.parent);
@@ -129,7 +137,7 @@ namespace CrowdPunch.Mono.UI
         internal Button AddRow(string label, string value, UnityAction click, out Text valueLabel,
             IEnumerable<string> options = null, bool arrows = false, bool slider = false)
         {
-            Button button = RingsideUi.Action(content, "", click, true, false, RowHeight, RowTextSize);
+            var button = RingsideUi.Action(content, "", click, true, false, RowHeight, RowTextSize);
             button.name = label;
             var rect = (RectTransform)button.transform;
             var caption = Label(rect, label, CaptionInset, 0, 450 - CaptionInset, RowHeight, RowTextSize);
@@ -181,11 +189,32 @@ namespace CrowdPunch.Mono.UI
             RegisterRow(button);
         }
 
-        private void RegisterRow(Button button)
+        private void RegisterRow(MenuFocusButton button)
         {
             rows.Add(button);
-            Hook(button, EventTriggerType.Select, _ => RingsideUi.RevealInScrollView(scroll, (RectTransform)button.transform));
+            Hook(button, EventTriggerType.Deselect, data =>
+            {
+                // uGUI clears the old selection before sending the scrollbar its pointer press.
+                if (data is PointerEventData pointer && pointer.pointerCurrentRaycast.gameObject is { } hit
+                    && hit.transform.IsChildOf(track))
+                    scrollbarFocus = button;
+            });
+            Hook(button, EventTriggerType.Select, _ =>
+            {
+                if (button != scrollbarFocus) RevealRow(button);
+            });
+            Hook(button, EventTriggerType.Move, data =>
+            {
+                if (data.selectedObject == button.gameObject) RevealRow(button);
+            });
+            button.BeforeSubmit += () => RevealRow(button);
             Hook(button, EventTriggerType.Scroll, data => scroll.OnScroll((PointerEventData)data));
+        }
+
+        internal void RevealRow(Button button)
+        {
+            scroll.StopMovement();
+            RingsideUi.RevealInScrollView(scroll, (RectTransform)button.transform);
         }
 
         internal void AddNote(string text)

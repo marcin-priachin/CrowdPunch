@@ -9,10 +9,11 @@ namespace CrowdPunch.Mono.UI
     {
         private readonly RectTransform root;
         private readonly float maxWidth, iconHeight, minimumHeight;
-        private readonly (Text label, RawImage first, RawImage second, RawImage marker)[] items =
-            new (Text, RawImage, RawImage, RawImage)[4];
+        private readonly (LocalizedUiLabel label, RawImage first, RawImage second, RawImage marker)[] items =
+            new (LocalizedUiLabel, RawImage, RawImage, RawImage)[4];
         private ControllerGlyphs shown;
         private bool hasShown, shownAdjust;
+        private float shownWidth, shownDensity;
         internal float Height { get; private set; }
 
         internal InputPromptStrip(RectTransform parent, float x, float y, float width, float height, int fontSize, Color color)
@@ -26,15 +27,18 @@ namespace CrowdPunch.Mono.UI
             iconHeight = fontSize * 1.65f;
             for (int i = 0; i < items.Length; i++)
             {
-                var label = RingsideUi.Label(root, string.Empty, fontSize, height, color);
+                var label = (LocalizedUiLabel)RingsideUi.Label(root, string.Empty, fontSize, height, color);
                 label.verticalOverflow = VerticalWrapMode.Overflow;
                 var first = CreateGlyph(root);
                 items[i] = (label, first, CreateGlyph(root), CreateGlyph(first.rectTransform));
             }
         }
 
-        internal bool ShowLevelSelect(ControllerGlyphs profile) => Show(profile, levelSelect: true, adjust: false);
-        internal bool ShowSettings(ControllerGlyphs profile, bool adjust) => Show(profile, levelSelect: false, adjust);
+        internal void ShowLevelSelect(ControllerGlyphs profile, float width, float density) =>
+            Show(profile, levelSelect: true, adjust: false, width, density);
+
+        internal bool ShowSettings(ControllerGlyphs profile, bool adjust) =>
+            Show(profile, levelSelect: false, adjust, maxWidth, density: 0);
 
         internal void CenterVertically(float availableHeight)
         {
@@ -43,12 +47,16 @@ namespace CrowdPunch.Mono.UI
             root.anchoredPosition = position;
         }
 
-        private bool Show(ControllerGlyphs profile, bool levelSelect, bool adjust)
+        private bool Show(ControllerGlyphs profile, bool levelSelect, bool adjust, float width, float density)
         {
-            if (hasShown && shown.Equals(profile) && adjust == shownAdjust) return false;
+            if (hasShown && shown.Equals(profile) && adjust == shownAdjust &&
+                Mathf.Approximately(shownWidth, width) && Mathf.Approximately(shownDensity, density)) return false;
             shown = profile;
             shownAdjust = adjust;
+            shownWidth = width;
+            shownDensity = density;
             hasShown = true;
+            root.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
 
             var atlas = InputGlyphAtlas.Shared;
             float x = 0;
@@ -75,9 +83,11 @@ namespace CrowdPunch.Mono.UI
                 Hide(3);
             }
 
-            Height = Mathf.Max(minimumHeight, (row + 1) * rowHeight);
+            float rowGap = levelSelect ? 3f : 0f;
+            float contentHeight = (row + 1) * rowHeight + row * rowGap;
+            Height = Mathf.Max(minimumHeight, contentHeight);
             root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Height);
-            float centerOffset = (Height - (row + 1) * rowHeight) * .5f;
+            float centerOffset = (Height - contentHeight) * .5f;
             foreach (var item in items)
             {
                 if (item.label.gameObject.activeSelf)
@@ -94,10 +104,14 @@ namespace CrowdPunch.Mono.UI
                 item.label.gameObject.SetActive(true);
                 item.label.text = GameText.Get(caption);
                 float glyphWidth = GlyphSpace(first) + GlyphSpace(second);
-                float textWidth = Mathf.Min(maxWidth - glyphWidth, Mathf.Ceil(item.label.preferredWidth) + 4);
+                float preferredWidth = levelSelect
+                    ? Mathf.Ceil(item.label.WidthOf(item.label.text, atRasterDensity: true)) + 8f
+                    : Mathf.Ceil(item.label.preferredWidth) + 4f;
+                float textWidth = Mathf.Min(width - glyphWidth, preferredWidth);
                 float groupWidth = glyphWidth + textWidth;
-                rowHeight = Mathf.Max(rowHeight, RingsideUi.TextHeight(item.label, textWidth));
-                if (x > 0 && x + groupWidth > maxWidth)
+                float textHeight = item.label.HeightForWidth(textWidth, atRasterDensity: levelSelect);
+                rowHeight = Mathf.Max(rowHeight, Mathf.Ceil(textHeight) + 4f);
+                if (x > 0 && x + groupWidth > width)
                 {
                     row++;
                     x = 0;
@@ -130,7 +144,8 @@ namespace CrowdPunch.Mono.UI
                 if (element.gameObject.activeSelf)
                 {
                     var position = element.anchoredPosition;
-                    position.y = position.y * rowHeight / initialRowHeight - centerOffset;
+                    float rowOffset = -position.y / initialRowHeight - .5f;
+                    position.y = position.y * rowHeight / initialRowHeight - rowOffset * rowGap - centerOffset;
                     element.anchoredPosition = position;
                 }
             }
