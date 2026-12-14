@@ -1,10 +1,12 @@
 using System;
 using System.IO;
+using System.Reflection;
 using CrowdPunch.Components;
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Levels;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace CrowdPunch.Tests
 {
@@ -93,11 +95,81 @@ namespace CrowdPunch.Tests
             first.Complete("cp-001");
             cloud.Readable = true;
             new CampaignProgress(DeviceA, cloud);
-            second.Complete("cp-011");
+            Assert.That(second.Complete("cp-011"), Is.False);
             Assert.That(second.IsComplete("cp-001"), Is.True);
             Assert.That(second.IsComplete("cp-010"), Is.False);
             Assert.That(second.GetBestClear("cp-010").IsScored, Is.False);
             Assert.That(new CampaignProgress(DeviceB).IsComplete("cp-011"), Is.False);
+        }
+
+        [Test]
+        public void Loop007_ReconnectingOnClearReportsTheNewerReset()
+        {
+            cloud.Json = "{\"version\":1,\"resetTicks\":1,\"completed\":[\"cp-001\"]}";
+            cloud.Readable = false;
+            var progress = new CampaignProgress(DeviceA, cloud);
+            Assert.That(progress.Complete("cp-001"), Is.True);
+
+            cloud.Readable = true;
+            var score = new LevelClearScore { IsScored = true, Defeats = 4, Punches = 2 };
+            Assert.That(progress.Complete("cp-002", score), Is.False);
+            Assert.That(progress.Error, Does.Contain("newer Steam Cloud campaign reset"));
+            Assert.That(progress.IsComplete("cp-002"), Is.False);
+            Assert.That(progress.GetBestClear("cp-002").IsScored, Is.False);
+            Assert.That(new CampaignProgress(DeviceA).IsComplete("cp-002"), Is.False);
+            Assert.That(cloud.Writes, Is.Zero);
+
+            Assert.That(progress.Complete("cp-002", score), Is.True, "A fresh attempt uses the reconciled campaign.");
+            Assert.That(progress.Error, Is.Null);
+            Assert.That(new CampaignProgress(DeviceA).GetBestClear("cp-002").Points, Is.EqualTo(400));
+            Assert.That(new CampaignProgress(DeviceB, cloud).IsComplete("cp-002"), Is.True);
+        }
+
+        [Test]
+        public void Loop007_CloudResetDoesNotResaveAnObjectiveDuringTheResultsDelay()
+        {
+            cloud.Json = "{\"version\":1,\"resetTicks\":1,\"completed\":[\"cp-001\"]}";
+            cloud.Readable = false;
+            var progress = new CampaignProgress(DeviceA, cloud);
+            var root = new GameObject("Cloud conflict result");
+            var settings = ScriptableObject.CreateInstance<GameRuntimeSettings>();
+            try
+            {
+                using var settingsFields = new SerializedObject(settings);
+                settingsFields.FindProperty("objectiveEndScreenDelaySeconds").floatValue = .5f;
+                settingsFields.ApplyModifiedPropertiesWithoutUndo();
+                var sequence = root.AddComponent<GauntletSequence>();
+                const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+                var type = typeof(GauntletSequence);
+                var catalog = AssetDatabase.LoadAssetAtPath<CampaignCatalog>(CrowdPunch.Editor.CampaignBuildRegistration.CatalogPath);
+                type.GetField("campaign", fields).SetValue(sequence, catalog);
+                type.GetField("gameSettings", fields).SetValue(sequence, settings);
+                type.GetField("currentLevelIndex", fields).SetValue(sequence, 9);
+                type.GetField("observedFailureSequence", fields).SetValue(sequence, GauntletFailureRegistry.Sequence);
+                type.GetProperty(nameof(GauntletSequence.Progress)).SetValue(sequence, progress);
+                type.GetProperty(nameof(GauntletSequence.Screen)).SetValue(sequence, CampaignScreen.Playing);
+                var update = type.GetMethod("Update", fields);
+
+                cloud.Readable = true;
+                var score = new LevelClearScore { IsScored = true, UsesObjectiveScoring = true, ObjectivePoints = 500 };
+                GauntletCompletionRegistry.ReportCompletion(score, kind: GauntletCompletionKind.Objective);
+                update.Invoke(sequence, null);
+                Assert.That(sequence.Screen, Is.EqualTo(CampaignScreen.Playing));
+                type.GetField("endScreenAt", fields).SetValue(sequence, Time.unscaledTimeAsDouble);
+                update.Invoke(sequence, null);
+
+                Assert.That(sequence.Screen, Is.EqualTo(CampaignScreen.LevelComplete));
+                Assert.That(sequence.CanRetryCurrentLevel, Is.False);
+                Assert.That(sequence.LastClearIsBest, Is.False);
+                Assert.That(progress.Error, Does.Contain("newer Steam Cloud campaign reset"));
+                Assert.That(progress.IsComplete("cp-010"), Is.False);
+                Assert.That(cloud.Writes, Is.Zero);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+                UnityEngine.Object.DestroyImmediate(settings);
+            }
         }
 
         [Test]

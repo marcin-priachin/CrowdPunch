@@ -1,8 +1,10 @@
 using System.Reflection;
 using CrowdPunch.Components;
 using CrowdPunch.Configuration;
+using CrowdPunch.Mono.Levels;
 using CrowdPunch.Mono.Player;
 using CrowdPunch.Systems.Combat;
+using CrowdPunch.Systems.Groups;
 using CrowdPunch.Systems.InputBridge;
 using NUnit.Framework;
 using Unity.Entities;
@@ -17,6 +19,59 @@ namespace CrowdPunch.Tests
 {
     public sealed class PlayerPunchApproachTests
     {
+        [Test]
+        public void Loop006_LevelUnloadDropsPendingInputAndGatesHybridCollision()
+        {
+            using var physics = new PhysicsWorld(0, 0, 0);
+            using var world = new World("Level unload recovery");
+            world.EntityManager.CreateSingleton(new PhysicsWorldSingleton { PhysicsWorld = physics });
+            var prePhysics = world.GetOrCreateSystemManaged<GamePrePhysicsGroup>();
+            var movement = world.GetOrCreateSystem<PlayerObstacleCollisionSystem>();
+            var previousWorld = World.DefaultGameObjectInjectionWorld;
+            PlayerBridgeRegistry.TryGetBridge(out var previousBridge);
+            var root = new GameObject("Level unload player");
+            var bridge = root.AddComponent<PlayerEcsBridge>();
+            var clock = root.AddComponent<FeedbackTimeController>();
+            float previousTimeScale = Time.timeScale;
+            const BindingFlags privateInstance = BindingFlags.NonPublic | BindingFlags.Instance;
+            try
+            {
+                World.DefaultGameObjectInjectionWorld = world;
+                PlayerBridgeRegistry.Register(bridge);
+                typeof(FeedbackTimeController).GetMethod("Awake", privateInstance).Invoke(clock, null);
+                bridge.PublishMovement(float3.zero, new float3(1f, 0f, 0f), .5f, .02f);
+                bridge.PublishPunch(Vector3.zero, Vector3.forward, 1f, 6f, 1f, 0f, 1f, 0f);
+                Assert.That(prePhysics.CanQueryPhysicsWorld, Is.True);
+
+                typeof(GauntletSequence).GetMethod("PrepareForLevelUnload", BindingFlags.NonPublic | BindingFlags.Static)
+                    .Invoke(null, null);
+                Assert.That(bridge.HasPendingMovement, Is.False);
+                Assert.That(bridge.HasPendingPunch, Is.False);
+                Assert.That(prePhysics.CanQueryPhysicsWorld, Is.False);
+
+                FeedbackTimeController.SetMenuPreview(true);
+                prePhysics.Update(); // The first physics tick would rebuild even in the preview.
+                var end = new float3(1f, 0f, 0f);
+                bridge.PublishMovement(float3.zero, end, .5f, .02f);
+                movement.Update(world.Unmanaged);
+                Assert.That(bridge.HasPendingMovement, Is.True, "The preview must not read the collision world.");
+
+                FeedbackTimeController.SetMenuPreview(false);
+                movement.Update(world.Unmanaged);
+                Assert.That(bridge.HasPendingMovement, Is.False);
+                Assert.That(bridge.Position, Is.EqualTo(end));
+            }
+            finally
+            {
+                typeof(FeedbackTimeController).GetMethod("OnDisable", privateInstance).Invoke(clock, null);
+                Time.timeScale = previousTimeScale;
+                PlayerBridgeRegistry.Unregister(bridge);
+                if (previousBridge != null) PlayerBridgeRegistry.Register(previousBridge);
+                World.DefaultGameObjectInjectionWorld = previousWorld;
+                Object.DestroyImmediate(root);
+            }
+        }
+
         [TestCase(4f, 2.4f)]
         [TestCase(1.6f, 0f)]
         [TestCase(.9f, 0f)]

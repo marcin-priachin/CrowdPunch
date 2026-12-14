@@ -2421,6 +2421,10 @@ built-in package from Unity 6000.6.11f1. Install it before building from a fresh
 
 After `GameRestartSystem` acknowledges the request, one regular Unity Physics update rebuilds the collision world with the gameplay groups and hybrid movement resolution gated. The post-physics group signals readiness and freezes scaled time again. The overlay fades in over 0.2 seconds before player input, the wave clock, and combat resume. Fade timing and the delayed loading label use unscaled time. When readiness times out, the incomplete scene unloads under black and the flow returns to the available campaign or legacy menu.
 
+Before unloading an outgoing or failed arena, the sequence clears bridge movement and punch
+requests and invalidates the previous physics build. The hybrid obstacle reader skips menu preview,
+including the fallback menu without a loaded arena (LC-01, LOOP-006).
+
 For LOOP-010, Bootstrap's `CampaignMusicPlayer` owns two scheduled 2D music sources
 and a victory sting source routed to the campaign music mixer. The settings asset
 assigns the menu and chapter intro/loop pairs in catalog order and sets the base
@@ -5316,6 +5320,9 @@ At campaign load and after saving a clear, improved score or confirmed campaign 
 the game reconciles one Steam file, `campaign-v1.json`. Within a campaign it combines
 completed IDs and keeps the best score by points, then fewest punches. A confirmed reset
 records a UTC timestamp so older campaign records cannot restore cleared progress.
+Clear recording reconciles the cloud generation before adding the result. If it detects a newer
+reset, the result page explains why the earlier attempt was discarded and does not award a milestone.
+The objective score settlement skips a discarded attempt (LC-02, LOOP-007, SCORE-001, ACH-001).
 Unlocks are derived from completion. The local save works independently of Steam, and
 deferred sync retries on the next clear or launch. Display, controls, audio and sensitivity
 remain in device preferences. For App ID `5756220`, publish Steam Cloud quotas of at
