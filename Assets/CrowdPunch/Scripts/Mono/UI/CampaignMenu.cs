@@ -281,6 +281,8 @@ namespace CrowdPunch.Mono.UI
             {
                 case Page.Main:
                     if (sequence.EditorPreview) Description("EDITOR PREVIEW  /  SAVE ISOLATED", 32);
+                    if (sequence.UsesGuestCampaign)
+                        Description("Offline guest campaign. Sign in to Steam and restart to open your Steam campaign.", 64);
                     int nextLevel = sequence.NextUnfinished;
                     bool finished = nextLevel >= sequence.LevelCount;
                     bool available = sequence.CanSelect(nextLevel);

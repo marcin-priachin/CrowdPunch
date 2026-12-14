@@ -7,6 +7,7 @@ using CrowdPunch.Authoring;
 using CrowdPunch.Components;
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Levels;
+using CrowdPunch.Mono.Player;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -67,6 +68,7 @@ namespace CrowdPunch.Tests
                 double completedAt = Time.unscaledTimeAsDouble;
                 update.Invoke(sequence, null);
                 Assert.That(progress.IsComplete(catalog.Get(0).id), Is.True);
+                Assert.That(sequence.AcceptedClearSequence, Is.EqualTo(1));
                 if (delay > 0f)
                 {
                     Assert.That(sequence.Screen, Is.EqualTo(CampaignScreen.Playing));
@@ -78,12 +80,60 @@ namespace CrowdPunch.Tests
                     update.Invoke(sequence, null);
                 }
                 Assert.That(sequence.Screen, Is.EqualTo(CampaignScreen.LevelComplete));
+                Assert.That(sequence.AcceptedClearSequence, Is.EqualTo(1));
                 Assert.That(deadline.GetValue(sequence), Is.Null);
             }
             finally
             {
                 UnityEngine.Object.DestroyImmediate(root);
                 UnityEngine.Object.DestroyImmediate(settings);
+            }
+        }
+
+        [TestCase(true, false, false)]
+        [TestCase(false, true, false)]
+        [TestCase(true, false, true)]
+        public void Loop006_ClearCueSignalFollowsTheAcceptedOutcome(bool playerDefeated, bool objectiveFailed, bool finaleVictory)
+        {
+            var root = new GameObject("Campaign clear arbitration");
+            PlayerBridgeRegistry.TryGetBridge(out var previousBridge);
+            var health = root.AddComponent<PlayerHealth>();
+            var bridge = root.GetComponent<PlayerEcsBridge>();
+            try
+            {
+                PlayerBridgeRegistry.Register(bridge);
+                health.ResetHealth();
+                var sequence = root.AddComponent<GauntletSequence>();
+                const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
+                var type = typeof(GauntletSequence);
+                int index = finaleVictory ? catalog.Count - 1 : 6;
+                var progress = new CampaignProgress(path);
+                type.GetField("campaign", privateInstance).SetValue(sequence, catalog);
+                type.GetField("playerHealth", privateInstance).SetValue(sequence, health);
+                type.GetField("currentLevelIndex", privateInstance).SetValue(sequence, index);
+                type.GetField("observedFailureSequence", privateInstance).SetValue(sequence, GauntletFailureRegistry.Sequence);
+                type.GetProperty(nameof(GauntletSequence.Progress)).SetValue(sequence, progress);
+                type.GetProperty(nameof(GauntletSequence.Screen)).SetValue(sequence, CampaignScreen.Playing);
+
+                if (playerDefeated) health.ApplyDamage(health.MaxHealth);
+                if (objectiveFailed) GauntletFailureRegistry.ReportFailure();
+                bridge.EncounterVictory = finaleVictory;
+                GauntletCompletionRegistry.ReportCompletion(kind: finaleVictory
+                    ? GauntletCompletionKind.Boss : GauntletCompletionKind.Objective);
+                var update = type.GetMethod("Update", privateInstance);
+                update.Invoke(sequence, null);
+                update.Invoke(sequence, null);
+
+                Assert.That(health.IsDefeated, Is.EqualTo(playerDefeated));
+                Assert.That(sequence.RunFailed, Is.EqualTo(!finaleVictory));
+                Assert.That(sequence.AcceptedClearSequence, Is.EqualTo(finaleVictory ? 1u : 0u));
+                Assert.That(progress.IsComplete(catalog.Get(index).id), Is.EqualTo(finaleVictory));
+            }
+            finally
+            {
+                PlayerBridgeRegistry.Unregister(bridge);
+                if (previousBridge != null) PlayerBridgeRegistry.Register(previousBridge);
+                UnityEngine.Object.DestroyImmediate(root);
             }
         }
 

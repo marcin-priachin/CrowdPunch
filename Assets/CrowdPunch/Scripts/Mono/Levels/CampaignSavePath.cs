@@ -9,26 +9,56 @@ namespace CrowdPunch.Mono.Levels
     {
         private const string LastSteamAccount = "CrowdPunch.Campaign.LastSteamAccount";
 
-        internal static string ForPlayer(string localPath, ulong steamAccount)
+        internal static string ForPlayer(string localPath, ulong steamAccount, out bool guest)
         {
-            if (steamAccount == 0)
-                ulong.TryParse(PlayerPrefs.GetString(LastSteamAccount), out steamAccount);
-            else if (PlayerPrefs.GetString(LastSteamAccount) != steamAccount.ToString())
+            bool hasPreviousSteamAccount = PlayerPrefs.HasKey(LastSteamAccount);
+            string path = ForPlayer(localPath, steamAccount, hasPreviousSteamAccount, out guest);
+            if (steamAccount != 0 && PlayerPrefs.GetString(LastSteamAccount) != steamAccount.ToString())
             {
                 PlayerPrefs.SetString(LastSteamAccount, steamAccount.ToString());
                 PlayerPrefs.Save();
             }
-            return steamAccount == 0 ? localPath : ForSteamAccount(localPath, steamAccount);
+            return path;
         }
 
-        internal static string ForSteamAccount(string localPath, ulong accountId)
+        internal static string ForPlayer(string localPath, ulong steamAccount, bool hasPreviousSteamAccount, out bool guest)
+        {
+            guest = false;
+            if (steamAccount != 0)
+                return ForSteamAccount(localPath, steamAccount, allowFirstAccountClaim: !hasPreviousSteamAccount);
+
+            // A previously seen account is only a reason to protect the old path. It cannot identify this launch.
+            string guestDirectory = Path.Combine(Path.GetDirectoryName(localPath), "offline-guest");
+            guest = hasPreviousSteamAccount || MayHaveSteamOwner(localPath) || Directory.Exists(guestDirectory);
+            return guest ? Path.Combine(guestDirectory, Path.GetFileName(localPath)) : localPath;
+        }
+
+        private static bool MayHaveSteamOwner(string localPath)
+        {
+            try
+            {
+                File.GetAttributes(localPath + ".owner");
+                return true;
+            }
+            catch (Exception exception) when (exception is FileNotFoundException || exception is DirectoryNotFoundException)
+            {
+                return false;
+            }
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+            {
+                // An unreadable owner marker cannot authorize access to the original campaign.
+                return true;
+            }
+        }
+
+        internal static string ForSteamAccount(string localPath, ulong accountId, bool allowFirstAccountClaim = true)
         {
             // The first Steam account keeps the existing campaign, including its backup.
             string ownerPath = localPath + ".owner";
             string account = accountId.ToString();
             try
             {
-                if (!File.Exists(ownerPath))
+                if (allowFirstAccountClaim && !File.Exists(ownerPath))
                 {
                     Directory.CreateDirectory(Path.GetDirectoryName(localPath));
                     try
@@ -38,7 +68,7 @@ namespace CrowdPunch.Mono.Levels
                     }
                     catch (IOException) when (File.Exists(ownerPath)) { }
                 }
-                if (File.ReadAllText(ownerPath) == account) return localPath;
+                if (File.Exists(ownerPath) && File.ReadAllText(ownerPath) == account) return localPath;
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {

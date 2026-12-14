@@ -195,7 +195,9 @@ paused so persistent actors do not replay old cues on resume. Audio data and cli
 stay out of combat resolution. Punch requests carry the first protected armour contact for
 presentation, and the wizard boss records each teleport departure.
 
-Player and results cues have dedicated voices. World cues use eight pooled voices, range
+Player and results cues have dedicated voices. The level-clear cue follows the sequence's
+accepted clear counter after player death and objective failure are resolved (LC-09, LOOP-004/006).
+Boss impact and defeat cues keep their own presentation triggers. World cues use eight pooled voices, range
 attenuation and per-cue throttling. Crowd collisions and exceptional chains use two dedicated
 voices with player-relative distance falloff and camera-relative stereo pan. They keep the
 strongest audible contact per presentation frame and share a playback cadence. Baseline, Dasher,
@@ -2437,6 +2439,12 @@ physics warm-up up to five seconds each after the preceding acknowledgement. The
 readiness stages share a 30-second ceiling. Slow entries and timeout logs include the stage
 durations and most recent acknowledgement. A failed menu preview leaves the campaign menu
 usable for a new load (LC-06, LOOP-005/006).
+
+Additive scene load, scene unload and unused-asset cleanup each have a 20-second real-time
+deadline, including the unload after a failed entry. On timeout, the cover replaces its
+loading label with the failure and an Exit Game action. The transition keeps ownership of
+the outstanding Unity operation. After it finishes, the sequence unloads any late arena
+before restoring the menu and accepting another entry request (LC-08, LOOP-005/006).
 
 For LOOP-010, Bootstrap's `CampaignMusicPlayer` owns two scheduled 2D music sources
 and a victory sting source routed to the campaign music mixer. The settings asset
@@ -5339,10 +5347,15 @@ reports the controller types it manages. Unity Input System still owns controls 
 Xbox controllers connected directly to Windows.
 
 In the Windows player, the real session supplies Steamworks.NET Remote Storage to
-`CampaignProgress` (LOOP-007, SCORE-001). The first Steam account on the machine
-adopts the existing local campaign and backup. A local `.owner` file identifies that
-account. Other accounts use Steam ID subdirectories, and a launch without Steam
-resumes the last account used. Editor campaigns and Level Play previews use local files.
+`CampaignProgress` (LOOP-007, SCORE-001). The first Steam account can adopt an
+unclaimed local campaign and backup. A local `.owner` file identifies that account.
+Other accounts use Steam ID subdirectories. A valid Steam account ID opens the same
+local save when Cloud is unavailable. The save path is chosen at launch. When the
+account ID is unavailable after Steam has been used, an isolated `offline-guest`
+campaign supports local play. New Campaign affects only the open profile. If the
+owner marker is missing but Steam usage is recorded, the original save stays
+unclaimed and identified accounts use their own directories (LC-10).
+Editor campaigns and Level Play previews use local files.
 
 At campaign load and after saving a clear, improved score or confirmed campaign reset,
 the game reconciles one Steam file, `campaign-v1.json`. Within a campaign it combines

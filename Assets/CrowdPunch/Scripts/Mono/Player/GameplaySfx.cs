@@ -24,22 +24,24 @@ namespace CrowdPunch.Mono.Player
         private PlayerEcsBridge bridge;
         private PlayerController controller;
         private PlayerHealth health;
+        private GauntletSequence levelSequence;
         private CombatFeedbackSettings feedback;
         private GameplaySfxProfile profile;
-        private uint punchSequence, restart, completion;
+        private uint punchSequence, restart, observedClear;
         private double nextImpact, nextChain, nextHurt, nextLaunch;
         private CombatFeedbackMessage collision, chain;
         private float collisionScore, chainScore;
         private bool subscribed, suspended;
         private bool CanPlay => isActiveAndEnabled && bridge.isActiveAndEnabled && !FeedbackTimeController.IsSuspended;
 
-        internal void Configure(PlayerEcsBridge player, CombatFeedbackSettings settings)
+        internal void Configure(PlayerEcsBridge player, CombatFeedbackSettings settings, GauntletSequence sequence)
         {
             if (bridge != null || player == null) return;
             var profiles = Resources.Load<GameplaySfxProfiles>("GameplaySfxProfiles");
             if (profiles == null || profiles.Default == null) return;
             profile = profiles.Default;
             bridge = player;
+            levelSequence = sequence;
             controller = player.GetComponent<PlayerController>();
             health = player.GetComponent<PlayerHealth>();
             feedback = settings;
@@ -106,7 +108,7 @@ namespace CrowdPunch.Mono.Player
             if (subscribed || bridge == null || !isActiveAndEnabled) return;
             subscribed = true;
             restart = GameRestartRegistry.Sequence;
-            completion = GauntletCompletionRegistry.Sequence;
+            observedClear = levelSequence != null ? levelSequence.AcceptedClearSequence : 0;
             punchSequence = bridge.PunchSequence;
             bridge.PunchResolved += OnPunch;
             bridge.ImpactReceived += OnImpact;
@@ -218,9 +220,9 @@ namespace CrowdPunch.Mono.Player
             if (blocked && !suspended)
                 StopCombat(preserveDischarge: FeedbackTimeController.IsLevelClear || health != null && health.IsDefeated);
             suspended = blocked;
-            if (completion != GauntletCompletionRegistry.Sequence)
+            if (levelSequence != null && observedClear != levelSequence.AcceptedClearSequence)
             {
-                completion = GauntletCompletionRegistry.Sequence;
+                observedClear = levelSequence.AcceptedClearSequence;
                 if (!FeedbackTimeController.IsMenuPreview)
                     PlayResults(profile.LevelClear, .62f);
             }

@@ -1,4 +1,5 @@
 using CrowdPunch.Mono.Camera;
+using CrowdPunch.Mono.Levels;
 using CrowdPunch.Mono.Player;
 using UnityEngine;
 
@@ -43,7 +44,7 @@ namespace CrowdPunch.Mono.UI
             if (combatFeedback == null) combatFeedback = gameObject.AddComponent<CombatFeedback>();
             combatFeedback.Configure(playerBridge, combatFeedbackSettings);
             if (!TryGetComponent<GameplaySfx>(out var gameplaySfx)) gameplaySfx = gameObject.AddComponent<GameplaySfx>();
-            gameplaySfx.Configure(playerBridge, combatFeedbackSettings);
+            gameplaySfx.Configure(playerBridge, combatFeedbackSettings, FindAnyObjectByType<GauntletSequence>());
             EnsurePunchTrajectoryPreview();
             EnsureExplosionFeedback();
             if (playerBridge != null && playerBridge.GetComponent<ProjectileVfxPresentation>() == null)

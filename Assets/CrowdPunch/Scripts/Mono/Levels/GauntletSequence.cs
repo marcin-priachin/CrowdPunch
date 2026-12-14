@@ -25,15 +25,21 @@ namespace CrowdPunch.Mono.Levels
         private const float FadeOutSeconds = .15f;
         private const float FadeInSeconds = .2f;
         private const double LoadingLabelDelay = 1d;
+        private const double SceneOperationTimeout = 20d;
         private const double SubSceneReadinessTimeout = 20d;
         private const double EncounterResetTimeout = 5d;
         private const double PhysicsWarmupTimeout = 5d;
         private const double EntryReadinessTimeout = SubSceneReadinessTimeout + EncounterResetTimeout + PhysicsWarmupTimeout;
         private const int CampaignSceneReplacementsBeforeCleanup = 3;
 
+        internal enum SceneOperation { Unload, Load, Cleanup, Discard }
+
 #if UNITY_EDITOR
         public const string EditorStartLevelKey = "CrowdPunch.LevelLauncher.StartLevel";
         public const string EditorLegacyKey = "CrowdPunch.LevelLauncher.Legacy";
+        // Fault injection for exercising late completions in the Editor.
+        internal double SceneOperationTimeoutForTest { get; set; } = SceneOperationTimeout;
+        internal System.Func<SceneOperation, AsyncOperation, bool> SceneOperationReadyForTest { get; set; }
 #endif
         [SerializeField] private CampaignCatalog campaign;
         [SerializeField] private GameRuntimeSettings gameSettings;
@@ -49,6 +55,7 @@ namespace CrowdPunch.Mono.Levels
         private double? endScreenAt;
         private double replayShotUntil;
         private bool transitionInProgress;
+        private bool sceneOperationTimedOut;
         private bool legacyMode;
         private bool replay;
         private bool clearSaved;
@@ -61,6 +68,7 @@ namespace CrowdPunch.Mono.Levels
         public CampaignCatalog Campaign => campaign;
         public bool HasCampaign => campaign != null && !legacyMode;
         public bool EditorPreview { get; private set; }
+        internal bool UsesGuestCampaign { get; private set; }
         public CampaignProgress Progress { get; private set; }
         public CampaignScreen Screen { get; private set; } = CampaignScreen.MainMenu;
         public string LoadError { get; private set; }
@@ -78,6 +86,7 @@ namespace CrowdPunch.Mono.Levels
         public bool RunComplete { get; private set; }
         public bool RunFailed { get; private set; }
         public uint LevelEntrySequence { get; private set; }
+        internal uint AcceptedClearSequence { get; private set; }
         public LevelClearScore LastClearScore { get; private set; }
         public bool LastClearIsBest { get; private set; }
         internal GameRuntimeSettings RuntimeSettings => gameSettings;
@@ -118,7 +127,10 @@ namespace CrowdPunch.Mono.Levels
                 var cloud = EditorPreview ? null : session?.CampaignCloud;
                 string path = CampaignSavePath.Resolve(EditorPreview);
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-                path = CampaignSavePath.ForPlayer(path, cloud != null ? session.AccountId : 0);
+                ulong steamAccount = session?.SteamAccountId ?? 0;
+                path = CampaignSavePath.ForPlayer(path, steamAccount, out bool guest);
+                UsesGuestCampaign = guest;
+                if (steamAccount == 0) cloud = null;
 #endif
                 Progress = new CampaignProgress(path, cloud);
                 if (!EditorPreview) session?.Achievements?.Restore(campaign, Progress);
@@ -204,6 +216,7 @@ namespace CrowdPunch.Mono.Levels
             }
 
             observedCompletionSequence = completionSequence;
+            AcceptedClearSequence++;
             LastClearIsBest = false;
             if (HasCampaign)
             {
@@ -361,6 +374,7 @@ namespace CrowdPunch.Mono.Levels
             replay = false;
             clearSaved = clearSuperseded = false;
             transitionInProgress = true;
+            sceneOperationTimedOut = false;
             PlatformSession.Current?.Achievements?.End();
             LoadingMenuPreview = menuPreview;
             LoadingLevelIndex = menuPreview ? -1 : levelIndex;
@@ -392,16 +406,16 @@ namespace CrowdPunch.Mono.Levels
             {
                 if (hasOutgoingLevel)
                 {
-                    PrepareForLevelUnload();
-                    AsyncOperation unload = SceneManager.UnloadSceneAsync(currentLevelScene);
-                    if (unload != null)
+                    yield return UnloadCurrentLevel(SceneOperation.Unload, sceneName, blackoutStart);
+                    if (sceneOperationTimedOut)
                     {
-                        yield return WaitBehindBlackout(() => unload.isDone, blackoutStart);
-                        if (HasCampaign)
-                        {
-                            campaignSceneReplacementsSinceCleanup++;
-                            replacedCampaignScene = true;
-                        }
+                        yield return DiscardLevelAndReturn(sceneName, blackoutStart);
+                        yield break;
+                    }
+                    if (HasCampaign)
+                    {
+                        campaignSceneReplacementsSinceCleanup++;
+                        replacedCampaignScene = true;
                     }
                 }
 
@@ -412,9 +426,23 @@ namespace CrowdPunch.Mono.Levels
 #else
                 load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
 #endif
-                if (load != null)
-                    yield return WaitBehindBlackout(() => load.isDone, blackoutStart);
-                currentLevelScene = SceneManager.GetSceneByName(Path.GetFileNameWithoutExtension(sceneName));
+                if (load == null)
+                {
+                    yield return FailLevelEntry(sceneName, "Unity could not start loading the arena.");
+                    yield break;
+                }
+                yield return WaitForSceneOperation(load, SceneOperation.Load, sceneName, blackoutStart);
+#if UNITY_EDITOR
+                currentLevelScene = SceneManager.GetSceneByPath(editorPath);
+#else
+                currentLevelScene = HasCampaign ? SceneManager.GetSceneByPath(sceneName)
+                    : SceneManager.GetSceneByName(Path.GetFileNameWithoutExtension(sceneName));
+#endif
+                if (sceneOperationTimedOut)
+                {
+                    yield return DiscardLevelAndReturn(sceneName, blackoutStart);
+                    yield break;
+                }
             }
             currentLevelIndex = menuPreview ? -1 : levelIndex;
 
@@ -431,8 +459,13 @@ namespace CrowdPunch.Mono.Levels
                 || campaignSceneReplacementsSinceCleanup >= CampaignSceneReplacementsBeforeCleanup))
             {
                 AsyncOperation cleanup = Resources.UnloadUnusedAssets();
-                yield return WaitBehindBlackout(() => cleanup.isDone, blackoutStart);
+                yield return WaitForSceneOperation(cleanup, SceneOperation.Cleanup, sceneName, blackoutStart);
                 campaignSceneReplacementsSinceCleanup = 0;
+                if (sceneOperationTimedOut)
+                {
+                    yield return DiscardLevelAndReturn(sceneName, blackoutStart);
+                    yield break;
+                }
             }
 
             double readinessStart = Time.realtimeSinceStartupAsDouble;
@@ -514,29 +547,87 @@ namespace CrowdPunch.Mono.Levels
         private static string FormatStageTime(double? seconds) =>
             seconds is double elapsed ? $"{elapsed:F2}s" : "not started";
 
-        private IEnumerator WaitBehindBlackout(System.Func<bool> ready, double started, double deadline = double.PositiveInfinity)
+        private IEnumerator UnloadCurrentLevel(SceneOperation stage, string sceneName, double blackoutStart)
+        {
+            if (currentLevelScene.IsValid() && currentLevelScene.isLoaded)
+            {
+                PrepareForLevelUnload();
+                AsyncOperation unload = SceneManager.UnloadSceneAsync(currentLevelScene);
+                yield return WaitForSceneOperation(unload, stage, sceneName, blackoutStart, currentLevelScene);
+            }
+            currentLevelScene = default;
+        }
+
+        private IEnumerator WaitForSceneOperation(AsyncOperation operation, SceneOperation stage,
+            string sceneName, double blackoutStart, Scene unloading = default)
+        {
+            double started = Time.realtimeSinceStartupAsDouble;
+#if UNITY_EDITOR
+            double timeout = SceneOperationTimeoutForTest;
+#else
+            double timeout = SceneOperationTimeout;
+#endif
+            bool Ready()
+            {
+#if UNITY_EDITOR
+                if (operation != null && SceneOperationReadyForTest != null
+                    && !SceneOperationReadyForTest(stage, operation)) return false;
+#endif
+                return (operation == null || operation.isDone) && (!unloading.IsValid() || !unloading.isLoaded);
+            }
+
+            yield return WaitBehindBlackout(Ready, blackoutStart, started + timeout);
+            if (Ready()) yield break;
+
+            sceneOperationTimedOut = true;
+            string stageName = stage switch
+            {
+                SceneOperation.Unload => "unloading the previous arena",
+                SceneOperation.Load => "loading the arena",
+                SceneOperation.Cleanup => "releasing unused assets",
+                _ => "unloading the incomplete arena"
+            };
+            string reason = $"Unity took too long while {stageName}.";
+            ReportLevelEntryFailure(sceneName, reason, $"Operation elapsed: {Time.realtimeSinceStartupAsDouble - started:F2}s.");
+            transitionOverlay.ShowRecovery(reason);
+
+            // Unity still owns the operation. Keep entry serialized and allow Exit while it drains.
+            while (!Ready())
+            {
+                transitionOverlay.RefreshRecoveryInput();
+                yield return null;
+            }
+        }
+
+        private IEnumerator WaitBehindBlackout(System.Func<bool> ready, double started, double deadline)
         {
             while (!ready() && Time.realtimeSinceStartupAsDouble < deadline)
             {
                 transitionOverlay.ShowLoading(Time.realtimeSinceStartupAsDouble - started >= LoadingLabelDelay);
+                transitionOverlay.RefreshRecoveryInput();
                 yield return null;
             }
         }
 
         private IEnumerator FailLevelEntry(string sceneName, string reason, string timing = null)
         {
-            FeedbackTimeController.SetTransitionPhysicsWarmup(false);
-            string levelName = GetLevelName(currentLevelIndex);
+            ReportLevelEntryFailure(sceneName, reason, timing);
+            yield return DiscardLevelAndReturn(sceneName, Time.realtimeSinceStartupAsDouble);
+        }
+
+        private void ReportLevelEntryFailure(string sceneName, string reason, string timing)
+        {
+            string levelName = GetLevelName(LoadingMenuPreview ? 0 : LoadingLevelIndex);
             if (string.IsNullOrEmpty(levelName)) levelName = Path.GetFileNameWithoutExtension(sceneName);
             LoadError = $"Could not enter {levelName}. {reason}";
             Debug.LogError($"Could not enter level '{sceneName}'. {reason} {timing}", this);
-            if (currentLevelScene.IsValid() && currentLevelScene.isLoaded)
-            {
-                PrepareForLevelUnload();
-                yield return SceneManager.UnloadSceneAsync(currentLevelScene);
-            }
-            currentLevelScene = default;
+        }
 
+        private IEnumerator DiscardLevelAndReturn(string sceneName, double blackoutStart)
+        {
+            FeedbackTimeController.SetTransitionPhysicsWarmup(false);
+            LevelEntryRegistry.Clear();
+            yield return UnloadCurrentLevel(SceneOperation.Discard, sceneName, blackoutStart);
             if (HasCampaign)
             {
                 currentLevelIndex = -1;

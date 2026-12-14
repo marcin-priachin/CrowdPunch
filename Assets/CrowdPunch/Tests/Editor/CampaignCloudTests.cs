@@ -231,5 +231,116 @@ namespace CrowdPunch.Tests
             Assert.That(cloud.Writes, Is.Zero);
             Assert.That(CampaignSavePath.ForSteamAccount(DeviceA, 42), Is.EqualTo(DeviceA));
         }
+
+        [Test]
+        public void Loop007_UnclaimedOfflineProgressRemainsAvailableForFirstSteamLogin()
+        {
+            string offlinePath = CampaignSavePath.ForPlayer(DeviceA, 0, false, out bool offlineGuest);
+            Assert.That(offlinePath, Is.EqualTo(DeviceA));
+            Assert.That(offlineGuest, Is.False);
+            var offline = new CampaignProgress(offlinePath);
+            Assert.That(offline.Complete("cp-001"), Is.True);
+            Assert.That(offline.Complete("cp-002"), Is.True);
+            string backup = File.ReadAllText(offlinePath + ".bak");
+
+            string firstAccount = CampaignSavePath.ForPlayer(DeviceA, 42, false, out bool firstGuest);
+            Assert.That(firstAccount, Is.EqualTo(offlinePath));
+            Assert.That(firstGuest, Is.False);
+            Assert.That(new CampaignProgress(firstAccount).IsComplete("cp-002"), Is.True);
+            Assert.That(File.ReadAllText(firstAccount + ".bak"), Is.EqualTo(backup));
+            Assert.That(File.ReadAllText(DeviceA + ".owner"), Is.EqualTo("42"));
+        }
+
+        [Test]
+        public void Loop007_UnknownIdentityCannotWriteOrResetTheOwnedSave()
+        {
+            string accountPath = CampaignSavePath.ForPlayer(DeviceA, 42, false, out _);
+            var account = new CampaignProgress(accountPath, cloud);
+            Assert.That(account.Complete("cp-001"), Is.True);
+            Assert.That(account.Complete("cp-002", new LevelClearScore { IsScored = true, Defeats = 4 }), Is.True);
+            string primaryBefore = File.ReadAllText(accountPath);
+            string backupBefore = File.ReadAllText(accountPath + ".bak");
+            string cloudBefore = cloud.Json;
+
+            string guestPath = CampaignSavePath.ForPlayer(DeviceA, 0, false, out bool guest);
+            Assert.That(guest, Is.True, "The owner marker protects the account even without the preference.");
+            Assert.That(guestPath, Is.Not.EqualTo(accountPath));
+            var offlineGuest = new CampaignProgress(guestPath);
+            Assert.That(offlineGuest.HasCompletedLevels, Is.False);
+            Assert.That(offlineGuest.Complete("cp-001"), Is.True);
+            Assert.That(offlineGuest.Complete("cp-003"), Is.True);
+
+            string reloadedPath = CampaignSavePath.ForPlayer(DeviceA, 0, true, out bool guestAgain);
+            Assert.That(reloadedPath, Is.EqualTo(guestPath));
+            Assert.That(guestAgain, Is.True);
+            var reloaded = new CampaignProgress(reloadedPath);
+            Assert.That(reloaded.IsComplete("cp-003"), Is.True);
+            Assert.That(reloaded.Reset(), Is.True);
+            Assert.That(new CampaignProgress(guestPath).HasCompletedLevels, Is.False);
+
+            Assert.That(File.ReadAllText(accountPath), Is.EqualTo(primaryBefore));
+            Assert.That(File.ReadAllText(accountPath + ".bak"), Is.EqualTo(backupBefore));
+            Assert.That(File.ReadAllText(DeviceA + ".owner"), Is.EqualTo("42"));
+            Assert.That(cloud.Json, Is.EqualTo(cloudBefore));
+            Assert.That(new CampaignProgress(accountPath).GetBestClear("cp-002").Points, Is.EqualTo(400));
+        }
+
+        [Test]
+        public void Loop007_MissingOwnerMarkerDoesNotLetAnotherAccountInheritTheSave()
+        {
+            var original = new CampaignProgress(DeviceA);
+            Assert.That(original.Complete("cp-001"), Is.True);
+            string originalJson = File.ReadAllText(DeviceA);
+
+            string guestPath = CampaignSavePath.ForPlayer(DeviceA, 0, true, out bool guest);
+            Assert.That(guest, Is.True);
+            Assert.That(guestPath, Is.Not.EqualTo(DeviceA));
+            Assert.That(new CampaignProgress(guestPath).Reset(), Is.True);
+
+            string nextAccount = CampaignSavePath.ForPlayer(DeviceA, 43, true, out bool nextGuest);
+            Assert.That(nextGuest, Is.False);
+            Assert.That(nextAccount, Is.EqualTo(Path.Combine(directory, "43", Path.GetFileName(DeviceA))));
+            Assert.That(new CampaignProgress(nextAccount).HasCompletedLevels, Is.False);
+            Assert.That(File.Exists(DeviceA + ".owner"), Is.False);
+            Assert.That(File.ReadAllText(DeviceA), Is.EqualTo(originalJson));
+        }
+
+        [Test]
+        public void Loop007_AccountSwitchAndOfflineReconnectKeepProgressInTheRightProfile()
+        {
+            string firstPath = CampaignSavePath.ForPlayer(DeviceA, 42, false, out _);
+            var first = new CampaignProgress(firstPath, cloud);
+            Assert.That(first.Complete("cp-001", new LevelClearScore { IsScored = true, Defeats = 4 }), Is.True);
+            Assert.That(first.Complete("cp-002"), Is.True);
+            string remoteBeforeOffline = cloud.Json;
+
+            var secondCloud = new Cloud();
+            string secondPath = CampaignSavePath.ForPlayer(DeviceA, 43, true, out bool secondGuest);
+            Assert.That(secondGuest, Is.False);
+            Assert.That(secondPath, Is.Not.EqualTo(firstPath));
+            var second = new CampaignProgress(secondPath, secondCloud);
+            Assert.That(second.HasCompletedLevels, Is.False);
+            Assert.That(second.Reset(), Is.True);
+            Assert.That(second.Complete("cp-003"), Is.True);
+            string secondPrimary = File.ReadAllText(secondPath);
+            string secondBackup = File.ReadAllText(secondPath + ".bak");
+            string secondRemote = secondCloud.Json;
+
+            string firstOfflinePath = CampaignSavePath.ForPlayer(DeviceA, 42, true, out bool firstOfflineGuest);
+            Assert.That(firstOfflineGuest, Is.False);
+            Assert.That(firstOfflinePath, Is.EqualTo(firstPath));
+            var firstOffline = new CampaignProgress(firstOfflinePath);
+            Assert.That(firstOffline.IsComplete("cp-002"), Is.True);
+            Assert.That(firstOffline.Complete("cp-001", new LevelClearScore { IsScored = true, Defeats = 6 }), Is.True);
+            Assert.That(cloud.Json, Is.EqualTo(remoteBeforeOffline));
+
+            var reconnected = new CampaignProgress(firstOfflinePath, cloud);
+            Assert.That(reconnected.GetBestClear("cp-001").Points, Is.EqualTo(600));
+            Assert.That(new CampaignProgress(DeviceB, cloud).IsComplete("cp-002"), Is.True);
+            Assert.That(reconnected.IsComplete("cp-003"), Is.False);
+            Assert.That(File.ReadAllText(secondPath), Is.EqualTo(secondPrimary));
+            Assert.That(File.ReadAllText(secondPath + ".bak"), Is.EqualTo(secondBackup));
+            Assert.That(secondCloud.Json, Is.EqualTo(secondRemote));
+        }
     }
 }

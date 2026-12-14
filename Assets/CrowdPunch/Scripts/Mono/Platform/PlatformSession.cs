@@ -34,6 +34,7 @@ namespace CrowdPunch.Mono.Platform
 
         internal string GameLanguage { get; private set; }
         internal ulong AccountId { get; private set; }
+        internal ulong SteamAccountId { get; private set; }
         internal ICampaignCloud CampaignCloud { get; private set; }
         internal string AccountName { get; private set; }
         internal string Status { get; private set; } = "Local";
@@ -106,7 +107,7 @@ namespace CrowdPunch.Mono.Platform
 
             Status = "Steam";
             GameLanguage = steam.GameLanguage;
-            AccountId = steam.AccountId;
+            AccountId = SteamAccountId = steam.AccountId;
             AccountName = steam.AccountName;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if (AccountId != 0)
