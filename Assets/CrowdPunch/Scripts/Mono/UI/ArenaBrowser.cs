@@ -10,6 +10,8 @@ namespace CrowdPunch.Mono.UI
     // LOOP-006/007 and SCORE-001. The browser reads the campaign, while the sequence owns loading and saves.
     internal sealed class ArenaBrowser
     {
+        internal enum ReplayAction { Retry, Next }
+
         private readonly GauntletSequence sequence;
         private readonly VersusSelectLayout view;
         private readonly VersusSelectLayout.Choice[] chapters, rows;
@@ -19,6 +21,13 @@ namespace CrowdPunch.Mono.UI
 
         internal Button First => rows[index - start].Button;
         internal int SelectedIndex => index;
+
+        internal Button InitialFocus(ReplayAction? replayAction) => replayAction switch
+        {
+            ReplayAction.Retry => retry ?? First,
+            ReplayAction.Next => next ?? First,
+            _ => First
+        };
 
         internal ArenaBrowser(RectTransform root, GauntletSequence sequence, int index,
             UnityAction goBack, UnityAction confirm)
@@ -44,10 +53,13 @@ namespace CrowdPunch.Mono.UI
             }
             if (replay)
             {
+                int replayedLevel = sequence.CurrentLevelIndex;
+                int advance = replayedLevel + 1;
                 var last = sequence.LastClearScore;
-                var best = sequence.Progress.GetBestClear(catalog.Get(sequence.CurrentLevelIndex).id);
-                int advance = sequence.CurrentLevelIndex + 1;
-                (retry, next) = view.ReplayResult(last, best, sequence.LastClearIsBest, () =>
+                var best = sequence.Progress.GetBestClear(catalog.Get(replayedLevel).id);
+                string replayedTag = GameText.CampaignLevelTag(catalog, replayedLevel);
+                string nextTag = GameText.CampaignLevelTag(catalog, advance);
+                (retry, next) = view.ReplayResult(replayedTag, nextTag, last, best, sequence.LastClearIsBest, () =>
                 {
                     confirm();
                     sequence.RestartCurrentLevel();

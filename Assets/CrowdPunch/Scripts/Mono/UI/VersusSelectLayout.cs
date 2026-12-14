@@ -199,22 +199,22 @@ namespace CrowdPunch.Mono.UI
             bottomTrim.anchoredPosition = new Vector2(0, -frameHeight + 5);
         }
 
-        internal (Button retry, Button next) ReplayResult(LevelClearScore result, LevelClearScore best, bool newBest,
-            UnityAction retry, UnityAction next, bool canAdvance)
+        internal (Button retry, Button next) ReplayResult(string replayedTag, string nextTag, LevelClearScore result,
+            LevelClearScore best, bool newBest, UnityAction retry, UnityAction next, bool canAdvance)
         {
             var strip = replayStrip = Block(frame, "Replay result", 20, 568, 984, 82, RingsideUi.Ink);
             Block(strip, "Red rule", 0, 0, 984, 3, RingsideUi.Red);
             var heading = Label(strip, "REPLAY COMPLETE", 13, 14, 223, 29, 28, RingsideUi.Paper, true);
-            float titleHeight = Mathf.Max(29, RingsideUi.TextHeight(heading, 223));
-            heading.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, titleHeight);
-            float height = Mathf.Max(82, titleHeight + 55);
+            float originTop = 15 + FitLabel(heading, 29);
+            var origin = Label(strip, replayedTag, 13, originTop, 223, 22, 18, RingsideUi.Sky);
+            origin.name = "Replayed level";
+            float originBottom = originTop + FitLabel(origin, 22);
+            float height = Mathf.Max(82, originBottom + 13);
             if (best.IsScored)
             {
                 var bestLabel = Label(strip, newBest ? "NEW BEST" : GameText.Format("BEST {0:N0} pts", best.Points),
-                    13, 15 + titleHeight, 223, 26, 16, RingsideUi.Gold);
-                float bestHeight = Mathf.Max(26, RingsideUi.TextHeight(bestLabel, 223));
-                bestLabel.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, bestHeight);
-                height = Mathf.Max(height, titleHeight + bestHeight + 27);
+                    13, originBottom + 2, 223, 26, 16, RingsideUi.Gold);
+                height = Mathf.Max(height, originBottom + FitLabel(bestLabel, 26) + 15);
             }
             if (result.IsScored)
             {
@@ -225,15 +225,27 @@ namespace CrowdPunch.Mono.UI
                 stats.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, LayoutUtility.GetPreferredHeight(row) + 4);
                 height = Mathf.Max(height, stats.rect.height + 35);
             }
-            var retrySlot = Place(strip, "Retry action", 689, 19, 116, 44);
-            var nextSlot = Place(strip, "Next action", 816, 19, 158, 44);
+            const float retryLeft = 689;
+            const float nextLeft = 816;
+            const float nextWidth = 158;
+            var retrySlot = Place(strip, "Retry action", retryLeft, 19, 116, 44);
+            var nextSlot = Place(strip, "Next action", nextLeft, 19, nextWidth, 44);
             var retryButton = RingsideUi.Action(retrySlot, "Retry", retry, true, true, 44, 24);
             var nextButton = RingsideUi.Action(nextSlot, "Next Level", next, canAdvance, false, 44, 24);
             float buttonHeight = Mathf.Max(RingsideUi.FitAction(retryButton, 116, 44),
-                RingsideUi.FitAction(nextButton, 158, 44));
+                RingsideUi.FitAction(nextButton, nextWidth, 44));
             retrySlot.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, buttonHeight);
             nextSlot.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, buttonHeight);
-            strip.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(height, buttonHeight + 36));
+            height = Mathf.Max(height, buttonHeight + 36);
+            if (!string.IsNullOrEmpty(nextTag))
+            {
+                float nextCaptionTop = 23 + buttonHeight;
+                var destination = Label(strip, nextTag, retryLeft, nextCaptionTop, nextLeft + nextWidth - retryLeft,
+                    20, 17, canAdvance ? RingsideUi.Sky : RingsideUi.Muted, right: true);
+                destination.name = "Next level destination";
+                height = Mathf.Max(height, nextCaptionTop + FitLabel(destination, 20) + 9);
+            }
+            strip.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
             CelComicUi.Stretch((RectTransform)retryButton.transform);
             CelComicUi.Stretch((RectTransform)nextButton.transform);
             FitDeck();

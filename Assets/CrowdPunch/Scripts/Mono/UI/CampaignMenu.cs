@@ -22,6 +22,8 @@ namespace CrowdPunch.Mono.UI
         private CanvasGroup controls, healthHud;
         private Transform panel;
         private Button first;
+        private Button resultRetry, resultNext;
+        private bool replayRailUsed;
         private ArenaBrowser browser;
         private RingsideMenuLayout ringside;
         private RingsideSettings settings;
@@ -107,15 +109,10 @@ namespace CrowdPunch.Mono.UI
                 else if (observedScreen == CampaignScreen.ReplayComplete)
                 {
                     if (sequence.ShowingReplayShot) Show(Page.LevelClear);
-                    else OpenBrowser(Page.Main);
+                    else Close();
                 }
                 else if (observedScreen == CampaignScreen.LevelComplete) Show(Page.LevelClear);
                 else Show(Page.Milestone);
-            }
-            else if (observedScreen == CampaignScreen.ReplayComplete && page == Page.LevelClear
-                && !sequence.ShowingReplayShot)
-            {
-                OpenBrowser(Page.Main);
             }
             else if (sequence.Screen == CampaignScreen.MainMenu && !sequence.TransitionInProgress
                 && (!IsOpen || observedLoadError != sequence.LoadError))
@@ -159,7 +156,31 @@ namespace CrowdPunch.Mono.UI
             }
         }
 
-        private void Show(Page nextPage, int encounter = 0)
+        private void LateUpdate()
+        {
+            if (sequence == null || sequence.Screen != CampaignScreen.ReplayComplete || observedScreen != sequence.Screen
+                || sequence.TransitionInProgress || PlatformSession.BlocksInput || IsOpen && page != Page.LevelClear)
+                return;
+
+            var selection = IsOpen ? EventSystem.current?.currentSelectedGameObject : null;
+            if (selection != null && (selection != first?.gameObject
+                || resultRetry?.IsPressed() == true || resultNext?.IsPressed() == true))
+                replayRailUsed = true;
+
+            if (sequence.ShowingReplayShot) return;
+
+            // uGUI has already processed this frame's submit and pointer events on the rail.
+            // A held submit has no new press edge, and a click release still belongs to the old target.
+            ArenaBrowser.ReplayAction? action = null;
+            if (replayRailUsed && selection != null)
+            {
+                if (selection == resultRetry?.gameObject) action = ArenaBrowser.ReplayAction.Retry;
+                else if (selection == resultNext?.gameObject) action = ArenaBrowser.ReplayAction.Next;
+            }
+            OpenBrowser(Page.Main, action);
+        }
+
+        private void Show(Page nextPage, int encounter = 0, ArenaBrowser.ReplayAction? replayAction = null)
         {
             settings?.Dispose();
             settings = null;
@@ -177,6 +198,8 @@ namespace CrowdPunch.Mono.UI
             browser = null;
             ringside = null;
             first = null;
+            resultRetry = resultNext = null;
+            replayRailUsed = false;
             settingsEntry = null;
 
             shade.color = page == Page.Browser ? new Color32(17, 18, 55, 255) : Color.clear;
@@ -187,7 +210,7 @@ namespace CrowdPunch.Mono.UI
                 CelComicUi.Stretch(viewport);
                 browser = new ArenaBrowser(viewport, sequence, encounter, GoBack, ConfirmSound);
                 browser.SetPrompts(ControllerGlyphs.ForDevice(lastPromptDevice));
-                first = browser.First;
+                first = browser.InitialFocus(replayAction);
             }
             else if (page == Page.Settings)
             {
@@ -244,13 +267,13 @@ namespace CrowdPunch.Mono.UI
                 case Page.LevelClear:
                     ringside.Heading("LEVEL CLEAR!", LevelTag(), result: true);
                     ShowClearScore(92);
-                    Button("Next Level", () =>
+                    resultNext = Button("Next Level", () =>
                     {
                         sequence.AdvanceFromLevelClear();
                         if (!sequence.TransitionInProgress && !string.IsNullOrEmpty(sequence.LoadError))
                             Show(Page.LevelClear);
                     }, sequence.CanSelect(sequence.CurrentLevelIndex + 1), primary: true);
-                    Button("Retry", sequence.RestartCurrentLevel, sequence.CanRetryCurrentLevel);
+                    resultRetry = Button("Retry", sequence.RestartCurrentLevel, sequence.CanRetryCurrentLevel);
                     Button("Level Select", () => OpenBrowser(Page.LevelClear));
                     Button("Main Menu", ReturnToMain);
                     break;
@@ -288,12 +311,12 @@ namespace CrowdPunch.Mono.UI
             else if (page == Page.LevelClear || page == Page.Milestone) Show(page);
         }
 
-        private void OpenBrowser(Page origin)
+        private void OpenBrowser(Page origin, ArenaBrowser.ReplayAction? replayAction = null)
         {
             browserOrigin = origin;
             int preferred = origin == Page.Main && sequence.Screen != CampaignScreen.ReplayComplete
                 ? sequence.NextUnfinished : sequence.CurrentLevelIndex;
-            Show(Page.Browser, Mathf.Clamp(preferred, 0, sequence.LevelCount - 1));
+            Show(Page.Browser, Mathf.Clamp(preferred, 0, sequence.LevelCount - 1), replayAction);
         }
 
         private void GoBack()
@@ -342,17 +365,8 @@ namespace CrowdPunch.Mono.UI
             if (!string.IsNullOrEmpty(sequence.LoadError)) Description(sequence.LoadError, 64);
         }
 
-        private string LevelTag(bool includeChapter = true)
-        {
-            int levelIndex = sequence.CurrentLevelIndex;
-            if (levelIndex < 0) return string.Empty;
-
-            var catalog = sequence.Campaign;
-            int chapter = catalog.ChapterFor(levelIndex);
-            int levelNumber = levelIndex - catalog.ChapterStart(chapter) + 1;
-            string levelTag = GameText.Format("LEVEL {0:00}", levelNumber);
-            return includeChapter ? GameText.Format("CHAPTER {0:00} / {1}", chapter + 1, levelTag) : levelTag;
-        }
+        private string LevelTag(bool includeChapter = true) =>
+            GameText.CampaignLevelTag(sequence.Campaign, sequence.CurrentLevelIndex, includeChapter);
 
         private void Description(string text, float height) =>
             RingsideUi.LetLabelGrow(RingsideUi.Label(ringside.Content, text, 26, height, RingsideUi.Sky), height);

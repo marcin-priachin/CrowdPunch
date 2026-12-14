@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using CrowdPunch.Configuration;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 
@@ -23,5 +24,15 @@ namespace CrowdPunch.Mono.UI
 
         internal static string Format(string source, params object[] values) =>
             string.Format(FormatProvider, Get(source), values);
+
+        internal static string CampaignLevelTag(CampaignCatalog catalog, int levelIndex, bool includeChapter = true)
+        {
+            if (levelIndex < 0 || levelIndex >= catalog.Count) return string.Empty;
+
+            int chapter = catalog.ChapterFor(levelIndex);
+            int level = levelIndex - catalog.ChapterStart(chapter) + 1;
+            string levelTag = Format("LEVEL {0:00}", level);
+            return includeChapter ? Format("CHAPTER {0:00} / {1}", chapter + 1, levelTag) : levelTag;
+        }
     }
 }

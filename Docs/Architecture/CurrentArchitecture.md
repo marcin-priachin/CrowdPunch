@@ -3086,10 +3086,14 @@ exposed arena using the rail's aspect-dependent edge. The optional orbit rotates
 around the finishing subject to bring the player into view at the same camera distance and
 subject framing. It can lower the angle to bring a distant player into view. The same runtime settings asset owns
 slowdown duration/scale and camera enable, blend, distance and framing. Replays show the
-arena shot before the opaque Versus Select screen (LOOP-005/006).
+arena shot before the opaque Versus Select screen (LOOP-005/006). The timed swap happens
+after uGUI processes the frame's input. If the player explicitly focused Retry or Next Level,
+the matching action in the replay strip receives focus. Passive replays focus the replayed
+level. Submit stays on the page that received its press, and pointer release cannot click
+through to a new control.
 Next Level uses the existing additive scene transition. Back from Level Select returns to the results rail. Scored
 clears use `LastClearScore` and `LastClearIsBest` for the result (SCORE-001). Replay statistics use the existing
-results strip within Versus Select. The campaign HUD styles player health and score feedback. The score tally consumes point awards from the bridge and the boss
+results strip within Versus Select. The strip names the replayed chapter and level and labels the Next Level destination from the same encounter index used by the action. The deck above follows the browsed row independently. The campaign HUD styles player health and score feedback. The score tally consumes point awards from the bridge and the boss
 bar keeps the textless upper-center presentation (SCORE-001, INFO-002/007).
 
 `PauseMenu` is a scene-level MonoBehaviour UI boundary created on the persistent game canvas by `GameBootstrap`. It reads
