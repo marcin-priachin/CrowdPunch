@@ -103,6 +103,30 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Loop007_ReconnectingAfterPrimaryCorruptionDoesNotRestorePreResetCloudProgress()
+        {
+            var progress = new CampaignProgress(DeviceA, cloud);
+            Assert.That(progress.Complete("cp-001", new LevelClearScore { IsScored = true, Defeats = 4 }), Is.True);
+            Assert.That(progress.Complete("cp-002"), Is.True);
+            cloud.Readable = false;
+            Assert.That(progress.Reset(), Is.True);
+
+            File.WriteAllText(DeviceA, "{}");
+            var offline = new CampaignProgress(DeviceA, cloud);
+            Assert.That(offline.HasCompletedLevels, Is.False);
+            Assert.That(offline.GetBestClear("cp-001").IsScored, Is.False);
+            cloud.Readable = true;
+            var reconnected = new CampaignProgress(DeviceA, cloud);
+            Assert.That(reconnected.HasCompletedLevels, Is.False);
+            Assert.That(new CampaignProgress(DeviceB, cloud).HasCompletedLevels, Is.False);
+
+            // Adopting a newer reset from the cloud also leaves a local backup for offline recovery.
+            File.WriteAllText(DeviceB, "{}");
+            Assert.That(new CampaignProgress(DeviceB).HasCompletedLevels, Is.False);
+            Assert.That(new CampaignProgress(DeviceB).Error, Does.Contain("recovered from the backup"));
+        }
+
+        [Test]
         public void Loop007_ReconnectingOnClearReportsTheNewerReset()
         {
             cloud.Json = "{\"version\":1,\"resetTicks\":1,\"completed\":[\"cp-001\"]}";

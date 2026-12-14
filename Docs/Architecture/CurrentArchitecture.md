@@ -2015,6 +2015,13 @@ replacement delay. Build registration now contains Bootstrap plus forty encounte
 replacement locks with a bounded total delay of 70ms. Persistent I/O failures still surface in
 the existing error path. Tests exercise a deliberately locked backup and replay backup stability.
 
+A new campaign save generation commits to the local backup before replacing the primary.
+On load, the newer reset generation wins, with the primary preferred within the same
+generation. This keeps pre-reset completions and scores out of recovery after a corrupt
+primary or an interrupted reset. A normal save rotates only a readable primary from its
+own generation into the backup. A readable reset from an older build refreshes any
+known stale backup (LC-07, LOOP-007).
+
 `CampaignTests` covers progress persistence, corruption recovery, sequential unlocks, asset
 references and the large-wave specification. `CampaignLifecycleCheck` is an explicit Editor-only
 controlled probe using an isolated temporary save and injected defeats. It checks loaded ECS
@@ -2424,6 +2431,12 @@ After `GameRestartSystem` acknowledges the request, one regular Unity Physics up
 Before unloading an outgoing or failed arena, the sequence clears bridge movement and punch
 requests and invalidates the previous physics build. The hybrid obstacle reader skips menu preview,
 including the fallback menu without a loaded arena (LC-01, LOOP-006).
+
+Level entry waits up to 20 real seconds for the SubScenes, then gives the encounter reset and
+physics warm-up up to five seconds each after the preceding acknowledgement. The three
+readiness stages share a 30-second ceiling. Slow entries and timeout logs include the stage
+durations and most recent acknowledgement. A failed menu preview leaves the campaign menu
+usable for a new load (LC-06, LOOP-005/006).
 
 For LOOP-010, Bootstrap's `CampaignMusicPlayer` owns two scheduled 2D music sources
 and a victory sting source routed to the campaign music mixer. The settings asset

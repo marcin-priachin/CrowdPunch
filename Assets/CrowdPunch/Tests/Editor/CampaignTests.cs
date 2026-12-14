@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using CrowdPunch.Authoring;
 using CrowdPunch.Components;
 using CrowdPunch.Configuration;
@@ -10,6 +11,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace CrowdPunch.Tests
 {
@@ -24,7 +26,7 @@ namespace CrowdPunch.Tests
         }
         [TearDown] public void TearDown()
         {
-            foreach(var file in new[]{path,path+".bak",path+".tmp"}) if(File.Exists(file)) File.Delete(file);
+            foreach(var file in new[]{path,path+".bak",path+".tmp",path+".bak.tmp"}) if(File.Exists(file)) File.Delete(file);
         }
 
         [TestCase(GauntletCompletionKind.Gauntlet, 0f)]
@@ -229,6 +231,91 @@ namespace CrowdPunch.Tests
             Assert.That(restored.IsComplete(catalog.Get(0).id),Is.True);
             Assert.That(restored.NextUnfinished(catalog),Is.EqualTo(1));
         }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Loop007_ResetSurvivesCorruptOrMissingPrimary(bool missing)
+        {
+            var progress = SaveTwoClears();
+            Assert.That(progress.Reset(), Is.True);
+            Assert.That(File.ReadAllText(path + ".bak"), Is.EqualTo(File.ReadAllText(path)));
+
+            if (missing) File.Delete(path);
+            else File.WriteAllText(path, "{}");
+
+            var recovered = new CampaignProgress(path);
+            AssertEmptyCampaign(recovered);
+            Assert.That(recovered.Error, Does.Contain("recovered from the backup"));
+            Assert.That(recovered.Complete("cp-001"), Is.True);
+
+            File.WriteAllText(path, "{}");
+            AssertEmptyCampaign(new CampaignProgress(path));
+        }
+
+        [Test]
+        public void Loop007_FailedResetBackupWriteKeepsThePreviousCampaign()
+        {
+            var progress = SaveTwoClears();
+            string primaryBefore = File.ReadAllText(path);
+            string backupBefore = File.ReadAllText(path + ".bak");
+            using (File.Open(path + ".bak.tmp", FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None))
+            {
+                LogAssert.Expect(LogType.Error, new Regex("^The campaign reset could not be saved:"));
+                Assert.That(progress.Reset(), Is.False);
+            }
+            Assert.That(progress.NextUnfinished(catalog), Is.EqualTo(2));
+            Assert.That(File.ReadAllText(path), Is.EqualTo(primaryBefore));
+            Assert.That(File.ReadAllText(path + ".bak"), Is.EqualTo(backupBefore));
+        }
+
+        [Test]
+        public void Loop007_CommittedBackupWinsIfResetCannotUpdateThePrimary()
+        {
+            var progress = SaveTwoClears();
+            string oldPrimary = File.ReadAllText(path);
+            using (File.Open(path + ".tmp", FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None))
+            {
+                LogAssert.Expect(LogType.Warning, new Regex("^The campaign reset was saved in the backup."));
+                Assert.That(progress.Reset(), Is.True);
+                Assert.That(File.ReadAllText(path), Is.EqualTo(oldPrimary));
+                var recovered = new CampaignProgress(path);
+                AssertEmptyCampaign(recovered);
+                Assert.That(recovered.Error, Does.Contain("newer campaign reset"));
+            }
+
+            var reloaded = new CampaignProgress(path);
+            Assert.That(reloaded.Complete("cp-001"), Is.True);
+            File.WriteAllText(path, "{}");
+            AssertEmptyCampaign(new CampaignProgress(path));
+        }
+
+        [Test]
+        public void Loop007_ReadingAnOlderBuildsResetRepairsItsStaleBackup()
+        {
+            SaveTwoClears();
+            File.WriteAllText(path, "{\"version\":1,\"resetTicks\":1,\"completed\":[]}");
+            AssertEmptyCampaign(new CampaignProgress(path));
+            File.WriteAllText(path, "{}");
+            AssertEmptyCampaign(new CampaignProgress(path));
+        }
+
+        private CampaignProgress SaveTwoClears()
+        {
+            var progress = new CampaignProgress(path);
+            Assert.That(progress.Complete("cp-001", new LevelClearScore { IsScored = true, Defeats = 4 }), Is.True);
+            Assert.That(progress.Complete("cp-002"), Is.True);
+            return progress;
+        }
+
+        private void AssertEmptyCampaign(CampaignProgress progress)
+        {
+            Assert.That(progress.NextUnfinished(catalog), Is.Zero);
+            Assert.That(progress.IsComplete("cp-001"), Is.False);
+            Assert.That(progress.IsComplete("cp-002"), Is.False);
+            Assert.That(progress.IsUnlocked(catalog, 1), Is.False);
+            Assert.That(progress.GetBestClear("cp-001").IsScored, Is.False);
+        }
+
         [Test] public void Loop007_BriefBackupLockDoesNotLoseCompletion()
         {
             var progress=new CampaignProgress(path);
