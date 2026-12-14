@@ -2,6 +2,7 @@ using CrowdPunch.Components;
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Player;
 using CrowdPunch.Mono.Camera;
+using CrowdPunch.Mono.UI;
 using CrowdPunch.Systems.Combat;
 using CrowdPunch.Systems.Presentation;
 using NUnit.Framework;
@@ -1125,6 +1126,60 @@ namespace CrowdPunch.Tests
                 Assert.That(Time.timeScale, Is.EqualTo(1f));
             }
             finally { if (go != null) Object.DestroyImmediate(go); Time.timeScale = original; }
+        }
+
+        [Test]
+        public void Info007BossHealthStaysVisibleDuringHitStopAndHidesDuringSuspension()
+        {
+            const System.Reflection.BindingFlags lifecycle =
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            float originalScale = Time.timeScale;
+            var go = new GameObject("Boss health visibility test");
+            try
+            {
+                Time.timeScale = 1f;
+                var time = go.AddComponent<FeedbackTimeController>();
+                typeof(FeedbackTimeController).GetMethod("Awake", lifecycle).Invoke(time, null);
+                var bar = go.AddComponent<BossHealthBar>();
+                var lateUpdate = typeof(BossHealthBar).GetMethod("LateUpdate", lifecycle);
+                bar.Present(.65f);
+                var root = go.transform.Find("Boss health");
+                var fill = (RectTransform)root.Find("Boss health bar/Health fill");
+
+                FeedbackTimeController.Freeze(.1f);
+                lateUpdate.Invoke(bar, null);
+                Assert.That(Time.timeScale, Is.Zero);
+                Assert.That(root.gameObject.activeSelf, Is.True);
+                Assert.That(fill.anchorMax.x, Is.EqualTo(.65f));
+
+                FeedbackTimeController.SetPaused(true);
+                lateUpdate.Invoke(bar, null);
+                Assert.That(Time.timeScale, Is.Zero);
+                Assert.That(root.gameObject.activeSelf, Is.False);
+                FeedbackTimeController.SetPaused(false);
+                lateUpdate.Invoke(bar, null);
+                Assert.That(root.gameObject.activeSelf, Is.True);
+                Assert.That(fill.anchorMax.x, Is.EqualTo(.65f));
+
+                FeedbackTimeController.SetTransition(true);
+                FeedbackTimeController.SetTransitionPhysicsWarmup(true);
+                lateUpdate.Invoke(bar, null);
+                Assert.That(Time.timeScale, Is.GreaterThan(0f));
+                Assert.That(root.gameObject.activeSelf, Is.False);
+                FeedbackTimeController.SetTransition(false);
+
+                bar.Present(0f);
+                Assert.That(root.gameObject.activeSelf, Is.False);
+            }
+            finally
+            {
+                var root = go.transform.Find("Boss health");
+                if (root != null) Object.DestroyImmediate(root.gameObject);
+                var time = go.GetComponent<FeedbackTimeController>();
+                if (time != null) typeof(FeedbackTimeController).GetMethod("OnDisable", lifecycle).Invoke(time, null);
+                Object.DestroyImmediate(go);
+                Time.timeScale = originalScale;
+            }
         }
 
         [Test]

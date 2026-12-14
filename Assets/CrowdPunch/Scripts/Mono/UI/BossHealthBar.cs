@@ -1,4 +1,5 @@
 using CrowdPunch.Mono.Levels;
+using CrowdPunch.Mono.Player;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,7 +23,7 @@ namespace CrowdPunch.Mono.UI
         private void OnDisable() { Hide(); }
         private void OnDestroy() { if (root != null) Destroy(root); }
 
-        private void Update()
+        private void LateUpdate()
         {
             RefreshVisibility();
         }
@@ -43,8 +44,9 @@ namespace CrowdPunch.Mono.UI
 
         private void RefreshVisibility()
         {
-            if (root != null) root.SetActive(isActiveAndEnabled && hasHealth && Time.timeScale > 0 &&
-                (sequence == null || sequence.Screen == CampaignScreen.Playing && !sequence.RunFailed));
+            if (root != null) root.SetActive(isActiveAndEnabled && hasHealth && !FeedbackTimeController.IsSuspended &&
+                (sequence == null || sequence.Screen == CampaignScreen.Playing && !sequence.RunFailed
+                    && !sequence.PlayerDefeated && !sequence.RunComplete));
         }
 
         private void EnsureUi()
