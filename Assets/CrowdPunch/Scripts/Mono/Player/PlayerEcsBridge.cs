@@ -203,8 +203,15 @@ namespace CrowdPunch.Mono.Player
         /// <summary>Returns the ECS hit result without exposing enemy entities.</summary>
         public void ReceivePunchResult(uint sequence, bool hitEnemy) => ReceivePunchResult(sequence, hitEnemy, hitEnemy);
 
-        public void ReceivePunchResult(uint sequence, bool hitForCooldown, bool hitEnemyBody)
-            => PunchResolved?.Invoke(sequence, hitForCooldown, hitEnemyBody);
+        internal event Action PresentationFinished;
+        internal void FinishPresentation() => PresentationFinished?.Invoke();
+
+        internal bool ArmorBlockOnly { get; private set; }
+        public void ReceivePunchResult(uint sequence, bool hitForCooldown, bool hitEnemyBody, bool armorBlockOnly = false)
+        {
+            ArmorBlockOnly = armorBlockOnly;
+            PunchResolved?.Invoke(sequence, hitForCooldown, hitEnemyBody);
+        }
 
         /// <summary>Latest player position published by MonoBehaviour player code.</summary>
         public float3 Position { get; private set; }

@@ -83,6 +83,7 @@ namespace CrowdPunch.Mono.Player
             trails = new LaunchedTrailPool(poolRoot, settings, particleMaterial);
             flash = new PlayerDamageFlash(player.transform, flashMaterial);
             bridge.ImpactReceived += OnImpact;
+            bridge.PresentationFinished += DrawImpacts;
             bridge.ExplosionReceived += OnExplosion;
             bridge.PillarImpactReceived += OnPillarImpact;
             bridge.GatekeeperStrikeReceived += OnGatekeeperStrike;
@@ -309,10 +310,13 @@ namespace CrowdPunch.Mono.Player
                 ? ComicImpactPool.PunchFlashOffset(feedbackCamera, accentPosition, playerHead.position, playerHips.position)
                 : Vector3.zero;
             CombatImpactKind visualKind = objectImpact ? CombatImpactKind.EnemyCollision : message.Kind;
-            particles.Show(visualKind, message.Position, message.Direction, message.Intensity, preserveDuringClear: objectImpact);
+            bool finishingContact = Levels.GauntletCompletionRegistry.ReportFrame == Time.frameCount
+                && (directPunch || message.PlayerOwned && message.Kind == CombatImpactKind.EnemyCollision);
+            particles.Show(visualKind, message.Position, message.Direction, message.Intensity,
+                preserveDuringClear: objectImpact || finishingContact);
             comicImpacts.Show(visualKind, accentPosition, message.Direction, message.Intensity,
                 brightFlash: true, flashOffset: flashOffset, playerChainDepth: message.PlayerOwned ? message.ChainDepth : 0,
-                preserveDuringClear: objectImpact);
+                preserveDuringClear: objectImpact || finishingContact);
             if (message.Kind != CombatImpactKind.EnemyCollision || cameraFeedback == null) return;
             float distance = Vector3.Distance(message.Position, bridge.transform.position);
             float attenuation = Mathf.Clamp01(1f - distance / Mathf.Max(1f, settings.CameraImpactRange));
@@ -413,10 +417,11 @@ namespace CrowdPunch.Mono.Player
                 haptics.PlayPending();
             }
             else haptics.Stop();
-            comicImpacts?.Tick(Time.unscaledDeltaTime, feedbackCamera);
             launchDepartures?.Tick(Time.unscaledDeltaTime, feedbackCamera);
             pillarImpacts?.Tick(Time.unscaledDeltaTime, feedbackCamera);
         }
+
+        private void DrawImpacts() => comicImpacts?.Tick(Time.unscaledDeltaTime, feedbackCamera);
 
         private void ShowDashParticles()
         {
@@ -425,7 +430,8 @@ namespace CrowdPunch.Mono.Player
                 dashEndPending = false;
                 particles.Show(CombatImpactKind.DashEnd, bridge.transform.position, -dashDirection, DashTakeoffIntensity);
             }
-            if (controller != null && controller.isActiveAndEnabled && controller.IsDashing && Time.deltaTime > 0f)
+            if (controller != null && controller.isActiveAndEnabled && controller.IsDashing && Time.deltaTime > 0f
+                && controller.LocomotionVelocity.sqrMagnitude > .0025f)
             {
                 dashRemaining -= Time.deltaTime;
                 if (dashRemaining <= 0f)
@@ -513,6 +519,7 @@ namespace CrowdPunch.Mono.Player
             if (bridge != null)
             {
                 bridge.ImpactReceived -= OnImpact;
+                bridge.PresentationFinished -= DrawImpacts;
                 bridge.ExplosionReceived -= OnExplosion;
                 bridge.PillarImpactReceived -= OnPillarImpact;
                 bridge.GatekeeperStrikeReceived -= OnGatekeeperStrike;

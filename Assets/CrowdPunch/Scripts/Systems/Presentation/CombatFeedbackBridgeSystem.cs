@@ -13,6 +13,7 @@ namespace CrowdPunch.Systems.Presentation
 {
     [UpdateInGroup(typeof(GamePresentationGroup))]
     [UpdateAfter(typeof(PresentationBridgeSystem))]
+    [UpdateAfter(typeof(GauntletCompletionSystem))]
     [UpdateBefore(typeof(EnemyImpactVisualSystem))]
     public partial struct CombatFeedbackBridgeSystem : ISystem
     {
@@ -111,12 +112,16 @@ namespace CrowdPunch.Systems.Presentation
                     {
                         WasDefeated = defeated,
                         ObservedLaunchSequence = launch.ValueRO.LaunchSequence,
+                        WasBanked = (byte)(launch.ValueRO.WallBankCount > 0 ? 1 : 0),
                         WasLaunched = (byte)(launch.ValueRO.Phase == EnemyLaunchPhase.Launched ? 1 : 0),
                         LaunchAge = float.MaxValue
                     };
                     continue;
                 }
                 ref var f = ref feedback.ValueRW;
+                bool firstBank = launch.ValueRO.WallBankCount == 1
+                    && (f.WasBanked == 0 || f.ObservedLaunchSequence != launch.ValueRO.LaunchSequence);
+                f.WasBanked = (byte)(launch.ValueRO.WallBankCount > 0 ? 1 : 0);
                 f.WasDefeated = defeated;
                 f.VisualRemaining = trailsOnly ? 0f : math.max(0f, f.VisualRemaining - dt);
                 f.FlashRemaining = trailsOnly ? 0f : math.max(0f, f.FlashRemaining - dt);
@@ -148,6 +153,7 @@ namespace CrowdPunch.Systems.Presentation
                             var impact = new DeferredImpact
                             {
                                 Message = new CombatFeedbackMessage { Kind = f.Kind, Position = f.Position,
+                                    FirstWallBank = firstBank && f.Kind == CombatImpactKind.Obstacle,
                                     Direction = f.Direction, Intensity = intensity, ChainDepth = f.ChainDepth, PlayerOwned = f.PlayerOwned != 0 },
                                 GoblinGrunt = (punch || f.Kind == CombatImpactKind.EnemyCollision)
                                     && !SystemAPI.HasComponent<SnakeSegment>(entity)

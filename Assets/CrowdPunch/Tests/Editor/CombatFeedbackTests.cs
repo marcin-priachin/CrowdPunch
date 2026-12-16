@@ -16,6 +16,56 @@ namespace CrowdPunch.Tests
 {
     public sealed class CombatFeedbackTests
     {
+        [Test]
+        public void Vision005_ElasticPunchStartsAtContactAndTransfersAlternateAcrossBanks()
+        {
+            var profile = Resources.Load<GameplaySfxProfiles>("GameplaySfxProfiles").Default;
+            var punch = profile.PunchConfirmed[0];
+            Assert.That(profile.PunchConfirmedStartSeconds, Is.InRange(.115f, .13f));
+            Assert.That(punch.length, Is.GreaterThan(profile.PunchConfirmedStartSeconds));
+            foreach (var departure in profile.LaunchDeparture)
+            {
+                var collision = GameplaySfx.SelectClip(profile.CrowdCollision, departure);
+                Assert.That(collision, Is.Not.Null.And.Not.EqualTo(departure));
+                Assert.That(GameplaySfx.SelectClip(profile.LaunchDeparture, collision), Is.Not.EqualTo(collision));
+                Assert.That(GameplaySfx.SelectClip(new[] { departure }, departure), Is.EqualTo(departure));
+            }
+        }
+
+        [TestCase(CombatImpactKind.Obstacle, true, true, .7f, true)]
+        [TestCase(CombatImpactKind.Obstacle, true, false, .7f, false)]
+        [TestCase(CombatImpactKind.Obstacle, false, true, .7f, false)]
+        [TestCase(CombatImpactKind.Obstacle, true, true, .2f, false)]
+        [TestCase(CombatImpactKind.InteractiveObject, true, true, .7f, false)]
+        public void Vision005_WallAuditionRequiresFirstStrongPlayerReturn(CombatImpactKind kind,
+            bool owned, bool first, float intensity, bool audible)
+        {
+            Assert.That(GameplaySfx.IsAudibleBank(new CombatFeedbackMessage
+            {
+                Kind = kind, PlayerOwned = owned, FirstWallBank = first, Intensity = intensity
+            }), Is.EqualTo(audible));
+        }
+
+        [Test]
+        public void Enemy014_ArmorSoundClassificationDoesNotChangeTheAcknowledgement()
+        {
+            var player = new GameObject();
+            try
+            {
+                var bridge = player.AddComponent<PlayerEcsBridge>();
+                int count = 0;
+                bridge.PunchResolved += (_, hit, body) =>
+                {
+                    Assert.That(hit && body, Is.True);
+                    Assert.That(bridge.ArmorBlockOnly, Is.EqualTo(count++ == 0));
+                };
+                bridge.ReceivePunchResult(1, true, true, armorBlockOnly: true);
+                bridge.ReceivePunchResult(2, true, true);
+                Assert.That(count, Is.EqualTo(2));
+            }
+            finally { Object.DestroyImmediate(player); }
+        }
+
         [TestCase(EnemyLaunchOwner.None)]
         [TestCase(EnemyLaunchOwner.Environment)]
         [TestCase(EnemyLaunchOwner.Enemy)]
@@ -506,6 +556,14 @@ namespace CrowdPunch.Tests
                 pool.Show(CombatImpactKind.Punch, Vector3.one, Vector3.forward, 1);
                 pool.Tick(.02f, view);
                 Assert.That(pool.ActiveCount, Is.EqualTo(1));
+                pool.Show(CombatImpactKind.Punch, Vector3.one, Vector3.forward, 1, preserveDuringClear: true);
+                pool.Tick(.02f, view);
+                pool.Clear(preserveClearEffects: true);
+                pool.Tick(.02f, view);
+                Assert.That(pool.ActiveCount, Is.EqualTo(1), "Only the finishing contact survives clear");
+                Assert.That(mesh.vertexCount, Is.GreaterThan(0));
+                pool.Tick(.4f, view);
+                Assert.That(pool.ActiveCount, Is.Zero, "A preserved contact must still expire");
                 pool.Clear();
                 Assert.That(mesh.vertexCount, Is.Zero);
             }

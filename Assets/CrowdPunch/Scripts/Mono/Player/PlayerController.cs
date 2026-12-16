@@ -24,6 +24,8 @@ namespace CrowdPunch.Mono.Player
         private bool dashActive;
         private float nextDashTime;
         private Vector3 knockbackVelocity;
+        private Vector3 submittedLocomotion, submittedVelocity;
+        private float travelWeight = 1f;
         private Vector3 initialPosition;
         private Quaternion initialRotation;
         private uint submittedMovementSequence;
@@ -35,7 +37,7 @@ namespace CrowdPunch.Mono.Player
         public bool IsDashing => dashActive;
         public Vector3 DashDirection => dashDirection;
         public PlayerMovementSettings MovementSettings => settings;
-        /// <summary>Commanded locomotion velocity, excluding external knockback, for player presentation.</summary>
+        /// <summary>Voluntary locomotion attenuated at solid stops, for presentation only.</summary>
         public Vector3 LocomotionVelocity { get; private set; }
 
         private void Reset()
@@ -103,6 +105,7 @@ namespace CrowdPunch.Mono.Player
             dashAction?.Disable();
             EndDash();
             if (ecsBridge != null) ecsBridge.CanApplyPunchApproach = false;
+            travelWeight = 1f;
             LocomotionVelocity = Vector3.zero;
         }
 
@@ -167,7 +170,13 @@ namespace CrowdPunch.Mono.Player
             }
 
             Vector3 movementStart = transform.position;
-            LocomotionVelocity = Time.deltaTime > 0f ? playerDisplacement / Time.deltaTime : Vector3.zero;
+            Vector3 command = Time.deltaTime > 0f ? playerDisplacement / Time.deltaTime : Vector3.zero;
+            // Animation samples before the current sweep. Reuse its last result only while pushing the same way.
+            if (travelWeight < 1f && Vector3.Dot(command.normalized, submittedLocomotion.normalized) < .995f)
+                travelWeight = 1f;
+            submittedLocomotion = command;
+            submittedVelocity = command + knockbackVelocity;
+            LocomotionVelocity = command * travelWeight;
             transform.position += playerDisplacement + Time.deltaTime * knockbackVelocity;
             submittedMovementSequence = ecsBridge.PublishMovement(
                 movementStart,
@@ -200,9 +209,23 @@ namespace CrowdPunch.Mono.Player
             }
 
             float3 resolved = ecsBridge.ResolvedMovementPosition;
+            travelWeight = TravelWeight(submittedLocomotion, submittedVelocity, ecsBridge.Velocity);
+            LocomotionVelocity = submittedLocomotion * travelWeight;
             transform.position = new Vector3(resolved.x, resolved.y, resolved.z);
             appliedMovementSequence = resolvedSequence;
             ecsBridge.PublishPlayerSnapshot(transform.position, transform.forward, settings.PlayerRadius);
+        }
+
+        internal static float TravelWeight(Vector3 command, Vector3 submitted, Vector3 resolved)
+        {
+            // Only the blocked part of voluntary travel matters. Ignore external movement and keep slides.
+            Vector3 lost = submitted - resolved;
+            if (lost.sqrMagnitude < .0001f || command.sqrMagnitude < .0001f) return 1f;
+            Vector3 normal = lost.normalized;
+            float blocked = Mathf.Max(0f, Mathf.Min(Vector3.Dot(command, normal), Vector3.Dot(submitted, normal))
+                - Mathf.Max(0f, Vector3.Dot(resolved, normal)));
+            float fraction = (command - normal * blocked).magnitude / command.magnitude;
+            return Mathf.InverseLerp(.05f, .25f, fraction);
         }
 
         private void ApplyObstacleDisplacement(Vector3 position)
@@ -239,6 +262,7 @@ namespace CrowdPunch.Mono.Player
             dashDirection = Vector3.zero;
             nextDashTime = 0f;
             knockbackVelocity = Vector3.zero;
+            travelWeight = 1f;
             transform.SetPositionAndRotation(initialPosition, initialRotation);
             ecsBridge.PublishPlayerSnapshot(transform.position, transform.forward, settings.PlayerRadius);
             ecsBridge.ClearMovement();

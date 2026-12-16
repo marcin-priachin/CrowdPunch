@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Configuration.GameplaySfxProfile
   PunchConfirmed:
   - {fileID: 8300000, guid: 99b946f9ee1cb7b4287bdb6b4baf1b59, type: 3}
+  PunchConfirmedStartSeconds: 0.1229
   PunchMiss:
   - {fileID: 8300000, guid: 7edaf12fb79cc674fa081fbef74bcf19, type: 3}
   - {fileID: 8300000, guid: 0dad18368fb9ec54ba064a679ddef3da, type: 3}
@@ -27,6 +28,9 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 6dcc00db28df8d24caf2a3062f23807d, type: 3}
   - {fileID: 8300000, guid: 8b054e6b5b4ef0649a1ed8dc7ec5baad, type: 3}
   - {fileID: 8300000, guid: 522355f5c6807ea4fb0f88cd065fea45, type: 3}
+  EnableWallBank: 0
+  WallBank:
+  - {fileID: 8300000, guid: 75538d1fe3c3d3d45b0e9cda819259d7, type: 3}
   ExceptionalChain:
   - {fileID: 8300000, guid: 4613569130002dc4281fd29dd9dc333f, type: 3}
   - {fileID: 8300000, guid: 6f0215ad39ec4244a9d00cc15b8b4c47, type: 3}

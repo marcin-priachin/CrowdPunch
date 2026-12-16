@@ -197,6 +197,12 @@ presentation, and the wizard boss records each teleport departure.
 
 Player and results cues have dedicated voices. The level-clear cue follows the sequence's
 accepted clear counter after player death and objective failure are resolved (LC-09, LOOP-004/006).
+The completion report frame identifies finishing punch and player transfer accents that
+can finish during the clear. Only matching impact voices survive the accepted handoff.
+Elastic skips about 123 ms of lead-in on its confirmed punch. Pure armor blocks retain a quieter
+punch beneath the armor cue (ENEMY-014). Departure and collision selection remember the
+previous take across both banks. The optional wall sound is off by default. It requires the
+first strong player-owned return and an available crowd impact slot (VISION-005).
 Boss impact and defeat cues keep their own presentation triggers. World cues use eight pooled voices, range
 attenuation and per-cue throttling. Crowd collisions and exceptional chains use two dedicated
 voices with player-relative distance falloff and camera-relative stereo pan. They keep the
@@ -483,7 +489,8 @@ for a backward-facing takeoff fan, short white speed streaks with sparse dust du
 and a smaller stopping puff. It caches `PlayerController.DashDirection` at takeoff; presentation
 does not infer direction from facing or the previous frame's locomotion velocity.
 Movement accents and the deferred end accent run in `LateUpdate`, after the player's resolved
-movement. The end event occurs before the controller's final displacement, so deferring the
+movement. A solid stop suppresses repeated travel streaks while preserving takeoff,
+the dash timer and the end puff. The end event occurs before the controller's final displacement, so deferring the
 puff places it at the actual endpoint. Reset, suspension and disable clear the pending accent
 along with the existing pools. Effects remain finite and use the existing unscaled particle
 clock; they introduce no gameplay writes or crowd queries.
@@ -516,8 +523,10 @@ clamped to 3-48), renders all live accents through one dynamic vertex-color mesh
 reuses preallocated vertex/index arrays and cached outlines. Saturation drops background
 accents; player damage and punches can replace a collision slot. The existing ECS bridge
 still limits emitted impact messages per frame. No enemy entity references cross into
-the Mono endpoint. `CombatFeedback.LateUpdate` runs after camera follow and rebuilds
-billboards from copied world contacts. Reset/transition clears the mesh; disable destroys
+the Mono endpoint. After camera follow and ECS contact delivery, the default world's
+`GamePresentationGroup` signals `PlayerEcsBridge.PresentationFinished` once per presentation.
+This rebuilds comic billboards and selects the current frame's crowd sound before rendering.
+Reset/transition clears the mesh. Disable destroys
 its generated resources and re-enable reconstructs them. Existing particle pool children
 also use unscaled time so impact particles bloom and expire during hit-stop.
 
@@ -2291,11 +2300,13 @@ Copies under `Animation/HeavyFighter` retain humanoid retargeting, loop locomoti
 horizontal travel is extracted and discarded by disabling Animator root motion. Supplied model,
 texture and animation binaries and animation importers remain unchanged.
 `PlayerController.LocomotionVelocity` publishes only
-commanded movement (including the committed dash displacement), excluding external knockback.
+voluntary movement (including the committed dash displacement). The obstacle sweep attenuates
+it near a solid stop. Animation can reuse that result for the same direction before the next
+sweep. Knockback and punch approach never supply locomotion speed.
 The presentation component reads it relative to player facing, normalizes by authored move
 speed and clamps to the jog blend radius. Direction and magnitude are damped separately;
-full-speed direction changes follow the walking ring instead of passing through the idle
-pelvis/foot stance. Disable and player
+full-speed direction changes stay on the walking ring. Reversals of at least 150 degrees
+switch directly to the new heading while retaining the stride. Disable and player
 reset clear the published velocity. The model discovers its parent controller at runtime,
 so the Bootstrap prefab instance inherits animation support without additional scene wiring.
 This preserves PLAYER-002 camera-forward facing and PLAYER-005 independent dash/punch timing.
@@ -2573,7 +2584,8 @@ Ordering between systems that share only a group should be made explicit when co
 
 ### Sticky target retention (2026-11-06, PLAYER-003/004)
 
-`CameraFollow` publishes only the signed orbit degrees commanded by mouse/gamepad
+`CameraFollow` applies orbit yaw immediately and smooths target translation and punch
+catch-up separately (PLAYER-004). It publishes only the signed orbit degrees commanded by mouse/gamepad
 look input through `PlayerEcsBridge.PublishAimRotation`. The double accumulator
 excludes camera follow interpolation and combat shake. No enemy identity enters Mono.
 `PlayerPunch` forwards the score margin and fast-switch tuning from the shared

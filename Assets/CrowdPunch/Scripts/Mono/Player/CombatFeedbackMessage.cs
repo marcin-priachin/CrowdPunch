@@ -10,5 +10,6 @@ namespace CrowdPunch.Mono.Player
         public float Intensity;
         public int ChainDepth;
         public bool PlayerOwned;
+        public bool FirstWallBank;
     }
 }

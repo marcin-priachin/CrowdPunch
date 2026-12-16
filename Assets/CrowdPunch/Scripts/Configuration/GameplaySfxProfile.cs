@@ -7,10 +7,15 @@ namespace CrowdPunch.Configuration
     {
         [Header("Player and crowd")]
         public AudioClip[] PunchConfirmed;
+        [Min(0f), Tooltip("Skip the lead-in before the recorded contact, in seconds.")]
+        public float PunchConfirmedStartSeconds;
         public AudioClip[] PunchMiss;
         public AudioClip[] PlayerDash;
         public AudioClip[] LaunchDeparture;
         public AudioClip[] CrowdCollision;
+        [Tooltip("Audition the first strong player wall bank in a free crowd impact slot.")]
+        public bool EnableWallBank;
+        public AudioClip[] WallBank;
         public AudioClip[] ExceptionalChain;
         public AudioClip[] PlayerHurt;
 

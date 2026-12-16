@@ -90,7 +90,9 @@ namespace CrowdPunch.Mono.Player
             if (targetMagnitude > 0.001f)
             {
                 float targetAngle = Mathf.Atan2(movement.x, movement.z) * Mathf.Rad2Deg;
-                movementAngle = movementMagnitude < 0.001f
+                // Skip the unrelated quarter-turn stride when the player reverses at speed.
+                bool reversal = deltaTime > 0f && Mathf.Abs(Mathf.DeltaAngle(movementAngle, targetAngle)) >= 150f;
+                movementAngle = movementMagnitude < 0.001f || reversal
                     ? targetAngle : Mathf.LerpAngle(movementAngle, targetAngle, damping);
             }
             // PLAYER-002: a change of direction must not pass through the idle stance.

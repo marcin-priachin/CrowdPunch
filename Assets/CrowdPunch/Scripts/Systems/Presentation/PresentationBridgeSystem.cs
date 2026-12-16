@@ -123,7 +123,8 @@ namespace CrowdPunch.Systems.Presentation
                 PunchRequest punch = SystemAPI.GetComponent<PunchRequest>(playerEntity);
                 if (punch.IsResolved)
                 {
-                    bridge.ReceivePunchResult(punch.Sequence, punch.HitEnemy, punch.HitEnemyBody);
+                    bridge.ReceivePunchResult(punch.Sequence, punch.HitEnemy, punch.HitEnemyBody,
+                        armorBlockOnly: punch.ShowBlock && punch.HitArmor);
                     if (punch.Sequence == bridge.PunchSequence)
                     {
                         if (punch.ShowBlock)

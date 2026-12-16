@@ -9,6 +9,7 @@ namespace CrowdPunch.Mono.Levels
     public static class GauntletCompletionRegistry
     {
         public static uint Sequence { get; private set; }
+        internal static int ReportFrame { get; private set; } = -1;
 
         public static LevelClearScore Score { get; private set; }
         public static Vector3? Focus { get; private set; }
@@ -20,6 +21,7 @@ namespace CrowdPunch.Mono.Levels
             Score = score;
             Focus = focus;
             Kind = kind;
+            ReportFrame = Time.frameCount;
             Sequence++;
         }
 

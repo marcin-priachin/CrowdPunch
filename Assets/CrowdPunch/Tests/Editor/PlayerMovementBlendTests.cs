@@ -8,6 +8,20 @@ namespace CrowdPunch.Tests
 {
     public sealed class PlayerMovementBlendTests
     {
+        [Test]
+        public void Player002_OnlySolidStopsSuppressVoluntaryTravel()
+        {
+            Vector3 walk = Vector3.forward * 8f;
+            Vector3 slide = Vector3.right * 5f;
+            Assert.That(PlayerController.TravelWeight(walk, walk, Vector3.zero), Is.Zero);
+            Assert.That(PlayerController.TravelWeight(walk, walk, walk * .15f), Is.EqualTo(.5f).Within(.001f));
+            Assert.That(PlayerController.TravelWeight(walk, walk, walk), Is.EqualTo(1f));
+            Assert.That(PlayerController.TravelWeight(walk + slide, walk + slide, slide), Is.EqualTo(1f));
+            Assert.That(PlayerController.TravelWeight(walk, walk + slide, walk), Is.EqualTo(1f));
+            Assert.That(PlayerController.TravelWeight(walk, walk + slide, slide), Is.Zero);
+            Assert.That(PlayerController.TravelWeight(walk, Vector3.zero, Vector3.zero), Is.EqualTo(1f));
+        }
+
         [TestCase(90f)]
         [TestCase(180f)]
         [TestCase(-90f)]
@@ -32,6 +46,10 @@ namespace CrowdPunch.Tests
                     animator.Update(0f);
                     var move = new Vector2(animator.GetFloat("MoveX"), animator.GetFloat("MoveZ"));
                     Assert.That(move.magnitude, Is.EqualTo(1f).Within(.001f), "Turning must preserve blend speed");
+                    if (i == 0 && angle == 180f)
+                        Assert.That(move.y, Is.LessThan(-.99f), "A reversal must skip unrelated side steps");
+                    if (i == 0 && Mathf.Abs(angle) == 90f)
+                        Assert.That(move.y, Is.InRange(.1f, .999f), "Ordinary turns retain angular smoothing");
                     foreach (var clip in animator.GetCurrentAnimatorClipInfo(0))
                         if (clip.clip.name == "Idle") Assert.That(clip.weight, Is.LessThan(.001f), "Idle must not pull the pelvis into a walking turn");
                 }
