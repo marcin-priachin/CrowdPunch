@@ -16,12 +16,16 @@ namespace CrowdPunch.Mono.Player
         private readonly AudioSource[] worldVoices = new AudioSource[8];
         private readonly float[] worldPriorities = new float[8];
         private readonly AudioSource[] crowdVoices = new AudioSource[2];
-        private AudioSource punchVoice, hurtVoice, dashVoice, clearVoice, projectileDischargeVoice;
+        private AudioSource punchVoice, hurtVoice, dashVoice, clearVoice, failureVoice, projectileDischargeVoice;
         private WorldLoopAudioPool dasherRolls, wizardProjectiles, rollingBossRolls, flowerSporeEmissions, dragonFlames;
-        private WorldLoopAudioPool finaleFlight, finaleWarning;
+        private WorldLoopAudioPool finaleFlight, finaleWarning, fuses;
+        private ExplosionAudio explosions;
+        private GameplaySfxPlayback playback;
         private Transform audioCamera;
         private int nextCrowdVoice;
-        private AudioClip previousTransfer;
+        private int accentSlot = -1;
+        private double protectAccentUntil;
+        private bool showingFailure;
         private AudioSource departureVoice, transferVoice;
         private int confirmedFrame = -1, departureFrame = -1, transferFrame = -1;
         private PlayerEcsBridge bridge;
@@ -43,6 +47,7 @@ namespace CrowdPunch.Mono.Player
             var profiles = Resources.Load<GameplaySfxProfiles>("GameplaySfxProfiles");
             if (profiles == null || profiles.Default == null) return;
             profile = profiles.Default;
+            playback = new GameplaySfxPlayback(profile);
             bridge = player;
             levelSequence = sequence;
             controller = player.GetComponent<PlayerController>();
@@ -53,6 +58,9 @@ namespace CrowdPunch.Mono.Player
             hurtVoice = MakeVoice("Hurt SFX", false);
             dashVoice = MakeVoice("Dash SFX", false);
             clearVoice = MakeVoice("Level clear SFX", false);
+            failureVoice = MakeVoice("Failure SFX", false);
+            explosions = new ExplosionAudio(MakeVoice("Blast SFX", true), MakeVoice("Blast SFX", true),
+                playback, profile.ExploderDetonation);
             if (profile.GoblinWizardProjectileDischarge?.Length > 0)
             {
                 projectileDischargeVoice = MakeVoice("Wizard Projectile Discharge SFX", false);
@@ -60,6 +68,9 @@ namespace CrowdPunch.Mono.Player
             }
             var camera = UnityEngine.Camera.main;
             audioCamera = camera != null ? camera.transform : null;
+            var fuse = playback.Pick(profile.ExploderWarning);
+            if (fuse != null)
+                fuses = new WorldLoopAudioPool(transform, player.transform, audioCamera, fuse, "Fuse SFX", 2, 12f, 96);
             if (profile.DasherRollLoop != null)
                 dasherRolls = new WorldLoopAudioPool(transform, player.transform, audioCamera, profile.DasherRollLoop,
                     "Dasher Roll SFX", 4, 36f, 112);
@@ -122,6 +133,12 @@ namespace CrowdPunch.Mono.Player
             if (finaleFlight != null) bridge.FinaleFlightReceived += OnFinaleFlight;
             bridge.PillarImpactReceived += OnPillar;
             bridge.ExplosionReceived += OnExplosion;
+            if (fuses != null)
+            {
+                bridge.FusesBegan += fuses.Begin;
+                bridge.FuseReceived += OnFuse;
+                bridge.FusesEnded += fuses.End;
+            }
             bridge.ProjectileImpactSoundReceived += OnProjectileImpact;
             bridge.GameplaySfxReceived += OnWorldCue;
             if (dasherRolls != null)
@@ -173,6 +190,12 @@ namespace CrowdPunch.Mono.Player
                 if (finaleFlight != null) bridge.FinaleFlightReceived -= OnFinaleFlight;
                 bridge.PillarImpactReceived -= OnPillar;
                 bridge.ExplosionReceived -= OnExplosion;
+                if (fuses != null)
+                {
+                    bridge.FusesBegan -= fuses.Begin;
+                    bridge.FuseReceived -= OnFuse;
+                    bridge.FusesEnded -= fuses.End;
+                }
                 bridge.ProjectileImpactSoundReceived -= OnProjectileImpact;
                 bridge.GameplaySfxReceived -= OnWorldCue;
                 if (dasherRolls != null)
@@ -210,6 +233,8 @@ namespace CrowdPunch.Mono.Player
             if (health != null) health.DamageAccepted -= OnHurt;
             StopCombat();
             clearVoice.Stop();
+            failureVoice.Stop();
+            showingFailure = false;
         }
 
         private void LateUpdate()
@@ -220,6 +245,7 @@ namespace CrowdPunch.Mono.Player
                 restart = GameRestartRegistry.Sequence;
                 StopCombat();
                 clearVoice.Stop();
+                failureVoice.Stop();
             }
             bool blocked = FeedbackTimeController.IsSuspended || !bridge.isActiveAndEnabled;
             bool accepted = levelSequence != null && observedClear != levelSequence.AcceptedClearSequence;
@@ -229,6 +255,20 @@ namespace CrowdPunch.Mono.Player
                 StopCombat(preserveDischarge: FeedbackTimeController.IsLevelClear || health != null && health.IsDefeated,
                     finishingFrame: accepted && clearing ? GauntletCompletionRegistry.ReportFrame : -1);
             suspended = blocked;
+            bool failed = levelSequence != null && levelSequence.ShowingFailure && !accepted
+                && !FeedbackTimeController.IsMenuPreview && bridge.isActiveAndEnabled;
+            if (failed != showingFailure)
+            {
+                showingFailure = failed;
+                if (failed)
+                {
+                    // LOOP-004 / PROTECT-003: wait for the accepted outcome, even on a lethal link hit.
+                    bool breach = levelSequence.FailedByBreach;
+                    failureVoice.pitch = breach ? .68f : .8f;
+                    playback.Play(failureVoice, breach ? profile.BarricadeBreak : profile.PlayerHurt, breach ? .48f : .72f);
+                }
+                else failureVoice.Stop();
+            }
             if (accepted)
             {
                 observedClear = levelSequence.AcceptedClearSequence;
@@ -239,7 +279,11 @@ namespace CrowdPunch.Mono.Player
 
         private void FinishPresentation()
         {
-            if (CanPlay) FlushImpacts();
+            if (CanPlay)
+            {
+                explosions.Flush(Time.unscaledTimeAsDouble);
+                FlushImpacts();
+            }
             collisionScore = chainScore = bankScore = 0f;
         }
 
@@ -249,6 +293,8 @@ namespace CrowdPunch.Mono.Player
             if (!finishing || confirmedFrame != finishingFrame) punchVoice.Stop();
             hurtVoice.Stop();
             dashVoice.Stop();
+            explosions.Clear();
+            fuses?.Clear();
             if (!preserveDischarge) projectileDischargeVoice?.Stop();
             dasherRolls?.Clear();
             wizardProjectiles?.Clear();
@@ -261,7 +307,9 @@ namespace CrowdPunch.Mono.Player
                 if (!finishing || transferFrame != finishingFrame || voice != transferVoice) voice.Stop();
             foreach (var voice in worldVoices)
                 if (!finishing || departureFrame != finishingFrame || voice != departureVoice) voice.Stop();
-            previousTransfer = null;
+            playback.Reset();
+            accentSlot = -1;
+            protectAccentUntil = 0;
             departureVoice = transferVoice = null;
             confirmedFrame = departureFrame = transferFrame = -1;
             nextCrowdVoice = 0;
@@ -275,9 +323,8 @@ namespace CrowdPunch.Mono.Player
             if (sequence != bridge.PunchSequence || sequence == punchSequence) return;
             punchSequence = sequence;
             if (!CanPlay) return;
-            float gain = !hit ? .43f : bridge.ArmorBlockOnly ? .18f : .9f;
-            if (Play(punchVoice, hit ? profile.PunchConfirmed : profile.PunchMiss, gain,
-                    hit ? profile.PunchConfirmedStartSeconds : 0f))
+            float gain = !hit ? .43f : bridge.ArmorBlockOnly ? .18f : GameplaySfxPlayback.PunchGain;
+            if (playback.Play(punchVoice, hit ? profile.PunchConfirmed : profile.PunchMiss, gain))
                 confirmedFrame = hit && !bridge.ArmorBlockOnly ? Time.frameCount : -1;
         }
 
@@ -286,22 +333,22 @@ namespace CrowdPunch.Mono.Player
 
         private void OnDash()
         {
-            if (CanPlay) Play(dashVoice, profile.PlayerDash, .58f);
+            if (CanPlay) playback.Play(dashVoice, profile.PlayerDash, .58f);
         }
 
         private void OnHurt(Vector3 _)
         {
             double now = Time.unscaledTimeAsDouble;
-            if (!CanPlay || now < nextHurt) return;
+            if (!CanPlay || now < nextHurt || health.IsDefeated && levelSequence != null) return;
             nextHurt = now + .25;
-            Play(hurtVoice, profile.PlayerHurt, .68f);
+            playback.Play(hurtVoice, profile.PlayerHurt, .68f);
         }
 
         private void OnLaunch(Vector3 position, Vector3 direction, Vector3 size)
         {
             double now = Time.unscaledTimeAsDouble;
             if (!CanPlay || now < nextLaunch) return;
-            if (PlayWorld(profile.LaunchDeparture, position, .32f, .5f)) nextLaunch = now + .085;
+            if (PlayWorld(profile.LaunchDeparture, position, .24f, .5f)) nextLaunch = now + .085;
         }
 
         private void OnImpact(CombatFeedbackMessage message)
@@ -333,14 +380,15 @@ namespace CrowdPunch.Mono.Player
         private void FlushImpacts()
         {
             double now = Time.unscaledTimeAsDouble;
-            if (chainScore > 0f && now >= nextChain && PlayCrowdImpact(profile.ExceptionalChain, chain, .85f))
+            if (chainScore > 0f && now >= nextChain && PlayCrowdImpact(profile.ExceptionalChain, chain, .76f))
             {
                 nextChain = now + feedback.ExceptionalCooldown;
                 nextImpact = now + .085;
             }
             if (collisionScore > 0f && now >= nextImpact
                 && PlayCrowdImpact(profile.CrowdCollision, collision,
-                    Mathf.Lerp(.6f, .85f, collision.Intensity), Mathf.Lerp(1.16f, .91f, collision.Intensity)))
+                    Mathf.Lerp(.51f, GameplaySfxPlayback.TransferGain, collision.Intensity),
+                    Mathf.Lerp(1.16f, .91f, collision.Intensity)))
                 nextImpact = now + .085;
             // A wall return can use an idle impact slot, never displace a transfer this frame.
             if (bankScore > 0f && collisionScore == 0f && now >= nextImpact
@@ -360,17 +408,30 @@ namespace CrowdPunch.Mono.Player
             Vector3 position = impact.Position;
             float gain = CrowdImpactGain(position);
             if (gain <= 0f) return false;
-            var voice = crowdVoices[nextCrowdVoice];
+            int slot = nextCrowdVoice;
+            if (slot == accentSlot && Time.unscaledTimeAsDouble < protectAccentUntil)
+                slot = 1 - slot;
+            if (clips == profile.WallBank && crowdVoices[slot].isPlaying)
+            {
+                slot = 1 - slot;
+                if (crowdVoices[slot].isPlaying) return false;
+            }
+            var voice = crowdVoices[slot];
             // Pan relative to the view while applying distance falloff only from the player.
             voice.panStereo = PlayerRelativePan(position);
             voice.pitch = pitch;
-            if (!Play(voice, clips, volume * gain * PlayerPreferences.Gain(PlayerPreference.CrowdImpacts))) return false;
+            if (!playback.Play(voice, clips, volume * gain * PlayerPreferences.Gain(PlayerPreference.CrowdImpacts))) return false;
+            if (clips == profile.ExceptionalChain)
+            {
+                accentSlot = slot;
+                protectAccentUntil = Time.unscaledTimeAsDouble + .28;
+            }
             if (impact.Kind == CombatImpactKind.EnemyCollision && impact.PlayerOwned)
             {
                 transferVoice = voice;
                 transferFrame = Time.frameCount;
             }
-            nextCrowdVoice = (nextCrowdVoice + 1) % crowdVoices.Length;
+            nextCrowdVoice = 1 - slot;
             return true;
         }
 
@@ -388,11 +449,11 @@ namespace CrowdPunch.Mono.Player
             PlayWorld(bossHit ? profile.PillarBossHit : profile.PillarLanding, source, .7f, 2f);
         }
 
+        private void OnFuse(ulong id, Vector3 position) => fuses.Show(id, position, 1f, .36f);
+
         private void OnExplosion(Vector3 position, float radius, float duration, float sizeMultiplier)
         {
-            float size = Mathf.InverseLerp(1.5f, 5f, radius);
-            if (CanPlay) PlayWorld(profile.ExploderDetonation, position,
-                Mathf.Lerp(.68f, .86f, size), 2f, pitch: Mathf.Lerp(1.04f, .88f, size));
+            if (CanPlay) explosions.Offer(position, radius, Attenuation(position));
         }
 
         private void OnProjectileImpact(ProjectileVisualKind kind, Vector3 position)
@@ -470,7 +531,8 @@ namespace CrowdPunch.Mono.Player
             if (TryHandleEnemyShotCue(cue, position, now) || TryHandleFinaleCue(cue, position, now)) return;
             if (cue == GameplaySfxCue.LinkedPairPlayerShock)
             {
-                if (Play(hurtVoice, profile.LinkedPairShock, .85f))
+                if (health != null && health.IsDefeated && levelSequence != null) return;
+                if (playback.Play(hurtVoice, profile.LinkedPairShock, .77f))
                 {
                     nextHurt = now + .25;
                     nextCue[(int)cue] = now + .12;
@@ -482,7 +544,7 @@ namespace CrowdPunch.Mono.Player
                 float gain = CrowdImpactGain(position);
                 if (projectileDischargeVoice == null || gain <= 0f) return;
                 projectileDischargeVoice.panStereo = PlayerRelativePan(position);
-                if (Play(projectileDischargeVoice, profile.GoblinWizardProjectileDischarge, .72f * gain))
+                if (playback.Play(projectileDischargeVoice, profile.GoblinWizardProjectileDischarge, .72f * gain))
                     nextCue[(int)cue] = now + .08;
                 return;
             }
@@ -515,7 +577,6 @@ namespace CrowdPunch.Mono.Player
                 GameplaySfxCue.NinjaDash => profile.NinjaDash,
                 GameplaySfxCue.BlobDetach => profile.BlobDetach,
                 GameplaySfxCue.BlobBounce => profile.BlobBounce,
-                GameplaySfxCue.ExploderWarning => profile.ExploderWarning,
                 GameplaySfxCue.GoblinWizardCharge => profile.GoblinWizardCharge,
                 GameplaySfxCue.GoblinWizardCast => profile.GoblinWizardCast,
                 GameplaySfxCue.GiantGoblinHit => profile.GoblinWizardHit,
@@ -546,7 +607,11 @@ namespace CrowdPunch.Mono.Player
                 or GameplaySfxCue.GoblinWizardProjectileImpact or GameplaySfxCue.ArmoredBossClang;
             float volume = cue switch
             {
+                GameplaySfxCue.GoblinWizardCharge => .9f,
+                GameplaySfxCue.GoblinWizardCast => .7f,
+                GameplaySfxCue.GoblinGrunt => now < nextHurt ? .23f : .35f,
                 GameplaySfxCue.GatekeeperMove => .58f,
+                GameplaySfxCue.GatekeeperSlam or GameplaySfxCue.GatekeeperStrikeImpact => .68f,
                 GameplaySfxCue.GiantGoblinHit => .75f,
                 GameplaySfxCue.GoblinWizardTeleport => .8f,
                 GameplaySfxCue.GoblinWizardTeleportArrival => .58f,
@@ -562,11 +627,12 @@ namespace CrowdPunch.Mono.Player
                 GameplaySfxCue.BlobBounce => .64f,
                 _ => gatekeeper ? .9f : .46f
             };
-            bool playerRelative = gatekeeper || giantGoblin
+            bool chickenAttack = cue is GameplaySfxCue.GoblinWizardCharge or GameplaySfxCue.GoblinWizardCast;
+            bool playerRelative = gatekeeper || giantGoblin || chickenAttack
                 || cue is GameplaySfxCue.LinkedPairEnemyShock or GameplaySfxCue.DragonFlameBurst or GameplaySfxCue.DragonHit
                     or GameplaySfxCue.BlobDetach or GameplaySfxCue.BlobBounce
                     or GameplaySfxCue.NinjaTeleport or GameplaySfxCue.NinjaDash;
-            bool played = PlayWorld(clips, position, volume, playerRelative ? 2.5f : 1f,
+            bool played = PlayWorld(clips, position, volume, chickenAttack ? 4f : playerRelative ? 2.5f : 1f,
                 playerRelative: playerRelative, pitch: cue == GameplaySfxCue.GiantGoblinHit ? .76f : 1f);
             switch (cue)
             {
@@ -580,7 +646,7 @@ namespace CrowdPunch.Mono.Player
                     played |= PlayWorld(profile.GatekeeperHitGrunt, position, .65f, 3f, playerRelative: true, pitch: .74f);
                     break;
                 case GameplaySfxCue.GatekeeperSlam:
-                    played |= PlayWorld(profile.GatekeeperStrikeImpact, position, .85f, 3f, playerRelative: true);
+                    played |= PlayWorld(profile.GatekeeperStrikeImpact, position, .60f, 3f, playerRelative: true);
                     break;
             }
             if (played) nextCue[(int)cue] = now + (cue == GameplaySfxCue.BlobBounce ? .08 : .17);
@@ -656,7 +722,7 @@ namespace CrowdPunch.Mono.Player
             source.panStereo = playerRelative ? PlayerRelativePan(position) : 0f;
             source.pitch = pitch;
             worldPriorities[slot] = priority;
-            if (!Play(source, clips, volume * gain)) return false;
+            if (!playback.Play(source, clips, volume * gain)) return false;
             if (clips == profile.LaunchDeparture)
             {
                 departureVoice = source;
@@ -666,37 +732,27 @@ namespace CrowdPunch.Mono.Player
             return true;
         }
 
-        private bool Play(AudioSource source, AudioClip[] clips, float volume, float startSeconds = 0f)
-        {
-            bool transfer = clips == profile.LaunchDeparture || clips == profile.CrowdCollision;
-            var clip = SelectClip(clips, transfer ? previousTransfer : null);
-            if (clip == null) return false;
-            if (transfer) previousTransfer = clip;
-            source.clip = clip;
-            if (startSeconds > 0f && startSeconds < clip.length)
-                source.timeSamples = Mathf.RoundToInt(startSeconds * clip.frequency);
-            source.volume = volume * PlayerPreferences.Gain(PlayerPreference.Effects);
-            source.Play();
-            return true;
-        }
-
         private void PlayResults(AudioClip[] clips, float volume)
         {
-            var clip = SelectClip(clips);
+            var clip = playback.Pick(clips);
             if (clip != null) clearVoice.PlayOneShot(clip, volume * PlayerPreferences.Gain(PlayerPreference.Effects));
         }
+
+        private static readonly System.Random AudioRandom = new();
 
         internal static AudioClip SelectClip(AudioClip[] clips, AudioClip previous = null)
         {
             if (clips == null || clips.Length == 0) return null;
-            // Use audio's clock to vary takes without perturbing Unity's shared gameplay RNG.
-            int start = (int)(AudioSettings.dspTime * 1000.0 % clips.Length);
+            int start = AudioRandom.Next(clips.Length);
+            AudioClip fallback = null;
             for (int i = 0; i < clips.Length; i++)
             {
                 var clip = clips[(start + i) % clips.Length];
-                if (clip != null && clip != previous) return clip;
+                if (clip == null) continue;
+                if (clip != previous) return clip;
+                fallback = clip;
             }
-            return clips[start];
+            return fallback;
         }
     }
 }

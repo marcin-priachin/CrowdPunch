@@ -148,16 +148,24 @@ namespace CrowdPunch.Systems.Presentation
                 Observe(entity, GameplaySfxCue.BlobBounce, blob.WallBounceSequence, blob.WallBouncePosition, playFirst: true);
             }
 
-            if (!SystemAPI.TryGetSingleton<PlayerSnapshot>(out var player)) return;
+            bridge.BeginFuses();
+            if (SystemAPI.TryGetSingleton<PlayerSnapshot>(out var player) && player.IsAvailable && !FeedbackTimeController.IsSuspended)
+                ObserveFuses(player);
+            bridge.EndFuses();
+        }
+
+        private void ObserveFuses(PlayerSnapshot player)
+        {
             foreach (var (exploder, contact, launch, pose, entity) in SystemAPI.Query<RefRO<ExplosiveEnemyState>,
                          RefRO<EnemyContactDamageSettings>, RefRO<EnemyLaunchState>, RefRO<LocalTransform>>()
                          .WithNone<RespawnRequest>().WithEntityAccess())
             {
                 float range = contact.ValueRO.ContactRadius + player.Radius + 1.25f;
-                bool close = player.IsAvailable && exploder.ValueRO.HasExploded == 0
+                bool close = exploder.ValueRO.HasExploded == 0
                     && launch.ValueRO.Phase == EnemyLaunchPhase.Active
                     && math.distancesq(player.Position.xz, pose.ValueRO.Position.xz) <= range * range;
-                Observe(entity, GameplaySfxCue.ExploderWarning, close ? 1u : 0u, pose.ValueRO.Position);
+                if (close)
+                    bridge.ReceiveFuse(((ulong)(uint)entity.Version << 32) | (uint)entity.Index, pose.ValueRO.Position);
             }
         }
 

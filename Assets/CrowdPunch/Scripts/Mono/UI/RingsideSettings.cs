@@ -27,6 +27,8 @@ namespace CrowdPunch.Mono.UI
         private readonly SettingsBindings bindings;
         private readonly Action close;
         private readonly Action<PlayerPreference> preview;
+        private PlayerPreference? pendingPreview;
+        private double nextPreview;
         private readonly Func<bool> clearSaveData;
         private int tab, bindingAction = -1, bindingOrigin;
         private bool controller, capturing, navigationWasEnabled;
@@ -62,6 +64,8 @@ namespace CrowdPunch.Mono.UI
         internal void Tick(ControllerGlyphs glyphs)
         {
             promptProfile = glyphs;
+            if (pendingPreview.HasValue && Time.unscaledTimeAsDouble >= nextPreview)
+                PlayPreview(pendingPreview.Value);
             if (capturedFrame >= 0 && capturedFrame < Time.frameCount)
             {
                 if (EventSystem.current != null) EventSystem.current.sendNavigationEvents = navigationWasEnabled;
@@ -118,6 +122,7 @@ namespace CrowdPunch.Mono.UI
         private void SelectTab(int index, bool focusRows)
         {
             FinishEdit(true);
+            pendingPreview = null;
             tab = index;
             bindingAction = -1;
             Build(focusRows ? 0 : -1);
@@ -484,24 +489,29 @@ namespace CrowdPunch.Mono.UI
             }, out value, ToggleValues);
         }
 
+        private void PlayPreview(PlayerPreference option)
+        {
+            pendingPreview = null;
+            nextPreview = Time.unscaledTimeAsDouble + .25;
+            preview(option);
+        }
+
         private void Range(string name, PlayerPreference option, int min, int max, bool audio = false)
         {
             Text label = null;
             Slider slider = null;
             int original = 0;
-            int lastSample = -1;
-            double nextSample = 0;
             void Change(int value)
             {
+                bool changed = PlayerPreferences.Get(option) != value;
                 PlayerPreferences.Set(option, value);
                 label.text = value + "%";
                 slider.SetValueWithoutNotify(value);
-                double now = Time.unscaledTimeAsDouble;
-                if (audio && now >= nextSample && value != lastSample)
+                if (audio && changed)
                 {
-                    preview(option);
-                    nextSample = now + .25;
-                    lastSample = value;
+                    // Coalesce drag/held-pad repeats, but always audition the last value.
+                    if (value == 0 || Time.unscaledTimeAsDouble >= nextPreview) PlayPreview(option);
+                    else pendingPreview = option;
                 }
             }
             Button row = null;

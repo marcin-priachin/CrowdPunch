@@ -5,6 +5,17 @@ namespace CrowdPunch.Configuration
     [CreateAssetMenu(fileName = "GameplaySfxProfile", menuName = "Crowd Punch/Gameplay SFX Profile")]
     public sealed class GameplaySfxProfile : ScriptableObject
     {
+        [System.Serializable]
+        public struct TakeAdjustment
+        {
+            public AudioClip Clip;
+            [Range(-12f, 0f)] public float TrimDb;
+            [Min(0f)] public float SkipSeconds;
+        }
+
+        [Tooltip("Per-recording trims and lead-in edits, independent of take order.")]
+        public TakeAdjustment[] Adjustments;
+
         [Header("Player and crowd")]
         public AudioClip[] PunchConfirmed;
         [Min(0f), Tooltip("Skip the lead-in before the recorded contact, in seconds.")]

@@ -1,6 +1,7 @@
 using CrowdPunch.Components;
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Player;
+using CrowdPunch.Mono.Audio;
 using CrowdPunch.Mono.Camera;
 using CrowdPunch.Mono.UI;
 using CrowdPunch.Systems.Combat;
@@ -16,6 +17,65 @@ namespace CrowdPunch.Tests
 {
     public sealed class CombatFeedbackTests
     {
+        [Test]
+        public void Vision005_VariationLimitsRunsAcrossAlternatingEvents()
+        {
+            var profile = Resources.Load<GameplaySfxProfiles>("GameplaySfxProfiles").Default;
+            var playback = new GameplaySfxPlayback(profile);
+            AudioClip last = null, previous = null, transfer = null;
+            for (int i = 0; i < 128; i++)
+            {
+                var miss = playback.Pick(profile.PunchMiss);
+                Assert.That(miss, Is.Not.Null);
+                Assert.That(miss == last && miss == previous, Is.False);
+                previous = last;
+                last = miss;
+                var next = playback.Pick(i % 2 == 0 ? profile.LaunchDeparture : profile.CrowdCollision);
+                Assert.That(next, Is.Not.Null.And.Not.EqualTo(transfer));
+                transfer = next;
+            }
+            Assert.That(GameplaySfx.SelectClip(new[] { null, last, null }, last), Is.EqualTo(last));
+        }
+
+        [Test]
+        public void Vision005_ElasticProfileHasUniqueEditsAndValidOnsets()
+        {
+            var profile = Resources.Load<GameplaySfxProfiles>("GameplaySfxProfiles").Default;
+            Assert.That(profile.EnableWallBank && profile.WallBank[0] != null, Is.True);
+            Assert.That(profile.GatekeeperStrikeImpact, Is.Unique);
+            var edits = new System.Collections.Generic.HashSet<AudioClip>();
+            foreach (var adjustment in profile.Adjustments)
+            {
+                Assert.That(adjustment.Clip, Is.Not.Null);
+                Assert.That(edits.Add(adjustment.Clip), Is.True);
+                Assert.That(adjustment.TrimDb, Is.InRange(-12f, 0f));
+                Assert.That(adjustment.SkipSeconds, Is.GreaterThanOrEqualTo(0f).And.LessThan(adjustment.Clip.length));
+                if (adjustment.Clip == profile.PlayerDash[0])
+                    Assert.That(adjustment.SkipSeconds, Is.InRange(.04f, .045f));
+            }
+            Assert.That(edits.Contains(profile.PlayerDash[0]), Is.True);
+        }
+
+        [Test]
+        public void Vision005_PeaksStayLinkedAndRecoverAcrossBuffersWithoutDelayingTheSignal()
+        {
+            var limiter = new PeakEnvelope(48000);
+            var quiet = new[] { -.25f, .5f };
+            limiter.Limit(quiet, 2);
+            Assert.That(quiet, Is.EqualTo(new[] { -.25f, .5f }));
+            var burst = new float[4100];
+            burst[4096] = .8f;
+            burst[4097] = -1.6f;
+            limiter.Limit(burst, 2);
+            Assert.That(burst[4096], Is.EqualTo(PeakEnvelope.Ceiling / 2f).Within(.0001f));
+            Assert.That(burst[4097], Is.EqualTo(-PeakEnvelope.Ceiling).Within(.0001f));
+            var recovery = new float[9600];
+            recovery[0] = recovery[9598] = .5f;
+            limiter.Limit(recovery, 2);
+            Assert.That(recovery[0], Is.InRange(.25f, .3f));
+            Assert.That(recovery[9598], Is.EqualTo(.5f));
+        }
+
         [Test]
         public void Vision005_ElasticPunchStartsAtContactAndTransfersAlternateAcrossBanks()
         {

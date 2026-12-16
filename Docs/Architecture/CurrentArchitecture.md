@@ -199,10 +199,21 @@ Player and results cues have dedicated voices. The level-clear cue follows the s
 accepted clear counter after player death and objective failure are resolved (LC-09, LOOP-004/006).
 The completion report frame identifies finishing punch and player transfer accents that
 can finish during the clear. Only matching impact voices survive the accepted handoff.
-Elastic skips about 123 ms of lead-in on its confirmed punch. Pure armor blocks retain a quieter
-punch beneath the armor cue (ENEMY-014). Departure and collision selection remember the
-previous take across both banks. The optional wall sound is off by default. It requires the
-first strong player-owned return and an available crowd impact slot (VISION-005).
+Elastic skips about 123 ms of lead-in on its confirmed punch and 41 ms on dash. Pure armor
+blocks retain a quieter punch beneath the armor cue (ENEMY-014). GameplaySfxPlayback applies
+profile trims by clip reference, with independent audio randomness and a two-take repeat
+limit when alternatives exist. Departure and collision share a stricter no-repeat history.
+The default wall cue requires the first strong player-owned return and an idle crowd slot
+(VISION-005). A depth-four accent reserves its slot for 280 ms (COMBAT-003).
+Accepted knockout and Protect failure use a separate results voice with distinct pitched
+hurt and breach cues. This voice survives combat suspension but stops on retry or exit
+(LOOP-004, PROTECT-003). Settings auditions use a single interruptible source and the same
+playback path and category gains as punch and full-strength transfers. Rapid slider edits
+coalesce to the latest value (LOOP-007). Each chapter cue applies the same dB trim to its
+scheduled intro and loop before the existing pause, failure and milestone fades (LOOP-010).
+GameBootstrap adds ListenerPeakLimiter to the scene listener. It links channels at a
+0.84 sample ceiling, using only the supplied audio buffer for attack and carrying release
+across callbacks. This is a safeguard for overlapping peaks, not true-peak metering.
 Boss impact and defeat cues keep their own presentation triggers. World cues use eight pooled voices, range
 attenuation and per-cue throttling. Crowd collisions and exceptional chains use two dedicated
 voices with player-relative distance falloff and camera-relative stereo pan. They keep the
@@ -243,8 +254,12 @@ these simulation events to `GameplaySfxBridgeSystem` each frame and clears on re
 One event represents an entire Spike volley, including a burst whose shots hit immediately.
 Projectile contacts use the existing burst presentation event. Successful Chicken orb returns
 have a positional redirect cue (CHICKEN-003).
-Pause and retry clear active combat sounds. The exploder fuse is an audition warning when an
-active exploder enters a small band outside player contact range.
+Chicken windup and release use player-relative distance and camera-relative pan with elevated
+priority in the world pool (CHICKEN-001/003). Pause and retry clear active combat sounds.
+GameplaySfxBridgeSystem publishes only active unexploded threats in the contact warning band.
+Two keyed fuse voices follow the nearest qualifying threats and fade when omitted. ExplosionAudio
+selects the strongest audible blast per presentation frame, suppresses weaker immediate repeats
+and fades two dedicated blast voices independently of the eight shared world voices.
 
 ## Runtime player protection (2026-11-05)
 
