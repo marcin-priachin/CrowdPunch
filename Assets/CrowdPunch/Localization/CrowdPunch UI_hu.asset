@@ -754,6 +754,10 @@ MonoBehaviour:
     m_Localized: "Steam Cloud-szinkronizálás függőben. A helyi mentés van használatban."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409584
+    m_Localized: "Teljesített pályák: {0} / {1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

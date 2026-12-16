@@ -754,6 +754,10 @@ MonoBehaviour:
     m_Localized: "Steam 클라우드 동기화 대기 중입니다. 로컬 저장 파일을 사용합니다."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409584
+    m_Localized: "{0} / {1} 레벨 클리어"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

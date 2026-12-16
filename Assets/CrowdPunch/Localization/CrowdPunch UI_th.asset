@@ -754,6 +754,10 @@ MonoBehaviour:
     m_Localized: "รอซิงค์กับ Steam Cloud กำลังใช้ไฟล์บันทึกในเครื่อง"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409584
+    m_Localized: "ผ่านแล้ว {0} / {1} ด่าน"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

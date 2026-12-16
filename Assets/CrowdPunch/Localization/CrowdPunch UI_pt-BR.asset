@@ -754,6 +754,10 @@ MonoBehaviour:
     m_Localized: "Sincronização do Steam Cloud pendente. Usando o arquivo local."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409584
+    m_Localized: "Fases concluídas: {0} / {1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

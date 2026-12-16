@@ -756,6 +756,10 @@ MonoBehaviour:
     m_Localized: "Steam Cloud-synchronisatie in afwachting. Lokaal bestand in gebruik."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409584
+    m_Localized: "Levels voltooid: {0} / {1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

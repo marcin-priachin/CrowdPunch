@@ -754,6 +754,10 @@ MonoBehaviour:
     m_Localized: "Đang chờ đồng bộ Steam Cloud. Đang dùng bản lưu trên máy."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409584
+    m_Localized: "Đã hoàn thành {0} / {1} màn"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

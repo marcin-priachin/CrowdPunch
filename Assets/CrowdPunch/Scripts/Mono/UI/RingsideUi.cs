@@ -121,13 +121,15 @@ namespace CrowdPunch.Mono.UI
             button.colors = colors;
             button.interactable = enabled;
 
-            Color faceColor = primary ? Gold : danger ? new Color32(168, 45, 67, 255) : new Color32(32, 41, 91, 238);
+            Color faceColor = danger ? new Color32(168, 45, 67, 255) : new Color32(32, 41, 91, 238);
             var face = Image(border.transform, "Face", enabled ? faceColor : new Color32(26, 31, 62, 235));
             CelComicUi.Stretch(face.rectTransform, 2);
+            RectTransform trim = null;
             if (enabled && primary)
             {
-                var trim = (RectTransform)PauseMenu.CreateUiObject("Diagonal trim", face.transform).transform;
+                trim = (RectTransform)PauseMenu.CreateUiObject("Diagonal trim", face.transform).transform;
                 CelComicUi.Stretch(trim);
+                trim.gameObject.SetActive(false);
                 trim.gameObject.AddComponent<RectMask2D>();
                 var slash = Image(trim, "Gold diagonal", new Color32(255, 184, 46, 255)).rectTransform;
                 slash.anchorMin = slash.anchorMax = new Vector2(0, .5f);
@@ -141,7 +143,7 @@ namespace CrowdPunch.Mono.UI
             edge.offsetMax = new Vector2(0, 1);
 
             var text = Label(face.transform, label, size, height,
-                !enabled ? Muted : primary ? Ink : Paper, heading: true);
+                !enabled ? Muted : primary ? Gold : Paper, heading: true);
             CelComicUi.Stretch(text.rectTransform);
             float inset = size * .45f;
             text.rectTransform.offsetMin = new Vector2(showFocusArrow ? inset * 2 : inset, 0);
@@ -155,7 +157,18 @@ namespace CrowdPunch.Mono.UI
             if (showFocusArrow)
             {
                 button.AddFocusArrow(face.transform, Mathf.RoundToInt(size * .65f),
-                    inset * .55f, inset * 1.75f, primary ? Ink : Paper);
+                    inset * .55f, inset * 1.75f, Paper);
+                // Settings rows draw their own labels over an empty action. Keep their dark backing.
+                if (enabled && !danger && !string.IsNullOrEmpty(label))
+                {
+                    button.FocusChanged += focused =>
+                    {
+                        face.color = focused ? Gold : faceColor;
+                        text.color = focused ? Ink : primary ? Gold : Paper;
+                        button.SetFocusArrowColor(focused ? Ink : Paper);
+                        if (trim != null) trim.gameObject.SetActive(focused);
+                    };
+                }
             }
             return button;
         }

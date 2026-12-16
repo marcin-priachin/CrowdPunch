@@ -754,6 +754,10 @@ MonoBehaviour:
     m_Localized: "Steamクラウドの同期待ちです。端末のデータを使用中です。"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409584
+    m_Localized: "{0} / {1} ステージクリア"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

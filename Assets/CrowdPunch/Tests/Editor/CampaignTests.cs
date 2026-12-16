@@ -15,6 +15,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace CrowdPunch.Tests
 {
@@ -33,6 +34,32 @@ namespace CrowdPunch.Tests
             if (!Directory.Exists(directory)) return;
             foreach (string file in Directory.GetFiles(directory, Path.GetFileName(path) + "*"))
                 File.Delete(file);
+        }
+
+        [Test]
+        public void Loop007_GoldAndFocusEdgeFollowSelectionWithoutChangingButtonActions()
+        {
+            var root = new GameObject("Menu focus", typeof(RectTransform));
+            try
+            {
+                int submissions = 0;
+                var primary = RingsideUi.Action(root.transform, "Replay Campaign", () => submissions++, true, true);
+                var other = RingsideUi.Action(root.transform, "Level Select", () => submissions++, true, false);
+                Color Face(Button button) => button.transform.Find("Face").GetComponent<Image>().color;
+                bool Edge(Button button) => button.transform.Find("Focus edge").GetComponent<Image>().enabled;
+
+                primary.OnSelect(null);
+                Assert.That(Face(primary), Is.EqualTo(RingsideUi.Gold));
+                Assert.That(Edge(primary), Is.True);
+                primary.OnDeselect(null);
+                other.OnSelect(null);
+                Assert.That(Face(primary), Is.Not.EqualTo(RingsideUi.Gold));
+                Assert.That(Edge(primary), Is.False);
+                Assert.That(Face(other), Is.EqualTo(RingsideUi.Gold));
+                Assert.That(Edge(other), Is.True);
+                Assert.That(submissions, Is.Zero);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
         }
 
         [TestCase(GauntletCompletionKind.Gauntlet, 0f)]

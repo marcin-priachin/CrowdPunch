@@ -754,6 +754,10 @@ MonoBehaviour:
     m_Localized: "等待 Steam 雲端同步。正在使用本機存檔。"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409584
+    m_Localized: "已通關 {0} / {1} 關"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

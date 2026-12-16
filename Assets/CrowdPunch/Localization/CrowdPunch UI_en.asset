@@ -756,6 +756,10 @@ MonoBehaviour:
     m_Localized: "Steam Cloud sync pending. Using the local save."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409584
+    m_Localized: "{0} / {1} levels cleared"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

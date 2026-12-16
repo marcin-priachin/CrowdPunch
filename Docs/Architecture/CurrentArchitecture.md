@@ -3178,8 +3178,12 @@ line. Preview and gameplay still multiply the same gains (LOOP-007).
 
 Back from Level Select or Settings resolves the originating action on the rebuilt menu by key,
 falling back to the first enabled action if the launcher disappeared. Replay results return to
-Level Select on the main menu. Clear, milestone and failure actions share the same leading
-focus arrow and heading style (LOOP-006/007).
+Level Select on the main menu. After campaign completion, Replay Campaign opens the browser
+at the first level and Level Select opens at the finale. Neither changes progress. Menu actions
+and browser choices share a leading focus arrow and edge. Gold fill follows focus while gold
+text identifies an unfocused primary action or current browser selection (LOOP-006/007).
+The campaign completion milestone uses the chapter unlock line for the localized clear count,
+keeping the final level's score separate.
 
 Display tracks the live client and monitor separately from a deliberate unapplied choice.
 Idle refresh preserves a valid draft. The 15-second confirmation shows the observed mode
@@ -3213,10 +3217,11 @@ around the finishing subject to bring the player into view at the same camera di
 subject framing. It can lower the angle to bring a distant player into view. The same runtime settings asset owns
 slowdown duration/scale and camera enable, blend, distance and framing. Replays show the
 arena shot before the opaque Versus Select screen (LOOP-005/006). The timed swap happens
-after uGUI processes the frame's input. If the player explicitly focused Retry or Next Level,
-the matching action in the replay strip receives focus. Passive replays focus the replayed
-level. Submit stays on the page that received its press, and pointer release cannot click
-through to a new control.
+after uGUI processes the frame's input. The matching Next Level or Retry action in the replay
+strip receives focus even when the player leaves the initial selection untouched. Retry is the
+fallback when Next Level is unavailable. Main Menu maps to Back and Level Select focuses the
+replayed row. Submit stays on the page that received its press, and pointer release cannot
+click through to a new control.
 Next Level uses the existing additive scene transition. Back from Level Select returns to the results rail. Scored
 clears use `LastClearScore` and `LastClearIsBest` for the result (SCORE-001). Replay statistics use the existing
 results strip within Versus Select. The strip names the replayed chapter and level and labels the Next Level destination from the same encounter index used by the action. Its score columns use an 18-reference-pixel caption minimum and tighter vertical padding to keep replay statistics readable at handheld resolutions. The deck above follows the browsed row independently. The campaign HUD styles player health and score feedback. The score tally consumes point awards from the bridge and the boss

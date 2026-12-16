@@ -754,6 +754,10 @@ MonoBehaviour:
     m_Localized: "Изчаква се синхронизиране със Steam Cloud. Използва се локалният запис."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409584
+    m_Localized: "Преминати нива: {0} / {1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

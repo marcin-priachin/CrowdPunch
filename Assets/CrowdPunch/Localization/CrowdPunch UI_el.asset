@@ -754,6 +754,10 @@ MonoBehaviour:
     m_Localized: "Εκκρεμεί συγχρονισμός με το Steam Cloud. Χρησιμοποιείται το τοπικό αρχείο."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409584
+    m_Localized: "Ολοκληρωμένες πίστες: {0} / {1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

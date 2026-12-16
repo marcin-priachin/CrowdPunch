@@ -10,7 +10,7 @@ namespace CrowdPunch.Mono.UI
     // LOOP-006/007 and SCORE-001. The browser reads the campaign, while the sequence owns loading and saves.
     internal sealed class ArenaBrowser
     {
-        internal enum ReplayAction { Retry, Next }
+        internal enum ReplayAction { Retry, Next, MainMenu }
 
         private readonly GauntletSequence sequence;
         private readonly VersusSelectLayout view;
@@ -25,7 +25,8 @@ namespace CrowdPunch.Mono.UI
         internal Button InitialFocus(ReplayAction? replayAction) => replayAction switch
         {
             ReplayAction.Retry => retry ?? First,
-            ReplayAction.Next => next ?? First,
+            ReplayAction.Next => next ?? retry ?? First,
+            ReplayAction.MainMenu => view.Back,
             _ => First
         };
 

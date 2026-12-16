@@ -8,8 +8,11 @@ namespace CrowdPunch.Mono.UI
     internal sealed class MenuFocusButton : UnityEngine.UI.Button
     {
         private Text focusArrow;
+        private Image focusEdge;
         private bool focused;
         internal event Action BeforeSubmit;
+        internal event Action<bool> FocusChanged;
+        internal bool HasFocus => focused && IsActive() && IsInteractable();
 
         internal void AddFocusArrow(Transform parent, int size, float left, float right, Color color)
         {
@@ -22,7 +25,13 @@ namespace CrowdPunch.Mono.UI
             rect.anchorMax = Vector2.up;
             rect.offsetMin = new Vector2(left, 0);
             rect.offsetMax = new Vector2(right, 0);
-            RefreshArrow();
+            focusEdge = RingsideUi.Image(transform, "Focus edge", RingsideUi.Paper);
+            var edge = focusEdge.rectTransform;
+            edge.anchorMin = Vector2.zero;
+            edge.anchorMax = Vector2.up;
+            edge.offsetMin = Vector2.zero;
+            edge.offsetMax = new Vector2(Mathf.Clamp(left, 4, 8), 0);
+            RefreshFocus();
         }
 
         internal void SetFocusArrowColor(Color color) => focusArrow.color = color;
@@ -54,20 +63,21 @@ namespace CrowdPunch.Mono.UI
         protected override void DoStateTransition(SelectionState state, bool instant)
         {
             base.DoStateTransition(state, instant);
-            RefreshArrow();
+            RefreshFocus();
         }
 
         protected override void InstantClearState()
         {
             focused = false;
             base.InstantClearState();
-            RefreshArrow();
+            RefreshFocus();
         }
 
-        private void RefreshArrow()
+        private void RefreshFocus()
         {
-            if (focusArrow != null)
-                focusArrow.enabled = focused && IsActive() && IsInteractable();
+            if (focusArrow == null || focusEdge == null) return;
+            focusArrow.enabled = focusEdge.enabled = HasFocus;
+            FocusChanged?.Invoke(HasFocus);
         }
     }
 }

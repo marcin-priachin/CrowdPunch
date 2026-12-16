@@ -753,6 +753,10 @@ MonoBehaviour:
     m_Key: "Steam Cloud sync pending. Using the local save."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409584
+    m_Key: "{0} / {1} levels cleared"
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

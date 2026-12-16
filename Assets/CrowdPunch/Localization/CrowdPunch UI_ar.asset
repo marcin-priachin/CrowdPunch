@@ -754,6 +754,10 @@ MonoBehaviour:
     m_Localized: "مزامنة Steam Cloud معلّقة. يجري استخدام الحفظ المحلي."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409584
+    m_Localized: "تم اجتياز {0} / {1} من المراحل"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
