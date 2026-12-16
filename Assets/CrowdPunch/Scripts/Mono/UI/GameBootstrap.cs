@@ -49,12 +49,11 @@ namespace CrowdPunch.Mono.UI
             EnsureExplosionFeedback();
             if (playerBridge != null && playerBridge.GetComponent<ProjectileVfxPresentation>() == null)
                 playerBridge.gameObject.AddComponent<ProjectileVfxPresentation>();
+            PlayerBridgeRegistry.Register(playerBridge);
             EnsureGameCanvas();
             EnsurePauseMenu();
             EnsureEnemyHealthBarCanvas();
             BindPlayerHealthBars();
-
-            PlayerBridgeRegistry.Register(playerBridge);
         }
 
         private void OnDestroy()

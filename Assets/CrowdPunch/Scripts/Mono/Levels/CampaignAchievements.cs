@@ -34,7 +34,8 @@ namespace CrowdPunch.Mono.Levels
             for (int i = 0; i < catalog.Count; i++)
             {
                 string id = catalog.Get(i).id;
-                if (progress.IsComplete(id)) Milestone(id);
+                if (progress.IsComplete(id) && (id != "cp-081" || progress.NextUnfinished(catalog) == catalog.Count))
+                    Milestone(id);
             }
         }
 
@@ -105,10 +106,15 @@ namespace CrowdPunch.Mono.Levels
 
         internal void Clear(GauntletCompletionKind kind, in LevelClearScore score)
         {
-            if (level == null) return;
-            Milestone(level);
-            if (Eligible)
+            CommitClear(kind, score, true);
+            End();
+        }
+
+        internal void CommitClear(GauntletCompletionKind kind, in LevelClearScore score, bool campaignComplete)
+        {
+            if (Eligible && (level != "cp-081" || campaignComplete))
             {
+                Milestone(level);
                 // TRACK-006 excludes the straight introduction. LOOP-008 defines the eight large arenas.
                 if (!reversed && level is "cp-019" or "cp-026" or "cp-032" or "cp-039" or "cp-046" or "cp-054" or "cp-069")
                     Grant(CampaignAchievement.SpecialDelivery);
@@ -121,7 +127,6 @@ namespace CrowdPunch.Mono.Levels
                 if (level == "cp-081" && downings is >= 1 and <= 4)
                     Grant(CampaignAchievement.Grounded);
             }
-            End();
         }
     }
 }

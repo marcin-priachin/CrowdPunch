@@ -16,6 +16,8 @@ namespace CrowdPunch.Configuration
 
     internal static class PlayerPreferences
     {
+        internal static readonly int[] FrameRates = { -1, 30, 60, 90, 120, 144, 165, 240 };
+        internal static readonly int[] RenderScales = { 100, 85, 70 };
         private const string Prefix = "CrowdPunch.Settings.";
         private static readonly int?[] Values = new int?[(int)PlayerPreference.Haptics + 1];
 
@@ -36,12 +38,34 @@ namespace CrowdPunch.Configuration
             PlayerPreference.MouseSensitivity or PlayerPreference.ControllerSensitivity or PlayerPreference.Master
                 or PlayerPreference.Music or PlayerPreference.Effects or PlayerPreference.CrowdImpacts
                 or PlayerPreference.MenuSounds or PlayerPreference.RenderScale => 100,
-            PlayerPreference.StickDeadZone => Mathf.RoundToInt(InputSystem.settings.defaultDeadzoneMin * 100),
+            PlayerPreference.StickDeadZone => Mathf.Clamp(Mathf.RoundToInt(InputSystem.settings.defaultDeadzoneMin * 100), 0, MaxDeadZone),
             PlayerPreference.VSync or PlayerPreference.CameraMotion or PlayerPreference.Haptics => 1,
             PlayerPreference.AntiAliasing => 2,
             PlayerPreference.FrameLimit or PlayerPreference.WindowMode => -1,
             _ => 0
         };
+
+        internal static int MaxDeadZone => Mathf.Clamp(Mathf.CeilToInt(InputSystem.settings.defaultDeadzoneMax * 100) - 1, 0, 40);
+
+        internal static int Validate(PlayerPreference option, int value)
+        {
+            bool valid = option switch
+            {
+                PlayerPreference.MouseSensitivity or PlayerPreference.ControllerSensitivity => value is >= 25 and <= 250,
+                PlayerPreference.StickDeadZone => value >= 0 && value <= MaxDeadZone,
+                PlayerPreference.Master or PlayerPreference.Music or PlayerPreference.Effects
+                    or PlayerPreference.CrowdImpacts or PlayerPreference.MenuSounds => value is >= 0 and <= 100,
+                PlayerPreference.FrameLimit => System.Array.IndexOf(FrameRates, value) >= 0,
+                PlayerPreference.RenderScale => System.Array.IndexOf(RenderScales, value) >= 0,
+                PlayerPreference.AntiAliasing => value is >= 0 and <= 2,
+                PlayerPreference.WindowMode => value == -1 || value == (int)FullScreenMode.FullScreenWindow
+                    || value == (int)FullScreenMode.Windowed,
+                // ApplySaved checks the pair against the resolutions on this display.
+                PlayerPreference.Width or PlayerPreference.Height => value >= 0,
+                _ => value is 0 or 1
+            };
+            return valid ? value : Default(option);
+        }
 
         internal static int Get(PlayerPreference option) => Values[(int)option] ??= Load(option);
 
@@ -61,7 +85,7 @@ namespace CrowdPunch.Configuration
                 value = Default(option);
                 PlayerPrefs.SetInt(key, value);
             }
-            return value;
+            return Validate(option, value);
         }
 
         internal static bool Enabled(PlayerPreference option) => Get(option) == 1;
@@ -91,12 +115,14 @@ namespace CrowdPunch.Configuration
         {
             float magnitude = value.magnitude;
             if (magnitude <= 0f) return Vector2.zero;
-            return value / magnitude * Mathf.InverseLerp(Gain(PlayerPreference.StickDeadZone),
-                InputSystem.settings.defaultDeadzoneMax, magnitude);
+            float max = Mathf.Max(.01f, InputSystem.settings.defaultDeadzoneMax);
+            float min = Mathf.Min(Gain(PlayerPreference.StickDeadZone), max - .01f);
+            return value / magnitude * Mathf.InverseLerp(min, max, magnitude);
         }
 
         internal static void Set(PlayerPreference option, int value)
         {
+            value = Validate(option, value);
             if (value == Get(option)) return;
             Values[(int)option] = value;
             PlayerPrefs.SetInt(Prefix + option, value);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 using CrowdPunch.Mono.Platform;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -16,13 +17,74 @@ namespace CrowdPunch.Mono.UI
         private readonly InputAction[] actions;
         private InputActionRebindingExtensions.RebindingOperation capture;
 
-        internal SettingsBindings(InputAction move, InputAction look, InputAction punch, InputAction dash, InputAction pause)
+        internal SettingsBindings(InputAction move, InputAction look, InputAction punch, InputAction dash, InputAction pause,
+            Func<string, string> load = null)
         {
             actions = new[] { move, look, punch, dash, pause };
+            load ??= PlayerPreferences.LoadBindings;
             for (int i = 0; i < actions.Length; i++)
             {
-                string json = PlayerPreferences.LoadBindings(ActionLabels[i]);
-                if (actions[i] != null && !string.IsNullOrEmpty(json)) actions[i].LoadBindingOverridesFromJson(json);
+                if (actions[i] == null) continue;
+                try
+                {
+                    string json = load(ActionLabels[i]);
+                    if (!string.IsNullOrEmpty(json)) Restore(i, json);
+                }
+                catch (Exception exception)
+                {
+                    actions[i].RemoveAllBindingOverrides();
+                    Debug.LogWarning($"Using default {ActionLabels[i]} bindings: {exception.Message}");
+                }
+            }
+
+            // Check the final mapping so a valid swap survives loading in either order.
+            bool changed;
+            do
+            {
+                changed = false;
+                for (int i = 0; i < actions.Length; i++)
+                {
+                    if (actions[i] == null) continue;
+                    for (int slot = 0; slot < actions[i].bindings.Count; slot++)
+                    {
+                        string path = actions[i].bindings[slot].overridePath;
+                        if (path == null || FindConflict(i, slot, path) == null) continue;
+                        actions[i].RemoveBindingOverride(slot);
+                        changed = true;
+                    }
+                }
+            } while (changed);
+        }
+
+        // PI-09. The Input System JSON loader searches the whole map, even for one action.
+        // Restore only the rebinding UI's path overrides, by GUID within the requested action.
+        private void Restore(int index, string json)
+        {
+            var action = actions[index];
+            using var document = JsonDocument.Parse(json);
+            var bindings = document.RootElement.GetProperty("bindings");
+            action.RemoveAllBindingOverrides();
+            foreach (var entry in bindings.EnumerateArray())
+            {
+                if (!Guid.TryParse(entry.GetProperty("id").GetString(), out var id)) continue;
+                string path = entry.GetProperty("path").GetString();
+                if (string.IsNullOrEmpty(path) || path.IndexOfAny(new[] { '*', '{', '}' }) >= 0) continue;
+                bool controller = path.StartsWith("<Gamepad>/", StringComparison.Ordinal);
+                bool mouse = path.StartsWith("<Mouse>/", StringComparison.Ordinal);
+                if (!controller && !mouse && !path.StartsWith("<Keyboard>/", StringComparison.Ordinal)) continue;
+                if (path.IndexOf('<', 1) >= 0 || path is "<Keyboard>/escape" or "<Keyboard>/anyKey" or "<Gamepad>/buttonEast") continue;
+                if (index == 4 && path is "<Gamepad>/buttonSouth" or "<Keyboard>/enter" or "<Keyboard>/numpadEnter" or "<Mouse>/leftButton")
+                    continue;
+                foreach (int slot in Slots(index, controller))
+                {
+                    var binding = action.bindings[slot];
+                    if (binding.id != id || IsFixed(index, slot) || mouse && binding.isPartOfComposite) continue;
+                    string layout = InputControlPath.TryGetControlLayout(path);
+                    string expected = !binding.isPartOfComposite && action.expectedControlType == "Vector2" ? "Vector2" : "Button";
+                    if (!string.IsNullOrEmpty(layout) && (layout == expected || InputSystem.IsFirstLayoutBasedOnSecond(layout, expected)))
+                        action.ApplyBindingOverride(slot, path);
+                    break;
+                }
             }
         }
 

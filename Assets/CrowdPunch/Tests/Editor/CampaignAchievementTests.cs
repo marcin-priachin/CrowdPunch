@@ -31,6 +31,50 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Ach001_LateStoreReplyCannotAcknowledgeANewerAward()
+        {
+            ulong account = (ulong)DateTime.UtcNow.Ticks;
+            string key = "CrowdPunch.Achievements.Pending." + account;
+            int sent = 0;
+            try
+            {
+                using var store = new SteamAchievementStore(account, () => account, _ => false, _ => true, () => ++sent > 0);
+                store.Unlock(A.SecondOpinion);
+                store.Pump(0);
+                store.Unlock(A.DoubleTrouble);
+                store.Pump(10);
+                store.Pump(61);
+                store.OnStored(true, 62);
+                Assert.That(PlayerPrefs.GetInt(key), Is.EqualTo(1 << (int)A.DoubleTrouble));
+                store.OnStored(false, 63);
+                store.OnStored(true, 64);
+                Assert.That(PlayerPrefs.GetInt(key), Is.EqualTo(1 << (int)A.DoubleTrouble));
+                store.Pump(160);
+                Assert.That(sent, Is.EqualTo(3));
+                store.OnStored(true, 161);
+                Assert.That(PlayerPrefs.GetInt(key), Is.Zero);
+            }
+            finally { PlayerPrefs.DeleteKey(key); }
+        }
+
+        [Test]
+        public void Ach001_ClearStagesChallengesBeforeAnotherSteamPump()
+        {
+            ulong account = (ulong)DateTime.UtcNow.Ticks;
+            string key = "CrowdPunch.Achievements.Pending." + account;
+            try
+            {
+                using var store = new SteamAchievementStore(account, () => account, _ => false, _ => true, () => true);
+                var attempt = new CampaignAchievements(store.Unlock);
+                attempt.Begin("cp-001", null);
+                attempt.Clear(GauntletCompletionKind.Gauntlet, new LevelClearScore { IsScored = true, Defeats = 8, Punches = 2 });
+                store.FlushEarned();
+                Assert.That(PlayerPrefs.GetInt(key), Is.EqualTo((1 << (int)A.FirstImpressions) | (1 << (int)A.EconomyOfMotion)));
+            }
+            finally { PlayerPrefs.DeleteKey(key); }
+        }
+
+        [Test]
         public void Ach001_DefinitionsMatchStableIds()
         {
             var ids = SteamAchievementStore.ApiNames;
@@ -106,6 +150,9 @@ namespace CrowdPunch.Tests
                 var progress = new CampaignProgress(Path.Combine(directory, "test.json"));
                 foreach (var id in new[] { "cp-010", "cp-020", "cp-030", "cp-040", "cp-081" })
                     progress.Complete(id);
+                attempt.Restore(catalog, progress);
+                Assert.That(awards.Contains(A.BringDownTheSky), Is.False, "Sparse finale data cannot prove campaign completion.");
+                for (int i = 0; i < catalog.Count; i++) progress.Complete(catalog.Get(i).id);
                 attempt.Restore(catalog, progress);
                 attempt.Restore(catalog, progress);
                 progress.Reset();

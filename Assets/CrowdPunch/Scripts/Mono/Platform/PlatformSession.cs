@@ -119,6 +119,8 @@ namespace CrowdPunch.Mono.Platform
 #endif
         }
 
+        internal void FlushEarnedAchievements() => achievementStore?.FlushEarned();
+
         private void Update()
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

@@ -10,7 +10,7 @@ namespace CrowdPunch.Configuration
     {
         [SerializeField] private bool startRunning = true;
         [Header("Debugging")]
-        [Tooltip("Allow F7 to open the runtime debug panel. Both debug options start off each session.")]
+        [Tooltip("Enable before launch in the Editor or a development build. F7 opens the panel in an isolated campaign without Steam awards.")]
         [SerializeField] private bool enableDebugPanel;
         [Header("Level Clear Presentation")]
         [Tooltip("Real-time seconds between clearing a gauntlet and opening its results. Zero opens them immediately.")]
@@ -111,7 +111,7 @@ namespace CrowdPunch.Configuration
         [SerializeField, Min(0f)] private float recoveryDuration = 0.6f;
 
         public bool StartRunning => startRunning;
-        public bool EnableDebugPanel => enableDebugPanel;
+        public bool EnableDebugPanel => enableDebugPanel && (Application.isEditor || Debug.isDebugBuild);
         public float GauntletEndScreenDelaySeconds => Mathf.Max(0f, gauntletEndScreenDelaySeconds);
         public float ObjectiveEndScreenDelaySeconds => Mathf.Max(0f, objectiveEndScreenDelaySeconds);
         public float BossEndScreenDelaySeconds => Mathf.Max(0f, bossEndScreenDelaySeconds);

@@ -14,8 +14,12 @@ namespace CrowdPunch.Mono.Platform
 
         internal SteamCampaignCloud(ulong accountId) => this.accountId = accountId;
 
-        private bool Available => SteamUser.GetSteamID().m_SteamID == accountId
-            && SteamUser.BLoggedOn() && SteamRemoteStorage.IsCloudEnabledForAccount()
+        public bool Online => SteamUser.GetSteamID().m_SteamID == accountId && SteamUser.BLoggedOn();
+
+        public bool Disabled => Online
+            && (!SteamRemoteStorage.IsCloudEnabledForAccount() || !SteamRemoteStorage.IsCloudEnabledForApp());
+
+        private bool Available => Online && SteamRemoteStorage.IsCloudEnabledForAccount()
             && SteamRemoteStorage.IsCloudEnabledForApp();
 
         public bool TryRead(out string json)

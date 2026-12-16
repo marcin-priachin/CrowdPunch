@@ -48,6 +48,7 @@ namespace CrowdPunch.Mono.Platform
         private int earned;
         private int pending;
         private int inFlight;
+        private int outstanding;
         private double nextAttempt;
 
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
@@ -81,46 +82,52 @@ namespace CrowdPunch.Mono.Platform
         // Coalesce same-frame awards. Keep disk and Steam calls out of ECS presentation.
         internal void Unlock(CampaignAchievement id) => earned |= 1 << (int)id;
 
+        internal void FlushEarned()
+        {
+            if (earned == 0) return;
+            int fresh = earned & ~pending;
+            earned = 0;
+            if (currentAccount() == account)
+                for (int i = 0; i < ApiNames.Length; i++)
+                    if ((fresh & (1 << i)) != 0 && alreadyUnlocked(ApiNames[i])) fresh &= ~(1 << i);
+            if (fresh == 0) return;
+            pending |= fresh;
+            Persist();
+            if (outstanding == 0) nextAttempt = 0;
+        }
+
         internal void Pump(double now)
         {
             if (earned == 0 && (pending == 0 || now < nextAttempt)) return;
             if (currentAccount() != account) return;
-            if (earned != 0)
-            {
-                int fresh = earned & ~pending;
-                earned = 0;
-                for (int i = 0; i < ApiNames.Length; i++)
-                    if ((fresh & (1 << i)) != 0 && alreadyUnlocked(ApiNames[i])) fresh &= ~(1 << i);
-                if (fresh != 0)
-                {
-                    pending |= fresh;
-                    Persist();
-                    if (inFlight == 0) nextAttempt = 0;
-                }
-            }
-
+            FlushEarned();
             if (pending == 0 || now < nextAttempt) return;
-            // Do not discard pending bits on a successful in-memory read after a failed StoreStats.
-            inFlight = 0;
+            int submitted = 0;
             for (int i = 0; i < ApiNames.Length; i++)
             {
                 int bit = 1 << i;
-                if ((pending & bit) != 0 && setAchievement(ApiNames[i])) inFlight |= bit;
+                if ((pending & bit) != 0 && setAchievement(ApiNames[i])) submitted |= bit;
             }
             nextAttempt = now + 60;
-            if (inFlight != 0 && !storeStats()) inFlight = 0;
+            if (submitted == 0 || !storeStats()) return;
+            // StoreStats has no request ID. After a timeout, only bits in every outstanding
+            // submission can safely be acknowledged, regardless of callback order.
+            inFlight = outstanding == 0 ? submitted : inFlight & submitted;
+            outstanding++;
         }
 
         internal void OnStored(bool success, double now)
         {
-            if (inFlight == 0 || currentAccount() != account) return;
-            if (success)
+            if (outstanding == 0 || currentAccount() != account) return;
+            outstanding--;
+            if (success && (pending & inFlight) != 0)
             {
                 pending &= ~inFlight;
                 Persist();
-                if (pending != 0) nextAttempt = now + 5;
             }
+            if (outstanding != 0) return;
             inFlight = 0;
+            if (success && pending != 0) nextAttempt = now + 5;
         }
 
         private void Persist()

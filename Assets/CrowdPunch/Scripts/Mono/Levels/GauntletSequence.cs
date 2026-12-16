@@ -55,6 +55,10 @@ namespace CrowdPunch.Mono.Levels
         private double? endScreenAt;
         private double replayShotUntil;
         private double nextLocalSaveRetry;
+        private double nextCloudRetry;
+        private int cloudAttempts;
+        private bool clearCommitted;
+        private GauntletCompletionKind clearKind;
         private bool transitionInProgress;
         private bool sceneOperationTimedOut;
         private bool legacyMode;
@@ -69,6 +73,10 @@ namespace CrowdPunch.Mono.Levels
         public CampaignCatalog Campaign => campaign;
         public bool HasCampaign => campaign != null && !legacyMode;
         public bool EditorPreview { get; private set; }
+        internal bool DebugCampaign { get; private set; }
+        internal bool SeparateProfile { get; private set; }
+        internal bool PendingResult => ShowingClear && Progress.HasPendingClear(campaign.Get(currentLevelIndex).id);
+        internal bool PendingScoreOnly => PendingResult && (clearCommitted || replay);
         internal bool UsesGuestCampaign { get; private set; }
         public CampaignProgress Progress { get; private set; }
         public CampaignScreen Screen { get; private set; } = CampaignScreen.MainMenu;
@@ -126,16 +134,26 @@ namespace CrowdPunch.Mono.Levels
             if (HasCampaign)
             {
                 var session = PlatformSession.Current;
-                var cloud = EditorPreview ? null : session?.CampaignCloud;
+                DebugCampaign = gameSettings != null && gameSettings.EnableDebugPanel;
+                var cloud = EditorPreview || DebugCampaign ? null : session?.CampaignCloud;
                 string path = CampaignSavePath.Resolve(EditorPreview);
+                string recovery = null;
+                if (DebugCampaign)
+                    path = Path.Combine(Path.GetDirectoryName(path), "campaign-debug.json");
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-                ulong steamAccount = session?.SteamAccountId ?? 0;
-                path = CampaignSavePath.ForPlayer(path, steamAccount, out bool guest);
-                UsesGuestCampaign = guest;
-                if (steamAccount == 0) cloud = null;
+                else
+                {
+                    ulong steamAccount = session?.SteamAccountId ?? 0;
+                    path = CampaignSavePath.ForPlayer(path, steamAccount, out bool guest, out bool uncertain, out recovery);
+                    UsesGuestCampaign = guest;
+                    SeparateProfile = uncertain;
+                    if (steamAccount == 0) cloud = null;
+                }
 #endif
-                Progress = new CampaignProgress(path, cloud);
-                if (!EditorPreview && !Progress.NeedsLocalRetry) session?.Achievements?.Restore(campaign, Progress);
+                Progress = new CampaignProgress(path, cloud, recovery);
+                if (!EditorPreview && !DebugCampaign && !Progress.NeedsLocalRetry)
+                    session?.Achievements?.Restore(campaign, Progress);
+                ScheduleCloudRetry();
             }
         }
 
@@ -180,6 +198,7 @@ namespace CrowdPunch.Mono.Levels
                 return;
             }
             RetryLocalSave();
+            RetryCloud();
             if (currentLevelIndex < 0 || transitionInProgress || (HasCampaign && Screen != CampaignScreen.Playing)) return;
             if (endScreenAt is double deadline)
             {
@@ -246,10 +265,73 @@ namespace CrowdPunch.Mono.Levels
         {
             LastClearScore = score;
             if (EditorPreview) return;
+            clearKind = GauntletCompletionRegistry.Kind;
             string levelId = campaign.Get(currentLevelIndex).id;
             clearSaved = Progress.Complete(levelId, score, out bool newBest, out clearSuperseded);
             LastClearIsBest = clearSaved && (newBest || LastClearIsBest);
-            if (Progress.NeedsLocalRetry) nextLocalSaveRetry = Time.unscaledTimeAsDouble + 1d;
+            if (clearSaved) CommitAwards();
+            if (Progress.NeedsLocalRetry) ScheduleLocalRetry();
+            ScheduleCloudRetry();
+        }
+
+        private void CommitAwards()
+        {
+            if (clearCommitted) return;
+            clearCommitted = true;
+            if (DebugCampaign || EditorPreview) return;
+            var session = PlatformSession.Current;
+            session?.Achievements?.CommitClear(clearKind, LastClearScore, NextUnfinished == LevelCount);
+            session?.FlushEarnedAchievements();
+        }
+
+        private void ScheduleCloudRetry()
+        {
+            cloudAttempts = 0;
+            nextCloudRetry = Time.unscaledTimeAsDouble + 15;
+        }
+
+        private void RetryCloud()
+        {
+            if (transitionInProgress || Screen != CampaignScreen.MainMenu || Progress?.SyncPending != true
+                || Progress.NeedsLocalRetry || Progress.ResetConflict || Time.unscaledTimeAsDouble < nextCloudRetry) return;
+            nextCloudRetry = Time.unscaledTimeAsDouble + 30;
+            if (!Progress.CloudOnline || Progress.CloudDisabled)
+            {
+                cloudAttempts = 0;
+                return;
+            }
+            if (cloudAttempts >= 3) return;
+            cloudAttempts++;
+            var status = Progress.Status;
+            int previousNext = NextUnfinished;
+            Progress.RetryCloud();
+            if (!Progress.SyncPending || Progress.ResetConflict || Progress.Status != status || NextUnfinished != previousNext)
+            {
+                LocalSaveRevision++;
+                if (!DebugCampaign && !EditorPreview) PlatformSession.Current?.Achievements?.Restore(campaign, Progress);
+            }
+        }
+
+        internal void RetryResultSave()
+        {
+            if (!PendingResult) return;
+            nextLocalSaveRetry = 0;
+            RetryLocalSave();
+        }
+
+        internal void LeaveResultUnsaved()
+        {
+            if (!PendingResult) return;
+            Progress.LeaveUnsaved(campaign.Get(currentLevelIndex).id);
+            PlatformSession.Current?.Achievements?.End();
+            ReturnToMenu();
+        }
+
+        private void ScheduleLocalRetry()
+        {
+            // Permanent errors need player action. Avoid repeatedly blocking the results UI.
+            nextLocalSaveRetry = Progress.Status == CampaignSaveStatus.TemporarilyUnavailable
+                ? Time.unscaledTimeAsDouble + 1d : double.PositiveInfinity;
         }
 
         private void RetryLocalSave()
@@ -258,16 +340,18 @@ namespace CrowdPunch.Mono.Levels
             if (EditorPreview || transitionInProgress || Screen == CampaignScreen.Playing || Progress?.NeedsLocalRetry != true
                 || now < nextLocalSaveRetry) return;
 
-            nextLocalSaveRetry = now + 1d;
             string levelId = ShowingClear ? campaign.Get(currentLevelIndex)?.id : null;
             bool retryingResult = levelId != null && Progress.HasPendingClear(levelId);
             var previousBest = retryingResult ? Progress.GetBestClear(levelId) : default;
             var previousStatus = Progress.Status;
             bool saved = Progress.RetryPendingClears(out bool superseded);
+            if (Progress.NeedsLocalRetry) ScheduleLocalRetry();
             if (!saved && Progress.NeedsLocalRetry && previousStatus == Progress.Status) return;
 
             LocalSaveRevision++;
-            if (saved || superseded && !Progress.NeedsLocalRetry)
+            if (saved && retryingResult) CommitAwards();
+            if (superseded || saved && retryingResult) PlatformSession.Current?.Achievements?.End();
+            if (!DebugCampaign && (saved || superseded && !Progress.NeedsLocalRetry))
                 PlatformSession.Current?.Achievements?.Restore(campaign, Progress);
             if (!retryingResult || Progress.HasPendingClear(levelId)) return;
             clearSaved = saved;
@@ -281,12 +365,7 @@ namespace CrowdPunch.Mono.Levels
         {
             if (HasCampaign)
             {
-                if (!EditorPreview)
-                {
-                    var achievements = PlatformSession.Current?.Achievements;
-                    if (clearSaved) achievements?.Clear(GauntletCompletionRegistry.Kind, LastClearScore);
-                    else achievements?.End();
-                }
+                if (clearSaved || !Progress.HasPendingClears) PlatformSession.Current?.Achievements?.End();
                 // Keep unsaved clears on the ordinary result so they do not imply a saved milestone or auto-advance.
                 Screen = !EditorPreview && !clearSaved ? CampaignScreen.LevelComplete : CompletedScreen();
                 float slowSeconds = gameSettings != null ? gameSettings.LevelClearSlowSeconds : 1.25f;
@@ -311,7 +390,8 @@ namespace CrowdPunch.Mono.Levels
         private CampaignScreen CompletedScreen()
         {
             if (replay) return CampaignScreen.ReplayComplete;
-            if (currentLevelIndex == campaign.Count - 1) return CampaignScreen.CampaignComplete;
+            if (currentLevelIndex == campaign.Count - 1)
+                return NextUnfinished == LevelCount ? CampaignScreen.CampaignComplete : CampaignScreen.LevelComplete;
             return currentLevelIndex + 1 == campaign.ChapterEnd(campaign.ChapterFor(currentLevelIndex))
                 ? CampaignScreen.ChapterComplete : CampaignScreen.LevelComplete;
         }
@@ -369,6 +449,7 @@ namespace CrowdPunch.Mono.Levels
             endScreenAt = null;
             FeedbackTimeController.EndLevelClear();
             Screen = CampaignScreen.MainMenu;
+            ScheduleCloudRetry();
             StartMenuPreview();
         }
 
@@ -407,7 +488,7 @@ namespace CrowdPunch.Mono.Levels
             LevelLoadFailed = false;
             endScreenAt = null;
             replay = false;
-            clearSaved = clearSuperseded = false;
+            clearCommitted = clearSaved = clearSuperseded = false;
             transitionInProgress = true;
             sceneOperationTimedOut = false;
             PlatformSession.Current?.Achievements?.End();
@@ -567,7 +648,7 @@ namespace CrowdPunch.Mono.Levels
                 // LOOP-006: capture progress on entry so the first clear stays a first clear.
                 replay = HasCampaign && Progress.IsComplete(campaign.Get(levelIndex).id);
                 LevelEntrySequence++;
-                if (HasCampaign && !EditorPreview)
+                if (HasCampaign && !EditorPreview && !DebugCampaign)
                     PlatformSession.Current?.Achievements?.Begin(campaign.Get(levelIndex).id, playerHealth);
             }
             observedCompletionSequence = GauntletCompletionRegistry.Sequence;

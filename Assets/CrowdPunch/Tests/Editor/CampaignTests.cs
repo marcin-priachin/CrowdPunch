@@ -8,6 +8,8 @@ using CrowdPunch.Components;
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Levels;
 using CrowdPunch.Mono.Player;
+using CrowdPunch.Mono.UI;
+using UnityEngine.InputSystem;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -226,6 +228,94 @@ namespace CrowdPunch.Tests
             Vector3[] PillarPositions(UnityEngine.SceneManagement.Scene scene) => scene.GetRootGameObjects()
                 .SelectMany(go => go.GetComponentsInChildren<FallingPillarAuthoring>())
                 .Select(pillar => pillar.transform.position).OrderBy(position => position.x).ThenBy(position => position.z).ToArray();
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        public void Loop007_CorruptBindingCannotBreakOtherActions(int broken)
+        {
+            var asset = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/InputSystem_Actions.inputactions"));
+            try
+            {
+                var actions = new[] { asset["Player/Move"], asset["Player/Look"], asset["Player/Attack"], asset["Player/Dash"], asset["Game/Pause"] };
+                int[] slots = { 2, 4, 1, 0, 0 };
+                var saved = new string[actions.Length];
+                for (int i = 0; i < actions.Length; i++)
+                {
+                    actions[i].ApplyBindingOverride(slots[i], "<Keyboard>/f" + (i + 1));
+                    saved[i] = actions[i].SaveBindingOverridesAsJson();
+                    actions[i].RemoveAllBindingOverrides();
+                }
+                void Restore() => _ = new SettingsBindings(actions[0], actions[1], actions[2], actions[3], actions[4],
+                    key => saved[Array.IndexOf(SettingsBindings.ActionLabels, key)]);
+                string original = saved[broken];
+                saved[broken] = "{";
+                Restore();
+                for (int i = 0; i < actions.Length; i++)
+                    Assert.That(actions[i].bindings[slots[i]].overridePath,
+                        Is.EqualTo(i == broken ? null : "<Keyboard>/f" + (i + 1)), actions[i].name);
+
+                saved[broken] = original.Replace("<Keyboard>/f" + (broken + 1), "<Keyboard>/bogusControl");
+                Restore();
+                Assert.That(actions[broken].bindings[slots[broken]].overridePath, Is.Null);
+                saved[broken] = original.Replace(actions[broken].bindings[slots[broken]].id.ToString(), Guid.NewGuid().ToString());
+                Restore();
+                Assert.That(actions[broken].bindings[slots[broken]].overridePath, Is.Null);
+                saved[broken] = original;
+                Restore();
+                Assert.That(actions[broken].bindings[slots[broken]].overridePath, Is.EqualTo("<Keyboard>/f" + (broken + 1)));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(asset); }
+        }
+
+        [Test]
+        public void Loop007_SavedSettingsUseMenuRangesAndKeepOffValues()
+        {
+            foreach (PlayerPreference option in Enum.GetValues(typeof(PlayerPreference)))
+            {
+                Assert.That(PlayerPreferences.Validate(option, int.MinValue), Is.EqualTo(PlayerPreferences.Default(option)), option.ToString());
+                if (option is not (PlayerPreference.Width or PlayerPreference.Height))
+                    Assert.That(PlayerPreferences.Validate(option, int.MaxValue), Is.EqualTo(PlayerPreferences.Default(option)), option.ToString());
+                int normal = PlayerPreferences.Default(option);
+                Assert.That(PlayerPreferences.Validate(option, normal), Is.EqualTo(normal));
+            }
+            foreach (var option in new[] { PlayerPreference.Master, PlayerPreference.VSync, PlayerPreference.CameraMotion,
+                PlayerPreference.Haptics, PlayerPreference.StickDeadZone, PlayerPreference.AntiAliasing })
+                Assert.That(PlayerPreferences.Validate(option, 0), Is.Zero);
+            Assert.That(PlayerPreferences.Validate(PlayerPreference.StickDeadZone, 95), Is.LessThanOrEqualTo(40));
+            Assert.That(PlayerPreferences.MaxDeadZone / 100f, Is.LessThan(InputSystem.settings.defaultDeadzoneMax));
+            Assert.That(PlayerPreferences.Validate(PlayerPreference.RenderScale, 85), Is.EqualTo(85));
+            Assert.That(PlayerPreferences.Validate(PlayerPreference.FrameLimit, 144), Is.EqualTo(144));
+            Assert.That(PlayerPreferences.Validate(PlayerPreference.FrameLimit, 123), Is.EqualTo(-1));
+            Assert.That(PlayerPreferences.Validate(PlayerPreference.MouseSensitivity, 25), Is.EqualTo(25));
+            Assert.That(PlayerPreferences.Validate(PlayerPreference.ControllerSensitivity, 250), Is.EqualTo(250));
+        }
+
+        [Test]
+        public void Loop007_DebugDisabledAndSparseFinaleCannotClaimCampaignCompletion()
+        {
+            Assert.That(AssetDatabase.LoadAssetAtPath<GameRuntimeSettings>("Assets/CrowdPunch/Data/Settings/GameRuntimeSettings.asset")
+                .EnableDebugPanel, Is.False);
+            var progress = new CampaignProgress(path);
+            progress.Complete("cp-081");
+            var root = new GameObject("Sparse finale");
+            try
+            {
+                var sequence = root.AddComponent<GauntletSequence>();
+                const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+                var type = typeof(GauntletSequence);
+                type.GetField("campaign", flags).SetValue(sequence, catalog);
+                type.GetField("currentLevelIndex", flags).SetValue(sequence, catalog.Count - 1);
+                type.GetProperty(nameof(GauntletSequence.Progress)).SetValue(sequence, progress);
+                var result = type.GetMethod("CompletedScreen", flags);
+                Assert.That(result.Invoke(sequence, null), Is.EqualTo(CampaignScreen.LevelComplete));
+                for (int i = 0; i < catalog.Count - 1; i++) progress.Complete(catalog.Get(i).id);
+                Assert.That(result.Invoke(sequence, null), Is.EqualTo(CampaignScreen.CampaignComplete));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
         }
 
         [Test] public void Loop007_SaveReloadReplayAndChapterUnlockPreserveProgress()
@@ -552,6 +642,26 @@ namespace CrowdPunch.Tests
             Assert.That(progress.IsUnlocked(catalog, 1), Is.False);
             Assert.That(new CampaignProgress(path).IsUnlocked(catalog, 1), Is.False);
         }
+        [Test]
+        public void Loop007_PrebuildChecksStableIdsAvailableScenesAndChapterStarts()
+        {
+            var copy = UnityEngine.Object.Instantiate(catalog);
+            try
+            {
+                void Validate() => CrowdPunch.Editor.CampaignBuildRegistration.ValidateCampaign(copy);
+                Assert.DoesNotThrow(Validate);
+                copy.levels[1].id = "renamed";
+                Assert.Throws<UnityEditor.Build.BuildFailedException>(Validate);
+                copy.levels[1].id = catalog.levels[1].id;
+                copy.levels[1].scenePath = "";
+                Assert.Throws<UnityEditor.Build.BuildFailedException>(Validate);
+                copy.levels[1].scenePath = catalog.levels[1].scenePath;
+                copy.chapterStarts[8] = 79;
+                Assert.Throws<UnityEditor.Build.BuildFailedException>(Validate);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(copy); }
+        }
+
         [Test] public void Loop007_AllCatalogLevelsCompletedReturnsEndSentinel()
         {
             var progress=new CampaignProgress(path);

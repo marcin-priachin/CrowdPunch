@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GameRuntimeSettings
   m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Configuration.GameRuntimeSettings
   startRunning: 1
-  enableDebugPanel: 1
+  enableDebugPanel: 0
   gauntletEndScreenDelaySeconds: 0.5
   objectiveEndScreenDelaySeconds: 0.5
   bossEndScreenDelaySeconds: 0.5

@@ -18,8 +18,8 @@ namespace CrowdPunch.Mono.UI
         private static readonly string[] PreferenceTabs = { "Controls", "Audio", "Accessibility", "Display" };
         private static readonly string[] DisplayModes = { "Windowed", "Borderless Fullscreen" };
         private static readonly string[] ToggleValues = { "Off", "On" };
-        private static readonly int[] FrameRates = { -1, 30, 60, 90, 120, 144, 165, 240 };
-        private static readonly int[] RenderScales = { 100, 85, 70 };
+        private static int[] FrameRates => PlayerPreferences.FrameRates;
+        private static int[] RenderScales => PlayerPreferences.RenderScales;
         private static readonly PlayerPreference[] Audio = { PlayerPreference.Master, PlayerPreference.Music,
             PlayerPreference.Effects, PlayerPreference.CrowdImpacts, PlayerPreference.MenuSounds };
         private readonly RingsideSettingsLayout view;
@@ -200,7 +200,7 @@ namespace CrowdPunch.Mono.UI
             }
             Range("Camera Sensitivity", controller ? PlayerPreference.ControllerSensitivity : PlayerPreference.MouseSensitivity, 25, 250);
             Toggle("Reverse Camera Rotation", controller ? PlayerPreference.ReverseController : PlayerPreference.ReverseMouse);
-            if (controller) Range("Stick Dead Zone", PlayerPreference.StickDeadZone, 0, 40);
+            if (controller) Range("Stick Dead Zone", PlayerPreference.StickDeadZone, 0, PlayerPreferences.MaxDeadZone);
         }
 
         private void CloseBindings()
