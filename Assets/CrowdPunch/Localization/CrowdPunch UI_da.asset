@@ -654,6 +654,10 @@ MonoBehaviour:
     m_Localized: "Gendan standardknapper og -indstillinger for tastatur, mus og controller?"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409559
+    m_Localized: "Folkemængden kan ikke vises. Opdater grafikdriveren, eller skift til et grafikkort, der understøtter compute shaders, og genstart spillet."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

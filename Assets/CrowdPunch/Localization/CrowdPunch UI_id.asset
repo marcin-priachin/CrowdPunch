@@ -656,6 +656,10 @@ MonoBehaviour:
     m_Localized: "Pulihkan pemetaan tombol dan pengaturan bawaan untuk keyboard, mouse, dan kontroler?"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409559
+    m_Localized: "Kerumunan tidak dapat ditampilkan. Perbarui driver grafis atau gunakan GPU yang mendukung compute shader, lalu mulai ulang game."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

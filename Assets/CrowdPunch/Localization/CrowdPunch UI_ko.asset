@@ -654,6 +654,10 @@ MonoBehaviour:
     m_Localized: "키보드, 마우스, 컨트롤러의 버튼 배치와 설정을 기본값으로 되돌릴까요?"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409559
+    m_Localized: "군중을 표시할 수 없습니다. 그래픽 드라이버를 업데이트하거나 컴퓨트 셰이더를 지원하는 GPU로 전환한 후 게임을 다시 시작하세요."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

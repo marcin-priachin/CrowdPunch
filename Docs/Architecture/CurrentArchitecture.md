@@ -2446,6 +2446,17 @@ world takes ownership or after deserialization finishes on cancellation. Live
 Entities and graphics asset references continue to protect the current scene.
 The [local package patch](../../Tools/UnityPatches/README.md) applies to the
 built-in package from Unity 6000.6.11f1. Install it before building from a fresh checkout.
+`EntitiesLoaderBuildCheck` blocks non-development Win64 builds if Unity resolves a different
+source, version or loader hash. Keep the per-build manifest with the depot record (HW-01).
+
+The campaign requires compute shaders and an active scriptable render pipeline for Entities
+Graphics (HW-03, LOOP-006/007). Before starting a graphical campaign, `GauntletSequence` checks
+`EntitiesGraphicsSystem.EntitiesGraphicsEnabled`. On failure the menu offers a localized
+driver and GPU diagnostic with Exit Game. It skips the profile, menu preview and level loads.
+Headless batch runs remain available for automation. No GPU model or VRAM threshold is assumed.
+The Windows Editor control ran on Direct3D 12 with an RTX 4090. A minimum adapter and API
+for the store still need a release-player test showing visible, animated crowds and bosses
+with shipping shader variants. Check both Direct3D 11 and 12 on candidate minimum hardware.
 
 After `GameRestartSystem` acknowledges the request, one regular Unity Physics update rebuilds the collision world with the gameplay groups and hybrid movement resolution gated. The post-physics group signals readiness and freezes scaled time again. The overlay fades in over 0.2 seconds before player input, the wave clock, and combat resume. Fade timing and the delayed loading label use unscaled time. When readiness times out, the incomplete scene unloads under black and the flow returns to the available campaign or legacy menu.
 
@@ -3103,8 +3114,10 @@ Clear presentation locks player input and damage while allowing the slowed simul
 Launch speed lines continue following eligible airborne bodies during the clear shot and
 hold with the paused arena. The other combat feedback remains suspended (VISION-005).
 
-During campaign play, `CampaignMenu` tracks the device used for movement, camera look, punch and
-dash. Disconnecting the active controller opens the ordinary Pause page after the input events
+The controller confirming entry owns the run through loading. During campaign play,
+`CampaignMenu` tracks movement and camera look above the configured dead zone, punch and dash.
+Small mouse deltas do not revoke this ownership. Prompt changes have their own noise filter
+(HW-02). Disconnecting the active controller opens the ordinary Pause page after the input events
 for that update have settled. A connected replacement that has supplied gameplay input takes
 ownership. Removed devices no longer supply menu glyphs. The Steam overlay keeps input ownership
 until it closes, and reconnecting after the pause requires an explicit Resume (LC-04, LOOP-005/007).
@@ -3120,6 +3133,11 @@ Back from Level Select or Settings resolves the originating action on the rebuil
 falling back to the first enabled action if the launcher disappeared. Replay results return to
 Level Select on the main menu. Clear, milestone and failure actions share the same leading
 focus arrow and heading style (LOOP-006/007).
+
+Display tracks the live client and monitor separately from a deliberate unapplied choice.
+Idle refresh preserves a valid draft. The 15-second confirmation shows the observed mode
+and size, and Keep waits for stable frames before saving. Timeout, cancel or disposal restores
+the previous window if it fits, otherwise desktop borderless (HW-05, LOOP-007).
 
 Reset Controls opens the same Cancel-first confirmation as Clear Save Data. Confirming resets
 keyboard, mouse and controller settings and bindings together. Cancel restores the footer button.

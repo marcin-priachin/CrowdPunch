@@ -654,6 +654,10 @@ MonoBehaviour:
     m_Localized: "Przywrócić domyślne przypisania przycisków i ustawienia klawiatury, myszy oraz kontrolera?"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409559
+    m_Localized: "Nie można wyświetlić tłumu. Zaktualizuj sterownik graficzny lub wybierz kartę graficzną obsługującą shadery obliczeniowe, a następnie uruchom grę ponownie."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

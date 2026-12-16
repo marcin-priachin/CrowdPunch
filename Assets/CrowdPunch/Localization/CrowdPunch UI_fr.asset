@@ -656,6 +656,10 @@ MonoBehaviour:
     m_Localized: "Rétablir les commandes et les paramètres par défaut du clavier, de la souris et de la manette ?"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409559
+    m_Localized: "Impossible d’afficher la foule. Mettez à jour le pilote graphique ou passez à une carte compatible avec les shaders de calcul, puis relancez le jeu."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

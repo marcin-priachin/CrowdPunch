@@ -654,6 +654,10 @@ MonoBehaviour:
     m_Localized: "Khôi phục cách gán phím và cài đặt mặc định cho bàn phím, chuột và tay cầm?"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409559
+    m_Localized: "Không thể hiển thị đám đông. Hãy cập nhật trình điều khiển đồ họa hoặc chuyển sang GPU hỗ trợ compute shader, rồi khởi động lại trò chơi."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

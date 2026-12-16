@@ -654,6 +654,10 @@ MonoBehaviour:
     m_Localized: "Återställ standardknappar och inställningar för tangentbord, mus och handkontroll?"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409559
+    m_Localized: "Folkmassan kan inte visas. Uppdatera grafikdrivrutinen eller byt till ett grafikkort som stöder compute shaders och starta sedan om spelet."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

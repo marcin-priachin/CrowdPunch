@@ -656,6 +656,10 @@ MonoBehaviour:
     m_Localized: "Ripristinare i comandi e le impostazioni predefinite di tastiera, mouse e controller?"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409559
+    m_Localized: "Impossibile visualizzare la folla. Aggiorna il driver grafico o usa una GPU che supporti i compute shader, poi riavvia il gioco."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

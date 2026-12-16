@@ -654,6 +654,10 @@ MonoBehaviour:
     m_Localized: "Restabilești comenzile și setările implicite pentru tastatură, mouse și controler?"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409559
+    m_Localized: "Mulțimea nu poate fi afișată. Actualizează driverul grafic sau folosește o placă video care acceptă shadere de calcul, apoi repornește jocul."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

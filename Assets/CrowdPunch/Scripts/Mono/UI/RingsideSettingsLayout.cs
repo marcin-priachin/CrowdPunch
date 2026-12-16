@@ -29,7 +29,7 @@ namespace CrowdPunch.Mono.UI
         private readonly List<Button> rows = new List<Button>();
         private readonly List<Button> actions = new List<Button>();
         private RectTransform modal, modalBox;
-        private Button modalBack;
+        private Button modalBack, modalAccept;
         private Button scrollbarFocus;
         private Text modalText;
         private int selectedTab;
@@ -376,7 +376,7 @@ namespace CrowdPunch.Mono.UI
             float buttonsHeight = backHolder.rect.height;
             if (accept != null)
             {
-                Button acceptButton = PlacedButton(box, accept, 415, buttonsTop, 246, 62, confirm, 29,
+                Button acceptButton = modalAccept = PlacedButton(box, accept, 415, buttonsTop, 246, 62, confirm, 29,
                     primary: !destructive, danger: destructive);
                 var acceptHolder = (RectTransform)acceptButton.transform.parent;
                 buttonsHeight = Mathf.Max(buttonsHeight, acceptHolder.rect.height);
@@ -392,6 +392,14 @@ namespace CrowdPunch.Mono.UI
 
         internal void ModalText(string text) { if (modalText != null) modalText.text = GameText.Get(text); }
 
+        internal void EnableConfirmation(bool enabled)
+        {
+            if (modalAccept == null || modalAccept.interactable == enabled) return;
+            if (!enabled && EventSystem.current?.currentSelectedGameObject == modalAccept.gameObject)
+                modalBack.Select();
+            modalAccept.interactable = enabled;
+        }
+
         internal bool IsCancelTarget(Vector2 point)
         {
             if (modalBack == null) return false;
@@ -405,7 +413,7 @@ namespace CrowdPunch.Mono.UI
             if (modal != null) Remove(modal);
             modal = null;
             modalBox = null;
-            modalBack = null;
+            modalBack = modalAccept = null;
             page.interactable = true;
         }
 

@@ -654,6 +654,10 @@ MonoBehaviour:
     m_Localized: "Obnovit výchozí přiřazení tlačítek a nastavení klávesnice, myši a ovladače?"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409559
+    m_Localized: "Dav nelze zobrazit. Aktualizujte ovladač grafické karty nebo použijte kartu podporující výpočetní shadery a poté hru restartujte."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

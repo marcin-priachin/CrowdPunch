@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using DisplayMode = CrowdPunch.Configuration.PlayerDisplayPreferences.Mode;
 
 namespace CrowdPunch.Mono.UI
 {
@@ -35,8 +36,11 @@ namespace CrowdPunch.Mono.UI
         private Action<bool> finishEdit;
         private Navigation editNavigation;
         private Action dismissModal;
-        private PlayerDisplayPreferences.Mode pendingMode, previousMode;
-        private double confirmUntil;
+        private DisplayMode? displayDraft;
+        private DisplayMode observedMode, previousMode;
+        private DisplayInfo observedDisplay;
+        private double confirmUntil, nextDisplayCheck;
+        private int modeChangedFrame;
         private bool resetDisplayMode;
 
         internal Button First => view.First;
@@ -50,7 +54,6 @@ namespace CrowdPunch.Mono.UI
             this.clearSaveData = clearSaveData;
             promptProfile = glyphs;
             controller = glyphs.IsGamepad;
-            pendingMode = PlayerDisplayPreferences.Mode.Current;
             var tabs = clearSaveData == null ? PreferenceTabs : PreferenceTabs.Append("Save Data").ToArray();
             view = new RingsideSettingsLayout(viewport, tabs, SelectTab);
             Build();
@@ -71,8 +74,14 @@ namespace CrowdPunch.Mono.UI
             {
                 double remaining = confirmUntil - Time.unscaledTimeAsDouble;
                 if (remaining <= 0) FinishDisplay(false);
-                else view.ModalText(GameText.Format("KEEP CHANGES?\nReverting in {0} seconds", Mathf.CeilToInt((float)remaining)));
+                else
+                {
+                    ObserveConfirmation(DisplayMode.Current);
+                    view.EnableConfirmation(CanKeepDisplay());
+                    view.ModalText(ConfirmationText(observedMode, Mathf.CeilToInt((float)remaining)));
+                }
             }
+            else if (tab == 3 && editing == null && !view.HasModal) RefreshDisplay();
             UpdatePrompts();
         }
 
@@ -101,7 +110,7 @@ namespace CrowdPunch.Mono.UI
             if (capturing) bindings.Cancel();
             if (capturedFrame >= 0 && EventSystem.current != null)
                 EventSystem.current.sendNavigationEvents = navigationWasEnabled;
-            if (confirmUntil > 0) previousMode.Apply();
+            if (confirmUntil > 0) RevertDisplay();
             FinishEdit(true);
             PlayerPreferences.Save();
         }
@@ -255,34 +264,50 @@ namespace CrowdPunch.Mono.UI
             Toggle("Haptics", PlayerPreference.Haptics);
         }
 
+        private void RefreshDisplay()
+        {
+            if (Time.unscaledTimeAsDouble < nextDisplayCheck && observedMode.Matches(DisplayMode.Current)) return;
+            nextDisplayCheck = Time.unscaledTimeAsDouble + .25;
+            var display = Screen.mainWindowDisplayInfo;
+            if (observedMode.Matches(DisplayMode.Current) && display.Equals(observedDisplay)) return;
+            var selected = EventSystem.current?.currentSelectedGameObject?.GetComponent<Button>();
+            Build(view.RowIndex(selected));
+        }
+
         private void BuildDisplay()
         {
-            int mode = pendingMode.Window == FullScreenMode.Windowed ? 0 : 1;
+            observedDisplay = Screen.mainWindowDisplayInfo;
+            observedMode = DisplayMode.Current;
+            var desktop = PlayerDisplayPreferences.DesktopSize(observedDisplay);
+            displayDraft = ReconcileDisplay(displayDraft, observedMode, desktop);
+            var pendingMode = displayDraft ?? observedMode;
+            int mode = pendingMode.Window == FullScreenMode.Windowed ? 0 :
+                pendingMode.Window == FullScreenMode.FullScreenWindow ? 1 : -1;
             Choice("Window Mode", DisplayModes, mode, index =>
             {
                 if (index == mode) return;
                 var resolution = index == 0 ? new Vector2Int(pendingMode.Width, pendingMode.Height)
-                    : new Vector2Int(Screen.currentResolution.width, Screen.currentResolution.height);
-                pendingMode = new PlayerDisplayPreferences.Mode(index == 0 ? FullScreenMode.Windowed : FullScreenMode.FullScreenWindow,
+                    : desktop;
+                displayDraft = new DisplayMode(index == 0 ? FullScreenMode.Windowed : FullScreenMode.FullScreenWindow,
                     resolution.x, resolution.y);
                 resetDisplayMode = false;
                 Build(0);
-            });
+            }, unsetLabel: "Custom");
 
             if (mode == 0)
             {
-                var options = PlayerDisplayPreferences.Resolutions();
-                int closest = Mathf.Max(0, Array.IndexOf(options, new Vector2Int(pendingMode.Width, pendingMode.Height)));
+                var options = PlayerDisplayPreferences.Resolutions(observedDisplay, observedMode, pendingMode);
+                int selected = Array.IndexOf(options, new Vector2Int(pendingMode.Width, pendingMode.Height));
                 if (options.Length > 0)
-                    Choice("Resolution", options.Select(size => $"{size.x} x {size.y}").ToArray(), closest, index =>
+                    Choice("Resolution", options.Select(size => $"{size.x} x {size.y}").ToArray(), selected, index =>
                     {
-                        if (index == closest) return;
-                        pendingMode = new PlayerDisplayPreferences.Mode(FullScreenMode.Windowed, options[index].x, options[index].y);
+                        if (index == selected) return;
+                        displayDraft = new DisplayMode(FullScreenMode.Windowed, options[index].x, options[index].y);
                         resetDisplayMode = false;
                         Build(1);
-                    });
+                    }, unsetLabel: "Custom");
             }
-            else view.AddNote("Borderless uses the desktop resolution.");
+            else if (mode == 1) view.AddNote("Borderless uses the desktop resolution.");
 
             Choice("VSync", new[] { "Off", "On" }, PlayerPreferences.Get(PlayerPreference.VSync), value =>
             {
@@ -345,19 +370,64 @@ namespace CrowdPunch.Mono.UI
             Build(focusRow);
         }
 
-        private bool HasPendingDisplay() => !pendingMode.Equals(displayApplied ?? PlayerDisplayPreferences.Mode.Current);
+        internal static DisplayMode? ReconcileDisplay(DisplayMode? draft, DisplayMode actual, Vector2Int desktop)
+        {
+            if (!draft.HasValue) return null;
+            if (draft.Value.Window == FullScreenMode.Windowed && !draft.Value.Fits(desktop)) return null;
+            var choice = draft.Value.ForDesktop(desktop);
+            return choice.Matches(actual) ? null : choice;
+        }
+
+        private bool HasPendingDisplay() => displayDraft.HasValue;
+
+        private static string ConfirmationText(DisplayMode mode, int seconds)
+        {
+            string label = mode.Window switch
+            {
+                FullScreenMode.Windowed => DisplayModes[0],
+                FullScreenMode.FullScreenWindow => DisplayModes[1],
+                _ => "Custom"
+            };
+            return GameText.Format("KEEP CHANGES?\nReverting in {0} seconds", seconds)
+                + $"\n{GameText.Get(label)}  {mode.Width} x {mode.Height}";
+        }
 
         private void ApplyDisplay()
         {
-            previousMode = PlayerDisplayPreferences.Mode.Current;
-            pendingMode.Apply();
+            previousMode = DisplayMode.Current;
+            displayDraft = ReconcileDisplay(displayDraft, previousMode, PlayerDisplayPreferences.DesktopSize(Screen.mainWindowDisplayInfo));
+            if (!displayDraft.HasValue) { Build(0); return; }
+            observedMode = previousMode;
+            modeChangedFrame = Time.frameCount;
+            displayDraft.Value.Apply();
             confirmUntil = Time.unscaledTimeAsDouble + 15;
             dismissModal = () => FinishDisplay(false);
-            view.ShowModal(GameText.Format("KEEP CHANGES?\nReverting in {0} seconds", 15), "Keep", () => FinishDisplay(true), () => FinishDisplay(false));
+            view.ShowModal(ConfirmationText(displayDraft.Value, 15), "Keep", () => FinishDisplay(true), () => FinishDisplay(false));
+            view.EnableConfirmation(false);
         }
+
+        private void ObserveConfirmation(DisplayMode actual)
+        {
+            if (observedMode.Matches(actual)) return;
+            observedMode = actual;
+            modeChangedFrame = Time.frameCount;
+        }
+
+        private void RevertDisplay() =>
+            previousMode.ForDesktop(PlayerDisplayPreferences.DesktopSize(Screen.mainWindowDisplayInfo)).Apply();
+
+        private bool CanKeepDisplay() => Time.frameCount > modeChangedFrame + 1
+            && observedMode.CanKeep(PlayerDisplayPreferences.DesktopSize(Screen.mainWindowDisplayInfo));
 
         private void FinishDisplay(bool keep)
         {
+            if (keep && confirmUntil > 0)
+            {
+                // SetResolution is deferred. Never save a transient or no-longer-visible mode.
+                ObserveConfirmation(DisplayMode.Current);
+                if (Time.unscaledTimeAsDouble >= confirmUntil) keep = false;
+                else if (!CanKeepDisplay()) return;
+            }
             confirmUntil = 0;
             dismissModal = null;
             view.CloseModal();
@@ -367,16 +437,12 @@ namespace CrowdPunch.Mono.UI
                 Save(PlayerPreference.Width, 0);
                 Save(PlayerPreference.Height, 0);
             }
-            else if (keep) pendingMode.Save();
-            else { previousMode.Apply(); pendingMode = previousMode; }
+            else if (keep) observedMode.Save();
+            else RevertDisplay();
             resetDisplayMode = false;
-            // Screen.SetResolution takes effect at the end of the frame.
-            displayApplied = pendingMode;
+            displayDraft = null;
             Build(0);
-            displayApplied = null;
         }
-
-        private PlayerDisplayPreferences.Mode? displayApplied;
 
         private void ResetTab()
         {
@@ -397,7 +463,7 @@ namespace CrowdPunch.Mono.UI
                         PlayerPreference.AntiAliasing, PlayerPreference.ReducedEffects);
                     PlayerDisplayPreferences.ApplyTiming();
                     GameplayGraphics.Refresh();
-                    pendingMode = PlayerDisplayPreferences.DefaultMode;
+                    displayDraft = PlayerDisplayPreferences.DefaultMode.ForDesktop(PlayerDisplayPreferences.DesktopSize(Screen.mainWindowDisplayInfo));
                     resetDisplayMode = true;
                     break;
             }

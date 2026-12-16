@@ -654,6 +654,10 @@ MonoBehaviour:
     m_Localized: "要還原鍵盤、滑鼠和控制器的預設按鍵配置與設定嗎？"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409559
+    m_Localized: "無法顯示人群。請更新顯示卡驅動程式，或切換至支援運算著色器的顯示卡，然後重新啟動遊戲。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

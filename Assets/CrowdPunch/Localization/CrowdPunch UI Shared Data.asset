@@ -653,6 +653,10 @@ MonoBehaviour:
     m_Key: "Restore default bindings and settings for keyboard, mouse and controller?"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409559
+    m_Key: "Cannot display the crowd. Update your graphics driver or switch to a GPU that supports compute shaders, then restart."
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

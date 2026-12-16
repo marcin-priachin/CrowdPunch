@@ -654,6 +654,10 @@ MonoBehaviour:
     m_Localized: "要恢复键盘、鼠标和控制器的默认按键绑定和设置吗？"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409559
+    m_Localized: "无法显示人群。请更新显卡驱动程序或切换至支持计算着色器的显卡，然后重新启动游戏。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

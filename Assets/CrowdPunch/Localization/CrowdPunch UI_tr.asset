@@ -654,6 +654,10 @@ MonoBehaviour:
     m_Localized: "Klavye, fare ve kontrolcü için varsayılan tuş atamaları ve ayarlar geri yüklensin mi?"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409559
+    m_Localized: "Kalabalık görüntülenemiyor. Grafik sürücüsünü güncelle veya hesaplama gölgelendiricilerini destekleyen bir GPU'ya geç ve oyunu yeniden başlat."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

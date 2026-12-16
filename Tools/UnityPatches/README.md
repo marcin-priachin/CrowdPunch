@@ -16,6 +16,12 @@ The script copies Unity's installed Entities package to an ignored embedded pack
 
 When upgrading Unity, compare the new loader and rerun the reproduction before carrying this patch forward. To revert locally, close Unity and move the generated `Packages/com.unity.entities` directory out of `Packages`, then reopen the project and let Unity resolve the built-in version.
 
+## Win64 release check (HW-01)
+
+Run the installer above as the first step on every new release worker, before launching Unity. The Win64 non-development build callback checks the package Unity resolved for the Unity.Scenes assembly and verifies the patched loader's SHA-256 after normalizing line endings to LF and encoding as UTF-8. A built-in, missing or different loader stops the build. Do not repair a running build by swapping packages.
+
+Archive `Library/CrowdPunch/Builds/<build GUID>.txt` with the successful build log and depot ID. This records the output, Unity version and loader identity outside the player. Development builds remain available for controlled comparisons. For a Unity upgrade, review the loader changes and repeat the lifetime checks before updating the approved hash in `EntitiesLoaderBuildCheck.cs`.
+
 ## Reproduce and verify
 
 Use the Bootstrap Editor preview with level 81 selected. Alternate level 81 and the main menu at least five times. Sample one second after each entry finishes. The main menu intentionally loads level 1, so compare menu samples with menu samples and level 81 samples with level 81 samples. With the patch, the active operation set should be empty at each settled checkpoint. Texture array and lightmapped material counts should plateau after warm-up. Check that the active level still has its lightmaps, actors and physics. The same test can also run in a standalone development build with a disposable campaign save. Use same-chapter cleanup behavior as a separate test for CP-LS-02.

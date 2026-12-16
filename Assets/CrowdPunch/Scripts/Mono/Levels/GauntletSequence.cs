@@ -73,6 +73,7 @@ namespace CrowdPunch.Mono.Levels
         public CampaignCatalog Campaign => campaign;
         public bool HasCampaign => campaign != null && !legacyMode;
         public bool EditorPreview { get; private set; }
+        internal bool CrowdRenderingUnavailable { get; private set; }
         internal bool DebugCampaign { get; private set; }
         internal bool SeparateProfile { get; private set; }
         internal bool PendingResult => ShowingClear && Progress.HasPendingClear(campaign.Get(currentLevelIndex).id);
@@ -82,8 +83,8 @@ namespace CrowdPunch.Mono.Levels
         public CampaignScreen Screen { get; private set; } = CampaignScreen.MainMenu;
         public bool LevelLoadFailed { get; private set; }
         public bool IsReplay => replay;
-        public int NextUnfinished => Progress.NextUnfinished(campaign);
-        public bool CanSelect(int index) => HasCampaign && campaign.Get(index)?.Available == true
+        public int NextUnfinished => CrowdRenderingUnavailable ? -1 : Progress.NextUnfinished(campaign);
+        public bool CanSelect(int index) => HasCampaign && !CrowdRenderingUnavailable && campaign.Get(index)?.Available == true
             && (EditorPreview || Progress.IsUnlocked(campaign, index));
 
         public int LevelCount => HasCampaign ? campaign.Count : levelSceneNames?.Length ?? 0;
@@ -133,6 +134,17 @@ namespace CrowdPunch.Mono.Levels
 #endif
             if (HasCampaign)
             {
+                // HW-03: use the same capability gate as Entities Graphics, before the
+                // menu preview, profile reconciliation or any encounter can start.
+                CrowdRenderingUnavailable = !Application.isBatchMode && !Unity.Rendering.EntitiesGraphicsSystem.EntitiesGraphicsEnabled;
+                if (CrowdRenderingUnavailable)
+                {
+                    Debug.LogError($"Crowd rendering unavailable. GPU: {SystemInfo.graphicsDeviceName}, " +
+                        $"API: {SystemInfo.graphicsDeviceType}, compute: {SystemInfo.supportsComputeShaders}, " +
+                        $"pipeline: {UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline}.");
+                    enabled = false;
+                    return;
+                }
                 var session = PlatformSession.Current;
                 DebugCampaign = gameSettings != null && gameSettings.EnableDebugPanel;
                 var cloud = EditorPreview || DebugCampaign ? null : session?.CampaignCloud;
@@ -441,11 +453,11 @@ namespace CrowdPunch.Mono.Levels
         }
 
         internal bool ClearCampaignProgress() =>
-            HasCampaign && !transitionInProgress && !EditorPreview && Progress.Reset();
+            HasCampaign && !CrowdRenderingUnavailable && !transitionInProgress && !EditorPreview && Progress.Reset();
 
         public void ReturnToMenu()
         {
-            if (!HasCampaign || transitionInProgress) return;
+            if (!HasCampaign || CrowdRenderingUnavailable || transitionInProgress) return;
             endScreenAt = null;
             FeedbackTimeController.EndLevelClear();
             Screen = CampaignScreen.MainMenu;
@@ -462,6 +474,7 @@ namespace CrowdPunch.Mono.Levels
 
         private IEnumerator LoadLevel(int levelIndex, bool menuPreview = false, bool retry = false)
         {
+            if (CrowdRenderingUnavailable) yield break;
             string sceneName = HasCampaign ? campaign.Get(levelIndex).scenePath : levelSceneNames[levelIndex];
             if (string.IsNullOrWhiteSpace(sceneName))
             {

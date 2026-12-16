@@ -654,6 +654,10 @@ MonoBehaviour:
     m_Localized: "¿Restablecer las asignaciones y los ajustes predeterminados del teclado, el ratón y el mando?"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409559
+    m_Localized: "No se puede mostrar la multitud. Actualiza el controlador gráfico o usa una GPU compatible con sombreadores de cálculo y reinicia el juego."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

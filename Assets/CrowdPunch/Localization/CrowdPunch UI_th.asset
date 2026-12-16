@@ -654,6 +654,10 @@ MonoBehaviour:
     m_Localized: "คืนค่าการกำหนดปุ่มและการตั้งค่าเริ่มต้นของแป้นพิมพ์ เมาส์ และคอนโทรลเลอร์หรือไม่?"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409559
+    m_Localized: "ไม่สามารถแสดงฝูงชนได้ โปรดอัปเดตไดรเวอร์กราฟิกหรือเปลี่ยนไปใช้ GPU ที่รองรับ Compute Shader แล้วเริ่มเกมใหม่"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

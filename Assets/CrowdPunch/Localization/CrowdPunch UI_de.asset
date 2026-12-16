@@ -654,6 +654,10 @@ MonoBehaviour:
     m_Localized: "Standardbelegung und Einstellungen für Tastatur, Maus und Controller wiederherstellen?"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409559
+    m_Localized: "Die Menge kann nicht angezeigt werden. Aktualisiere den Grafiktreiber oder wechsle zu einer Grafikkarte mit Unterstützung für Compute-Shader. Starte dann das Spiel neu."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

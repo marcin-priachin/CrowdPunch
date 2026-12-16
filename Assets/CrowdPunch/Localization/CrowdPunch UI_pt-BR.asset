@@ -654,6 +654,10 @@ MonoBehaviour:
     m_Localized: "Restaurar os comandos e as configurações padrão do teclado, mouse e controle?"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409559
+    m_Localized: "Não foi possível exibir a multidão. Atualize o driver de vídeo ou use uma GPU compatível com shaders de computação e reinicie o jogo."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

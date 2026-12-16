@@ -16,6 +16,7 @@ namespace CrowdPunch.Mono.UI
     {
         private enum Page { Main, Browser, Pause, Settings, Milestone, Failure, LevelClear, Conflict }
         private enum Launcher { None, LevelSelect, ReplayCampaign, Settings }
+        internal const string GraphicsError = "Cannot display the crowd. Update your graphics driver or switch to a GPU that supports compute shaders, then restart.";
 
         private GauntletSequence sequence;
         private PauseMenu pauseMenu;
@@ -37,8 +38,8 @@ namespace CrowdPunch.Mono.UI
         private uint observedLocalSaveRevision;
         private bool observedFailure;
         private InputDevice lastPromptDevice;
-        private Gamepad activeGameplayGamepad, disconnectedGameplayGamepad;
-        private InputAction moveAction, lookAction, punchAction, dashAction;
+        private Gamepad activeGameplayGamepad;
+        private InputAction moveAction, lookAction, punchAction, dashAction, pauseAction;
         private uint entry;
         private InputAction previousChapter, nextChapter, jump, back;
         private AudioSource menuAudio;
@@ -86,6 +87,7 @@ namespace CrowdPunch.Mono.UI
             lookAction = movement?.FindLookAction();
             punchAction = punch;
             dashAction = movement?.FindDashAction();
+            pauseAction = pause;
             settingsBindings = new SettingsBindings(moveAction, lookAction, punchAction, dashAction, pause);
         }
 
@@ -101,7 +103,7 @@ namespace CrowdPunch.Mono.UI
             }
             if (sequence.TransitionInProgress && !sequence.LoadingMenuPreview)
             {
-                activeGameplayGamepad = disconnectedGameplayGamepad = null;
+                // LOOP-007: the pad that confirmed entry owns the run, including through loading.
                 Close();
                 return;
             }
@@ -150,21 +152,20 @@ namespace CrowdPunch.Mono.UI
                 OpenAutomaticPause();
                 return;
             }
-            if (disconnectedGameplayGamepad != null)
+            if (CanPauseAutomatically)
             {
-                var gamepad = disconnectedGameplayGamepad;
-                disconnectedGameplayGamepad = null;
-                if (CanPauseAutomatically)
+                // The input actions can stay idle below Unity's dead zone even while the
+                // player's lower custom threshold is producing movement or rotation.
+                if (Gamepad.all.Count > 0 && activeGameplayGamepad == null)
                 {
-                    if (gamepad.added)
-                    {
-                        activeGameplayGamepad = gamepad;
-                    }
-                    else
-                    {
-                        OpenAutomaticPause();
-                        return;
-                    }
+                    activeGameplayGamepad = StickOwner(moveAction) ?? StickOwner(lookAction);
+                }
+                // Check after input events settle so a reconnect or replacement can take over.
+                if (activeGameplayGamepad is { added: false })
+                {
+                    activeGameplayGamepad = null;
+                    OpenAutomaticPause();
+                    return;
                 }
             }
             if (IsOpen)
@@ -229,7 +230,7 @@ namespace CrowdPunch.Mono.UI
             settings = null;
             page = nextPage;
             root.SetActive(true);
-            FeedbackTimeController.SetPaused(sequence.Screen != CampaignScreen.MainMenu);
+            FeedbackTimeController.SetPaused(sequence.CrowdRenderingUnavailable || sequence.Screen != CampaignScreen.MainMenu);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             SetHudVisible(false);
@@ -296,6 +297,12 @@ namespace CrowdPunch.Mono.UI
             switch (page)
             {
                 case Page.Main:
+                    if (sequence.CrowdRenderingUnavailable)
+                    {
+                        Description(GraphicsError, 100);
+                        Button("Exit Game", PauseMenu.ExitGame, primary: true);
+                        break;
+                    }
                     ShowCampaignStatus();
                     if (sequence.DebugCampaign) Description("Debug campaign. Saves are separate and Steam awards are off.", 62);
                     if (sequence.SeparateProfile)
@@ -551,25 +558,44 @@ namespace CrowdPunch.Mono.UI
             return group != null ? group : component.gameObject.AddComponent<CanvasGroup>();
         }
 
+        private Gamepad StickOwner(InputAction action)
+        {
+            if (action == null || !action.enabled) return null;
+            Vector2 value = PlayerPreferences.ReadStick(action, action.ReadValue<Vector2>(), out var device);
+            return (action == lookAction ? value.x != 0 : value.sqrMagnitude > 0) ? device as Gamepad : null;
+        }
+
         private void TrackInputDevice(object source, InputActionChange change)
         {
             if (PlatformSession.BlocksInput || change != InputActionChange.ActionPerformed || source is not InputAction action) return;
             var control = action.activeControl;
             var device = control?.device;
             if (device is not (Gamepad or Keyboard or Mouse)) return;
-            if (device is Mouse mouse && control == mouse.position)
+            bool pressed = control is ButtonControl { isPressed: true };
+            if (IsOpen && pressed && (action == back || action == pauseAction
+                || action.actionMap?.name == "UI" && action.name is "Submit" or "Click"))
+                activeGameplayGamepad = device as Gamepad;
+            else if (CanPauseAutomatically)
+            {
+                if (pressed && (action == punchAction || action == dashAction))
+                    activeGameplayGamepad = device as Gamepad;
+                else if (action == moveAction || action == lookAction)
+                {
+                    if (device is Gamepad && StickOwner(action) is Gamepad owner)
+                        activeGameplayGamepad = owner;
+                    else if (device is Keyboard && pressed
+                        || device is Mouse pointer && Mathf.Abs(pointer.delta.ReadValue().x) >= 4f)
+                        activeGameplayGamepad = null;
+                }
+            }
+
+            // Prompt noise suppression must not decide whether a stick is driving gameplay.
+            if (device is Mouse mouse && (control == mouse.position || control == mouse.delta))
             {
                 if (mouse.delta.ReadValue().sqrMagnitude < 4f) return;
             }
-            else if (control is ButtonControl button ? !button.isPressed : control.EvaluateMagnitude() < .35f) return;
+            else if (control is ButtonControl ? !pressed : control.EvaluateMagnitude() < .35f) return;
             lastPromptDevice = device;
-
-            if (CanPauseAutomatically
-                && (action == moveAction || action == lookAction || action == punchAction || action == dashAction))
-            {
-                activeGameplayGamepad = device as Gamepad;
-                disconnectedGameplayGamepad = null;
-            }
         }
 
         private void TrackDeviceAvailability(InputDevice device, InputDeviceChange change)
@@ -577,11 +603,6 @@ namespace CrowdPunch.Mono.UI
             if (change is not (InputDeviceChange.Disconnected or InputDeviceChange.Removed)) return;
 
             if (device == lastPromptDevice) lastPromptDevice = null;
-            if (device != activeGameplayGamepad) return;
-
-            // Handle the pause after input events settle so a reconnect or replacement can take over.
-            if (CanPauseAutomatically) disconnectedGameplayGamepad = activeGameplayGamepad;
-            activeGameplayGamepad = null;
         }
 
         private static InputAction MenuAction(string name, params string[] bindings)
