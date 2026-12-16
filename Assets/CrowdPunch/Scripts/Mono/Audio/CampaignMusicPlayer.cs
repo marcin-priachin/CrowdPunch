@@ -35,7 +35,7 @@ namespace CrowdPunch.Mono.Audio
         private float fadeFrom;
         private float targetVolume;
         private float volume, stingVolume;
-        private float mixDb;
+        private float mixDb, trackTrimDb;
         private bool wasMilestone;
 
         private void Awake()
@@ -87,7 +87,7 @@ namespace CrowdPunch.Mono.Audio
             if (requestedCue == activeCue && (intro.clip != null || loop.clip != null))
             {
                 mixDb = GetMixDb(loading, milestone);
-                FadeTo(settings.Volume * Mathf.Pow(10f, mixDb / 20f), Math.Max(now, cueStart), MixSeconds);
+                FadeTo(settings.Volume * Mathf.Pow(10f, (mixDb + trackTrimDb) / 20f), Math.Max(now, cueStart), MixSeconds);
             }
             intro.volume = loop.volume = volume * PlayerPreferences.Gain(PlayerPreference.Music);
         }
@@ -143,6 +143,7 @@ namespace CrowdPunch.Mono.Audio
             loop.Stop();
             var clips = cue == MenuCue ? settings.MainMenuCue : settings.GetChapterCue(cue);
             activeCue = cue;
+            trackTrimDb = clips.TrimDb;
             intro.clip = clips.Intro;
             loop.clip = clips.Loop;
             cueStart = now + ScheduleLead;

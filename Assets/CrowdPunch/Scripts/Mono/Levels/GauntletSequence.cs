@@ -106,6 +106,7 @@ namespace CrowdPunch.Mono.Levels
         internal bool ShowingClear => !transitionInProgress && Screen is (CampaignScreen.LevelComplete
             or CampaignScreen.ChapterComplete or CampaignScreen.CampaignComplete or CampaignScreen.ReplayComplete);
         internal bool ShowingFailure => RunFailed && !transitionInProgress && Screen == CampaignScreen.Playing;
+        internal bool FailedByBreach => ShowingFailure && protectedPointFailed;
         internal bool CanRetryCurrentLevel => currentLevelIndex >= 0
             && (!clearSuperseded || CanSelect(currentLevelIndex));
         internal Vector3? FailureFocus => protectedPointFailed ? GauntletFailureRegistry.Focus : null;

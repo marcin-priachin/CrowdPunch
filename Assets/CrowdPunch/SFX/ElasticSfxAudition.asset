@@ -12,6 +12,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fc2d6e9aad7bc144b3a986a3adbb8a4, type: 3}
   m_Name: ElasticSfxAudition
   m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Configuration.GameplaySfxProfile
+  Adjustments:
+  - Clip: {fileID: 8300000, guid: 21276b400636b5842a53348e94385c92, type: 3}
+    TrimDb: 0
+    SkipSeconds: 0.04108
+  - Clip: {fileID: 8300000, guid: 560ad103f769b9c47a4c272a4c69a7c8, type: 3}
+    TrimDb: -6
+    SkipSeconds: 0
+  - Clip: {fileID: 8300000, guid: 37d44d45f1d73a34ebd8b0301666bb24, type: 3}
+    TrimDb: 0
+    SkipSeconds: 0.074
+  - Clip: {fileID: 8300000, guid: defc22b611ff1344896b7cbe14c18ea0, type: 3}
+    TrimDb: -2
+    SkipSeconds: 0
+  - Clip: {fileID: 8300000, guid: 5429636950963a24c9bc61e27f1c250c, type: 3}
+    TrimDb: -3.5
+    SkipSeconds: 0
+  - Clip: {fileID: 8300000, guid: 4624e05bfb2bdc044ba1d9ee704964d0, type: 3}
+    TrimDb: -1.5
+    SkipSeconds: 0
   PunchConfirmed:
   - {fileID: 8300000, guid: 99b946f9ee1cb7b4287bdb6b4baf1b59, type: 3}
   PunchConfirmedStartSeconds: 0.1229
@@ -28,7 +47,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 6dcc00db28df8d24caf2a3062f23807d, type: 3}
   - {fileID: 8300000, guid: 8b054e6b5b4ef0649a1ed8dc7ec5baad, type: 3}
   - {fileID: 8300000, guid: 522355f5c6807ea4fb0f88cd065fea45, type: 3}
-  EnableWallBank: 0
+  EnableWallBank: 1
   WallBank:
   - {fileID: 8300000, guid: 75538d1fe3c3d3d45b0e9cda819259d7, type: 3}
   ExceptionalChain:
@@ -56,7 +75,6 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 18e214f8d341ce24087d9564838bb6e5, type: 3}
   - {fileID: 8300000, guid: d9e6852e8eca54a4dad2b4bf594d823c, type: 3}
   RangerImpact:
-  - {fileID: 8300000, guid: 5a95213a2f5cf8a448ec5f46433bd722, type: 3}
   - {fileID: 8300000, guid: 4624e05bfb2bdc044ba1d9ee704964d0, type: 3}
   FlowerWindup:
   - {fileID: 8300000, guid: a9c9fb01d685f2241bff89c2cc829db6, type: 3}
@@ -68,14 +86,6 @@ MonoBehaviour:
   SquidInk:
   - {fileID: 8300000, guid: 350fafaf43f37674793ac9b9dbbe5d6b, type: 3}
   - {fileID: 8300000, guid: 8516ea30ff17b3e4bbf836ee06bf90fc, type: 3}
-  BlobDetach:
-  - {fileID: 8300000, guid: 1575b6fd88c8e1649873a625aac7c0ba, type: 3}
-  BlobBounce:
-  - {fileID: 8300000, guid: e5d46cbc55c443b4faa4bf99735ca86d, type: 3}
-  ExploderWarning:
-  - {fileID: 8300000, guid: 59c0dbac0fec8774c95eca05fabad6bf, type: 3}
-  ExploderDetonation:
-  - {fileID: 8300000, guid: 70d32c86f95ff7045ad60c8c67e21e32, type: 3}
   DragonFlameBurst:
   - {fileID: 8300000, guid: 75d9eb271cd959346a5231e7fb94f11a, type: 3}
   DragonFlameLoop: {fileID: 8300000, guid: edd02fbfefa084449911bd220a5c2246, type: 3}
@@ -86,6 +96,14 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 5b817f9cbcf12214586042ed5fdd2499, type: 3}
   NinjaDash:
   - {fileID: 8300000, guid: 1ee223f4572de81489bce817b1c2a9e8, type: 3}
+  BlobDetach:
+  - {fileID: 8300000, guid: 1575b6fd88c8e1649873a625aac7c0ba, type: 3}
+  BlobBounce:
+  - {fileID: 8300000, guid: e5d46cbc55c443b4faa4bf99735ca86d, type: 3}
+  ExploderWarning:
+  - {fileID: 8300000, guid: 59c0dbac0fec8774c95eca05fabad6bf, type: 3}
+  ExploderDetonation:
+  - {fileID: 8300000, guid: 70d32c86f95ff7045ad60c8c67e21e32, type: 3}
   AlienSpikeWindup:
   - {fileID: 8300000, guid: 7606c796c7954cef8736439e3466414b, type: 3}
   AlienSpikeVolley:
@@ -118,7 +136,6 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 95591680b2223fa49ad1bc2bd8bbd23c, type: 3}
   - {fileID: 8300000, guid: 2adda4418cabffd41a525149ccb7f4e3, type: 3}
   GatekeeperStrikeImpact:
-  - {fileID: 8300000, guid: fbaec98ca17c7894aabf3caea9190a9f, type: 3}
   - {fileID: 8300000, guid: fbaec98ca17c7894aabf3caea9190a9f, type: 3}
   GatekeeperMove:
   - {fileID: 8300000, guid: bea9990a276dccf46b7ff0cd72af850b, type: 3}

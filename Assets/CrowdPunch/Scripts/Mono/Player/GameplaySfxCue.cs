@@ -4,7 +4,7 @@ namespace CrowdPunch.Mono.Player
     {
         GoblinGrunt, LinkedPairEnemyShock, EliteLaunch, ArmorBlock, ArmorBreak,
         RangerCast, RangerImpact, FlowerWindup, FlowerSporeBurst, SquidInk, BlobDetach, BlobBounce,
-        ExploderWarning, GoblinWizardCharge, GoblinWizardCast, GoblinWizardTeleport,
+        GoblinWizardCharge, GoblinWizardCast, GoblinWizardTeleport,
         ArmoredBossMovement, SpikedTurtleWallHit, BarricadeHit, BarricadeBreak,
         GatekeeperWindup, GatekeeperSlam, GatekeeperLunge, GatekeeperSweep, GatekeeperMove,
         GatekeeperHeadHit, GatekeeperHandHit, GatekeeperDefeat, GatekeeperStrikeImpact,

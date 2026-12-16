@@ -12,14 +12,17 @@ namespace CrowdPunch.Configuration
         {
             [SerializeField] private AudioClip intro;
             [SerializeField] private AudioClip loop;
+            [SerializeField, Range(-6f, 0f)] private float trimDb;
 
             public readonly AudioClip Intro => intro;
             public readonly AudioClip Loop => loop;
+            public readonly float TrimDb => trimDb;
 
             internal Cue(AudioClip loop)
             {
                 intro = null;
                 this.loop = loop;
+                trimDb = 0f;
             }
         }
 

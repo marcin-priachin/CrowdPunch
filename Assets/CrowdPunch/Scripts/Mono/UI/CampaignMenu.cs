@@ -43,6 +43,8 @@ namespace CrowdPunch.Mono.UI
         private uint entry;
         private InputAction previousChapter, nextChapter, jump, back;
         private AudioSource menuAudio;
+        private AudioSource sampleAudio;
+        private GameplaySfxPlayback samples;
         private GameObject lastSelection;
         public bool IsOpen => root != null && root.activeSelf;
         internal bool IsBrowsingLevels => IsOpen && page == Page.Browser;
@@ -68,6 +70,9 @@ namespace CrowdPunch.Mono.UI
             menuAudio.playOnAwake = false;
             menuAudio.ignoreListenerPause = true;
             menuAudio.volume = .28f;
+            sampleAudio = gameObject.AddComponent<AudioSource>();
+            sampleAudio.playOnAwake = false;
+            sampleAudio.ignoreListenerPause = true;
 
             previousChapter = MenuAction("Previous Chapter", "<Keyboard>/pageUp");
             nextChapter = MenuAction("Next Chapter", "<Keyboard>/pageDown");
@@ -228,6 +233,7 @@ namespace CrowdPunch.Mono.UI
         {
             settings?.Dispose();
             settings = null;
+            sampleAudio.Stop();
             page = nextPage;
             root.SetActive(true);
             FeedbackTimeController.SetPaused(sequence.CrowdRenderingUnavailable || sequence.Screen != CampaignScreen.MainMenu);
@@ -538,6 +544,7 @@ namespace CrowdPunch.Mono.UI
             if (!IsOpen) return;
             settings?.Dispose();
             settings = null;
+            sampleAudio.Stop();
             root.SetActive(false);
             FeedbackTimeController.SetPaused(false);
             Cursor.lockState = CursorLockMode.Locked;
@@ -622,18 +629,23 @@ namespace CrowdPunch.Mono.UI
 
         private void PreviewAudio(PlayerPreference preference)
         {
+            if (!sampleAudio.isActiveAndEnabled) return;
+            sampleAudio.Stop();
             if (preference == PlayerPreference.Music) return;
             if (preference == PlayerPreference.Master || preference == PlayerPreference.MenuSounds)
             {
-                ConfirmSound();
+                sampleAudio.clip = CelComicUi.Theme?.ConfirmSound;
+                sampleAudio.volume = menuAudio.volume * PlayerPreferences.Gain(PlayerPreference.MenuSounds);
+                if (sampleAudio.clip != null) sampleAudio.Play();
                 return;
             }
-            var profile = Resources.Load<GameplaySfxProfiles>("GameplaySfxProfiles")?.Default;
-            var clips = preference == PlayerPreference.CrowdImpacts ? profile?.CrowdCollision : profile?.PunchConfirmed;
-            if (clips == null || clips.Length == 0 || clips[0] == null || !menuAudio.isActiveAndEnabled) return;
-            float gain = PlayerPreferences.Gain(PlayerPreference.Effects);
-            if (preference == PlayerPreference.CrowdImpacts) gain *= PlayerPreferences.Gain(PlayerPreference.CrowdImpacts);
-            menuAudio.PlayOneShot(clips[0], gain);
+            if (samples == null)
+            {
+                var profile = Resources.Load<GameplaySfxProfiles>("GameplaySfxProfiles")?.Default;
+                if (profile == null) return;
+                samples = new GameplaySfxPlayback(profile);
+            }
+            samples.Preview(sampleAudio, preference == PlayerPreference.CrowdImpacts);
         }
 
         private void OnDestroy()
@@ -646,6 +658,7 @@ namespace CrowdPunch.Mono.UI
             jump?.Dispose();
             back?.Dispose();
             if (menuAudio != null) Destroy(menuAudio);
+            if (sampleAudio != null) Destroy(sampleAudio);
             FeedbackTimeController.SetPaused(false);
         }
     }

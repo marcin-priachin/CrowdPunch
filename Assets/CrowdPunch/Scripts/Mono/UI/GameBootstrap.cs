@@ -1,3 +1,4 @@
+using CrowdPunch.Mono.Audio;
 using CrowdPunch.Mono.Camera;
 using CrowdPunch.Mono.Levels;
 using CrowdPunch.Mono.Player;
@@ -24,6 +25,9 @@ namespace CrowdPunch.Mono.UI
         private void Awake()
         {
             gameObject.AddComponent<GameplayGraphics>();
+            var listener = FindAnyObjectByType<AudioListener>();
+            if (listener != null && !listener.TryGetComponent<ListenerPeakLimiter>(out _))
+                listener.gameObject.AddComponent<ListenerPeakLimiter>();
             if (playerBridge == null)
             {
                 playerBridge = FindFirstObjectByType<PlayerEcsBridge>();

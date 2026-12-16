@@ -84,6 +84,11 @@ namespace CrowdPunch.Mono.Player
         public CrowdPunch.Configuration.CombatFeedbackSettings FeedbackSettings { get; set; }
         public event Action<CombatFeedbackMessage> ImpactReceived;
         internal GameplaySfx GameplayAudio { get; set; }
+        internal event Action FusesBegan, FusesEnded;
+        internal event Action<ulong, Vector3> FuseReceived;
+        internal void BeginFuses() => FusesBegan?.Invoke();
+        internal void ReceiveFuse(ulong id, Vector3 position) => FuseReceived?.Invoke(id, position);
+        internal void EndFuses() => FusesEnded?.Invoke();
         internal event Action<GameplaySfxCue, Vector3> GameplaySfxReceived;
         internal void ReceiveGameplaySfx(GameplaySfxCue cue, Vector3 position) => GameplaySfxReceived?.Invoke(cue, position);
         public bool MinimalScoreHud { get; internal set; }
