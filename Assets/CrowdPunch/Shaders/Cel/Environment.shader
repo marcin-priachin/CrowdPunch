@@ -4,6 +4,7 @@ Shader "CrowdPunch/Cel/Environment"
     {
         // Specular vs Metallic workflow
         _WorkflowMode("WorkflowMode", Float) = 1.0
+        [HideInInspector] _CharacterMask("Character stencil bit", Float) = 0
         [Toggle(_PLAYER_RIM)] _PlayerRim("Player rim", Float) = 0
         [HideInInspector][NoScaleOffset] _PunchFistMask("Punch fist mask", 2D) = "black" {}
 
@@ -103,6 +104,9 @@ Shader "CrowdPunch/Cel/Environment"
             {
                 "LightMode" = "UniversalForwardOnly"
             }
+            // DRAGON-002: PlayerFighter shares this shader with scenery. Only the fighter
+            // material opts into the same depth-tested mask as the animated enemy pass.
+            Stencil { Ref 4 WriteMask [_CharacterMask] Comp Always Pass Replace }
 
             // -------------------------------------
             // Render State Commands

@@ -23,14 +23,12 @@ namespace CrowdPunch.Systems.Combat
                 if(hand.ValueRO.Phase==BossHandPhase.Active && hand.ValueRO.PlayerHit==0
                     && boss.Cycle==BossCycle.Attacking && player.IsAvailable)
                 {
-                    float radius=part.ValueRO.Radius+player.Radius;
                     bool hit;
                     if(hand.ValueRO.Attack==BossAttack.Slam)
                         hit=SlamReachedGround(current.y, t.HandHeight) && math.distance(current.xz,player.Position.xz)<=t.Slam.Width+player.Radius;
                     else
                     {
-                        if(hand.ValueRO.Attack==BossAttack.Lunge)
-                            radius=math.max(part.ValueRO.Radius,t.Lunge.Width)+player.Radius;
+                        float radius = StrikeRadius(hand.ValueRO.Attack, part.ValueRO.Radius, t.Lunge.Width) + player.Radius;
                         hit=LaunchedEnemyPlayerImpactSystem.SegmentIntersectsSphere(
                             new float3(hand.ValueRO.PreviousPosition.x,0,hand.ValueRO.PreviousPosition.z),new float3(current.x,0,current.z),
                             new float3(player.Position.x,0,player.Position.z),radius);
@@ -50,6 +48,9 @@ namespace CrowdPunch.Systems.Combat
                 hand.ValueRW.PreviousPosition=current;
             }
         }
+
+        internal static float StrikeRadius(BossAttack attack, float handRadius, float lungeWidth) =>
+            attack == BossAttack.Lunge ? math.max(handRadius, lungeWidth) : handRadius;
 
         internal static bool SlamReachedGround(float handHeight, float restingHeight) => handHeight <= restingHeight + .5f;
     }

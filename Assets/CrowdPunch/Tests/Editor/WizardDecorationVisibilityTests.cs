@@ -69,6 +69,31 @@ namespace CrowdPunch.Tests
         private List<Vector3> Vertices(string name)
             => (List<Vector3>)typeof(CombatSpriteMesh).GetField("vertices", Private).GetValue(Batch(name));
 
+        [Test]
+        public void Wizard006_WarningSettlesAtActivationAndOverlappingPollenIsQuieter()
+        {
+            var entity = Zone(Vector3.forward * 20);
+            var zone = world.EntityManager.GetComponentData<WizardZone>(entity);
+            zone.Active = 0;
+            world.EntityManager.SetComponentData(entity, zone);
+            system.Update();
+            var properties = (MaterialPropertyBlock)typeof(WizardZonePresentationSystem)
+                .GetField("properties", Private).GetValue(system);
+            Assert.That(properties.GetFloat("_Warning"), Is.EqualTo(1f));
+            zone.Active = 1;
+            world.EntityManager.SetComponentData(entity, zone);
+            system.Update();
+            Assert.That(properties.GetFloat("_Warning"), Is.Zero);
+            var first = Batch("pollen").Mesh.colors;
+            Zone(Vector3.forward * 20);
+            system.Update();
+            var both = Batch("pollen").Mesh.colors;
+            Assert.That(first.Length, Is.Positive);
+            Assert.That(both.Length, Is.EqualTo(first.Length * 2));
+            for (int i = 0; i < first.Length; i++)
+                Assert.That(both[i + first.Length].a, Is.EqualTo(first[i].a * .3f).Within(.005f));
+        }
+
         [TestCase(EnemyLaunchOwner.None)]
         [TestCase(EnemyLaunchOwner.Boss)]
         public void Wizard006PlayerOwnedZoneTintsEveryLayerAtItsAuthoredOpacity(EnemyLaunchOwner originalOwner)

@@ -112,6 +112,8 @@ namespace CrowdPunch.Tests
             var result = em.GetComponentData<PunchRequest>(player);
             Assert.That(result.IsResolved && result.HitEnemy, Is.True, "Existing bridge consumes this result to start cooldown");
             Assert.That(em.IsComponentEnabled<PunchRequest>(player), Is.False);
+            Assert.That(result.ShowBlock, Is.True, "BARRICADE-004");
+            Assert.That(result.BlockContact, Is.EqualTo(new float3(10, 0, -.5f)));
             Assert.That(em.GetComponentData<Barricade>(wall).HitsRemaining, Is.EqualTo(3));
         }
 

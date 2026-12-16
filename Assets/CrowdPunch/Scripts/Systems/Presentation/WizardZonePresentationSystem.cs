@@ -19,6 +19,7 @@ namespace CrowdPunch.Systems.Presentation
         // The default 32 decorated zones can each reach this limit within the shared quad batch.
         private const int MaximumSporesPerZone = 128;
 
+        private readonly System.Collections.Generic.List<float3> decoratedDiscs = new();
         private Mesh disc;
         private Material material;
         private MaterialPropertyBlock properties;
@@ -59,7 +60,7 @@ namespace CrowdPunch.Systems.Presentation
             var activeStyle = library != null ? library.WizardActiveIndicator : WizardIndicatorStyle.Active;
             float ringThickness = library != null ? library.WizardRingThickness : CombatVfxLibrary.DefaultWizardRingThickness;
             properties.SetFloat("_RingThickness", math.saturate(ringThickness));
-            int decorated = 0;
+            decoratedDiscs.Clear();
             foreach (var zone in SystemAPI.Query<RefRO<WizardZone>>())
             {
                 var hazard = zone.ValueRO;
@@ -71,12 +72,13 @@ namespace CrowdPunch.Systems.Presentation
                 fill.a *= pulse;
                 properties.SetColor("_Color", fill);
                 properties.SetColor("_RingColor", CombatOwnershipTint.Blend(style.RingColor, accent, 1f));
+                properties.SetFloat("_Warning", active ? 0f : 1f);
                 properties.SetFloat("_Ring", math.saturate(style.RingOpacity));
                 var position = (Vector3)hazard.Position;
                 Graphics.DrawMesh(disc, Matrix4x4.TRS(position, Quaternion.identity, Vector3.one * hazard.Radius),
                     material, 0, null, 0, properties, ShadowCastingMode.Off, false);
                 // All zones retain the full boundary; only decorative cloud density is capped.
-                if (!drawDecoration || decorated++ >= library.MaximumCloudZones) continue;
+                if (!drawDecoration || decoratedDiscs.Count >= library.MaximumCloudZones) continue;
                 float radius = hazard.Radius;
                 if (radius <= .001f) continue;
                 Vector4 clip = new Vector4(position.x,position.z,radius,1);
@@ -97,6 +99,7 @@ namespace CrowdPunch.Systems.Presentation
                 }
                 var pollenColor = CombatOwnershipTint.Blend(new Color(1f, .93f, .43f, opacity), accent, 1f);
                 DrawPollen(hazard, camera.transform, clip, now, pollenColor);
+                decoratedDiscs.Add(new float3(position.x, position.z, radius));
             }
             if (library != null) { clouds.Draw(library.SporeCloud); pollen.Draw(library.Pollen); }
         }
@@ -225,6 +228,13 @@ namespace CrowdPunch.Systems.Presentation
                 float fade = math.smoothstep(0f, .06f, cycle) * (1f - math.smoothstep(.78f, 1f, cycle));
                 var color = pollenColor;
                 color.a *= fade;
+                // WIZARD-006: do not stack a second full spray over an existing disc.
+                foreach (var other in decoratedDiscs)
+                {
+                    if (math.distancesq(other.xy, new float2(centre.x, centre.z)) >= other.z * other.z) continue;
+                    color.a *= .3f;
+                    break;
+                }
                 pollen.Billboard(centre, right, up, size, color, clip);
             }
         }

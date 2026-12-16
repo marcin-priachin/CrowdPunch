@@ -126,6 +126,12 @@ namespace CrowdPunch.Systems.Presentation
                     bridge.ReceivePunchResult(punch.Sequence, punch.HitEnemy, punch.HitEnemyBody);
                     if (punch.Sequence == bridge.PunchSequence)
                     {
+                        if (punch.ShowBlock)
+                            bridge.ReceiveImpact(new CombatFeedbackMessage
+                            {
+                                Kind = CombatImpactKind.PunchBlocked, Position = punch.BlockContact,
+                                Direction = -punch.Direction, Intensity = 1f
+                            });
                         if (punch.HitArmor) bridge.ReceiveGameplaySfx(GameplaySfxCue.ArmorBlock, punch.ArmorContact);
                         if (punch.RedirectedProjectile)
                             bridge.ReceiveGameplaySfx(GameplaySfxCue.GoblinWizardProjectileRedirect, punch.ProjectileRedirectContact);

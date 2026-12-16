@@ -3,6 +3,8 @@ using CrowdPunch.Mono.Player;
 using CrowdPunch.Systems.AI;
 using CrowdPunch.Systems.Combat;
 using CrowdPunch.Systems.Groups;
+using CrowdPunch.Systems.Movement;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -38,8 +40,15 @@ namespace CrowdPunch.Systems.Presentation
                 var tuning = SystemAPI.GetComponent<BossTuning>(body.Encounter);
                 var attack = BossHandCoordinationSystem.AttackTuning(hand.Attack, tuning);
                 float3 position = pose.ValueRO.Position;
-                BossAttackTelegraphs.Publish(body.Kind == BossPartKind.LeftHand ? 0 : 1, hand.Target, hand.Start,
-                    hand.Direction, position, attack.Width, hand.Attack, hand.Phase, hand.AttackSequence,
+                FixedList512Bytes<float2> path = default;
+                if (hand.Phase == BossHandPhase.Anticipation && hand.Attack != BossAttack.Slam)
+                {
+                    float clampRadius = BossHandCoordinationSystem.HandRadius(state.EntityManager, entity);
+                    SampleStrike(hand, attack, tuning, clampRadius, ref path);
+                }
+                float reach = BossPlayerImpactSystem.StrikeRadius(hand.Attack, body.Radius, tuning.Lunge.Width);
+                BossAttackTelegraphs.Publish(body.Kind == BossPartKind.LeftHand ? 0 : 1, hand.Target, path,
+                    hand.Direction, position, attack.Width, reach, hand.Attack, hand.Phase, hand.AttackSequence,
                     1 - math.saturate(hand.Remaining / math.max(.01f, hand.Duration)), groundHeight);
 
                 if (hand.AttackSequence == 0 || hand.AttackSequence == hit.AttackEffectSequence) continue;
@@ -50,6 +59,18 @@ namespace CrowdPunch.Systems.Presentation
                 BossAttackTelegraphs.Strike(hand.Attack, strike, direction, attack.Width, contact);
                 bridge?.ReceiveGatekeeperStrike(hand.Attack, strike, direction, contact);
                 bridge?.ReceiveBossAttack(strike, attack.Width);
+            }
+        }
+
+        internal static void SampleStrike(in BossHand hand, in BossAttackTuning attack, in BossTuning tuning,
+            float clampRadius, ref FixedList512Bytes<float2> path)
+        {
+            const int steps = 32;
+            path.Clear();
+            for (int i = 0; i <= steps; i++)
+            {
+                float3 point = BossHandCoordinationSystem.StrikePosition(hand, attack, i / (float)steps);
+                path.Add(BossPerimeterRoute.ClampHand(point, tuning, clampRadius).xz);
             }
         }
 

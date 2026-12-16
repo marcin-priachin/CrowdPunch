@@ -37,7 +37,7 @@ namespace CrowdPunch.Systems.Presentation
             if (cone.Profile.Length <= .001f) return;
             int first = vertices.Length;
             vertices.ResizeUninitialized(first + ConeSize); uv.ResizeUninitialized(first + ConeSize);
-            // Pack the tint weight per source into the existing UV stream to retain a single draw.
+            // Pack the tint weight per source into the existing UV stream to batch all sources.
             new BuildStreamJob {
                 Cone = cone, Reaches = reaches, Directions = directions, Time = time, First = first, OutletLift = outletLift,
                 Accent = CombatOwnershipTint.PlayerTintWeight(cone.Launch.Owner),
@@ -98,7 +98,7 @@ namespace CrowdPunch.Systems.Presentation
             }
         }
 
-        internal void Draw(Material material, CombatVfxLibrary library)
+        internal void Draw(Material material, Material silhouette, CombatVfxLibrary library)
         {
             if (vertices.Length == 0 || material == null) return;
             int indexCount = vertices.Length / ConeSize * ConeIndexCount;
@@ -130,6 +130,8 @@ namespace CrowdPunch.Systems.Presentation
             mesh.RecalculateBounds();
             CombatOwnershipTint.SetShaderTint(colors, library);
             Graphics.DrawMesh(mesh, Matrix4x4.identity, material, 0, null, 0, colors, ShadowCastingMode.Off, false);
+            // Reuse the clipped cone for every character, including deformed ECS skins.
+            Graphics.DrawMesh(mesh, Matrix4x4.identity, silhouette, 0, null, 0, null, ShadowCastingMode.Off, false);
         }
 
         private void AddQuad(int a, int b, int c, int d)

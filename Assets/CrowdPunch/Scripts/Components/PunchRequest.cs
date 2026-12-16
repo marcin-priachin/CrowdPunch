@@ -26,6 +26,8 @@ namespace CrowdPunch.Components
         public bool HitEnemyBody;
         public bool HitArmor;
         public float3 ArmorContact;
+        public bool ShowBlock;
+        public float3 BlockContact;
         public bool RedirectedProjectile;
         public float3 ProjectileRedirectContact;
     }

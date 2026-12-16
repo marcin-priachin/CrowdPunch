@@ -124,19 +124,14 @@ namespace CrowdPunch.Systems.AI
                 && math.distancesq(position,BossPerimeterRoute.ClampHand(StrikeEnd(h,a),t,radius))<.09f)
             { h.Phase=BossHandPhase.Recovery; h.Duration=h.Remaining=a.Recovery; }
             float3 target=position;
-            float3 attackSide=math.cross(math.up(),h.Direction);
             if(h.Phase==BossHandPhase.Anticipation)
             {
-                if(h.Attack==BossAttack.Slam) target=h.Target+math.up()*6;
-                else if(h.Attack==BossAttack.Sweep) target=h.Target-attackSide*a.Width;
-                else target=h.Start-h.Direction*1.5f;
+                target=StrikePosition(h,a,0f);
             }
             else if(h.Phase==BossHandPhase.Active)
             {
                 float progress=1-math.saturate(h.Remaining/h.Duration);
-                if(h.Attack==BossAttack.Slam) target=h.Target+math.up()*6*(1-progress);
-                else if(h.Attack==BossAttack.Lunge) target=math.lerp(h.Start-h.Direction*1.5f,h.Target,progress);
-                else target=h.Target+attackSide*math.lerp(-a.Width,a.Width,progress)-h.Direction*(math.sin(progress*math.PI)*2);
+                target=StrikePosition(h,a,progress);
             }
             else if(h.Phase==BossHandPhase.Recovery || h.Phase==BossHandPhase.Staggered)
             {
@@ -161,7 +156,18 @@ namespace CrowdPunch.Systems.AI
         private static void Hold(EntityManager em,Entity e,float3 p,quaternion q) => em.SetComponentData(e,new BossMotionTarget { Position=p,Rotation=q });
         private static float3 StrikeEnd(BossHand h,BossAttackTuning a) => h.Attack==BossAttack.Sweep
             ? h.Target+math.cross(math.up(),h.Direction)*a.Width : h.Target;
-        private static float HandRadius(EntityManager em,Entity hand) => em.HasComponent<GatekeeperHandFootprint>(hand)
+        // BOSS-002/008: anticipation, travel and the floor warning use one committed path.
+        internal static float3 StrikePosition(in BossHand hand, in BossAttackTuning attack, float progress)
+        {
+            if (hand.Attack == BossAttack.Slam) return hand.Target + math.up() * 6 * (1 - progress);
+            if (hand.Attack == BossAttack.Lunge)
+                return math.lerp(hand.Start - hand.Direction * 1.5f, hand.Target, progress);
+            float3 side = math.cross(math.up(), hand.Direction);
+            return hand.Target + side * math.lerp(-attack.Width, attack.Width, progress)
+                - hand.Direction * (math.sin(progress * math.PI) * 2);
+        }
+
+        internal static float HandRadius(EntityManager em,Entity hand) => em.HasComponent<GatekeeperHandFootprint>(hand)
             ? em.GetComponentData<GatekeeperHandFootprint>(hand).Radius
             : em.GetComponentData<BossPart>(hand).Radius;
     }

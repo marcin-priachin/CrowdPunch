@@ -10,6 +10,7 @@ using CrowdPunch.Systems.Lifetime;
 using CrowdPunch.Systems.Movement;
 using CrowdPunch.Systems.Presentation;
 using NUnit.Framework;
+using Unity.Collections;
 using Unity.Core;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -43,6 +44,46 @@ namespace CrowdPunch.Tests
             Launch(EnemyLaunchCause.PlayerPunch);
         }
         [TearDown] public void TearDown() { world.Dispose(); }
+        [TestCase(BossAttack.Lunge, false)]
+        [TestCase(BossAttack.Sweep, false)]
+        [TestCase(BossAttack.Lunge, true)]
+        [TestCase(BossAttack.Sweep, true)]
+        public void Boss008_WarningFollowsClampedHandWithRoundedEnds(BossAttack kind, bool nearWall)
+        {
+            tuning.Center = float2.zero;
+            tuning.BoundsExtents = new float2(30);
+            tuning.HandCourtRadius = 30;
+            var hand = new BossHand { Attack = kind, Start = new float3(0, 0, -12),
+                Target = new float3(0, 0, nearWall ? 26 : 0), Direction = math.forward() };
+            var attack = BossHandCoordinationSystem.AttackTuning(kind, tuning);
+            FixedList512Bytes<float2> path = default;
+            BossPresentationSystem.SampleStrike(hand, attack, tuning, 3.5f, ref path);
+            float radius = BossPlayerImpactSystem.StrikeRadius(kind, 2.6f, tuning.Lunge.Width);
+            var border = new Vector3[2 * BossAttackTelegraphs.SliceCount];
+            bool sweep = kind == BossAttack.Sweep;
+            BossAttackTelegraphs.BuildStrikeOutline(path, sweep ? Vector3.right : Vector3.forward, radius, 0, border);
+            foreach (var point in border)
+            {
+                float closest = float.MaxValue;
+                for (int i = 1; i < path.Length; i++)
+                {
+                    float2 delta = path[i] - path[i - 1];
+                    float2 offset = new float2(point.x, point.z) - path[i - 1];
+                    float t = math.saturate(math.dot(offset, delta) / math.max(.000001f, math.lengthsq(delta)));
+                    closest = math.min(closest, math.length(offset - t * delta));
+                }
+                Assert.That(closest, Is.EqualTo(radius).Within(.002f));
+            }
+            if (!nearWall)
+            {
+                int middle = BossAttackTelegraphs.SliceCount / 2;
+                float front = sweep ? math.max(border[middle].z, border[border.Length - 1 - middle].z)
+                    : border[BossAttackTelegraphs.SliceCount - 1].z;
+                Assert.That(front, Is.EqualTo(sweep ? .6f : 3f).Within(.01f),
+                    "The L40 +0.80 sweep and +2.10 lunge cases must overlap the player's 0.50 radius.");
+            }
+        }
+
         private Entity Part(BossPartKind kind)
         {
             var e=em.CreateEntity(typeof(BossPart),typeof(BossImpactFeedback),typeof(BossMotionTarget),typeof(PhysicsVelocity),typeof(LocalTransform));

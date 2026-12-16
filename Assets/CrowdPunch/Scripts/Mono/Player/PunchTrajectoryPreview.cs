@@ -21,6 +21,7 @@ namespace CrowdPunch.Mono.Player
 
         private PlayerPunchSettings settings;
         private PlayerEcsBridge ecsBridge;
+        private PlayerPunch punch;
         private Material lineMaterial;
         private Mesh arrowMesh;
         private Mesh collisionArrowMesh;
@@ -39,6 +40,7 @@ namespace CrowdPunch.Mono.Player
         private void Awake()
         {
             ecsBridge = GetComponent<PlayerEcsBridge>();
+            punch = GetComponent<PlayerPunch>();
             arrowProperties = new MaterialPropertyBlock();
             Shader shader = Resources.Load<Shader>("Shaders/CombatFeedback");
             if (shader != null)
@@ -112,6 +114,13 @@ namespace CrowdPunch.Mono.Player
 
         private void DrawDottedTrajectories(IReadOnlyList<PlayerEcsBridge.TrajectoryPreviewSegment> segments)
         {
+            // PLAYER-008/009: suppress the whole dotted forecast, including contact accents,
+            // while awaiting resolution or cooling down. Keep independent solid arrows.
+            if (punch != null && !punch.CanPunch())
+            {
+                if (dottedMesh.vertexCount != 0) dottedMesh.Clear();
+                return;
+            }
             dotVertices.Clear(); dotTriangles.Clear(); dotColors.Clear();
             float diameter = settings != null ? settings.TrajectoryDotDiameter : .22f;
             float spacing = settings != null ? settings.TrajectoryDotSpacing : .65f;

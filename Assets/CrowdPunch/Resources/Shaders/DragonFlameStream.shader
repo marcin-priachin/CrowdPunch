@@ -10,6 +10,8 @@ Shader "CrowdPunch/VFX/Dragon Flame Stream"
         [HideInInspector] _PlayerProjectileTint("Player owned projectile tint", Color) = (.7122642,.9956071,1,1)
         _FlowSpeed("Outward flow", Float) = 1.6
         _Brightness("Brightness", Range(0,2)) = 1.15
+        [HideInInspector] _CharacterMask("Character stencil bit", Float) = 0
+        [HideInInspector] _WriteDepth("Write depth", Float) = 1
         [HideInInspector] _GroundFlame("Ground flame", Float) = 0
     }
     SubShader
@@ -17,9 +19,11 @@ Shader "CrowdPunch/VFX/Dragon Flame Stream"
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry+25" }
         Pass
         {
-            ZWrite On
+            ZWrite [_WriteDepth]
             ZTest LEqual
             Cull Back
+            // A zero read mask accepts every pixel of the regular stream and ground fire.
+            Stencil { Ref 4 ReadMask [_CharacterMask] Comp Equal Pass Keep }
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
@@ -28,7 +32,7 @@ Shader "CrowdPunch/VFX/Dragon Flame Stream"
             TEXTURE2D(_SwirlMap); SAMPLER(sampler_SwirlMap);
             CBUFFER_START(UnityPerMaterial)
                 half4 _OuterColor, _MiddleColor, _CoreColor, _PlayerProjectileTint;
-                float _FlowSpeed, _Brightness, _GroundFlame;
+                float _FlowSpeed, _Brightness, _GroundFlame, _CharacterMask;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 uv : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; float4 uv : TEXCOORD0; float3 world : TEXCOORD1; float3 normal : TEXCOORD2; };
@@ -43,7 +47,9 @@ Shader "CrowdPunch/VFX/Dragon Flame Stream"
             }
             half4 Frag(Varyings i) : SV_Target
             {
-                // Flow changes the painted heat bands on a solid, depth-writing flame skin.
+                // Only the second draw uses the character bit. LEqual rejects flame behind a body.
+                if (_CharacterMask > 0) return half4(.035, .018, .055, 1);
+                // Flow changes the painted heat bands on a solid flame skin.
                 float time = _Time.y * _FlowSpeed;
                 float2 density = lerp(float2(2.4, 1.9), float2(1.4, .84), _GroundFlame);
                 float2 flow = i.uv.xy * density - float2(0, time);

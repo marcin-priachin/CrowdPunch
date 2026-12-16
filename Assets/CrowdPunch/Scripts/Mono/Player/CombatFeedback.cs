@@ -260,6 +260,14 @@ namespace CrowdPunch.Mono.Player
             bool resolvingClear = (objectImpact || defeatDust || bossHit) && FeedbackTimeController.AllowsLaunchTrails;
             if (!isActiveAndEnabled || (FeedbackTimeController.IsSuspended && !resolvingClear)
                 || !bridge.gameObject.activeInHierarchy) return;
+            if (message.Kind == CombatImpactKind.PunchBlocked)
+            {
+                Vector3 contact = message.Position;
+                if (feedbackCamera != null && playerHead != null && playerHips != null)
+                    contact += ComicImpactPool.PunchFlashOffset(feedbackCamera, contact, playerHead.position, playerHips.position);
+                comicImpacts.Show(message.Kind, contact, message.Direction, message.Intensity);
+                return;
+            }
             if (message.Kind == CombatImpactKind.OrbBossContact)
             {
                 haptics.Request(CombatHapticCue.ObjectiveImpact);

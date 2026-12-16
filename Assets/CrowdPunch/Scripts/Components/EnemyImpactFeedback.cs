@@ -10,7 +10,7 @@ namespace CrowdPunch.Components
         // Keep the existing impact IDs after retiring the dash recharge cue.
         BossHit = 11, PillarDust, InteractiveObject, DefeatDust,
         OrbBlinkDeparture, OrbBlinkArrival, OrbReturnHit, GatekeeperSlam, GatekeeperWake, GatekeeperHandStun, DinoDashStreaks,
-        OrbBossContact
+        OrbBossContact, PunchBlocked
     }
 
     // Bounded presentation contacts, independent of gameplay requests.

@@ -5,6 +5,7 @@ Shader "CrowdPunch/WizardZone"
         _Color ("Fill color and opacity", Color) = (.58,.7,.12,.32)
         _RingColor ("Ring color", Color) = (.58,.7,.12,1)
         _Ring ("Ring opacity", Range(0,1)) = .5525
+        [HideInInspector] _Warning ("Warning phase", Float) = 0
         _RingThickness ("Ring thickness (fraction of radius)", Range(0,1)) = .06
     }
     SubShader
@@ -12,7 +13,8 @@ Shader "CrowdPunch/WizardZone"
         Tags { "Queue"="Transparent" "RenderType"="Transparent" "RenderPipeline"="UniversalPipeline" }
         Pass
         {
-            Blend One One, SrcAlpha One
+            // Zero source alpha keeps the disc additive. Only the inner keyline darkens the floor.
+            Blend One OneMinusSrcAlpha, Zero One
             ZWrite Off
             Cull Off
             HLSLPROGRAM
@@ -21,7 +23,7 @@ Shader "CrowdPunch/WizardZone"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
             half4 _Color, _RingColor;
-            half _Ring;
+            half _Ring, _Warning;
             float _RingThickness;
             CBUFFER_END
             struct Input { float4 vertex: POSITION; float2 uv: TEXCOORD0; };
@@ -37,9 +39,17 @@ Shader "CrowdPunch/WizardZone"
                 float drifting=sin(p.x*17+_Time.y*.8)*sin(p.y*14-_Time.y*.6);
                 half mottled=.65+.35*smoothstep(-.4,.7,drifting);
                 half fillOpacity = _Color.a * mottled;
-                half ringOpacity = ring * _Ring;
+                float band = max(feather, fwidth(radius));
+                float keyline = smoothstep(inner - 2 * band, inner - band, radius)
+                           * (1 - smoothstep(inner, inner + feather, radius));
+                half ink = keyline * saturate(_Ring * 2.2) * step(.00001, _RingThickness);
+                // The radius stays fixed. Moving highlights settle into a steady live edge.
+                half highlight = 0;
+                if (_Warning > .5 && ring > 0)
+                    highlight = smoothstep(-.25, .6, sin(atan2(p.y, p.x) * 12 - _Time.y * 13));
+                half ringOpacity = ring * _Ring * (1.3 + highlight);
                 half3 color = _Color.rgb * fillOpacity + _RingColor.rgb * ringOpacity;
-                return half4(color, fillOpacity + ringOpacity);
+                return half4(color * (1 - ink) + half3(.028, .023, .04) * ink, ink);
             }
             ENDHLSL
         }

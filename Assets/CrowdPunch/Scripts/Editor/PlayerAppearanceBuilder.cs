@@ -143,6 +143,10 @@ namespace CrowdPunch.Editor
             material.SetFloat("_SpecularHighlights", 0f);
             material.SetFloat("_EnvironmentReflections", 0f);
             material.SetFloat("_PlayerRim", 1f);
+            material.SetFloat("_CharacterMask", 4f);
+            // Match Cel/Enemy after opaque cover, including after URP material validation.
+            material.SetFloat("_QueueOffset", 50f);
+            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Geometry + 50;
             material.EnableKeyword("_PLAYER_RIM");
             material.EnableKeyword("_NORMALMAP");
             material.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
