@@ -343,6 +343,38 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Player002_CommittedDashStopsAtBevelWithoutReversingOrBlockingEscape()
+        {
+            using var side = Unity.Physics.BoxCollider.Create(new BoxGeometry
+            { Center = new float3(.5f, 1, 0), Size = new float3(1, 2, 12), Orientation = quaternion.identity });
+            using var bevel = Unity.Physics.BoxCollider.Create(new BoxGeometry
+            {
+                Center = new float3(.353553f, 1, -.353553f), Size = new float3(1, 2, 12),
+                Orientation = quaternion.RotateY(math.radians(45f))
+            });
+            WithPlayerCollisionWorld(0f, (world, bridge) =>
+            {
+                var system = world.GetOrCreateSystem<PlayerObstacleCollisionSystem>();
+                var position = new Vector3(-2f, .5f, -1f);
+                Vector3 step = Quaternion.Euler(0, 15, 0) * Vector3.right * (10f / 18f);
+                for (int i = 0; i < 18; i++)
+                {
+                    bridge.PublishMovement(position, position + step, .5f, 1f / 60f);
+                    system.Update(world.Unmanaged);
+                    Vector3 resolved = bridge.ResolvedMovementPosition;
+                    if (i >= 10) Assert.That(Vector3.Distance(position, resolved), Is.LessThan(.002f));
+                    position = resolved;
+                }
+                Assert.That(position.x, Is.EqualTo(-.52f).Within(.01f));
+                Assert.That(position.z, Is.EqualTo(.215f).Within(.01f));
+                Vector3 escape = position + Vector3.left;
+                bridge.PublishMovement(position, escape, .5f, 1f / 60f);
+                system.Update(world.Unmanaged);
+                Assert.That(math.distance(bridge.ResolvedMovementPosition, escape), Is.LessThan(.001f));
+            }, Body(side), Body(bevel));
+        }
+
+        [Test]
         public void Player002_ResolvesMovementOnAFrameWithoutAFixedStep()
         {
             using var wall = Unity.Physics.BoxCollider.Create(new BoxGeometry

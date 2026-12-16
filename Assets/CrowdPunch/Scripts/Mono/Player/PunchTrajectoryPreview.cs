@@ -16,6 +16,8 @@ namespace CrowdPunch.Mono.Player
         [SerializeField, HideInInspector] private float lineLength = 3f;
         [SerializeField, HideInInspector] private float lineWidth = 0.36f;
         private const float GroundClearance = 0.015f;
+        private int displayedFrame = -2;
+        internal bool DisplayedLastFrame => displayedFrame == Time.frameCount - 1;
 
         public float LineLength => settings != null ? settings.LaunchArrowLength : Mathf.Max(0f, lineLength);
 
@@ -95,6 +97,7 @@ namespace CrowdPunch.Mono.Player
                     Quaternion.LookRotation(direction, up),
                     new Vector3(Mathf.Max(0.01f, width), 1f, length));
                 arrowProperties.SetFloat(OpacityProperty, segment.Opacity);
+                if (!segment.IsCollision) displayedFrame = Time.frameCount;
                 Graphics.DrawMesh(segment.IsCollision ? collisionArrowMesh : arrowMesh, matrix, lineMaterial, gameObject.layer, null, 0, arrowProperties,
                     ShadowCastingMode.Off, false, null, LightProbeUsage.Off);
             }
@@ -189,6 +192,7 @@ namespace CrowdPunch.Mono.Player
             dottedMesh.SetUVs(0, dotEdges);
             dottedMesh.SetTriangles(dotTriangles, 0);
             arrowProperties.SetFloat(OpacityProperty, 1f);
+            displayedFrame = Time.frameCount;
             Graphics.DrawMesh(dottedMesh, Matrix4x4.identity, lineMaterial, gameObject.layer, null, 0, arrowProperties,
                 ShadowCastingMode.Off, false, null, LightProbeUsage.Off);
         }

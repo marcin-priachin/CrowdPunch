@@ -158,6 +158,7 @@ namespace CrowdPunch.Systems.InputBridge
             float3 displacement,
             float3 castOffset)
         {
+            float3 requested = displacement;
             for (int pass = 0; pass < MaxSlidePasses && math.lengthsq(displacement) > 1e-8f; pass++)
             {
                 float3 castStart = start + castOffset;
@@ -173,6 +174,10 @@ namespace CrowdPunch.Systems.InputBridge
                 float safeFraction = math.max(0f, collector.MaxFraction - Skin / closingDistance);
                 start += displacement * safeFraction;
                 displacement = (displacement + collector.Normal * closingDistance) * (1f - safeFraction);
+                // A second face can project a slide back against the original command.
+                // Stop at that corner instead of switching tangents on successive frames.
+                if (pass > 0 && math.dot(displacement, requested) <= 0f)
+                    break;
             }
 
             return start;

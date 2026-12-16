@@ -31,6 +31,8 @@ namespace CrowdPunch.Mono.Camera
         private LevelClearCamera clearCamera;
         private bool wasFramingClear;
         private float orbitAngle;
+        private int lookFrame = -1;
+        private float frameTurn, deferredTurn;
         private Vector3 punchFocusLag;
         private uint observedRestart;
         public float EncounterLookHeight { get; set; }
@@ -70,6 +72,7 @@ namespace CrowdPunch.Mono.Camera
             if (aimBridge != null)
                 aimBridge.PunchApproachApplied -= OnPunchApproach;
             aimBridge = null;
+            ResetTurn();
             punchFocusLag = Vector3.zero;
         }
 
@@ -85,6 +88,7 @@ namespace CrowdPunch.Mono.Camera
             if (feedback == null) feedback = GetComponent<CombatCameraFeedback>();
             feedback?.ResetFeedback();
             orbitAngle = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
+            ResetTurn();
             punchFocusLag = Vector3.zero;
             wasFramingClear = false;
             Vector3 lookTarget = FollowTarget;
@@ -109,17 +113,30 @@ namespace CrowdPunch.Mono.Camera
             return focus + orbit + lag * (1f - interpolation);
         }
 
-        private void LateUpdate()
+        private void ResetTurn()
         {
-            if (target == null || FeedbackTimeController.IsTransitioning)
+            lookFrame = -1;
+            frameTurn = deferredTurn = 0f;
+        }
+
+        // PLAYER-004: gameplay and the rendered camera use one yaw sample.
+        internal Vector3 GameplayForward(bool committingDisplayedAim)
+        {
+            SampleTurn(committingDisplayedAim);
+            return Quaternion.Euler(0f, orbitAngle + frameTurn, 0f) * Vector3.forward;
+        }
+
+        private void SampleTurn(bool committingDisplayedAim)
+        {
+            if (lookFrame == Time.frameCount) return;
+            lookFrame = Time.frameCount;
+            if (FeedbackTimeController.BlocksGameplayInput || aimBridge != null && aimBridge.PlayerDefeated)
             {
+                frameTurn = deferredTurn = 0f;
                 return;
             }
-
-            if (feedback == null) feedback = GetComponent<CombatCameraFeedback>();
-            feedback?.RemoveOffset();
             InputDevice device = null;
-            float horizontalLook = FeedbackTimeController.IsSuspended || lookAction == null ? 0f
+            float horizontalLook = lookAction == null ? 0f
                 : PlayerPreferences.ReadStick(lookAction, lookAction.ReadValue<Vector2>(), out device).x;
             bool usesJoystick = device is Gamepad or Joystick;
             bool rateBased = usesJoystick || device is Keyboard;
@@ -129,11 +146,27 @@ namespace CrowdPunch.Mono.Camera
             inputRotation *= PlayerPreferences.Gain(usesJoystick ? PlayerPreference.ControllerSensitivity : PlayerPreference.MouseSensitivity);
             if (PlayerPreferences.Enabled(usesJoystick ? PlayerPreference.ReverseController : PlayerPreference.ReverseMouse))
                 inputRotation = -inputRotation;
-            Vector3 previousOrbit = OrbitOffset * EncounterDistanceScale;
-            orbitAngle += inputRotation;
+            // Hold the displayed lane for the contact frame only. Preserve the
+            // simultaneous look delta for the next sample instead of losing it.
+            frameTurn = deferredTurn + (committingDisplayedAim ? 0f : inputRotation);
+            deferredTurn = committingDisplayedAim ? inputRotation : 0f;
+            aimBridge?.PublishAimRotation(frameTurn);
+        }
+
+        private void LateUpdate()
+        {
+            if (target == null || FeedbackTimeController.IsTransitioning)
+            {
+                ResetTurn();
+                return;
+            }
+            if (feedback == null) feedback = GetComponent<CombatCameraFeedback>();
+            feedback?.RemoveOffset();
             if (aimBridge == null && target.TryGetComponent(out aimBridge))
                 aimBridge.PunchApproachApplied += OnPunchApproach;
-            aimBridge?.PublishAimRotation(inputRotation);
+            SampleTurn(false);
+            Vector3 previousOrbit = OrbitOffset * EncounterDistanceScale;
+            orbitAngle += frameTurn;
 
             if (observedRestart != GameRestartRegistry.Sequence)
             {

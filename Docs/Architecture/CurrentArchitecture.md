@@ -3222,6 +3222,23 @@ clears use `LastClearScore` and `LastClearIsBest` for the result (SCORE-001). Re
 results strip within Versus Select. The strip names the replayed chapter and level and labels the Next Level destination from the same encounter index used by the action. Its score columns use an 18-reference-pixel caption minimum and tighter vertical padding to keep replay statistics readable at handheld resolutions. The deck above follows the browsed row independently. The campaign HUD styles player health and score feedback. The score tally consumes point awards from the bridge and the boss
 bar keeps the textless upper-center presentation (SCORE-001, INFO-002/007).
 
+For PLAYER-010/011, `PauseMenu` resolves pause after level state and before player movement.
+`FeedbackTimeController.BlocksGameplayInput` gates movement, look and punch through the frame
+that closes pause. Already committed dashes retain their remaining time during suspension.
+The attack action accepts a fresh edge from another bound button while held, coalescing
+presses into one request with the usual pending-result and cooldown checks (PLAYER-008/009).
+
+For PLAYER-002/005, the dash callback captures post-dead-zone movement and the press timestamp.
+Only that frame's player update can accept it. A neutral press uses movement arriving later
+in the same update, then falls back to camera forward. On frames longer than 1/30 second,
+the first step uses press age clamped to 1/30 through 1/20 second, bounded by frame time
+and scaled with gameplay time. Remaining travel stays in the dash. The ECS obstacle sweep
+stops a second slide that would turn back against the original displacement.
+
+For PLAYER-003/004, `CameraFollow` samples yaw once for movement, punch and the late camera orbit.
+When an eligible punch commits a trajectory drawn last frame, the simultaneous turn carries
+to the next frame. The bridge and ECS still own preview revisions and per-body eligibility.
+
 `PauseMenu` is a scene-level MonoBehaviour UI boundary created on the persistent game canvas by `GameBootstrap`. It reads
 the shared `Assets/InputSystem_Actions.inputactions` `Game/Pause` action, toggles `Time.timeScale`, and owns no ECS data.
 It also owns cursor capture: active gameplay locks and hides the cursor, while pausing releases and shows it for menu
