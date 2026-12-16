@@ -22,8 +22,10 @@ Shader "CrowdPunch/VFX/Dragon Flame Stream"
             ZWrite [_WriteDepth]
             ZTest LEqual
             Cull Back
+            Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
             // A zero read mask accepts every pixel of the regular stream and ground fire.
-            Stencil { Ref 4 ReadMask [_CharacterMask] Comp Equal Pass Keep }
+            // Clear the character bit on a successful blend so overlapping flames tint each pixel once.
+            Stencil { Ref 4 ReadMask [_CharacterMask] WriteMask [_CharacterMask] Comp Equal Pass Zero }
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
@@ -48,7 +50,7 @@ Shader "CrowdPunch/VFX/Dragon Flame Stream"
             half4 Frag(Varyings i) : SV_Target
             {
                 // Only the second draw uses the character bit. LEqual rejects flame behind a body.
-                if (_CharacterMask > 0) return half4(.035, .018, .055, 1);
+                if (_CharacterMask > 0) return half4(.035, .018, .055, .5);
                 // Flow changes the painted heat bands on a solid flame skin.
                 float time = _Time.y * _FlowSpeed;
                 float2 density = lerp(float2(2.4, 1.9), float2(1.4, .84), _GroundFlame);
