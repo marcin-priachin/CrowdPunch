@@ -9,10 +9,10 @@ namespace CrowdPunch.Mono.Levels
     {
         private const string LastSteamAccount = "CrowdPunch.Campaign.LastSteamAccount";
 
-        internal static string ForPlayer(string localPath, ulong steamAccount, out bool guest)
+        internal static string ForPlayer(string localPath, ulong steamAccount, out bool guest, out bool uncertain, out string recovery)
         {
             bool hasPreviousSteamAccount = PlayerPrefs.HasKey(LastSteamAccount);
-            string path = ForPlayer(localPath, steamAccount, hasPreviousSteamAccount, out guest);
+            string path = ForPlayer(localPath, steamAccount, hasPreviousSteamAccount, out guest, out uncertain, out recovery);
             if (steamAccount != 0 && PlayerPrefs.GetString(LastSteamAccount) != steamAccount.ToString())
             {
                 PlayerPrefs.SetString(LastSteamAccount, steamAccount.ToString());
@@ -22,10 +22,15 @@ namespace CrowdPunch.Mono.Levels
         }
 
         internal static string ForPlayer(string localPath, ulong steamAccount, bool hasPreviousSteamAccount, out bool guest)
+            => ForPlayer(localPath, steamAccount, hasPreviousSteamAccount, out guest, out _, out _);
+
+        internal static string ForPlayer(string localPath, ulong steamAccount, bool hasPreviousSteamAccount,
+            out bool guest, out bool uncertain, out string recovery)
         {
-            guest = false;
+            guest = uncertain = false;
+            recovery = null;
             if (steamAccount != 0)
-                return ForSteamAccount(localPath, steamAccount, allowFirstAccountClaim: !hasPreviousSteamAccount);
+                return ResolveAccount(localPath, steamAccount, !hasPreviousSteamAccount, out uncertain, out recovery);
 
             // A previously seen account is only a reason to protect the old path. It cannot identify this launch.
             string guestDirectory = Path.Combine(Path.GetDirectoryName(localPath), "offline-guest");
@@ -52,29 +57,60 @@ namespace CrowdPunch.Mono.Levels
         }
 
         internal static string ForSteamAccount(string localPath, ulong accountId, bool allowFirstAccountClaim = true)
+            => ResolveAccount(localPath, accountId, allowFirstAccountClaim, out _, out _);
+
+        private static string ResolveAccount(string localPath, ulong accountId, bool allowFirstAccountClaim,
+            out bool uncertain, out string recovery)
         {
-            // The first Steam account keeps the existing campaign, including its backup.
             string ownerPath = localPath + ".owner";
             string account = accountId.ToString();
+            string separate = Path.Combine(Path.GetDirectoryName(localPath), account, Path.GetFileName(localPath));
+            uncertain = false;
+            recovery = null;
             try
             {
-                if (allowFirstAccountClaim && !File.Exists(ownerPath))
+                if (allowFirstAccountClaim && !MayHaveSteamOwner(localPath))
                 {
                     Directory.CreateDirectory(Path.GetDirectoryName(localPath));
+                    string temporary = ownerPath + "." + Guid.NewGuid().ToString("N");
                     try
                     {
-                        using var owner = new StreamWriter(new FileStream(ownerPath, FileMode.CreateNew, FileAccess.Write));
-                        owner.Write(account);
+                        using (var stream = File.Open(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                        using (var writer = new StreamWriter(stream))
+                        {
+                            writer.Write(account);
+                            writer.Flush();
+                            stream.Flush(true);
+                        }
+                        // A competing first launch may have claimed it. Never replace its marker.
+                        File.Move(temporary, ownerPath);
                     }
                     catch (IOException) when (File.Exists(ownerPath)) { }
+                    finally { File.Delete(temporary); }
                 }
-                if (File.Exists(ownerPath) && File.ReadAllText(ownerPath) == account) return localPath;
+
+                for (int attempt = 0; ; attempt++)
+                {
+                    try
+                    {
+                        string marker = File.ReadAllText(ownerPath);
+                        if (marker == account)
+                        {
+                            if (File.Exists(separate) || File.Exists(separate + ".bak")) recovery = separate;
+                            return localPath;
+                        }
+                        uncertain = !ulong.TryParse(marker, out ulong owner) || owner == 0 || marker != owner.ToString();
+                        return separate;
+                    }
+                    catch (IOException) when (attempt < 3) { System.Threading.Thread.Sleep(10 << attempt); }
+                }
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
+                uncertain = true;
                 Debug.LogWarning("Could not identify the original campaign owner: " + exception.Message);
+                return separate;
             }
-            return Path.Combine(Path.GetDirectoryName(localPath), account, Path.GetFileName(localPath));
         }
 
         public static string Resolve(bool editorPreview = false)

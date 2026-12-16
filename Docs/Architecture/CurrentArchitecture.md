@@ -242,7 +242,10 @@ active exploder enters a small band outside player contact range.
 
 ## Runtime player protection (2026-11-05)
 
-`GameRuntimeSettings.EnableDebugPanel` allows F7 to open the runtime debug panel on the pause-menu canvas.
+In Editor and development builds, enabling `GameRuntimeSettings.EnableDebugPanel` before launch
+selects a separate `campaign-debug.json` profile and allows F7 to open the debug panel.
+The shipping asset disables this flag. Release builds ignore it. Debug campaigns never
+connect to campaign cloud or start achievement attempts (LOOP-007, ACH-001).
 F6 toggles a session-only flag on the bootstrap player's `PlayerHealth`. When active, health rejects
 damage and hit reactions, including hazards that bypass ordinary temporary hit protection
 (COMBAT-015, TRAIL-003, GROUND-003). Disabling panel access clears both debug overrides.
@@ -1971,8 +1974,7 @@ Each successful playable campaign entry snapshots whether the level was already 
 Retry, Next Level and level selection therefore use the same replay rule (LOOP-006).
 Replays cannot regress saves. Unavailable future chapters can be unlocked but never loaded.
 Chapter completion offers Continue into the next implemented chapter. Level 80 unlocks
-the level 81 finale. Finishing the finale opens CampaignComplete, with index 81 as the
-completed-save sentinel. Existing stable-ID saves need no migration.
+the level 81 finale. CampaignComplete requires the full completion sentinel at index 81, including the finale. Existing stable-ID saves need no migration.
 
 For LOOP-007, F5 in the runtime debug panel toggles `CampaignProgress.AllLevelsUnlocked`.
 This session flag starts off and bypasses sequential unlock checks while active. The panel refreshes
@@ -3112,7 +3114,7 @@ window leaves the game paused until the player resumes. Loading and results keep
 flow. If a level becomes playable in the background, it opens paused. An open Steam overlay keeps
 control until it closes, then any pending focus pause is applied (LC-05, LOOP-005/007).
 
-`CampaignMenu` also routes Main Menu and Pause to `RingsideSettings` and returns focus to the originating Settings button. `RingsideSettingsLayout` uses the existing EventSystem, with explicit controller navigation, scroll-to-focus, and mouse controls. Wheel and scrollbar movement can leave a row focused offscreen. Navigation and Submit reveal that row before editing, and inline editing reveals it again after laying out the adjustment prompt (LOOP-007). `SettingsBindings` applies overrides to the existing Move, Look, Attack, Dash and Pause actions. `PlayerPreferences` stores local options and binding overrides in PlayerPrefs independently of `CampaignProgress`. Camera, flash and audio consumers apply preferences on top of authored tuning. Display timing updates immediately, while window mode and resolution use a timed trial before the new values are saved (LOOP-007, PLAYER-010/011). The campaign punch asset continues to supply the dotted, first-contact aim indication (PLAYER-003, INFO-005).
+`CampaignMenu` also routes Main Menu and Pause to `RingsideSettings` and returns focus to the originating Settings button. `RingsideSettingsLayout` uses the existing EventSystem, with explicit controller navigation, scroll-to-focus, and mouse controls. Wheel and scrollbar movement can leave a row focused offscreen. Navigation and Submit reveal that row before editing, and inline editing reveals it again after laying out the adjustment prompt (LOOP-007). `SettingsBindings` applies overrides to the existing Move, Look, Attack, Dash and Pause actions. `PlayerPreferences` stores local options and binding overrides in PlayerPrefs independently of `CampaignProgress`. It validates each integer against the menu choices on read. Binding restoration accepts supported paths only on the matching action and binding GUID. An invalid action falls back independently of bridge registration and other actions. Camera, flash and audio consumers apply preferences on top of authored tuning. Display timing updates immediately, while window mode and resolution use a timed trial before the new values are saved (LOOP-007, PLAYER-010/011). The campaign punch asset continues to supply the dotted, first-contact aim indication (PLAYER-003, INFO-005).
 
 Back from Level Select or Settings resolves the originating action on the rebuilt menu by key,
 falling back to the first enabled action if the launcher disappeared. Replay results return to
@@ -5357,11 +5359,16 @@ CampaignAchievements counts explosions by punch and Sporella KOs by punch, emitt
 lifetime. GauntletSequence opens attempts for actual campaign play, closes them on
 exit, failure or completion and restores milestones from saved level IDs. PlayerHealth
 remembers damage and debug invincibility until reset. Debug invincibility suppresses
-challenge awards while saved completion still counts for progression milestones.
+achievement credit. A sparse finale entry cannot backfill the campaign completion award.
+The accepted local clear queues eligible challenges before the victory delay and flushes
+earned bits to the account queue. An unsuccessful initial commit retains the attempt on
+the results screen until retry, supersession or abandonment.
 
 PlatformSession owns SteamAchievementStore in a real Windows player. Pending bits are
 local to the Steam account, survive campaign resets and are retried until UserStatsStored
-acknowledges StoreStats. The mock records awards in memory. Keep the bit positions and
+acknowledges StoreStats. On overlapping timed-out requests, only awards common to all
+outstanding submissions can be acknowledged. Ambiguous awards stay queued for retry.
+The mock records awards in memory. Keep the bit positions and
 [API IDs](../../Steam/5756220-achievements-definitions.csv) stable. The separate
 [English text](../../Steam/5756220-achievements-english.csv) pairs each ID with its display copy.
 
@@ -5381,22 +5388,36 @@ local save when Cloud is unavailable. The save path is chosen at launch. When th
 account ID is unavailable after Steam has been used, an isolated `offline-guest`
 campaign supports local play. New Campaign affects only the open profile. If the
 owner marker is missing but Steam usage is recorded, the original save stays
-unclaimed and identified accounts use their own directories (LC-10).
+unclaimed and identified accounts use their own directories (LC-10). Marker claims use
+a flushed temporary file and a non-replacing rename. A missing or unreadable marker
+shows a notice. Only a verified marker match allows recovery from the same account's
+alternate directory. Ambiguous generations remain separate.
 Editor campaigns and Level Play previews use local files.
 
 At campaign load and after saving a clear, improved score or confirmed campaign reset,
 the game reconciles one Steam file, `campaign-v1.json`. Within a campaign it combines
-completed IDs and keeps the best score by points, then fewest punches. A confirmed reset
-records a UTC timestamp so older campaign records cannot restore cleared progress.
-Clear recording reconciles the cloud generation before adding the result. If it detects a newer
-reset, the result page explains why the earlier attempt was discarded and does not award a milestone.
-The objective score settlement skips a discarded attempt (LC-02, LOOP-007, SCORE-001, ACH-001).
-Campaign menus use the persistence outcome to show one localized status above the actions.
-Filesystem errors and level-entry diagnostics stay in the log. An unsaved clear stays on the
-ordinary result page, including replays and milestone levels. A successful local write clears
-the save warning independently of Steam Cloud sync.
-Unlocks are derived from completion. The local save works independently of Steam, and
-deferred sync retries on the next clear or launch. Display, controls, audio and sensitivity
+completed IDs and keeps the best score by points, then fewest punches. New resets retain v1 UTC ticks
+and add a unique generation ID and ancestor IDs in `resetLineage`. Legacy ticks are
+accepted without this list. Each explicit reset reads available local and remote
+generations first. Future timestamps beyond five minutes block automatic adoption.
+When separate reset branches have no proven order, the main menu offers a choice
+between local and Steam progress. The game checks both snapshots again before writing
+a successor to both. A superseding reset rejects pending clears from an earlier attempt.
+
+An exclusive profile lock covers the reread, merge, backup rotation and cloud publication.
+The lock file stays on disk. A process exit releases the handle. Unsupported formats
+block writes. Original files with unknown fields or invalid records are preserved
+outside the rotating pair. Invalid, orphaned or overflowing scores cannot invalidate
+completion. The best valid duplicate wins. Preserve stable IDs across content changes.
+Any incompatible format needs a new version and a validated migration from a copy.
+
+Uncommitted results stay in memory on a dedicated result page with Retry Save and
+Leave Unsaved. The latter discards the pending result. The page distinguishes an
+already saved clear from a pending score improvement. Pending data does not survive
+process exit. Menu and replay messages distinguish Steam Cloud deferral from a local
+failure. The main menu retries pending sync with a fresh read and a bounded retry
+budget. A successful Remote Storage call does not confirm delivery to another device.
+Display, controls, audio and sensitivity
 remain in device preferences. For App ID `5756220`, publish Steam Cloud quotas of at
 least one file and 1 MiB per user in Steamworks. The integration uses the Remote Storage
 API directly and requires no Auto-Cloud directory rules.

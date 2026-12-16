@@ -241,7 +241,7 @@ namespace CrowdPunch.Mono.UI
             Mathf.Ceil(label.HeightForWidth(width, value, atRasterDensity: true)) + 4f;
 
         internal (Button retry, Button next) ReplayResult(string replayedTag, string nextTag, LevelClearScore result,
-            LevelClearScore best, bool newBest, UnityAction retry, UnityAction next, bool canAdvance)
+            LevelClearScore best, bool newBest, UnityAction retry, UnityAction next, bool canAdvance, string warning = null)
         {
             var strip = replayStrip = Block(frame, "Replay result", 20, 568, 984, 82, RingsideUi.Ink);
             Block(strip, "Red rule", 0, 0, 984, 3, RingsideUi.Red);
@@ -286,6 +286,11 @@ namespace CrowdPunch.Mono.UI
                     20, 17, canAdvance ? RingsideUi.Sky : RingsideUi.Muted, right: true);
                 destination.name = "Next level destination";
                 height = Mathf.Max(height, nextCaptionTop + FitLabel(destination, 20) + 9);
+            }
+            if (warning != null)
+            {
+                var notice = Label(strip, warning, 13, height, 958, 24, 18, RingsideUi.Gold);
+                height += FitLabel(notice, 24) + 10;
             }
             strip.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
             CelComicUi.Stretch((RectTransform)retryButton.transform);

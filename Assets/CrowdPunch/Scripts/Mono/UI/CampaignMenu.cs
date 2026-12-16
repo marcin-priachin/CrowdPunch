@@ -14,7 +14,7 @@ namespace CrowdPunch.Mono.UI
     /// <summary>Campaign menu routing and pause ownership (LOOP-005/006/007).</summary>
     public sealed class CampaignMenu : MonoBehaviour
     {
-        private enum Page { Main, Browser, Pause, Settings, Milestone, Failure, LevelClear }
+        private enum Page { Main, Browser, Pause, Settings, Milestone, Failure, LevelClear, Conflict }
         private enum Launcher { None, LevelSelect, ReplayCampaign, Settings }
 
         private GauntletSequence sequence;
@@ -297,6 +297,15 @@ namespace CrowdPunch.Mono.UI
             {
                 case Page.Main:
                     ShowCampaignStatus();
+                    if (sequence.DebugCampaign) Description("Debug campaign. Saves are separate and Steam awards are off.", 62);
+                    if (sequence.SeparateProfile)
+                        Description("Campaign owner unavailable. Using a separate account save. Restart to retry.", 78);
+                    if (sequence.Progress.SeparateSaveUnresolved)
+                        Description("A separate account save could not be recovered. Restart to retry.", 78);
+                    if (sequence.Progress.LocalResetConflict)
+                        Description("Local campaign resets differ. The original files are protected.", 68);
+                    if (sequence.Progress.ResetConflict && !sequence.Progress.FutureCloudReset)
+                        Button("Review Save Conflict", () => Show(Page.Conflict));
                     if (sequence.EditorPreview) Description("EDITOR PREVIEW  /  SAVE ISOLATED", 32);
                     if (sequence.UsesGuestCampaign)
                         Description("Offline guest campaign. Sign in to Steam and restart to open your Steam campaign.", 64);
@@ -314,6 +323,15 @@ namespace CrowdPunch.Mono.UI
                     Settings();
                     Button("Exit Game", PauseMenu.ExitGame);
                     break;
+                case Page.Conflict:
+                    ringside.Heading("SAVE CONFLICT");
+                    Description("These campaigns were reset separately. Choose which one replaces both copies, or cancel to keep playing locally.", 105);
+                    Description(GameText.Format("Levels cleared on this device  {0}", sequence.Progress.LocalClears), 48);
+                    Description(GameText.Format("Levels cleared on Steam  {0}", sequence.Progress.CloudClears), 48);
+                    Button("Cancel", () => Show(Page.Main), primary: true);
+                    Button("Keep Device Save", () => ResolveConflict(false));
+                    Button("Keep Steam Save", () => ResolveConflict(true));
+                    break;
                 case Page.Pause:
                     ringside.Heading("PAUSED", LevelTag());
                     ShowCampaignStatus();
@@ -325,9 +343,18 @@ namespace CrowdPunch.Mono.UI
                     Button("Exit Game", PauseMenu.ExitGame);
                     break;
                 case Page.LevelClear:
-                    ringside.Heading("LEVEL CLEAR!", LevelTag(), result: true);
+                    ringside.Heading(sequence.PendingResult ? "SAVE PENDING" : "LEVEL CLEAR!", LevelTag(), result: !sequence.PendingResult);
                     ShowCampaignStatus();
                     ShowClearScore(92);
+                    if (sequence.PendingResult)
+                    {
+                        Description(sequence.PendingScoreOnly
+                            ? "Level completion is saved. Leaving will discard the pending score."
+                            : "Leaving will discard this clear.", 62);
+                        Button("Retry Save", sequence.RetryResultSave, primary: true);
+                        Button("Leave Unsaved", sequence.LeaveResultUnsaved);
+                        break;
+                    }
                     resultNext = Button("Next Level", () =>
                     {
                         sequence.AdvanceFromLevelClear();
@@ -386,6 +413,7 @@ namespace CrowdPunch.Mono.UI
         {
             switch (page)
             {
+                case Page.Conflict: Show(Page.Main); break;
                 case Page.Pause: Resume(); break;
                 case Page.Settings: settings.Back(); break;
                 case Page.Browser:
@@ -393,6 +421,13 @@ namespace CrowdPunch.Mono.UI
                     else Show(origin.page, focus: origin.action);
                     break;
             }
+        }
+
+        private void ResolveConflict(bool useCloud)
+        {
+            if (sequence.Progress.ResolveResetConflict(useCloud))
+                PlatformSession.Current?.Achievements?.Restore(sequence.Campaign, sequence.Progress);
+            Show(Page.Main);
         }
 
         private void OpenSettings(Page source)
@@ -427,6 +462,7 @@ namespace CrowdPunch.Mono.UI
             string warning = sequence.LevelLoadFailed ? "The level could not be loaded." : sequence.Progress.Status switch
             {
                 CampaignSaveStatus.TemporarilyUnavailable => "The campaign save is temporarily unavailable. Saving will retry.",
+                CampaignSaveStatus.ClockMismatch => "Campaign reset time is in the future. Check the device clock.",
                 CampaignSaveStatus.Unsupported => "This campaign save uses an unsupported version. Saving is paused.",
                 CampaignSaveStatus.LocalClearSuperseded => "A newer local campaign reset was recovered. This clear was not saved.",
                 CampaignSaveStatus.Unreadable => "Could not read the campaign save.",
@@ -436,12 +472,20 @@ namespace CrowdPunch.Mono.UI
                 CampaignSaveStatus.ClearSuperseded => "Steam Cloud reset this campaign. This clear was not saved.",
                 _ => null
             };
-            string text = warning ?? normal;
+            string text = warning ?? CloudNotice(sequence.Progress) ?? normal;
             if (text == null) return;
             const float height = 52;
             var label = RingsideUi.Label(ringside.Content, text, 26, height, warning == null ? RingsideUi.Sky : RingsideUi.Gold);
             label.name = "Campaign status";
             RingsideUi.LetLabelGrow(label, height);
+        }
+
+        internal static string CloudNotice(CampaignProgress progress)
+        {
+            if (progress.FutureCloudReset) return "Steam reset time is in the future. Check the clock before syncing.";
+            if (progress.ResetConflict) return "Steam Cloud conflict. Sync paused until you choose a save.";
+            if (!progress.SyncPending) return null;
+            return progress.CloudDisabled ? "Steam Cloud disabled. Saving locally." : "Steam Cloud sync pending. Using the local save.";
         }
 
         private string LevelTag(bool includeChapter = true) =>

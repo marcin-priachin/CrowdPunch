@@ -67,7 +67,7 @@ namespace CrowdPunch.Mono.UI
                 {
                     confirm();
                     sequence.SelectLevel(advance);
-                }, sequence.CanSelect(advance));
+                }, sequence.CanSelect(advance), CampaignMenu.CloudNotice(sequence.Progress));
             }
             OpenChapter(catalog.ChapterFor(index), index);
         }

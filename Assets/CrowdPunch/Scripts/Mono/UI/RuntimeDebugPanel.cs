@@ -22,7 +22,7 @@ namespace CrowdPunch.Mono.UI
             this.levelAccessChanged = levelAccessChanged;
         }
 
-        private bool Available => sequence.RuntimeSettings != null && sequence.RuntimeSettings.EnableDebugPanel;
+        private bool Available => sequence.DebugCampaign && sequence.RuntimeSettings != null && sequence.RuntimeSettings.EnableDebugPanel;
 
         internal void Tick()
         {
