@@ -16,6 +16,8 @@ namespace CrowdPunch.Mono.UI
         internal static readonly string[] ActionLabels = { "Move", "Rotate Camera", "Punch", "Dash", "Pause" };
         private readonly InputAction[] actions;
         private InputActionRebindingExtensions.RebindingOperation capture;
+        internal int SecondsRemaining => capture == null ? 0 :
+            Mathf.Max(0, Mathf.CeilToInt((float)(capture.startTime + capture.timeout - InputState.currentTime)));
 
         internal SettingsBindings(InputAction move, InputAction look, InputAction punch, InputAction dash, InputAction pause,
             Func<string, string> load = null)
@@ -169,7 +171,7 @@ namespace CrowdPunch.Mono.UI
                         operation.RemoveCandidate(button);
                 })
                 .OnMatchWaitForAnother(.08f)
-                .WithTimeout(8f)
+                .WithTimeout(25f)
                 .OnGeneratePath(control => (control.device is Gamepad ? "<Gamepad>" : control.device is Mouse ? "<Mouse>" : "<Keyboard>")
                     + control.path.Substring(control.device.path.Length))
                 .OnApplyBinding((_, path) =>

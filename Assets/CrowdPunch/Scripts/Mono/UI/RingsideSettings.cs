@@ -32,6 +32,8 @@ namespace CrowdPunch.Mono.UI
         private readonly Func<bool> clearSaveData;
         private int tab, bindingAction = -1, bindingOrigin;
         private bool controller, capturing, navigationWasEnabled;
+        private int captureSeconds;
+        private string captureTitle;
         private ControllerGlyphs promptProfile;
         private int capturedFrame = -1;
         private Button editing;
@@ -72,6 +74,8 @@ namespace CrowdPunch.Mono.UI
                 capturedFrame = -1;
             }
             view.Fit();
+            if (capturing && captureSeconds != bindings.SecondsRemaining)
+                view.ModalText(CaptureCountdown());
             if (editing != null && EventSystem.current?.currentSelectedGameObject != editing.gameObject) FinishEdit(true);
             if (glyphs.IsGamepad && !view.HasModal && EventSystem.current?.currentSelectedGameObject == null) view.First.Select();
             if (confirmUntil > 0)
@@ -92,6 +96,11 @@ namespace CrowdPunch.Mono.UI
         internal void CancelBindingCapture()
         {
             if (capturing) bindings.Cancel();
+        }
+
+        internal void CancelControllerCapture()
+        {
+            if (controller) CancelBindingCapture();
         }
 
         internal void Back()
@@ -239,7 +248,7 @@ namespace CrowdPunch.Mono.UI
         private void Capture(int slot)
         {
             int row = view.RowIndex(EventSystem.current?.currentSelectedGameObject?.GetComponent<Button>());
-            string title = GameText.Get(SettingsBindings.ActionLabels[bindingAction]).ToUpperInvariant();
+            captureTitle = GameText.Get(SettingsBindings.ActionLabels[bindingAction]).ToUpperInvariant();
             dismissModal = bindings.Cancel;
             capturing = true;
             navigationWasEnabled = EventSystem.current.sendNavigationEvents;
@@ -253,13 +262,30 @@ namespace CrowdPunch.Mono.UI
                 Build(row);
                 view.Status(message);
             });
-            view.ShowModal(title, null, null, bindings.Cancel, instruction: prompt);
+            view.ShowModal(CaptureCountdown(), null, null, bindings.Cancel, instruction: prompt);
+        }
+
+        private string CaptureCountdown()
+        {
+            captureSeconds = bindings.SecondsRemaining;
+            return $"{captureTitle}   0:{captureSeconds:00}";
         }
 
         private void BuildAudio()
         {
             string[] names = { "Master", "Music", "Sound Effects", "Crowd Impacts", "Menu Sounds" };
             for (int i = 0; i < Audio.Length; i++) Range(names[i], Audio[i], 0, 100, true);
+            ShowMutedAudioParent();
+        }
+
+        private void ShowMutedAudioParent()
+        {
+            if (PlayerPreferences.Get(PlayerPreference.Master) == 0)
+                view.Status($"{GameText.Get("Master")} 0%  -  {GameText.Get("Audio")} ({GameText.Get("Off")})");
+            else if (PlayerPreferences.Get(PlayerPreference.Effects) == 0)
+                view.Status($"{GameText.Get("Sound Effects")} 0%  -  {GameText.Get("Crowd Impacts")} ({GameText.Get("Off")})");
+            else
+                view.Status("");
         }
 
         private void BuildAccessibility()
@@ -503,12 +529,14 @@ namespace CrowdPunch.Mono.UI
             int original = 0;
             void Change(int value)
             {
-                bool changed = PlayerPreferences.Get(option) != value;
+                int previous = PlayerPreferences.Get(option);
                 PlayerPreferences.Set(option, value);
                 label.text = value + "%";
                 slider.SetValueWithoutNotify(value);
-                if (audio && changed)
+                if (audio && previous != value)
                 {
+                    if ((option is PlayerPreference.Master or PlayerPreference.Effects) && (previous == 0 || value == 0))
+                        ShowMutedAudioParent();
                     // Coalesce drag/held-pad repeats, but always audition the last value.
                     if (value == 0 || Time.unscaledTimeAsDouble >= nextPreview) PlayPreview(option);
                     else pendingPreview = option;
@@ -524,7 +552,7 @@ namespace CrowdPunch.Mono.UI
                     if (!accept) Change(original);
                     PlayerPreferences.Save();
                 });
-            }, out label, new[] { min + "%", max + "%" }, slider: true);
+            }, out label, new[] { min + "%", max + "%" }, slider: true, nested: option == PlayerPreference.CrowdImpacts);
             slider = view.AddSlider(row, min, max, PlayerPreferences.Get(option), value => Change((int)value));
             RingsideSettingsLayout.Hook(slider, EventTriggerType.PointerUp, _ => PlayerPreferences.Save());
             EditArrows(row, step => Change(Mathf.Clamp(PlayerPreferences.Get(option) + step * (option == PlayerPreference.StickDeadZone ? 1 : 5), min, max)));

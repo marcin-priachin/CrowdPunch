@@ -709,8 +709,9 @@ Shield 01 one. Baked `EnemyArmorDebris` on each one-bone equipment source captur
 world-space skin pose when its stage is lost, then applies cosmetic gravity, outward motion
 and tumbling for 1.6 seconds. `SkinMatrix` compensates for subsequent model-root motion;
 render bounds follow the detached mesh. `EnemyArmorVisual.Animation` shares that source
-state with all additional submesh render entities. `MaterialMeshInfo` blinks at 0.13-second
-intervals after 0.25 seconds, then stays disabled at expiry. No debris physics bodies or
+state with all additional submesh render entities. By default `MaterialMeshInfo` blinks at
+0.13-second intervals after 0.25 seconds. With Reduced Flashes, the visibility job keeps
+debris visible until the same expiry. No debris physics bodies or
 runtime structural changes are added. Disabled-render queries still see broken equipment;
 pooling/lifetime changes clear debris and fresh armor restores both on reuse/restart.
 Dedicated GoblinArmored materials retain
@@ -2385,6 +2386,7 @@ The looping aura increases its emission and size during recovery before changing
   The `Enable Cooldown Aura` toggle in `PlayerPunchSettings` controls both continuous aura
   colours, including live changes; disabling it clears existing aura particles while preserving
   the hand scaling, ready pop and completion burst (PLAYER-008).
+  The campaign fist grows from 0.90 to 1.16 times animated scale during recovery.
   The ready transition adds a 0.32-second eased scale overshoot/recoil/settle relative to the authored ready scale, tuned by
   `readyPopDuration` and `readyPopScale`. The burst uses `PunchReadyStars` (the existing Cartoon FX
   star texture with the project's URP particle shader), with randomized rotation and a soft fade.
@@ -2979,7 +2981,9 @@ continue flying; final target-hardware budgets remain open under OQ-001.
 The bridge copies line segments with dotted/path-start flags and no entity identity.
 `PunchTrajectoryPreview` draws filled circular dots in a reusable dynamic mesh and
 one draw call per player, carrying world-space spacing across segment boundaries.
-The shared asset exposes 0.22m diameter, 0.65m spacing and white/50%-alpha colour.
+The shared asset exposes 0.22m core diameter, 0.65m spacing and white/50%-alpha colour.
+The mesh reserves a rim around each core and carries edge coordinates for the dark
+outline on dots and hollow contact stars in the trajectory variant of `CombatFeedback`.
 At extreme path lengths it lowers density to bound geometry near 16,000 dots while
 preserving path coverage. It allocates no per-enemy GameObjects and disposes its mesh.
 Enemy/objective contacts also produce `LaunchTrajectoryImpact` samples during the
@@ -3166,6 +3170,11 @@ flow. If a level becomes playable in the background, it opens paused. An open St
 control until it closes, then any pending focus pause is applied (LC-05, LOOP-005/007).
 
 `CampaignMenu` also routes Main Menu and Pause to `RingsideSettings` and returns focus to the originating Settings button. `RingsideSettingsLayout` uses the existing EventSystem, with explicit controller navigation, scroll-to-focus, and mouse controls. Wheel and scrollbar movement can leave a row focused offscreen. Navigation and Submit reveal that row before editing, and inline editing reveals it again after laying out the adjustment prompt (LOOP-007). `SettingsBindings` applies overrides to the existing Move, Look, Attack, Dash and Pause actions. `PlayerPreferences` stores local options and binding overrides in PlayerPrefs independently of `CampaignProgress`. It validates each integer against the menu choices on read. Binding restoration accepts supported paths only on the matching action and binding GUID. An invalid action falls back independently of bridge registration and other actions. Camera, flash and audio consumers apply preferences on top of authored tuning. Display timing updates immediately, while window mode and resolution use a timed trial before the new values are saved (LOOP-007, PLAYER-010/011). The campaign punch asset continues to supply the dotted, first-contact aim indication (PLAYER-003, INFO-005).
+
+The rebind dialog displays the remaining time from the 25-second Input System operation.
+Back, loss of focus and disconnection of the active capture pad cancel the pending change.
+Audio nests Crowd Impacts under Sound Effects and identifies a muted parent in the status
+line. Preview and gameplay still multiply the same gains (LOOP-007).
 
 Back from Level Select or Settings resolves the originating action on the rebuilt menu by key,
 falling back to the first enabled action if the launcher disappeared. Replay results return to
@@ -5527,7 +5536,8 @@ Level Select and Settings render their navigation prompts from the existing Kenn
 (INFO-002, PLAYER-010). The campaign menu remembers the last device that performed an input
 action. Keyboard and mouse share a glyph set. Native controller layouts provide their family,
 and Steam's XInput slots provide the emulated controller family and face-button origins. Unity
-does not expose the XInput device slot, so a mixed or incomplete match uses neutral face positions.
+does not expose the XInput device slot, so a mixed or incomplete match uses a four-button
+diamond with the corresponding physical position filled and the other three outlined.
 The F9 panel can cycle through the mock Xbox, DualSense, Switch Pro and Steam Deck glyph profiles
 for an active XInput device.
 

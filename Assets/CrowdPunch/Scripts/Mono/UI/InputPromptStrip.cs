@@ -10,8 +10,9 @@ namespace CrowdPunch.Mono.UI
         private readonly RectTransform root;
         private readonly RawImage chapterListKey;
         private readonly float maxWidth, iconHeight, minimumHeight;
-        private readonly (LocalizedUiLabel label, RawImage first, RawImage second, RawImage marker)[] items =
-            new (LocalizedUiLabel, RawImage, RawImage, RawImage)[4];
+        private readonly (LocalizedUiLabel label, RawImage first, RawImage second)[] items =
+            new (LocalizedUiLabel, RawImage, RawImage)[4];
+        private readonly RawImage[][] genericFaces = new RawImage[4][];
         private ControllerGlyphs shown;
         private bool hasShown, shownAdjust;
         private float shownWidth, shownDensity;
@@ -31,7 +32,7 @@ namespace CrowdPunch.Mono.UI
                 var label = (LocalizedUiLabel)RingsideUi.Label(root, string.Empty, fontSize, height, color);
                 label.verticalOverflow = VerticalWrapMode.Overflow;
                 var first = CreateGlyph(root);
-                items[i] = (label, first, CreateGlyph(root), CreateGlyph(first.rectTransform));
+                items[i] = (label, first, CreateGlyph(root));
             }
             chapterListKey = CreateGlyph(root);
         }
@@ -127,22 +128,7 @@ namespace CrowdPunch.Mono.UI
                 x += PlaceGlyph(item.first, first, x, y);
                 x += PlaceGlyph(item.second, second, x, y);
                 if (third != null) x += PlaceGlyph(chapterListKey, third, x, y);
-                item.marker.gameObject.SetActive(profile.Family == GlyphFamily.Generic && face.HasValue);
-                if (item.marker.gameObject.activeSelf)
-                {
-                    item.marker.texture = atlas?.FaceMarker;
-                    item.marker.color = RingsideUi.Ink;
-                    var rect = item.marker.rectTransform;
-                    rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
-                    rect.sizeDelta = Vector2.one * (iconHeight * .48f);
-                    rect.anchoredPosition = (face switch
-                    {
-                        FaceButton.South => Vector2.down,
-                        FaceButton.East => Vector2.right,
-                        FaceButton.North => Vector2.up,
-                        _ => Vector2.left
-                    }) * (iconHeight * .23f);
-                }
+                ShowFacePosition(index, profile.Family == GlyphFamily.Generic ? face : null, atlas);
                 Place(item.label.rectTransform, x, y, textWidth, initialRowHeight);
                 x += textWidth + 16f;
             }
@@ -156,6 +142,41 @@ namespace CrowdPunch.Mono.UI
                     position.y = position.y * rowHeight / initialRowHeight - rowOffset * rowGap - centerOffset;
                     element.anchoredPosition = position;
                 }
+            }
+        }
+
+        private void ShowFacePosition(int index, FaceButton? selected, InputGlyphAtlas atlas)
+        {
+            var icon = items[index].first;
+            bool diamond = selected.HasValue && atlas != null && atlas.FaceMarker != null;
+            icon.color = diamond ? Color.clear : Color.white;
+            if (diamond && genericFaces[index] == null)
+            {
+                var buttons = genericFaces[index] = new RawImage[4];
+                for (int i = 0; i < buttons.Length; i++)
+                {
+                    buttons[i] = CreateGlyph(icon.rectTransform);
+                    var rect = buttons[i].rectTransform;
+                    rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
+                    rect.anchoredPosition = ((FaceButton)i switch
+                    {
+                        FaceButton.South => Vector2.down,
+                        FaceButton.East => Vector2.right,
+                        FaceButton.North => Vector2.up,
+                        _ => Vector2.left
+                    }) * (iconHeight * .33f);
+                }
+            }
+            if (genericFaces[index] == null) return;
+            for (int i = 0; i < genericFaces[index].Length; i++)
+            {
+                var button = genericFaces[index][i];
+                button.gameObject.SetActive(diamond);
+                if (!diamond) continue;
+                bool active = (FaceButton)i == selected;
+                button.texture = active ? icon.texture : atlas.FaceMarker;
+                button.color = active ? RingsideUi.Gold : RingsideUi.Paper;
+                button.rectTransform.sizeDelta = Vector2.one * iconHeight * (active ? .57f : .45f);
             }
         }
 

@@ -230,6 +230,28 @@ namespace CrowdPunch.Tests
                 .Select(pillar => pillar.transform.position).OrderBy(position => position.x).ThenBy(position => position.z).ToArray();
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Loop007_CaptureAllowsExtraReachTimeAndCancelRestoresInput(bool controller)
+        {
+            string path = controller ? "<Gamepad>/leftShoulder" : "<Keyboard>/space";
+            using var punch = new InputAction("Punch", InputActionType.Button, path);
+            var bindings = new SettingsBindings(null, null, punch, null, null, _ => null);
+            string result = null;
+            punch.Enable();
+            try
+            {
+                bindings.Begin(2, 0, controller, _ => false, message => result = message);
+                Assert.That(punch.enabled, Is.False);
+                Assert.That(bindings.SecondsRemaining, Is.InRange(24, 25));
+            }
+            finally { bindings.Cancel(); }
+            Assert.That(result, Is.EqualTo("Binding canceled"));
+            Assert.That(bindings.SecondsRemaining, Is.Zero);
+            Assert.That(punch.enabled, Is.True);
+            Assert.That(punch.bindings[0].effectivePath, Is.EqualTo(path));
+        }
+
         [TestCase(0)]
         [TestCase(1)]
         [TestCase(2)]

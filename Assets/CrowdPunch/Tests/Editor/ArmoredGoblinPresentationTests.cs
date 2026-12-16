@@ -1,5 +1,6 @@
 using CrowdPunch.Authoring;
 using CrowdPunch.Components;
+using CrowdPunch.Configuration;
 using CrowdPunch.Systems.Presentation;
 using NUnit.Framework;
 using Unity.Entities;
@@ -36,8 +37,27 @@ namespace CrowdPunch.Tests
             }
         }
 
-        [Test]
-        public void Enemy014BrokenEquipmentFallsBlinksStaysInWorldAndResets()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Enemy014BrokenEquipmentRespectsReducedFlashesAndResets(bool reduced)
+        {
+            const PlayerPreference option = PlayerPreference.ReducedFlashes;
+            const string key = "CrowdPunch.Settings.ReducedFlashes";
+            bool existed = PlayerPrefs.HasKey(key);
+            int previous = PlayerPreferences.Get(option);
+            try
+            {
+                PlayerPreferences.Set(option, reduced ? 1 : 0);
+                CheckDebris(reduced);
+            }
+            finally
+            {
+                PlayerPreferences.Set(option, previous);
+                if (!existed) PlayerPrefs.DeleteKey(key);
+            }
+        }
+
+        private static void CheckDebris(bool reduced)
         {
             using var world = new World("Falling armor");
             var em = world.EntityManager;
@@ -68,10 +88,15 @@ namespace CrowdPunch.Tests
             Assert.AreEqual(falling.WorldPose.c3.x, em.GetBuffer<SkinMatrix>(helmet)[0].Value.c3.x + 10f, .001f,
                 "Equipment does not follow the moving owner");
             Step(.2f);
-            Assert.IsFalse(em.IsComponentEnabled<MaterialMeshInfo>(helmet), "Blink off");
+            Assert.AreEqual(reduced, em.IsComponentEnabled<MaterialMeshInfo>(helmet), "Only normal mode blinks off");
             Step(.13f);
             Assert.IsTrue(em.IsComponentEnabled<MaterialMeshInfo>(helmet), "Blink on after a disabled-render frame");
-            Step(2f);
+            for (int i = 0; i < 8; i++)
+            {
+                Step(.13f);
+                if (reduced) Assert.IsTrue(em.IsComponentEnabled<MaterialMeshInfo>(helmet), "Steady until expiry");
+            }
+            Step(.04f);
             Assert.IsFalse(em.IsComponentEnabled<MaterialMeshInfo>(helmet), "Debris lifetime expires");
             em.SetComponentData(owner, new EnemyLifetime { Generation = 1 });
             em.SetComponentData(owner, new EnemyArmor { Stages = 2 });

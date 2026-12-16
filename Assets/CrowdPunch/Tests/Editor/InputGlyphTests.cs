@@ -49,6 +49,8 @@ namespace CrowdPunch.Tests.Editor
             Assert.That(atlas.Confirm(profile).name, Is.EqualTo(confirm));
             Assert.That(atlas.Back(profile).name, Is.EqualTo(back));
             Assert.That(atlas.Chapters(profile).name, Is.EqualTo(chapters));
+            if (type == GlyphFamily.Generic)
+                Assert.That(atlas.FaceMarker.name, Is.EqualTo("generic_button_circle_outline"));
         }
     }
 }

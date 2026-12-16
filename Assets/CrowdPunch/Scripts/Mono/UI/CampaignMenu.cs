@@ -608,8 +608,15 @@ namespace CrowdPunch.Mono.UI
         private void TrackDeviceAvailability(InputDevice device, InputDeviceChange change)
         {
             if (change is not (InputDeviceChange.Disconnected or InputDeviceChange.Removed)) return;
+            if (device is Gamepad && (device == lastPromptDevice || Gamepad.all.Count == 0))
+                settings?.CancelControllerCapture();
 
             if (device == lastPromptDevice) lastPromptDevice = null;
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) settings?.CancelBindingCapture();
         }
 
         private static InputAction MenuAction(string name, params string[] bindings)

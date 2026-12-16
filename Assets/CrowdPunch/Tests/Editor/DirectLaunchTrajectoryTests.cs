@@ -553,10 +553,15 @@ namespace CrowdPunch.Tests
                 var mesh = (Mesh)type.GetField("dottedMesh", flags).GetValue(preview);
                 var vertices = mesh.vertices;
                 Assert.That(vertices.Length, Is.GreaterThan(0));
+                var edges = mesh.uv;
+                Assert.That(edges.Length, Is.EqualTo(vertices.Length));
+                float radius = Vector3.Distance(vertices[0], vertices[1]);
                 bool raised = false, baseFloor = false;
                 for (int i = 0; i < vertices.Length; i += 9)
                 {
-                    bool onPlatform = Mathf.Abs(vertices[i].x) <= 2f + .11f;
+                    Assert.That(edges[i], Is.EqualTo(Vector2.zero));
+                    Assert.That(edges[i + 1], Is.EqualTo(Vector2.right));
+                    bool onPlatform = Mathf.Abs(vertices[i].x) <= 2f + radius;
                     Assert.That(vertices[i].y, Is.EqualTo(onPlatform ? -.855f : -.985f).Within(.0001f));
                     raised |= onPlatform; baseFloor |= !onPlatform;
                 }
@@ -574,6 +579,8 @@ namespace CrowdPunch.Tests
                 type.GetMethod("DrawDottedTrajectories", flags).Invoke(preview,
                     new object[] { bridge.TrajectoryPreviewSegments });
                 Assert.That(mesh.vertices.All(p => math.abs(p.y + .855f) < .0001f), Is.True);
+                Assert.That(mesh.uv, Does.Contain(Vector2.one));
+                Assert.That(mesh.uv, Does.Contain(Vector2.up));
 
                 bridge.ClearPunchPreview();
                 Assert.That(bridge.TrajectoryPreviewSurfaces.Count, Is.Zero);

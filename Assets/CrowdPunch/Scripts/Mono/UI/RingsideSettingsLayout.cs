@@ -135,12 +135,13 @@ namespace CrowdPunch.Mono.UI
         }
 
         internal Button AddRow(string label, string value, UnityAction click, out Text valueLabel,
-            IEnumerable<string> options = null, bool arrows = false, bool slider = false)
+            IEnumerable<string> options = null, bool arrows = false, bool slider = false, bool nested = false)
         {
             var button = RingsideUi.Action(content, "", click, true, false, RowHeight, RowTextSize);
             button.name = label;
             var rect = (RectTransform)button.transform;
-            var caption = Label(rect, label, CaptionInset, 0, 450 - CaptionInset, RowHeight, RowTextSize);
+            float inset = nested ? CaptionInset + 42 : CaptionInset;
+            var caption = Label(rect, label, inset, 0, 450 - inset, RowHeight, RowTextSize);
             valueLabel = Label(rect, value, 480, 0, 395, RowHeight, RowTextSize);
             valueLabel.alignment = TextAnchor.MiddleRight;
             valueLabel.color = RingsideUi.Sky;
@@ -151,15 +152,15 @@ namespace CrowdPunch.Mono.UI
             float wanted = candidates.Max(measuredValue.WidthOf) + 10;
             float controlsWidth = arrows ? ArrowWidth + ArrowGap : 0;
             float valueRight = RowWidth - RowPadding - controlsWidth;
-            float splitWidth = valueRight - controlsWidth - 16 - CaptionInset;
+            float splitWidth = valueRight - controlsWidth - 16 - inset;
             float captionWanted = ((LocalizedUiLabel)caption).WidthOf(caption.text) + 10;
             float minimumValueWidth = arrows ? 288 : 320;
             bool stacked = !slider && wanted > 460 && Mathf.Max(180, captionWanted) + wanted > splitWidth;
             float maximumValueWidth = stacked ? valueRight - controlsWidth - RowPadding : splitWidth - 180;
             float valueWidth = slider ? 112 : Mathf.Clamp(wanted, minimumValueWidth, maximumValueWidth);
             float valueLeft = valueRight - valueWidth;
-            float captionWidth = stacked ? RowWidth - RowPadding - CaptionInset
-                : slider ? 450 - CaptionInset : valueLeft - controlsWidth - 16 - CaptionInset;
+            float captionWidth = stacked ? RowWidth - RowPadding - inset
+                : slider ? 450 - inset : valueLeft - controlsWidth - 16 - inset;
             float captionHeight = RingsideUi.TextHeight(caption, captionWidth);
             float valueHeight = candidates.Max(candidate => measuredValue.HeightForWidth(valueWidth, candidate)) + 22;
             float height;
@@ -167,14 +168,19 @@ namespace CrowdPunch.Mono.UI
             {
                 valueHeight = Mathf.Max(56, valueHeight);
                 height = captionHeight + valueHeight + 12;
-                Position(caption.rectTransform, CaptionInset, 8, captionWidth, captionHeight);
+                Position(caption.rectTransform, inset, 8, captionWidth, captionHeight);
                 Position(valueLabel.rectTransform, valueLeft, captionHeight + 8, valueWidth, valueHeight);
             }
             else
             {
                 height = Mathf.Max(RowHeight, captionHeight + 18, valueHeight);
-                Position(caption.rectTransform, CaptionInset, 0, captionWidth, height);
+                Position(caption.rectTransform, inset, 0, captionWidth, height);
                 Position(valueLabel.rectTransform, valueLeft, 0, valueWidth, height);
+            }
+            if (nested)
+            {
+                Block(rect, "Parent stem", CaptionInset + 4, 0, 3, height * .5f, RingsideUi.Sky);
+                Block(rect, "Parent branch", CaptionInset + 4, height * .5f - 2, 24, 3, RingsideUi.Sky);
             }
             button.GetComponent<LayoutElement>().preferredHeight = height;
             RegisterRow(button);

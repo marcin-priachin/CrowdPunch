@@ -49,6 +49,17 @@ namespace CrowdPunch.Tests
             Object.DestroyImmediate(settings);
         }
 
+        [Test]
+        public void Player008_CampaignFistGrowsToASustainedReadyPose()
+        {
+            var campaign = AssetDatabase.LoadAssetAtPath<PlayerPunchSettings>(
+                "Assets/CrowdPunch/Data/Settings/PlayerPunchSettings.asset");
+            Assert.That(campaign.ReadyHandScale, Is.GreaterThan(campaign.CooldownHandScale));
+            Assert.That(campaign.ReadyPopDuration, Is.Positive);
+            Assert.That(campaign.ReadyPopScale.Evaluate(.25f), Is.GreaterThan(1f));
+            Assert.That(campaign.ReadyPopScale.Evaluate(1), Is.EqualTo(1f).Within(.001f));
+        }
+
         [TestCase(0f)]
         [TestCase(.5f)]
         [TestCase(1f)]

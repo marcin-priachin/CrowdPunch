@@ -29,6 +29,7 @@ namespace CrowdPunch.Mono.Player
         private readonly List<Vector3> dotVertices = new List<Vector3>();
         private readonly List<int> dotTriangles = new List<int>();
         private readonly List<Color> dotColors = new List<Color>();
+        private readonly List<Vector2> dotEdges = new List<Vector2>();
         private static readonly Vector3[] DotRim = CreateDotRim();
         private readonly Color[] vertexColors = new Color[9];
         private Color directColor, collisionColor;
@@ -49,6 +50,7 @@ namespace CrowdPunch.Mono.Player
                 {
                     name = "Punch Trajectory Preview Material"
                 };
+                lineMaterial.EnableKeyword("TRAJECTORY_INK");
                 arrowMesh = CreateArrowMesh();
                 collisionArrowMesh = CreateArrowMesh();
                 collisionArrowMesh.name = "Predicted Collision Arrow";
@@ -122,7 +124,10 @@ namespace CrowdPunch.Mono.Player
                 return;
             }
             dotVertices.Clear(); dotTriangles.Clear(); dotColors.Clear();
+            dotEdges.Clear();
             float diameter = settings != null ? settings.TrajectoryDotDiameter : .22f;
+            // INFO-005: leave the forecast samples and spacing intact. Allow room for the ink rim.
+            float dotRadius = diameter * .68f;
             float spacing = settings != null ? settings.TrajectoryDotSpacing : .65f;
             Color color = settings != null ? settings.TrajectoryDotColor : new Color(1, 1, 1, .5f);
             float impactRadius = (settings != null ? settings.TrajectoryImpactDiameter : 1.1f) * .5f;
@@ -133,7 +138,7 @@ namespace CrowdPunch.Mono.Player
                 var segment = segments[i];
                 if (segment.IsDotted) totalLength += math.distance(segment.Start.xz, segment.End.xz);
             }
-            float clearance = impactRadius + diameter * .5f;
+            float clearance = impactRadius + dotRadius;
             float clearanceSq = impactRadius > 0f ? clearance * clearance : 0f;
             // Preserve the whole path at extreme tuning/crowd sizes by reducing dot density.
             spacing = Mathf.Max(spacing, totalLength / 16000f);
@@ -157,15 +162,15 @@ namespace CrowdPunch.Mono.Player
                 {
                     Vector3 position = start + direction * nextDot;
                     bool insideAccent = InsideImpact(position, impacts, clearanceSq);
-                    if (!insideAccent) AddDot(GroundPosition(position, diameter * .5f), diameter * .5f, color);
+                    if (!insideAccent) AddDot(GroundPosition(position, dotRadius), dotRadius, color);
                     nextDot += spacing;
                 }
                 nextDot -= length;
                 if (endpoint)
                 {
-                    Vector3 end = GroundPosition(segment.End, diameter * .5f);
+                    Vector3 end = GroundPosition(segment.End, dotRadius);
                     bool insideAccent = InsideImpact(end, impacts, clearanceSq);
-                    if (!insideAccent) AddDot(end, diameter * .5f, color);
+                    if (!insideAccent) AddDot(end, dotRadius, color);
                 }
             }
             if (impactRadius > 0f)
@@ -181,6 +186,7 @@ namespace CrowdPunch.Mono.Player
             if (dotVertices.Count == 0) return;
             dottedMesh.SetVertices(dotVertices);
             dottedMesh.SetColors(dotColors);
+            dottedMesh.SetUVs(0, dotEdges);
             dottedMesh.SetTriangles(dotTriangles, 0);
             arrowProperties.SetFloat(OpacityProperty, 1f);
             Graphics.DrawMesh(dottedMesh, Matrix4x4.identity, lineMaterial, gameObject.layer, null, 0, arrowProperties,
@@ -242,6 +248,8 @@ namespace CrowdPunch.Mono.Player
                 float outer = i % 2 != 0 ? .42f : i % 4 == 0 ? 1f : .74f;
                 dotVertices.Add(center + radial * (radius * outer)); dotColors.Add(color);
                 dotVertices.Add(center + radial * (radius * .2f)); dotColors.Add(color);
+                dotEdges.Add(Vector2.one);
+                dotEdges.Add(Vector2.up);
                 int current = start + i * 2;
                 int next = start + (i + 1) % corners * 2;
                 dotTriangles.Add(current); dotTriangles.Add(next); dotTriangles.Add(current + 1);
@@ -253,9 +261,11 @@ namespace CrowdPunch.Mono.Player
         {
             int start = dotVertices.Count;
             dotVertices.Add(center); dotColors.Add(color);
+            dotEdges.Add(Vector2.zero);
             for (int i = 0; i < DotRim.Length; i++)
             {
                 dotVertices.Add(center + DotRim[i] * radius); dotColors.Add(color);
+                dotEdges.Add(Vector2.right);
                 dotTriangles.Add(start);
                 dotTriangles.Add(start + i + 1);
                 dotTriangles.Add(start + (i + 1) % DotRim.Length + 1);

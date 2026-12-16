@@ -1,4 +1,6 @@
 using CrowdPunch.Components;
+using CrowdPunch.Configuration;
+using CrowdPunch.Mono.Player;
 using CrowdPunch.Systems.Groups;
 using Unity.Burst;
 using Unity.Collections;
@@ -20,9 +22,12 @@ namespace CrowdPunch.Systems.Presentation
         public const float BlinkDelay = .25f;
         public const float BlinkInterval = .13f;
 
-        [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
+            // Resolve the managed preference once, before scheduling the Burst jobs.
+            bool reducedFlashes = PlayerBridgeRegistry.TryGetBridge(out var bridge) && bridge.FeedbackSettings != null
+                ? bridge.FeedbackSettings.UseReducedFlashes
+                : PlayerPreferences.Enabled(PlayerPreference.ReducedFlashes);
             float groundY = SystemAPI.TryGetSingleton<ArenaGroundPlane>(out var ground) ? ground.SurfaceHeight : 0f;
             state.Dependency = new ArmorFallJob
             {
@@ -36,6 +41,7 @@ namespace CrowdPunch.Systems.Presentation
             }.ScheduleParallel(state.Dependency);
             state.Dependency = new ArmorVisibilityJob
             {
+                ReducedFlashes = reducedFlashes,
                 Armors = SystemAPI.GetComponentLookup<EnemyArmor>(true),
                 Debris = SystemAPI.GetComponentLookup<EnemyArmorDebris>(true)
             }.ScheduleParallel(state.Dependency);
@@ -114,6 +120,7 @@ namespace CrowdPunch.Systems.Presentation
         [BurstCompile, WithOptions(EntityQueryOptions.IgnoreComponentEnabledState)]
         private partial struct ArmorVisibilityJob : IJobEntity
         {
+            public bool ReducedFlashes;
             [ReadOnly] public ComponentLookup<EnemyArmor> Armors;
             [ReadOnly] public ComponentLookup<EnemyArmorDebris> Debris;
 
@@ -125,7 +132,7 @@ namespace CrowdPunch.Systems.Presentation
                 {
                     var debris = Debris[visual.Animation];
                     visible.ValueRW = debris.Detached != 0 && debris.Age < DebrisDuration
-                        && (debris.Age < BlinkDelay || (int)((debris.Age - BlinkDelay) / BlinkInterval) % 2 == 0);
+                        && (ReducedFlashes || debris.Age < BlinkDelay || (int)((debris.Age - BlinkDelay) / BlinkInterval) % 2 == 0);
                 }
             }
         }
