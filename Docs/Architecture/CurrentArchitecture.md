@@ -1132,8 +1132,11 @@ and its glow dims for the duration of the stagger (BOSS-002/008).
 as filled amber/coral meshes with dark borders and cream direction cues (BOSS-002/008,
 VISION-006). Two reusable draw slots replace the thin line outlines. Ground height comes
 from `ArenaGroundPlane`; target positions, footprint dimensions and anticipation clocks
-remain ECS-owned. `BossPresentationSystem` copies hand phase, attack sequence and position
-to this presentation endpoint. `GatekeeperAttackParticles` uses twelve prewarmed instances of
+remain ECS-owned. During anticipation, `BossPresentationSystem` samples the committed
+hand positions with the same perimeter clamp as movement. The warning wraps the path
+in the physical strike radius used by `BossPlayerImpactSystem`, including rounded ends.
+As for slam, the player disc must clear that edge. The rig footprint controls the
+court clamp independently of contact radius. `GatekeeperAttackParticles` uses twelve prewarmed instances of
 `Resources/GatekeeperImpact.prefab`, reusing the installed Cartoon FX smoke atlas and combat
 stroke material, plus comic impact mesh accents. Slams release a fractured ground ring and
 outward dust at the landing height. Lunges and sweeps leave straight and curved wakes and
@@ -1448,7 +1451,12 @@ The original jaw sample remains the origin for the danger footprint and solid-co
 The dedicated Resources `DragonFlameStream` material/shader samples the installed
 Vefects Stylized Fire Perlin/swirl textures for broad flowing shapes, a cream/yellow
 core and orange edges. Cel shade bands pick out bright ridges and dark sidewalls.
-An opaque skin writes depth, with smooth normals across shared edges and a closed tip.
+The solid skin has smooth normals across shared edges and a closed tip. Dragon streams
+keep their full height (DRAGON-002/003). The PlayerFighter material on Cel/Environment and the
+Cel/Enemy forward pass mark visible character pixels in stencil bit 0x04 after opaque scenery. Two per-world materials
+draw the same batched stream before ground warnings, with depth testing and no depth
+writes. The second draw paints a silhouette only where fire is in front of those marked
+pixels. Ground hazard tongues retain their shared opaque material and ignore the mask.
 Flow textures animate the color bands. Reusable mesh buffers
 clear each update, with no emitters, lingering trails or gameplay-state writes.
 `EnemyAnimationSystem` samples supplied Flying_Idle/Fast_Flying/
@@ -3448,6 +3456,13 @@ with the player-punch cause (PLAYER-003). Elite punches retain their circular cr
 `PlayerSnapshot` singleton and sends the request sequence and hit flag through `PlayerEcsBridge.PunchResolved`.
 This result is delivered even when there are no enemies or trajectory preview is disabled. `PlayerPunch` waits for its
 matching result before accepting another request and selects the configured hit or miss duration (PLAYER-009).
+`PunchTrajectoryPreview` uses that same readiness gate to hide the dotted path, endpoint
+and impact accents until a punch can start (INFO-005, PLAYER-008, CHICKEN-003).
+The ECS forecast and independent solid arrows are unchanged. For blocked armor or barricade punches,
+`PunchRequest` carries a single contact for `PresentationBridgeSystem` to relay as
+`PunchBlocked` through the existing impact channel (ENEMY-014, BARRICADE-004).
+Successful launches, projectile redirects and the dedicated shell response take
+priority over that accent. The comic impact pool renders it without damage feedback.
 The shared settings retain the existing 1.25-second hit cooldown and add `MissCooldown` at 0.25 seconds; zero disables
 the chosen outcome's cooldown. `activeCooldownDuration` normalizes progress for that particular recovery, so hand
 feedback and contact-to-ready animation follow the same clock. One `CooldownStarted` event is raised per nonzero
@@ -5231,8 +5246,9 @@ Reduced Effects drops the two drifting flecks. The puff can finish during the le
 WizardZonePresentationSystem keeps every authoritative ground boundary and decorates up to
 32 zones with 12 cloud quads each by default. Pollen count scales with each zone's area,
 from 24 quads at a 6 m radius to 96 at 12 m, with a per-zone cap of 128.
-CombatSpriteMesh batches decoration;
-the URP CombatSprite shader clips spore billboards to the world-space circular footprint.
+The disc stays additive except for a narrow dark inner edge. Moving highlights settle
+on activation. Later overlapping zones attenuate pollen inside earlier decorated discs.
+CombatSpriteMesh batches decoration and the URP CombatSprite shader clips spore billboards to the world-space circular footprint.
 For WIZARD-006, cast pollen samples Bud's animated crown through a baked spore origin on
 the enemy root. Larger gold motes rise from the crown and reach the outer mist before fading.
 Detached impact zones keep ground-centered pollen.

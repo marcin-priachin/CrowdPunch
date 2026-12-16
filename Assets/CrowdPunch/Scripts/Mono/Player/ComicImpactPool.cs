@@ -28,6 +28,7 @@ namespace CrowdPunch.Mono.Player
                 : Kind == CombatImpactKind.GatekeeperHandStun ? .43f
                 : Kind == CombatImpactKind.EnemyDefeat ? .37f
                 : Kind == CombatImpactKind.DefeatDust ? .25f
+                : Kind == CombatImpactKind.PunchBlocked ? .19f
                 : Kind == CombatImpactKind.Obstacle ? .30f
                 : Kind == CombatImpactKind.EnemyCollision ? .31f + .075f * ChainAccent : Duration;
         }
@@ -108,7 +109,7 @@ namespace CrowdPunch.Mono.Player
                     or CombatImpactKind.BossHit or CombatImpactKind.PillarDust or CombatImpactKind.DefeatDust
                     or CombatImpactKind.OrbBlinkDeparture or CombatImpactKind.OrbBlinkArrival or CombatImpactKind.OrbReturnHit
                     or CombatImpactKind.GatekeeperSlam or CombatImpactKind.GatekeeperWake or CombatImpactKind.GatekeeperHandStun
-                    or CombatImpactKind.DinoDashStreaks)) return;
+                    or CombatImpactKind.DinoDashStreaks or CombatImpactKind.PunchBlocked)) return;
             if ((kind is CombatImpactKind.Environment or CombatImpactKind.Landing)
                 && PlayerPreferences.Enabled(PlayerPreference.ReducedEffects)) return;
             Queue(new Impact
@@ -147,7 +148,7 @@ namespace CrowdPunch.Mono.Player
 
         private static bool IsPriority(Impact impact) =>
             impact.IsBlast || impact.PreserveDuringClear || impact.IsOrbBlink
-            || impact.Kind is CombatImpactKind.Punch or CombatImpactKind.PlayerDamage or CombatImpactKind.BossHit
+            || impact.Kind is CombatImpactKind.PunchBlocked or CombatImpactKind.Punch or CombatImpactKind.PlayerDamage or CombatImpactKind.BossHit
                 or CombatImpactKind.GatekeeperSlam or CombatImpactKind.GatekeeperHandStun;
 
         public void Tick(float unscaledDeltaTime, UnityEngine.Camera camera)
@@ -165,7 +166,7 @@ namespace CrowdPunch.Mono.Player
                 // Start important contact accents on a rendered frame, even after a hitch.
                 if (!firstFrame || !canDraw || (!IsDirectPunch(impact) && !impact.PreserveDuringClear
                     && impact.Kind is not (CombatImpactKind.BossHit or CombatImpactKind.GatekeeperSlam
-                        or CombatImpactKind.GatekeeperHandStun) && !impact.IsOrbBlink))
+                        or CombatImpactKind.GatekeeperHandStun or CombatImpactKind.PunchBlocked) && !impact.IsOrbBlink))
                     impact.Age += delta;
                 if (impact.Age >= impact.Lifetime) { impact.Active = false; continue; }
                 ActiveCount++;
@@ -174,6 +175,8 @@ namespace CrowdPunch.Mono.Player
                 {
                     if (!reducedEffects && !settings.UseReducedFlashes) DrawBlast(impact, camera);
                 }
+                else if (impact.Kind == CombatImpactKind.PunchBlocked)
+                    DrawBlock(impact, camera);
                 else if (impact.Kind == CombatImpactKind.Obstacle)
                     DrawObstacle(impact, camera, reducedEffects);
                 else if (impact.Kind == CombatImpactKind.EnemyDefeat)
@@ -561,6 +564,25 @@ namespace CrowdPunch.Mono.Player
                 float angle = lane * (.24f + .7f * t);
                 Burst(offset, size, WithAlpha(Ink, fade), StarOutline, angle);
                 Burst(offset, size * .72f, WithAlpha(ObstacleGold, fade), StarOutline, angle);
+            }
+        }
+
+        private void DrawBlock(Impact impact, UnityEngine.Camera camera)
+        {
+            // Short metal sparks above the contact. No hit flash, debris, shake or damage ring.
+            float t = impact.Age / impact.Lifetime;
+            float fade = 1f - Smooth(Mathf.InverseLerp(.4f, 1f, t));
+            float scale = settings.ComicImpactScale;
+            SetBillboard(impact.Position + impact.Direction * .15f, Vector3.zero, camera.transform, .28f);
+            for (int i = -1; i <= 1; i++)
+            {
+                Vector2 axis = new Vector2(i * .78f, i == 0 ? 1f : .63f);
+                Vector2 point = axis * (scale * Mathf.Lerp(.65f, 1.15f, MMTween.EaseOutCubic(t)));
+                Vector2 across = new Vector2(axis.y, -axis.x) * (.15f * scale);
+                Vector2 along = axis * (scale * (.43f - .23f * t));
+                Triangle(point - along, point + along + across, point + along - across, WithAlpha(Ink, fade));
+                Triangle(point - along * .55f, point + along * .85f + across * .66f,
+                    point + along * .85f - across * .66f, WithAlpha(CollisionCore, fade));
             }
         }
 

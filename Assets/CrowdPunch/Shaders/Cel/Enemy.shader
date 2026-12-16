@@ -34,7 +34,8 @@ Tags
 "RenderPipeline"="UniversalPipeline"
 "RenderType"="Opaque"
 "UniversalMaterialType" = "Lit"
-"Queue"="Geometry"
+// Render after opaque scenery so only visible character samples mark the flame mask.
+"Queue"="Geometry+50"
 "DisableBatching"="False"
 "ShaderGraphShader"="true"
 "ShaderGraphTargetId"="UniversalLitSubTarget"
@@ -60,6 +61,8 @@ Pass
     {
         "LightMode" = "UniversalForwardOnly"
     }
+    // DRAGON-002: mark this animated surface only where it passes the camera depth test.
+    Stencil { Ref 4 WriteMask 4 Comp Always Pass Replace }
 
 // Render State
 Cull Back

@@ -19,7 +19,7 @@ namespace CrowdPunch.Systems.Presentation
     public partial class DragonFlamePresentationSystem : SystemBase
     {
         private Mesh mesh;
-        private Material material, streamMaterial;
+        private Material material, streamMaterial, silhouetteMaterial;
         private readonly List<Vector3> vertices = new List<Vector3>();
         private readonly List<Color> colors = new List<Color>();
         private readonly List<int> triangles = new List<int>();
@@ -43,7 +43,19 @@ namespace CrowdPunch.Systems.Presentation
         {
             if (material == null) material = Resources.Load<Material>("DragonFlame");
             if (material == null) return;
-            if (streamMaterial == null) streamMaterial = Resources.Load<Material>("DragonFlameStream");
+            if (streamMaterial == null)
+            {
+                // Keep depth testing against scenery and characters. Let floor warnings render
+                // continuously across the cone without changing the shared ground-fire material.
+                var sourceMaterial = Resources.Load<Material>("DragonFlameStream");
+                if (sourceMaterial != null)
+                {
+                    streamMaterial = new Material(sourceMaterial) { renderQueue = (int)RenderQueue.Transparent - 50 };
+                    streamMaterial.SetFloat("_WriteDepth", 0f);
+                    silhouetteMaterial = new Material(streamMaterial) { renderQueue = streamMaterial.renderQueue + 1 };
+                    silhouetteMaterial.SetFloat("_CharacterMask", 4f);
+                }
+            }
             if (library == null) library = Resources.Load<CombatVfxLibrary>("CombatVfxLibrary");
             stream.Clear(); embers.Clear();
             var camera = Camera.main;
@@ -102,20 +114,25 @@ namespace CrowdPunch.Systems.Presentation
             mesh.Clear(); if (vertices.Count == 0) return;
             mesh.SetVertices(vertices); mesh.SetColors(colors); mesh.SetTriangles(triangles, 0);
             Graphics.DrawMesh(mesh, Matrix4x4.identity, material, 0, null, 0, null, ShadowCastingMode.Off, false);
-            stream.Draw(streamMaterial, library);
+            stream.Draw(streamMaterial, silhouetteMaterial, library);
             if (library != null) embers.Draw(library.Pollen);
         }
         private void Add(float3 p, Color c) { vertices.Add(p); colors.Add(c); }
         private void Triangle(int a, int b, int c) { triangles.Add(a); triangles.Add(b); triangles.Add(c); }
         protected override void OnDestroy()
         {
-            if (mesh != null)
-            {
-                if (Application.isPlaying) Object.Destroy(mesh);
-                else Object.DestroyImmediate(mesh);
-            }
+            Release(mesh);
+            Release(streamMaterial);
+            Release(silhouetteMaterial);
             stream.Dispose(); embers.Dispose();
             reaches.Dispose(); directions.Dispose();
+        }
+
+        private static void Release(Object resource)
+        {
+            if (resource == null) return;
+            if (Application.isPlaying) Object.Destroy(resource);
+            else Object.DestroyImmediate(resource);
         }
     }
 }

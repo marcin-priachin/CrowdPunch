@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using CrowdPunch.Components;
 using CrowdPunch.Mono.UI;
+using Unity.Collections;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -13,10 +15,13 @@ namespace CrowdPunch.Mono.Player
         private readonly Mesh[] meshes = new Mesh[2];
         private readonly MeshRenderer[] renderers = new MeshRenderer[2];
         private readonly bool[] seen = new bool[2];
-        private readonly Vector3[] outline = new Vector3[48];
-        private readonly List<Vector3> vertices = new List<Vector3>(1536);
-        private readonly List<Color> colors = new List<Color>(1536);
-        private readonly List<int> indices = new List<int>(1536);
+        internal const int SliceCount = 65;
+        private readonly Vector3[][] outlines = { new Vector3[SliceCount * 2], new Vector3[SliceCount * 2] };
+        private readonly uint?[] outlinedAttack = new uint?[2];
+        private readonly List<Vector3> vertices = new List<Vector3>(2048);
+        private readonly List<Color> colors = new List<Color>(2048);
+        private readonly List<int> indices = new List<int>(2048);
+        private Matrix4x4 worldToLocal;
         private Material material;
         private GatekeeperAttackParticles particles;
         private uint restart;
@@ -60,15 +65,17 @@ namespace CrowdPunch.Mono.Player
             for (int i = 0; i < 2; i++)
             {
                 active.seen[i] = false;
-                if (active.renderers[i] != null) active.renderers[i].enabled = false;
+                if (active.renderers[i] == null) continue;
+                if (!active.renderers[i].enabled) active.outlinedAttack[i] = null;
+                active.renderers[i].enabled = false;
             }
         }
         public static void KeepEncounter()
         {
             if (active != null) active.encounterSeen = true;
         }
-        public static void Publish(int slot, Vector3 center, Vector3 start, Vector3 direction,
-            Vector3 position, float width, BossAttack attack, BossHandPhase phase, uint sequence,
+        internal static void Publish(int slot, Vector3 center, in FixedList512Bytes<float2> path, Vector3 direction,
+            Vector3 position, float width, float reach, BossAttack attack, BossHandPhase phase, uint sequence,
             float progress, float groundHeight)
         {
             if (active == null || FeedbackTimeController.IsSuspended || slot < 0 || slot >= 2) return;
@@ -76,7 +83,7 @@ namespace CrowdPunch.Mono.Player
             active.seen[slot] = true;
             active.particles.ShowHand(slot, position, attack, phase, sequence, groundHeight);
             if (phase == BossHandPhase.Anticipation)
-                active.Draw(slot, center, start, direction, width, attack, progress, groundHeight);
+                active.Draw(slot, center, path, direction, width, reach, attack, sequence, progress, groundHeight);
         }
         public static void Strike(BossAttack attack, Vector3 position, Vector3 direction, float width, bool contact)
         {
@@ -96,8 +103,8 @@ namespace CrowdPunch.Mono.Player
             if (material == null) material = new Material(Resources.Load<Shader>("Shaders/CombatFeedback"));
             if (particles == null) particles = new GatekeeperAttackParticles(transform, material);
         }
-        private void Draw(int slot, Vector3 center, Vector3 start, Vector3 direction, float width,
-            BossAttack attack, float progress, float groundHeight)
+        private void Draw(int slot, Vector3 center, in FixedList512Bytes<float2> path, Vector3 direction, float width, float reach,
+            BossAttack attack, uint sequence, float progress, float groundHeight)
         {
             if (meshes[slot] == null)
             {
@@ -115,14 +122,18 @@ namespace CrowdPunch.Mono.Player
                 renderers[slot] = renderer;
             }
             vertices.Clear(); colors.Clear(); indices.Clear();
-            center.y = start.y = groundHeight + .045f;
+            worldToLocal = transform.worldToLocalMatrix;
+            var outline = outlines[slot];
+            center.y = groundHeight + .045f;
             direction.y = 0;
             direction = direction.sqrMagnitude > .001f ? direction.normalized : Vector3.forward;
             Vector3 side = Vector3.Cross(Vector3.up, direction);
             progress = Mathf.Clamp01(progress);
             Color warm = Color.Lerp(new Color(1, .72f, .12f), new Color(1, .26f, .09f), progress);
             Color fill = warm; fill.a = Mathf.Lerp(.16f, .32f, progress);
-            int count = attack == BossAttack.Lunge ? 4 : 48;
+            int count = attack == BossAttack.Slam ? 48 : outline.Length;
+            Vector3 arrowDirection = attack == BossAttack.Sweep ? side : direction;
+            Vector3 marker = center;
             if (attack == BossAttack.Slam)
             {
                 for (int i = 0; i < count; i++)
@@ -132,23 +143,18 @@ namespace CrowdPunch.Mono.Player
                 }
                 for (int i = 0; i < count; i++) Triangle(center, outline[i], outline[(i + 1) % count], fill);
             }
-            else if (attack == BossAttack.Lunge)
-            {
-                outline[0] = start - side * width; outline[1] = center - side * width;
-                outline[2] = center + side * width; outline[3] = start + side * width;
-                Quad(outline[0], outline[1], outline[2], outline[3], fill);
-            }
             else
             {
-                // Preserve the committed curved sweep footprint; triangulate as a strip.
-                for (int i = 0; i < 24; i++)
+                // Only urgency changes during a committed wind-up. Keep one outline per hand.
+                if (outlinedAttack[slot] != sequence)
                 {
-                    float p = i / 23f;
-                    Vector3 c = center + side * Mathf.Lerp(-width, width, p) - direction * (Mathf.Sin(p * Mathf.PI) * 2);
-                    outline[i] = c - direction * 1.5f;
-                    outline[47 - i] = c + direction * 1.5f;
-                    if (i > 0) Quad(outline[i - 1], outline[i], outline[47 - i], outline[48 - i], fill);
+                    BuildStrikeOutline(path, arrowDirection, reach, center.y, outline);
+                    outlinedAttack[slot] = sequence;
                 }
+                for (int i = 1; i < SliceCount; i++)
+                    Quad(outline[i - 1], outline[i], outline[count - 1 - i], outline[count - i], fill);
+                float2 point = path[attack == BossAttack.Lunge ? (path.Length - 1) * 2 / 3 : path.Length / 2];
+                marker = new Vector3(point.x, center.y, point.y);
             }
             Color ink = new Color(.095f, .055f, .16f, .9f);
             float winding = 0;
@@ -167,10 +173,7 @@ namespace CrowdPunch.Mono.Player
                 Quad(a + inward * .075f, b + inward * .075f, b + inward * .21f, a + inward * .21f, warm, .008f);
             }
             // Filled cream chevrons share the chunky initial-trajectory arrow language.
-            Vector3 arrowDirection = attack == BossAttack.Sweep ? side : direction;
             Vector3 arrowSide = Vector3.Cross(Vector3.up, arrowDirection);
-            Vector3 marker = attack == BossAttack.Lunge ? Vector3.Lerp(start, center, .65f)
-                : attack == BossAttack.Sweep ? center - direction * 2 : center;
             float size = Mathf.Min(.85f, width * .32f);
             Color cream = new Color(1, .95f, .72f, .9f);
             if (attack == BossAttack.Slam)
@@ -194,14 +197,66 @@ namespace CrowdPunch.Mono.Player
             mesh.Clear(false); mesh.SetVertices(vertices); mesh.SetColors(colors); mesh.SetTriangles(indices, 0);
             renderers[slot].enabled = true;
         }
+        // BOSS-008: slice the swept hand discs along the strike axis. This produces a single
+        // translucent strip even when court clamping collapses several path samples together.
+        // Paint the physical reach. As with the slam, the player's own disc must clear the edge.
+        internal static void BuildStrikeOutline(in FixedList512Bytes<float2> path, Vector3 direction,
+            float radius, float height, Vector3[] result)
+        {
+            float2 axis = new float2(direction.x, direction.z);
+            float2 side = new float2(axis.y, -axis.x);
+            FixedList512Bytes<float2> local = default;
+            float min = float.MaxValue, max = float.MinValue;
+            for (int i = 0; i < path.Length; i++)
+            {
+                float x = math.dot(path[i], axis);
+                local.Add(new float2(x, math.dot(path[i], side)));
+                min = math.min(min, x - radius);
+                max = math.max(max, x + radius);
+            }
+            for (int i = 0; i < SliceCount; i++)
+            {
+                // Cosine spacing keeps the rounded caps smooth even on a long lunge.
+                float x = math.lerp(min, max, .5f - .5f * math.cos(math.PI * i / (SliceCount - 1)));
+                float low = float.MaxValue, high = float.MinValue;
+                for (int j = 0; j < local.Length; j++)
+                {
+                    float2 p = local[j];
+                    float dx = x - p.x;
+                    if (math.abs(dx) <= radius + .0001f)
+                    {
+                        float span = math.sqrt(math.max(0, radius * radius - dx * dx));
+                        low = math.min(low, p.y - span);
+                        high = math.max(high, p.y + span);
+                    }
+                    if (j == 0) continue;
+                    // Include both tangents between adjacent discs, including the long straight sides.
+                    float2 delta = local[j - 1] - p;
+                    if (math.abs(delta.x) < .00001f) continue;
+                    float2 normal = math.normalizesafe(new float2(-delta.y, delta.x)) * radius;
+                    for (int sign = -1; sign <= 1; sign += 2)
+                    {
+                        float t = (dx - sign * normal.x) / delta.x;
+                        if (t < 0 || t > 1) continue;
+                        float y = p.y + sign * normal.y + delta.y * t;
+                        low = math.min(low, y);
+                        high = math.max(high, y);
+                    }
+                }
+                float2 a = axis * x + side * low, b = axis * x + side * high;
+                result[i] = new Vector3(a.x, height, a.y);
+                result[SliceCount * 2 - 1 - i] = new Vector3(b.x, height, b.y);
+            }
+        }
+
         private void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color color, float lift = 0)
         { Triangle(a, b, c, color, lift); Triangle(a, c, d, color, lift); }
         private void Triangle(Vector3 a, Vector3 b, Vector3 c, Color color, float lift = 0)
         {
             Vector3 offset = Vector3.up * lift;
-            vertices.Add(transform.InverseTransformPoint(a + offset));
-            vertices.Add(transform.InverseTransformPoint(b + offset));
-            vertices.Add(transform.InverseTransformPoint(c + offset));
+            vertices.Add(worldToLocal.MultiplyPoint3x4(a + offset));
+            vertices.Add(worldToLocal.MultiplyPoint3x4(b + offset));
+            vertices.Add(worldToLocal.MultiplyPoint3x4(c + offset));
             for (int i = 0; i < 3; i++) { colors.Add(color); indices.Add(indices.Count); }
         }
     }

@@ -167,7 +167,7 @@ namespace CrowdPunch.Mono.Player
             PunchStateReset?.Invoke();
         }
 
-        private bool CanPunch()
+        internal bool CanPunch()
         {
             return isActiveAndEnabled && !FeedbackTimeController.IsSuspended && ecsBridge != null
                 && !ecsBridge.PlayerDefeated && settings != null

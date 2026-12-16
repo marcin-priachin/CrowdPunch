@@ -210,6 +210,32 @@ namespace CrowdPunch.Tests
             Assert.That(stream.bounds.max.z, Is.LessThan(1.75f));
         }
 
+        [Test]
+        public void Dragon002_SilhouettePreservesFullStreamAndGroundFireMaterial()
+        {
+            var before = PresentStream().vertices;
+            Assert.That(before, Is.Not.Empty);
+            em.SetComponentData(player, new PlayerSnapshot { IsAvailable = true, Position = new float3(0, 0, 6) });
+            CollectionAssert.AreEqual(before, PresentStream().vertices);
+            var presentation = world.GetOrCreateSystemManaged<DragonFlamePresentationSystem>();
+            UnityEngine.Material Material(string field) => (UnityEngine.Material)typeof(DragonFlamePresentationSystem)
+                .GetField(field, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(presentation);
+            var fire = Material("streamMaterial");
+            var silhouette = Material("silhouetteMaterial");
+            var ground = UnityEngine.Resources.Load<UnityEngine.Material>("DragonFlameStream");
+            Assert.That(ground.GetFloat("_WriteDepth"), Is.EqualTo(1));
+            Assert.That(ground.GetFloat("_CharacterMask"), Is.Zero);
+            Assert.That(fire.GetFloat("_WriteDepth"), Is.Zero);
+            Assert.That(fire.GetFloat("_CharacterMask"), Is.Zero);
+            Assert.That(silhouette.GetFloat("_WriteDepth"), Is.Zero);
+            var fighter = AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(
+                "Assets/CrowdPunch/Data/Presentation/Materials/PlayerFighter.mat");
+            Assert.That(fighter.GetFloat("_CharacterMask"), Is.EqualTo(4));
+            Assert.That(fighter.renderQueue, Is.EqualTo(UnityEngine.Shader.Find("CrowdPunch/Cel/Enemy").renderQueue));
+            Assert.That(silhouette.GetFloat("_CharacterMask"), Is.EqualTo(fighter.GetFloat("_CharacterMask")));
+            Assert.That(silhouette.renderQueue, Is.GreaterThan(fire.renderQueue).And.LessThan(3000));
+        }
+
         private UnityEngine.Mesh PresentStream()
         {
             var presentation = world.GetOrCreateSystemManaged<DragonFlamePresentationSystem>();

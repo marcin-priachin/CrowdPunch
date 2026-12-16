@@ -203,6 +203,46 @@ namespace CrowdPunch.Tests
             return hand;
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Player008_DotsAndAccentsHiddenUntilReadyFrame(bool hit)
+        {
+            var preview = root.AddComponent<PunchTrajectoryPreview>();
+            preview.Initialize(settings);
+            Call(preview, "Awake");
+            var draw = typeof(PunchTrajectoryPreview).GetMethod("DrawDottedTrajectories", PrivateInstance);
+            var mesh = Get<Mesh>(preview, "dottedMesh");
+            bridge.BeginTrajectoryPreview(-1);
+            bridge.AddDottedTrajectory(Vector3.zero, Vector3.forward * 10, true);
+            bridge.AddTrajectoryImpact(Vector3.forward * 10, Vector3.forward);
+            void Draw() => draw.Invoke(preview, new object[] { bridge.TrajectoryPreviewSegments });
+            try
+            {
+                Draw();
+                int ready = mesh.vertexCount;
+                Assert.That(ready, Is.Positive);
+                float alpha = mesh.colors[0].a;
+                punch.RequestPunch();
+                Draw();
+                Assert.That(mesh.vertexCount, Is.Zero, "Pending result");
+                bridge.ReceivePunchResult(bridge.PunchSequence, hit, false);
+                Draw();
+                Assert.That(mesh.vertexCount, Is.Zero, "Cooldown");
+                Set(punch, "nextPunchTime", Time.time);
+                Draw();
+                Assert.That(mesh.vertexCount, Is.EqualTo(ready));
+                Assert.That(mesh.colors[0].a, Is.EqualTo(alpha));
+            }
+            finally
+            {
+                foreach (string field in new[] { "lineMaterial", "arrowMesh", "collisionArrowMesh", "dottedMesh" })
+                {
+                    Object.DestroyImmediate(Get<Object>(preview, field));
+                    Set(preview, field, null);
+                }
+            }
+        }
+
         [TestCase(true, 1.25f)]
         [TestCase(false, .25f)]
         public void Player009_OutcomeSelectsCooldownAndBlocksUntilExpiry(bool hit, float duration)

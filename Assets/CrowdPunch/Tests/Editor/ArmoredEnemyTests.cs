@@ -116,6 +116,19 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<EnemyArmor>(armored).Stages, Is.Zero);
         }
 
+        [Test] public void Enemy014_SimultaneousLaunchTakesPriorityOverBlock()
+        {
+            Enemy(new float3(.5f, 0, 2));
+            using var query = em.CreateEntityQuery(typeof(PlayerSnapshot));
+            var player = query.GetSingletonEntity();
+            em.AddComponentData(player, new PunchRequest { Direction = math.forward(), Range = 3,
+                Radius = 1, Strength = 20, Damage = 20 });
+            world.GetOrCreateSystem<PunchDetectionSystem>().Update(world.Unmanaged);
+            var result = em.GetComponentData<PunchRequest>(player);
+            Assert.That(result.HitArmor, Is.True);
+            Assert.That(result.ShowBlock, Is.False);
+        }
+
         [Test] public void Player009_ProtectedPunchConfirmsConnectionWithoutAnyGameplayEffect()
         {
             using var query = em.CreateEntityQuery(typeof(PlayerSnapshot)); var player = query.GetSingletonEntity();
@@ -124,6 +137,7 @@ namespace CrowdPunch.Tests
             world.GetOrCreateSystem<PunchDetectionSystem>().Update(world.Unmanaged);
             Assert.That(em.GetComponentData<PunchRequest>(player).HitEnemy, Is.True);
             Assert.That(em.GetComponentData<PunchRequest>(player).IsResolved, Is.True);
+            Assert.That(em.GetComponentData<PunchRequest>(player).ShowBlock, Is.True, "ENEMY-014");
             Assert.That(em.IsComponentEnabled<ExternalImpulse>(armored), Is.False);
             Assert.That(em.IsComponentEnabled<DamageRequest>(armored), Is.False);
             Assert.That(em.GetComponentData<EnemyLaunchState>(armored).LaunchSequence, Is.Zero);

@@ -54,6 +54,7 @@ namespace CrowdPunch.Systems.Combat
             punch.HomingDuration = launchSettings.LaunchHomingDuration;
             float3 playerPosition = SystemAPI.GetComponent<PlayerSnapshot>(punchEntity).Position;
             float closestApproach = float.MaxValue;
+            bool appliedPunch = false;
             foreach ((RefRO<LocalTransform> transform, RefRO<EnemyLaunchState> launchState,
                          RefRO<Health> health, RefRO<EnemyTier> tier, Entity enemy) in
                      SystemAPI.Query<RefRO<LocalTransform>, RefRO<EnemyLaunchState>, RefRO<Health>, RefRO<EnemyTier>>()
@@ -73,6 +74,8 @@ namespace CrowdPunch.Systems.Combat
                         {
                             punchRequest.HitArmor = true;
                             punchRequest.ArmorContact = pose.Position;
+                            punchRequest.ShowBlock = true;
+                            punchRequest.BlockContact = pose.Position + math.up() * .85f;
                         }
                         RecordContactApproach(state.EntityManager, enemy, pose, playerPosition,
                             ref punchRequest, ref closestApproach);
@@ -102,6 +105,7 @@ namespace CrowdPunch.Systems.Combat
                 {
                     punchRequest.HitEnemy = true;
                     punchRequest.HitEnemyBody = true;
+                    appliedPunch = true;
                     RecordContactApproach(state.EntityManager, enemy, pose, playerPosition,
                         ref punchRequest, ref closestApproach);
                 }
@@ -112,9 +116,19 @@ namespace CrowdPunch.Systems.Combat
                 if (SystemAPI.HasComponent<TrackObject>(target)) continue;
                 if (!BarricadeHitResolution.ContainsPunch(wall.ValueRO, transform.ValueRO, punch)) continue;
                 punchRequest.HitEnemy = true;
+                float3 contact = BarricadeHitResolution.ClosestPoint(wall.ValueRO, transform.ValueRO, punch.Origin);
                 if (SystemAPI.HasComponent<ShellTarget>(target))
+                {
+                    // Shells already distinguish blocks and exposed-core damage.
                     ShellHitResolution.Punch(state.EntityManager, target, punch.Damage, SystemAPI.Time.ElapsedTime,
-                        BarricadeHitResolution.ClosestPoint(wall.ValueRO, transform.ValueRO, punch.Origin), invincibilitySeconds, punch.PunchSequence);
+                        contact, invincibilitySeconds, punch.PunchSequence);
+                    appliedPunch = true;
+                }
+                else if (!punchRequest.ShowBlock && !SystemAPI.HasComponent<FinaleBoss>(target))
+                {
+                    punchRequest.ShowBlock = true;
+                    punchRequest.BlockContact = contact;
+                }
             }
 
             foreach (var (projectile, pose, shot) in SystemAPI.Query<RefRW<ChickenProjectile>, RefRO<LocalTransform>>().WithEntityAccess())
@@ -139,6 +153,8 @@ namespace CrowdPunch.Systems.Combat
                     RecordApproach(ContactApproach(gap, center - playerPosition), ref punchRequest, ref closestApproach);
                 }
             }
+            // BARRICADE-004 / ENEMY-014: one quiet block only when nothing else connected successfully.
+            punchRequest.ShowBlock &= !appliedPunch && !punchRequest.RedirectedProjectile;
             punchRequest.IsResolved = true;
             SystemAPI.SetComponent(punchEntity, punchRequest);
             SystemAPI.SetComponentEnabled<PunchRequest>(punchEntity, false);
