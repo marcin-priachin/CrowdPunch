@@ -18,6 +18,26 @@ When upgrading Unity, compare the new loader and rerun the reproduction before c
 
 ## Win64 release check (HW-01)
 
+For the Windows player use **Crowd Punch > Build > Windows Release** after the
+package setup above. The same entry point for batch builds is
+`-executeMethod CrowdPunch.Editor.WindowsReleaseBuild.Build`. It builds the
+registered campaign into a new `Builds/Windows-<UTC timestamp>/` folder. Use a
+clean checkout and keep private debug symbols and Unity's backup folder outside
+the depot. No upload is performed.
+
+The release command maps the checkout to `/_/CrowdPunch` in compiler-generated
+source and symbol paths (BI-08). Remap that prefix to the matching checkout
+when debugging privately. A regular Build Profiles build bypasses the compiler
+mapping. Check the output DLLs for workstation paths and demo assemblies before
+staging. Keep the approved package record and test the offline guest path with
+a disposable owner and guest profile (BI-02, BI-03).
+
+Campaign scene packing shares identical imported color textures in the Windows
+player, keeping each original shadow mask and lightmap slot (BI-06, VISION-006).
+Source EXRs and SubScene baking inputs remain independent. Compare the finished
+lightmaps after a rebake, especially levels 63 and 79. Demo-only assets belong
+outside Resources and demo assemblies should remain Editor-only (BI-07).
+
 Run the installer above as the first step on every new release worker, before launching Unity. The Win64 non-development build callback checks the package Unity resolved for the Unity.Scenes assembly and verifies the patched loader's SHA-256 after normalizing line endings to LF and encoding as UTF-8. A built-in, missing or different loader stops the build. Do not repair a running build by swapping packages.
 
 Archive `Library/CrowdPunch/Builds/<build GUID>.txt` with the successful build log and depot ID. This records the output, Unity version and loader identity outside the player. Development builds remain available for controlled comparisons. For a Unity upgrade, review the loader changes and repeat the lifetime checks before updating the approved hash in `EntitiesLoaderBuildCheck.cs`.
