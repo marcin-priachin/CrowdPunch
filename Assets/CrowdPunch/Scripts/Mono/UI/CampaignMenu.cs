@@ -15,6 +15,7 @@ namespace CrowdPunch.Mono.UI
     public sealed class CampaignMenu : MonoBehaviour
     {
         private enum Page { Main, Browser, Pause, Settings, Milestone, Failure, LevelClear }
+        private enum Launcher { None, LevelSelect, ReplayCampaign, Settings }
 
         private GauntletSequence sequence;
         private PauseMenu pauseMenu;
@@ -29,8 +30,8 @@ namespace CrowdPunch.Mono.UI
         private RingsideMenuLayout ringside;
         private RingsideSettings settings;
         private SettingsBindings settingsBindings;
-        private Page page, browserOrigin, settingsOrigin;
-        private Button settingsEntry;
+        private Page page;
+        private (Page page, Launcher action) origin;
         private CampaignScreen observedScreen;
         private bool observedLevelLoadFailed;
         private uint observedLocalSaveRevision;
@@ -221,7 +222,8 @@ namespace CrowdPunch.Mono.UI
             OpenBrowser(Page.Main, action);
         }
 
-        private void Show(Page nextPage, int encounter = 0, ArenaBrowser.ReplayAction? replayAction = null)
+        private void Show(Page nextPage, int encounter = 0, ArenaBrowser.ReplayAction? replayAction = null,
+            Launcher focus = Launcher.None)
         {
             settings?.Dispose();
             settings = null;
@@ -241,7 +243,6 @@ namespace CrowdPunch.Mono.UI
             first = null;
             resultRetry = resultNext = null;
             replayRailUsed = false;
-            settingsEntry = null;
 
             shade.color = page == Page.Browser ? new Color32(17, 18, 55, 255) : Color.clear;
             if (page == Page.Browser)
@@ -268,7 +269,7 @@ namespace CrowdPunch.Mono.UI
                 panel = viewport;
                 CelComicUi.Stretch(viewport);
                 ringside = new RingsideMenuLayout(viewport, page == Page.Main, levelClear: page == Page.LevelClear);
-                BuildPage();
+                BuildPage(focus);
             }
 
             Canvas.ForceUpdateCanvases();
@@ -278,8 +279,20 @@ namespace CrowdPunch.Mono.UI
             lastSelection = EventSystem.current?.currentSelectedGameObject;
         }
 
-        private void BuildPage()
+        private void BuildPage(Launcher focus)
         {
+            // Resolve the launcher against the new rail. Button() supplies the first enabled fallback.
+            void AddLauncher(Launcher key, string label, UnityAction activate, bool primary = false)
+            {
+                var button = Button(label, activate, primary: primary);
+                if (focus == key && button.interactable) first = button;
+            }
+
+            var source = page;
+            void LevelSelect(bool primary = false) =>
+                AddLauncher(Launcher.LevelSelect, "Level Select", () => OpenBrowser(source), primary);
+            void Settings() => AddLauncher(Launcher.Settings, "Settings", () => OpenSettings(source));
+
             switch (page)
             {
                 case Page.Main:
@@ -291,11 +304,14 @@ namespace CrowdPunch.Mono.UI
                     bool finished = nextLevel >= sequence.LevelCount;
                     bool available = sequence.CanSelect(nextLevel);
                     string startLabel = sequence.Progress.HasCompletedLevels ? "Continue" : "New Campaign";
-                    Button(finished ? "Replay Campaign" : available ? startLabel : "Next Chapter Not Yet Available",
-                        () => { if (finished) OpenBrowser(Page.Main); else sequence.ContinueCampaign(); },
-                        finished || available, primary: true);
-                    Button("Level Select", () => OpenBrowser(Page.Main));
-                    settingsEntry = Button("Settings", () => OpenSettings(Page.Main));
+                    if (finished)
+                        AddLauncher(Launcher.ReplayCampaign, "Replay Campaign",
+                            () => OpenBrowser(Page.Main, launcher: Launcher.ReplayCampaign), primary: true);
+                    else
+                        Button(available ? startLabel : "Next Chapter Not Yet Available",
+                            sequence.ContinueCampaign, available, primary: true);
+                    LevelSelect();
+                    Settings();
                     Button("Exit Game", PauseMenu.ExitGame);
                     break;
                 case Page.Pause:
@@ -303,8 +319,8 @@ namespace CrowdPunch.Mono.UI
                     ShowCampaignStatus();
                     Button("Resume", Resume, primary: true);
                     Button("Retry Level", sequence.RestartCurrentLevel);
-                    Button("Level Select", () => OpenBrowser(Page.Pause));
-                    settingsEntry = Button("Settings", () => OpenSettings(Page.Pause));
+                    LevelSelect();
+                    Settings();
                     Button("Main Menu", ReturnToMain);
                     Button("Exit Game", PauseMenu.ExitGame);
                     break;
@@ -319,7 +335,7 @@ namespace CrowdPunch.Mono.UI
                             Show(Page.LevelClear);
                     }, sequence.CanSelect(sequence.CurrentLevelIndex + 1), primary: true);
                     resultRetry = Button("Retry", sequence.RestartCurrentLevel, sequence.CanRetryCurrentLevel);
-                    Button("Level Select", () => OpenBrowser(Page.LevelClear));
+                    LevelSelect();
                     Button("Main Menu", ReturnToMain);
                     break;
                 case Page.Milestone:
@@ -337,14 +353,14 @@ namespace CrowdPunch.Mono.UI
                         Button(nextAvailable ? "Continue" : "Next Chapter Not Yet Available",
                             () => sequence.SelectLevel(sequence.CurrentLevelIndex + 1), nextAvailable, primary: true);
                     }
-                    Button("Level Select", () => OpenBrowser(Page.Milestone), primary: campaignComplete);
+                    LevelSelect(primary: campaignComplete);
                     Button("Main Menu", ReturnToMain);
                     break;
                 case Page.Failure:
                     ringside.Heading("LEVEL FAILED", LevelTag(), result: true);
                     ShowCampaignStatus("Previously saved progress is kept.");
                     Button("Retry Level", sequence.RestartCurrentLevel, primary: true);
-                    Button("Level Select", () => OpenBrowser(Page.Failure));
+                    LevelSelect();
                     Button("Main Menu", ReturnToMain);
                     break;
             }
@@ -357,10 +373,11 @@ namespace CrowdPunch.Mono.UI
             else if (page == Page.LevelClear || page == Page.Milestone) Show(page);
         }
 
-        private void OpenBrowser(Page origin, ArenaBrowser.ReplayAction? replayAction = null)
+        private void OpenBrowser(Page source, ArenaBrowser.ReplayAction? replayAction = null,
+            Launcher launcher = Launcher.LevelSelect)
         {
-            browserOrigin = origin;
-            int preferred = origin == Page.Main && sequence.Screen != CampaignScreen.ReplayComplete
+            origin = (source, launcher);
+            int preferred = source == Page.Main && sequence.Screen != CampaignScreen.ReplayComplete
                 ? sequence.NextUnfinished : sequence.CurrentLevelIndex;
             Show(Page.Browser, Mathf.Clamp(preferred, 0, sequence.LevelCount - 1), replayAction);
         }
@@ -372,23 +389,21 @@ namespace CrowdPunch.Mono.UI
                 case Page.Pause: Resume(); break;
                 case Page.Settings: settings.Back(); break;
                 case Page.Browser:
-                    if (sequence.Screen == CampaignScreen.ReplayComplete) ReturnToMain();
-                    else Show(browserOrigin);
+                    if (sequence.Screen == CampaignScreen.ReplayComplete) ReturnToMain(Launcher.LevelSelect);
+                    else Show(origin.page, focus: origin.action);
                     break;
             }
         }
 
-        private void OpenSettings(Page origin)
+        private void OpenSettings(Page source)
         {
-            settingsOrigin = origin;
+            origin = (source, Launcher.Settings);
             Show(Page.Settings);
         }
 
         private void ReturnFromSettings()
         {
-            Show(settingsOrigin);
-            settingsEntry?.Select();
-            lastSelection = settingsEntry != null ? settingsEntry.gameObject : null;
+            Show(origin.page, focus: origin.action);
         }
 
         private bool ClearSaveData()
@@ -398,11 +413,13 @@ namespace CrowdPunch.Mono.UI
             return true;
         }
 
-        private void ReturnToMain()
+        private void ReturnToMain() => ReturnToMain(Launcher.None);
+
+        private void ReturnToMain(Launcher focus)
         {
             sequence.ReturnToMenu();
             observedScreen = sequence.Screen;
-            Show(Page.Main);
+            Show(Page.Main, focus: focus);
         }
 
         private void ShowCampaignStatus(string normal = null)
@@ -447,7 +464,7 @@ namespace CrowdPunch.Mono.UI
             {
                 ConfirmSound();
                 action();
-            }, enabled, primary, size: 51, levelClear: page == Page.LevelClear);
+            }, enabled, primary, size: 51);
             RingsideUi.FitAction(button, ringside.Content.rect.width
                 - ringside.Content.GetComponent<VerticalLayoutGroup>().padding.horizontal, 75);
             if (first == null && enabled) first = button;

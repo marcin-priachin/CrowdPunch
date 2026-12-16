@@ -650,6 +650,10 @@ MonoBehaviour:
     m_Localized: "Zeit f\u00fcr die Tastenbelegung abgelaufen. Versuch es erneut."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409558
+    m_Localized: "Standardbelegung und Einstellungen für Tastatur, Maus und Controller wiederherstellen?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

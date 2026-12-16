@@ -8,6 +8,7 @@ namespace CrowdPunch.Mono.UI
     internal sealed class InputPromptStrip
     {
         private readonly RectTransform root;
+        private readonly RawImage chapterListKey;
         private readonly float maxWidth, iconHeight, minimumHeight;
         private readonly (LocalizedUiLabel label, RawImage first, RawImage second, RawImage marker)[] items =
             new (LocalizedUiLabel, RawImage, RawImage, RawImage)[4];
@@ -32,6 +33,7 @@ namespace CrowdPunch.Mono.UI
                 var first = CreateGlyph(root);
                 items[i] = (label, first, CreateGlyph(root), CreateGlyph(first.rectTransform));
             }
+            chapterListKey = CreateGlyph(root);
         }
 
         internal void ShowLevelSelect(ControllerGlyphs profile, float width, float density) =>
@@ -63,21 +65,24 @@ namespace CrowdPunch.Mono.UI
             float rowHeight = iconHeight + 4f;
             float initialRowHeight = rowHeight;
             int row = 0;
-            Add(0, adjust ? "Adjust" : "Move", atlas?.Navigation(profile.Family, adjust));
+            chapterListKey.gameObject.SetActive(false);
             if (levelSelect && !profile.IsGamepad)
             {
-                Add(1, "Chapter", atlas?.PageUp, atlas?.PageDown);
-                Add(2, "Chapter List", atlas?.Chapters(profile));
-                Hide(3);
+                Add(0, "Confirm", atlas?.Confirm(profile));
+                Add(1, "Back", atlas?.Back(profile));
+                Add(2, "Move", atlas?.Navigation(profile.Family, false));
+                Add(3, "Chapters", atlas?.PageUp, atlas?.PageDown, third: atlas?.Chapters(profile));
             }
             else if (levelSelect)
             {
+                Add(0, "Move", atlas?.Navigation(profile.Family, false));
                 Add(1, "Chapters", atlas?.Chapters(profile), face: profile.Chapters);
                 Add(2, "Confirm", atlas?.Confirm(profile), face: profile.Confirm);
                 Add(3, "Back", atlas?.Back(profile), face: profile.Back);
             }
             else
             {
+                Add(0, adjust ? "Adjust" : "Move", atlas?.Navigation(profile.Family, adjust));
                 Add(1, adjust ? "Confirm" : "Select", atlas?.Confirm(profile), face: profile.Confirm);
                 Add(2, adjust ? "Cancel" : "Back", atlas?.Back(profile), face: profile.Back);
                 Hide(3);
@@ -96,14 +101,16 @@ namespace CrowdPunch.Mono.UI
                 Shift(item.first.rectTransform);
                 Shift(item.second.rectTransform);
             }
+            Shift(chapterListKey.rectTransform);
             return true;
 
-            void Add(int index, string caption, Texture2D first, Texture2D second = null, FaceButton? face = null)
+            void Add(int index, string caption, Texture2D first, Texture2D second = null, FaceButton? face = null,
+                Texture2D third = null)
             {
                 var item = items[index];
                 item.label.gameObject.SetActive(true);
                 item.label.text = GameText.Get(caption);
-                float glyphWidth = GlyphSpace(first) + GlyphSpace(second);
+                float glyphWidth = GlyphSpace(first) + GlyphSpace(second) + GlyphSpace(third);
                 float preferredWidth = levelSelect
                     ? Mathf.Ceil(item.label.WidthOf(item.label.text, atRasterDensity: true)) + 8f
                     : Mathf.Ceil(item.label.preferredWidth) + 4f;
@@ -119,6 +126,7 @@ namespace CrowdPunch.Mono.UI
                 float y = (row + .5f) * initialRowHeight;
                 x += PlaceGlyph(item.first, first, x, y);
                 x += PlaceGlyph(item.second, second, x, y);
+                if (third != null) x += PlaceGlyph(chapterListKey, third, x, y);
                 item.marker.gameObject.SetActive(profile.Family == GlyphFamily.Generic && face.HasValue);
                 if (item.marker.gameObject.activeSelf)
                 {
@@ -126,14 +134,14 @@ namespace CrowdPunch.Mono.UI
                     item.marker.color = RingsideUi.Ink;
                     var rect = item.marker.rectTransform;
                     rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
-                    rect.sizeDelta = Vector2.one * (iconHeight * .34f);
+                    rect.sizeDelta = Vector2.one * (iconHeight * .48f);
                     rect.anchoredPosition = (face switch
                     {
                         FaceButton.South => Vector2.down,
                         FaceButton.East => Vector2.right,
                         FaceButton.North => Vector2.up,
                         _ => Vector2.left
-                    }) * (iconHeight * .20f);
+                    }) * (iconHeight * .23f);
                 }
                 Place(item.label.rectTransform, x, y, textWidth, initialRowHeight);
                 x += textWidth + 16f;

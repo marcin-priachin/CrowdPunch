@@ -650,6 +650,10 @@ MonoBehaviour:
     m_Localized: "\uc785\ub825 \uc9c0\uc815 \uc2dc\uac04\uc774 \ucd08\uacfc\ub418\uc5c8\uc2b5\ub2c8\ub2e4. \ub2e4\uc2dc \uc2dc\ub3c4\ud558\uc138\uc694."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409558
+    m_Localized: "키보드, 마우스, 컨트롤러의 버튼 배치와 설정을 기본값으로 되돌릴까요?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

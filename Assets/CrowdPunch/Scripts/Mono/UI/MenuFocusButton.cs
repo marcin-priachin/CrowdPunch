@@ -11,16 +11,15 @@ namespace CrowdPunch.Mono.UI
         private bool focused;
         internal event Action BeforeSubmit;
 
-        internal void AddFocusArrow(Transform parent, int size, float left, float right, Color color,
-            bool alignRight = false)
+        internal void AddFocusArrow(Transform parent, int size, float left, float right, Color color)
         {
             focusArrow = RingsideUi.Label(parent, ">", size, 0, color, localized: false);
             focusArrow.name = "Focus arrow";
             focusArrow.alignment = TextAnchor.MiddleCenter;
             focusArrow.raycastTarget = false;
             var rect = focusArrow.rectTransform;
-            rect.anchorMin = alignRight ? Vector2.right : Vector2.zero;
-            rect.anchorMax = alignRight ? Vector2.one : Vector2.up;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.up;
             rect.offsetMin = new Vector2(left, 0);
             rect.offsetMax = new Vector2(right, 0);
             RefreshArrow();

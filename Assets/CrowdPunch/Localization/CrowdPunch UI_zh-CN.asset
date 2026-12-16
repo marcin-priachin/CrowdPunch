@@ -650,6 +650,10 @@ MonoBehaviour:
     m_Localized: "\u7ed1\u5b9a\u8d85\u65f6\uff0c\u8bf7\u91cd\u8bd5\u3002"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409558
+    m_Localized: "要恢复键盘、鼠标和控制器的默认按键绑定和设置吗？"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

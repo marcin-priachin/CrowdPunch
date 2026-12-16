@@ -650,6 +650,10 @@ MonoBehaviour:
     m_Localized: "Lej\u00e1rt a hozz\u00e1rendel\u00e9s ideje. Pr\u00f3b\u00e1ld \u00fajra."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409558
+    m_Localized: "Visszaállítod a billentyűzet, az egér és a kontroller alapértelmezett gombkiosztását és beállításait?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

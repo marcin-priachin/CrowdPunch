@@ -650,6 +650,10 @@ MonoBehaviour:
     m_Localized: "O tempo para atribuir o comando terminou. Tenta novamente."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409558
+    m_Localized: "Repor os comandos e as definições predefinidas do teclado, rato e comando?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

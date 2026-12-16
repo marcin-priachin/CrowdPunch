@@ -3114,6 +3114,13 @@ control until it closes, then any pending focus pause is applied (LC-05, LOOP-00
 
 `CampaignMenu` also routes Main Menu and Pause to `RingsideSettings` and returns focus to the originating Settings button. `RingsideSettingsLayout` uses the existing EventSystem, with explicit controller navigation, scroll-to-focus, and mouse controls. Wheel and scrollbar movement can leave a row focused offscreen. Navigation and Submit reveal that row before editing, and inline editing reveals it again after laying out the adjustment prompt (LOOP-007). `SettingsBindings` applies overrides to the existing Move, Look, Attack, Dash and Pause actions. `PlayerPreferences` stores local options and binding overrides in PlayerPrefs independently of `CampaignProgress`. Camera, flash and audio consumers apply preferences on top of authored tuning. Display timing updates immediately, while window mode and resolution use a timed trial before the new values are saved (LOOP-007, PLAYER-010/011). The campaign punch asset continues to supply the dotted, first-contact aim indication (PLAYER-003, INFO-005).
 
+Back from Level Select or Settings resolves the originating action on the rebuilt menu by key,
+falling back to the first enabled action if the launcher disappeared. Replay results return to
+Level Select on the main menu. Clear, milestone and failure actions share the same leading
+focus arrow and heading style (LOOP-006/007).
+
+Reset Controls opens the same Cancel-first confirmation as Clear Save Data. Confirming resets
+keyboard, mouse and controller settings and bindings together. Cancel restores the footer button.
 The binding capture prompt uses the same slot filters as the Input System operation (LOOP-007).
 An expired capture reports a timeout separately from canceling and returns focus to the binding row.
 
@@ -5439,7 +5446,8 @@ does not expose the XInput device slot, so a mixed or incomplete match uses neut
 The F9 panel can cycle through the mock Xbox, DualSense, Switch Pro and Steam Deck glyph profiles
 for an active XInput device.
 
-The Level Select footer measures localized captions at the same raster density used to
+The keyboard footer in Level Select leads with Enter and Escape and groups Page Up, Page Down
+and Y under Chapters. The Level Select footer measures localized captions at the same raster density used to
 render them (LOOP-007). Back and the primary action reserve space for their translated
 captions, including Replay, Locked and Unavailable. The remaining prompt space wraps
 whole glyph and caption groups while the selection summary stays right-aligned.

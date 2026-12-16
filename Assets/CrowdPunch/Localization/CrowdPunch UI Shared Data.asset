@@ -649,6 +649,10 @@ MonoBehaviour:
     m_Key: "Binding timed out. Try again."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409558
+    m_Key: "Restore default bindings and settings for keyboard, mouse and controller?"
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -650,6 +650,10 @@ MonoBehaviour:
     m_Localized: "Up\u0142yn\u0105\u0142 czas na przypisanie sterowania. Spr\u00f3buj ponownie."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409558
+    m_Localized: "Przywrócić domyślne przypisania przycisków i ustawienia klawiatury, myszy oraz kontrolera?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

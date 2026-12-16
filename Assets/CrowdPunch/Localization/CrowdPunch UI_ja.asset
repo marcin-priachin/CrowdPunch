@@ -650,6 +650,10 @@ MonoBehaviour:
     m_Localized: "\u5272\u308a\u5f53\u3066\u306e\u5236\u9650\u6642\u9593\u3092\u904e\u304e\u307e\u3057\u305f\u3002\u3082\u3046\u4e00\u5ea6\u304a\u8a66\u3057\u304f\u3060\u3055\u3044\u3002"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409558
+    m_Localized: "キーボード、マウス、コントローラーのボタン割り当てと設定を初期状態に戻しますか？"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

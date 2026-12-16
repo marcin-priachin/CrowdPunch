@@ -652,6 +652,10 @@ MonoBehaviour:
     m_Localized: "Tempo scaduto per l\u2019assegnazione. Riprova."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409558
+    m_Localized: "Ripristinare i comandi e le impostazioni predefinite di tastiera, mouse e controller?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

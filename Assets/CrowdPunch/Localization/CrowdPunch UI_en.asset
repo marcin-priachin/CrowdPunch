@@ -652,6 +652,10 @@ MonoBehaviour:
     m_Localized: "Binding timed out. Try again."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409558
+    m_Localized: "Restore default bindings and settings for keyboard, mouse and controller?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

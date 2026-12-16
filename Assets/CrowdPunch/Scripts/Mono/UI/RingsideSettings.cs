@@ -130,7 +130,7 @@ namespace CrowdPunch.Mono.UI
             }
             if (bindingAction < 0 && tab < SaveDataTab)
             {
-                view.AddFooter("Reset " + PreferenceTabs[tab], 527, 219, ResetTab);
+                view.AddFooter("Reset " + PreferenceTabs[tab], 527, 219, tab == 0 ? ConfirmResetControls : ResetTab);
                 if (tab == 3 && HasPendingDisplay()) view.AddFooter("Apply", 761, 207, ApplyDisplay, true);
             }
             view.AddFooter("Back", 1001, 184, Back);
@@ -140,20 +140,33 @@ namespace CrowdPunch.Mono.UI
 
         private void ConfirmClearSaveData()
         {
+            string message = GameText.Get(ClearSaveDescription) + "\n" + GameText.Get("You will return to the main menu.");
+            ConfirmDestructiveAction(message, ClearSaveLabel, view.RowAt(0), () =>
+            {
+                if (!clearSaveData()) view.Status("Campaign save could not be cleared.");
+            });
+        }
+
+        private void ConfirmResetControls() =>
+            ConfirmDestructiveAction("Reset Controls", "Reset Controls", view.FirstFooter, ResetTab,
+                "Restore default bindings and settings for keyboard, mouse and controller?");
+
+        private void ConfirmDestructiveAction(string message, string accept, Button origin, Action confirm,
+            string instruction = null)
+        {
             void CloseConfirmation()
             {
                 dismissModal = null;
                 view.CloseModal();
-                view.RowAt(0)?.Select();
+                origin.Select();
             }
 
             dismissModal = CloseConfirmation;
-            string message = GameText.Get(ClearSaveDescription) + "\n" + GameText.Get("You will return to the main menu.");
-            view.ShowModal(message, ClearSaveLabel, () =>
+            view.ShowModal(message, accept, () =>
             {
                 CloseConfirmation();
-                if (!clearSaveData()) view.Status("Campaign save could not be cleared.");
-            }, CloseConfirmation, destructive: true);
+                confirm();
+            }, CloseConfirmation, destructive: true, instruction: instruction);
         }
 
         private void BuildControls()

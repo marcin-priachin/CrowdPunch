@@ -267,6 +267,8 @@ namespace CrowdPunch.Mono.UI
             left.navigation = right.navigation = new Navigation { mode = Navigation.Mode.None };
         }
 
+        internal Button FirstFooter => actions[0];
+
         internal Button AddFooter(string text, int x, int width, UnityAction click, bool primary = false)
         {
             var button = PlacedButton(footer, text, x, 12, width, 58, click, 24, primary);
@@ -358,7 +360,7 @@ namespace CrowdPunch.Mono.UI
             if (instruction != null)
             {
                 var caption = Label(box, instruction, 25, 25, 760, 42, 28);
-                caption.name = "Binding instruction";
+                caption.name = "Modal instruction";
                 caption.alignment = TextAnchor.MiddleCenter;
                 float titleHeight = Mathf.Max(44, RingsideUi.TextHeight(modalText, 760));
                 float captionHeight = Mathf.Max(38, RingsideUi.TextHeight(caption, 760));
@@ -370,12 +372,16 @@ namespace CrowdPunch.Mono.UI
             float buttonsTop = textHeight + 52;
             modalBack = PlacedButton(box, accept == null || destructive ? "Cancel" : "Revert", accept == null ? 282 : 149,
                 buttonsTop, 246, 62, cancel, 29);
-            float buttonsHeight = ((RectTransform)modalBack.transform.parent).rect.height;
+            var backHolder = (RectTransform)modalBack.transform.parent;
+            float buttonsHeight = backHolder.rect.height;
             if (accept != null)
             {
                 Button acceptButton = PlacedButton(box, accept, 415, buttonsTop, 246, 62, confirm, 29,
                     primary: !destructive, danger: destructive);
-                buttonsHeight = Mathf.Max(buttonsHeight, ((RectTransform)acceptButton.transform.parent).rect.height);
+                var acceptHolder = (RectTransform)acceptButton.transform.parent;
+                buttonsHeight = Mathf.Max(buttonsHeight, acceptHolder.rect.height);
+                backHolder.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, buttonsHeight);
+                acceptHolder.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, buttonsHeight);
                 Navigate(modalBack, null, null, null, acceptButton);
                 Navigate(acceptButton, null, null, modalBack, null);
             }

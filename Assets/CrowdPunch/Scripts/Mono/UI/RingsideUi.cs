@@ -87,7 +87,7 @@ namespace CrowdPunch.Mono.UI
         }
 
         internal static MenuFocusButton Action(Transform parent, string label, UnityAction activate,
-            bool enabled, bool primary, float height = 75, int size = 42, bool danger = false, bool levelClear = false,
+            bool enabled, bool primary, float height = 75, int size = 42, bool danger = false,
             bool showFocusArrow = true)
         {
             var border = Image(parent, label, Color.white);
@@ -114,8 +114,8 @@ namespace CrowdPunch.Mono.UI
                 CelComicUi.Stretch(trim);
                 trim.gameObject.AddComponent<RectMask2D>();
                 var slash = Image(trim, "Gold diagonal", new Color32(255, 184, 46, 255)).rectTransform;
-                slash.anchorMin = slash.anchorMax = new Vector2(levelClear ? 1 : 0, .5f);
-                slash.anchoredPosition = new Vector2(height * (levelClear ? .50f : .52f), 0);
+                slash.anchorMin = slash.anchorMax = new Vector2(0, .5f);
+                slash.anchoredPosition = new Vector2(height * .52f, 0);
                 slash.sizeDelta = new Vector2(height * 2.35f, height * 4);
                 slash.localRotation = Quaternion.Euler(0, 0, -28);
             }
@@ -125,11 +125,11 @@ namespace CrowdPunch.Mono.UI
             edge.offsetMax = new Vector2(0, 1);
 
             var text = Label(face.transform, label, size, height,
-                !enabled ? Muted : primary ? Ink : Paper, heading: !levelClear);
+                !enabled ? Muted : primary ? Ink : Paper, heading: true);
             CelComicUi.Stretch(text.rectTransform);
             float inset = size * .45f;
-            text.rectTransform.offsetMin = new Vector2(showFocusArrow && !levelClear ? inset * 2 : inset, 0);
-            text.rectTransform.offsetMax = new Vector2(showFocusArrow && levelClear ? -inset * 3 : -inset, 0);
+            text.rectTransform.offsetMin = new Vector2(showFocusArrow ? inset * 2 : inset, 0);
+            text.rectTransform.offsetMax = new Vector2(-inset, 0);
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
             text.resizeTextForBestFit = true;
@@ -139,8 +139,7 @@ namespace CrowdPunch.Mono.UI
             if (showFocusArrow)
             {
                 button.AddFocusArrow(face.transform, Mathf.RoundToInt(size * .65f),
-                    inset * (levelClear ? -1.75f : .55f), inset * (levelClear ? -.55f : 1.75f),
-                    primary ? Ink : Paper, alignRight: levelClear);
+                    inset * .55f, inset * 1.75f, primary ? Ink : Paper);
             }
             return button;
         }

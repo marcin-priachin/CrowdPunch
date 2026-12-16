@@ -650,6 +650,10 @@ MonoBehaviour:
     m_Localized: "O tempo para configurar o comando acabou. Tente novamente."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409558
+    m_Localized: "Restaurar os comandos e as configurações padrão do teclado, mouse e controle?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

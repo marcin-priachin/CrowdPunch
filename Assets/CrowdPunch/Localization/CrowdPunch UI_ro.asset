@@ -650,6 +650,10 @@ MonoBehaviour:
     m_Localized: "Timpul pentru atribuirea comenzii a expirat. \u00cencearc\u0103 din nou."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409558
+    m_Localized: "Restabilești comenzile și setările implicite pentru tastatură, mouse și controler?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

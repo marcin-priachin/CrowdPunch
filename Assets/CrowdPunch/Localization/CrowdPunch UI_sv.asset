@@ -650,6 +650,10 @@ MonoBehaviour:
     m_Localized: "Tiden f\u00f6r att tilldela en kontroll gick ut. F\u00f6rs\u00f6k igen."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409558
+    m_Localized: "Återställ standardknappar och inställningar för tangentbord, mus och handkontroll?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

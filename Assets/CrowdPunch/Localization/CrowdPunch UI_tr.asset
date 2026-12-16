@@ -650,6 +650,10 @@ MonoBehaviour:
     m_Localized: "Atama s\u00fcresi doldu. Tekrar dene."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409558
+    m_Localized: "Klavye, fare ve kontrolcü için varsayılan tuş atamaları ve ayarlar geri yüklensin mi?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
