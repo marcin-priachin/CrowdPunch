@@ -660,6 +660,10 @@ MonoBehaviour:
     m_Localized: "Folkemengden kan ikke vises. Oppdater grafikkdriveren eller bytt til et skjermkort som støtter compute shaders, og start spillet på nytt."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Fullførte nivåer: {0} / {1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

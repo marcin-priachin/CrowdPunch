@@ -657,6 +657,10 @@ MonoBehaviour:
     m_Key: "Cannot display the crowd. Update your graphics driver or switch to a GPU that supports compute shaders, then restart."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409560
+    m_Key: "{0} / {1} levels cleared"
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

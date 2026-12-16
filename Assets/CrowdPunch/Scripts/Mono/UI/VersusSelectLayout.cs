@@ -400,6 +400,7 @@ namespace CrowdPunch.Mono.UI
             private readonly Image face;
             private readonly GameObject slash;
             private readonly Color resting;
+            private bool selected, bright;
 
             internal Choice(Transform parent, string name, float x, float y, float width, float height,
                 int numberSize, int valueSize, Color resting, UnityAction activate, bool withSlash = false)
@@ -437,6 +438,7 @@ namespace CrowdPunch.Mono.UI
                         height, valueSize, Pale, right: true);
                 }
                 Button.AddFocusArrow(rect, withSlash ? 17 : 15, withSlash ? 12 : 3, withSlash ? 26 : 14, Paper);
+                Button.FocusChanged += Paint;
             }
 
             internal float DeckWidth(string caption) =>
@@ -456,22 +458,30 @@ namespace CrowdPunch.Mono.UI
 
             internal void Show(bool selected, string value, bool bright, bool scored = false)
             {
-                face.color = selected ? Gold : resting;
-                Number.color = selected ? Dark : bright ? Paper : Pale;
-                Value.color = selected ? Dark : bright ? Score : Pale;
-                Button.SetFocusArrowColor(selected ? Dark : Paper);
+                this.selected = selected;
+                this.bright = bright;
+                Paint(Button.HasFocus);
                 Value.text = GameText.Get(value);
                 if (slash == null) return;
-                slash.SetActive(selected);
                 Value.fontSize = scored ? 23 : 14;
             }
 
             internal void SetAction(bool enabled, bool primary)
             {
                 Button.interactable = enabled;
-                face.color = enabled && primary ? Gold : resting;
-                Number.color = !enabled ? Pale : primary ? Dark : Paper;
-                Button.SetFocusArrowColor(Number.color);
+                selected = enabled && primary;
+                bright = enabled;
+                Paint(Button.HasFocus);
+            }
+
+            private void Paint(bool focused)
+            {
+                // Keep the active chapter and row identifiable when focus moves to another action.
+                face.color = focused ? Gold : selected ? Rule : resting;
+                Number.color = focused ? Dark : selected ? Gold : bright ? Paper : Pale;
+                if (Value != null) Value.color = focused ? Dark : bright ? Score : Pale;
+                if (slash != null) slash.SetActive(focused);
+                Button.SetFocusArrowColor(focused ? Dark : Paper);
             }
         }
     }

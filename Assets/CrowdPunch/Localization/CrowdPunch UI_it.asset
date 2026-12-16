@@ -660,6 +660,10 @@ MonoBehaviour:
     m_Localized: "Impossibile visualizzare la folla. Aggiorna il driver grafico o usa una GPU che supporti i compute shader, poi riavvia il gioco."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Livelli completati: {0} / {1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

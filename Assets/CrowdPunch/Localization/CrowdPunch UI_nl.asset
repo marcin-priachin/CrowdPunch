@@ -660,6 +660,10 @@ MonoBehaviour:
     m_Localized: "De menigte kan niet worden weergegeven. Werk het grafische stuurprogramma bij of gebruik een GPU die compute shaders ondersteunt. Start daarna het spel opnieuw."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Levels voltooid: {0} / {1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

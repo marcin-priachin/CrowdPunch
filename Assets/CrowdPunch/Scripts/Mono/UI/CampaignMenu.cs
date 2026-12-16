@@ -25,8 +25,7 @@ namespace CrowdPunch.Mono.UI
         private CanvasGroup controls, healthHud;
         private Transform panel;
         private Button first;
-        private Button resultRetry, resultNext;
-        private bool replayRailUsed;
+        private Button resultRetry, resultNext, resultMainMenu;
         private ArenaBrowser browser;
         private RingsideMenuLayout ringside;
         private RingsideSettings settings;
@@ -210,21 +209,16 @@ namespace CrowdPunch.Mono.UI
                 || sequence.TransitionInProgress || PlatformSession.BlocksInput || IsOpen && page != Page.LevelClear)
                 return;
 
-            var selection = IsOpen ? EventSystem.current?.currentSelectedGameObject : null;
-            if (selection != null && (selection != first?.gameObject
-                || resultRetry?.IsPressed() == true || resultNext?.IsPressed() == true))
-                replayRailUsed = true;
-
             if (sequence.ShowingReplayShot) return;
 
             // uGUI has already processed this frame's submit and pointer events on the rail.
             // A held submit has no new press edge, and a click release still belongs to the old target.
+            // LOOP-006: reading the score must not change what the next submit does.
+            var selection = IsOpen ? EventSystem.current?.currentSelectedGameObject : null;
             ArenaBrowser.ReplayAction? action = null;
-            if (replayRailUsed && selection != null)
-            {
-                if (selection == resultRetry?.gameObject) action = ArenaBrowser.ReplayAction.Retry;
-                else if (selection == resultNext?.gameObject) action = ArenaBrowser.ReplayAction.Next;
-            }
+            if (selection == null || selection == resultNext?.gameObject) action = ArenaBrowser.ReplayAction.Next;
+            else if (selection == resultRetry?.gameObject) action = ArenaBrowser.ReplayAction.Retry;
+            else if (selection == resultMainMenu?.gameObject) action = ArenaBrowser.ReplayAction.MainMenu;
             OpenBrowser(Page.Main, action);
         }
 
@@ -248,8 +242,7 @@ namespace CrowdPunch.Mono.UI
             browser = null;
             ringside = null;
             first = null;
-            resultRetry = resultNext = null;
-            replayRailUsed = false;
+            resultRetry = resultNext = resultMainMenu = null;
 
             shade.color = page == Page.Browser ? new Color32(17, 18, 55, 255) : Color.clear;
             if (page == Page.Browser)
@@ -376,7 +369,7 @@ namespace CrowdPunch.Mono.UI
                     }, sequence.CanSelect(sequence.CurrentLevelIndex + 1), primary: true);
                     resultRetry = Button("Retry", sequence.RestartCurrentLevel, sequence.CanRetryCurrentLevel);
                     LevelSelect();
-                    Button("Main Menu", ReturnToMain);
+                    resultMainMenu = Button("Main Menu", ReturnToMain);
                     break;
                 case Page.Milestone:
                     bool campaignComplete = sequence.Screen == CampaignScreen.CampaignComplete;
@@ -386,7 +379,11 @@ namespace CrowdPunch.Mono.UI
                     ShowCampaignStatus();
                     ShowClearScore(65);
                     bool nextAvailable = sequence.CanSelect(sequence.CurrentLevelIndex + 1);
-                    if (!campaignComplete)
+                    if (campaignComplete)
+                    {
+                        Description(GameText.Format("{0} / {1} levels cleared", sequence.NextUnfinished, sequence.LevelCount), 45);
+                    }
+                    else
                     {
                         if (nextAvailable && sequence.CurrentLevelIndex + 1 == sequence.Campaign.ChapterEnd(chapter))
                             Description(GameText.Format("Chapter {0:00} unlocked.", chapter + 2), 45);
@@ -417,7 +414,8 @@ namespace CrowdPunch.Mono.UI
             Launcher launcher = Launcher.LevelSelect)
         {
             origin = (source, launcher);
-            int preferred = source == Page.Main && sequence.Screen != CampaignScreen.ReplayComplete
+            int preferred = launcher == Launcher.ReplayCampaign ? 0
+                : source == Page.Main && sequence.Screen != CampaignScreen.ReplayComplete
                 ? sequence.NextUnfinished : sequence.CurrentLevelIndex;
             Show(Page.Browser, Mathf.Clamp(preferred, 0, sequence.LevelCount - 1), replayAction);
         }

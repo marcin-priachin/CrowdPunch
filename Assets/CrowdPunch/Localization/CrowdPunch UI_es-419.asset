@@ -658,6 +658,10 @@ MonoBehaviour:
     m_Localized: "No se puede mostrar la multitud. Actualiza el controlador de gráficos o usa una GPU compatible con sombreadores de cómputo y reinicia el juego."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Niveles completados: {0} / {1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

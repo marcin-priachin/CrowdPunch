@@ -660,6 +660,10 @@ MonoBehaviour:
     m_Localized: "Cannot display the crowd. Update your graphics driver or switch to a GPU that supports compute shaders, then restart."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "{0} / {1} levels cleared"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -658,6 +658,10 @@ MonoBehaviour:
     m_Localized: "군중을 표시할 수 없습니다. 그래픽 드라이버를 업데이트하거나 컴퓨트 셰이더를 지원하는 GPU로 전환한 후 게임을 다시 시작하세요."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "{0} / {1} 레벨 클리어"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

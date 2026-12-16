@@ -658,6 +658,10 @@ MonoBehaviour:
     m_Localized: "Nie można wyświetlić tłumu. Zaktualizuj sterownik graficzny lub wybierz kartę graficzną obsługującą shadery obliczeniowe, a następnie uruchom grę ponownie."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Ukończone poziomy: {0} / {1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

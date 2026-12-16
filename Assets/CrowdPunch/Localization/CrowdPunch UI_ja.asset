@@ -658,6 +658,10 @@ MonoBehaviour:
     m_Localized: "群衆を表示できません。グラフィックスドライバーを更新するか、コンピュートシェーダー対応のGPUに切り替えてから、ゲームを再起動してください。"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "{0} / {1} ステージクリア"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

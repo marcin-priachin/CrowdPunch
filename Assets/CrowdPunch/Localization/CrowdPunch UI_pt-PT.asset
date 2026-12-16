@@ -658,6 +658,10 @@ MonoBehaviour:
     m_Localized: "Não foi possível apresentar a multidão. Atualiza o controlador gráfico ou usa uma GPU compatível com shaders de computação e reinicia o jogo."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Níveis concluídos: {0} / {1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

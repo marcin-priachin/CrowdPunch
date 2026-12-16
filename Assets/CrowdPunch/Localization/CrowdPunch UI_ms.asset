@@ -660,6 +660,10 @@ MonoBehaviour:
     m_Localized: "Orang ramai tidak dapat dipaparkan. Kemas kini pemacu grafik atau tukar kepada GPU yang menyokong compute shader, kemudian mulakan semula permainan."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Tahap selesai: {0} / {1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

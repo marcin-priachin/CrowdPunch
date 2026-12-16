@@ -658,6 +658,10 @@ MonoBehaviour:
     m_Localized: "A tömeg nem jeleníthető meg. Frissítsd a grafikus illesztőprogramot, vagy válts számítási árnyalókat támogató videokártyára, majd indítsd újra a játékot."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Teljesített pályák: {0} / {1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
