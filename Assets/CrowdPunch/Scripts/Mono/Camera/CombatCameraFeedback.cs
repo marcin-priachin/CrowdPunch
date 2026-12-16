@@ -67,9 +67,12 @@ namespace CrowdPunch.Mono.Camera
             Vector3 noise = new Vector3(Mathf.Sin(phase), Mathf.Sin(phase * 1.37f), 0f)
                 * (settings.Shake * trauma * trauma);
             Vector3 dashOffset = dashRecoilDirection * dashRecoil.CurrentValue;
-            appliedOffset = Vector3.ClampMagnitude(kick + dashOffset + transform.TransformDirection(noise),
+            Vector3 displacement = Vector3.ClampMagnitude(kick + dashOffset + transform.TransformDirection(noise),
                 settings.MaximumCameraOffset) * settings.CameraMotionScale;
-            transform.position += appliedOffset;
+            Vector3 before = transform.position;
+            transform.position = before + displacement;
+            // Remove exactly the rounded displacement next frame so recoil cannot seed follow lag.
+            appliedOffset = transform.position - before;
             // Analytic damped spring: one brief counter-kick, stable even after a long frame.
             float frequency = 1.8f / Mathf.Max(.01f, settings.CameraRecovery);
             float damping = 1.35f / Mathf.Max(.01f, settings.CameraRecovery);

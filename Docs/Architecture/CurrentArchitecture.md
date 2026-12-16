@@ -1287,7 +1287,7 @@ victory precedence over anchor and wave states, reporting completion on the firs
 presentation update after the lethal hit. The presentation bridge clears damage suppression on
 retry or scene exit.
 
-`FinalePresentationSystem` publishes pose, phase, warning and resolved footprints, stun progress, health and anchor status. Each accepted hit advances a damage cue containing the contact point and the impact or explosion type. The scene presentation uses that snapshot for pooled attack and damage effects and sends distance-weighted impulses through the shared camera-motion setting, without reading entities. The Wraith plays authored clips through a finale-owned Animator controller. Cyan bindings and orbiting stars mark the initial stun, while the cyan ground ring marks the full vulnerable window. A temporary look-height offset on the existing camera frames the flying boss and is restored on scene exit. Cyan/amber/dark rings show active/paused/spent anchors. Main-scene presentation and the ECS SubScene are saved under `Scenes/Campaign/Campaign_81`.
+`FinalePresentationSystem` publishes pose, phase, warning and resolved footprints, stun progress, health and anchor status. Each accepted hit advances a damage cue containing the contact point and the impact or explosion type. The scene presentation uses that snapshot for pooled attack and damage effects and sends distance-weighted impulses through the shared camera-motion setting, without reading entities. The Wraith plays authored clips through a finale-owned Animator controller. Cyan bindings and orbiting stars mark the initial stun, while the cyan ground ring marks the full vulnerable window. `FinalePresentation` applies the configured look height and a fixed 1.15× gameplay orbit distance to keep the flying boss and more rear floor in view. It restores both camera settings on disable. The level-clear shot uses its own framing. Cyan/amber/dark rings show active/paused/spent anchors. Main-scene presentation and the ECS SubScene are saved under `Scenes/Campaign/Campaign_81`.
 
 Chapter Nine's `ChapterNineCrownBuilder` dresses those saved scenes with Crown Above
 the Clouds scenery and chapter-owned painted surfaces. Four connected gallery sides
@@ -2584,8 +2584,11 @@ Ordering between systems that share only a group should be made explicit when co
 
 ### Sticky target retention (2026-11-06, PLAYER-003/004)
 
-`CameraFollow` applies orbit yaw immediately and smooths target translation and punch
-catch-up separately (PLAYER-004). It publishes only the signed orbit degrees commanded by mouse/gamepad
+`CameraFollow` applies orbit yaw and lateral travel immediately so strafing and
+side dashes preserve the commanded heading (PLAYER-004). Forward and vertical
+travel ease separately from punch catch-up. Rate-based look uses unscaled time
+during hit-stop and slowdown, capped at 50 ms per frame. Pause, menus, overlay,
+results and transitions still block look input. The camera publishes only the signed orbit degrees commanded by mouse/gamepad
 look input through `PlayerEcsBridge.PublishAimRotation`. The double accumulator
 excludes camera follow interpolation and combat shake. No enemy identity enters Mono.
 `PlayerPunch` forwards the score margin and fast-switch tuning from the shared

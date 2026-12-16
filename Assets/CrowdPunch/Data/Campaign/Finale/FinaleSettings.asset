@@ -18,6 +18,7 @@ MonoBehaviour:
   flightSpeed: 9
   turnDegreesPerSecond: 60
   cameraLookHeight: 4
+  cameraDistanceScale: 1.15
   colliderSize: {x: 10, y: 8, z: 10}
   fallSeconds: 2.5
   downedSeconds: 10

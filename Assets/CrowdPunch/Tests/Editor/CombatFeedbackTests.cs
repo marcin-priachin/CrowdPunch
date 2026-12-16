@@ -963,6 +963,42 @@ namespace CrowdPunch.Tests
             }
         }
 
+        [TestCase(0f, 30)]
+        [TestCase(47f, 60)]
+        [TestCase(-120f, 120)]
+        public void Player004SideDashAndReversalKeepCameraHeading(float yaw, int rate)
+        {
+            var rotation = Quaternion.Euler(0, yaw, 0);
+            var orbit = rotation * new Vector3(0, 6, -10);
+            var focus = new Vector3(0, 1.5f, -13);
+            var position = focus + orbit;
+            int steps = Mathf.RoundToInt(.3f * rate);
+            for (int i = 0; i < steps * 2; i++)
+            {
+                focus += rotation * Vector3.right * ((i < steps ? 10f : -10f) / steps);
+                position = CameraFollow.FollowPosition(position - orbit, focus, orbit, 1f - Mathf.Exp(-12f / rate));
+                Assert.That(Vector3.Distance(position, focus + orbit), Is.LessThan(.0001f));
+            }
+        }
+
+        [Test]
+        public void Player004ForwardAndVerticalFollowStillEaseDuringStrafe()
+        {
+            var orbit = new Vector3(0, 6, -10);
+            var target = new Vector3(4, 2, 8);
+            var position = CameraFollow.FollowPosition(Vector3.zero, target, orbit, .25f);
+            Assert.That(position - orbit, Is.EqualTo(new Vector3(4, .5f, 2)));
+        }
+
+        [Test]
+        public void Player004StickTurnUsesElapsedTimeAndBoundsFrameHitches()
+        {
+            Assert.That(CameraFollow.RateBasedTurn(1, 180, 1f / 60), Is.EqualTo(3).Within(.0001f));
+            Assert.That(CameraFollow.RateBasedTurn(-.5f, 180, 1f / 30), Is.EqualTo(-3).Within(.0001f));
+            Assert.That(CameraFollow.RateBasedTurn(1, 180, .5f), Is.EqualTo(9).Within(.0001f));
+            Assert.That(CameraFollow.RateBasedTurn(0, 180, .5f), Is.Zero);
+        }
+
         [Test]
         public void Player004CameraSpringIsBoundedRestoresExactlyAndNeverRotatesAim()
         {

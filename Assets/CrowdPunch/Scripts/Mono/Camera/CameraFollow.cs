@@ -19,7 +19,7 @@ namespace CrowdPunch.Mono.Camera
         [SerializeField] private Vector3 targetOffset = new Vector3(0f, 1f, 0f);
         [SerializeField] private float horizontalLookSensitivity = 0.15f;
         [Header("Follow Smoothing")]
-        [SerializeField, Min(.01f), Tooltip("How quickly the camera follows player translation. Orbit yaw follows input directly.")]
+        [SerializeField, Min(.01f), Tooltip("Forward and vertical follow sharpness. Sideways travel follows immediately to keep aim stable.")]
         private float followSharpness = 12f;
         [SerializeField, Min(.01f), Tooltip("How quickly the camera catches up after a punch repositions the player. Higher values catch up faster.")]
         private float punchRepositionSharpness = 12f;
@@ -34,6 +34,7 @@ namespace CrowdPunch.Mono.Camera
         private Vector3 punchFocusLag;
         private uint observedRestart;
         public float EncounterLookHeight { get; set; }
+        public float EncounterDistanceScale { get; set; } = 1f;
 
         private void Awake()
         {
@@ -87,7 +88,7 @@ namespace CrowdPunch.Mono.Camera
             punchFocusLag = Vector3.zero;
             wasFramingClear = false;
             Vector3 lookTarget = FollowTarget;
-            transform.position = lookTarget + OrbitOffset;
+            transform.position = lookTarget + OrbitOffset * EncounterDistanceScale;
             transform.LookAt(lookTarget);
             sceneryCutaway?.SetFocus(lookTarget);
         }
@@ -95,6 +96,18 @@ namespace CrowdPunch.Mono.Camera
         private Vector3 OrbitOffset => Quaternion.Euler(0f, orbitAngle, 0f)
             * new Vector3(0f, offset.y, -new Vector2(offset.x, offset.z).magnitude);
         private Vector3 FollowTarget => target.position + targetOffset + Vector3.up * EncounterLookHeight;
+
+        // PLAYER-004: keep rate input responsive through hit-stop, limiting any single hitch.
+        internal static float RateBasedTurn(float input, float degreesPerSecond, float elapsed) =>
+            input * degreesPerSecond * Mathf.Min(elapsed, .05f);
+
+        internal static Vector3 FollowPosition(Vector3 previousFocus, Vector3 focus, Vector3 orbit, float interpolation)
+        {
+            // Lateral lag would make LookAt steer the player's facing during a strafe or dash.
+            Vector3 lateral = Vector3.Cross(orbit, Vector3.up);
+            Vector3 lag = Vector3.ProjectOnPlane(previousFocus - focus, lateral);
+            return focus + orbit + lag * (1f - interpolation);
+        }
 
         private void LateUpdate()
         {
@@ -111,12 +124,12 @@ namespace CrowdPunch.Mono.Camera
             bool usesJoystick = device is Gamepad or Joystick;
             bool rateBased = usesJoystick || device is Keyboard;
             float inputRotation = rateBased
-                ? horizontalLook * movementSettings.JoystickRotationSpeed * Time.deltaTime
+                ? RateBasedTurn(horizontalLook, movementSettings.JoystickRotationSpeed, Time.unscaledDeltaTime)
                 : horizontalLook * horizontalLookSensitivity;
             inputRotation *= PlayerPreferences.Gain(usesJoystick ? PlayerPreference.ControllerSensitivity : PlayerPreference.MouseSensitivity);
             if (PlayerPreferences.Enabled(usesJoystick ? PlayerPreference.ReverseController : PlayerPreference.ReverseMouse))
                 inputRotation = -inputRotation;
-            Vector3 previousOrbit = OrbitOffset;
+            Vector3 previousOrbit = OrbitOffset * EncounterDistanceScale;
             orbitAngle += inputRotation;
             if (aimBridge == null && target.TryGetComponent(out aimBridge))
                 aimBridge.PunchApproachApplied += OnPunchApproach;
@@ -147,10 +160,9 @@ namespace CrowdPunch.Mono.Camera
             Vector3 previousPunchLag = punchFocusLag;
             punchFocusLag = Vector3.Lerp(previousPunchLag, Vector3.zero, punchInterpolation);
             // PLAYER-004: smooth translation separately so releasing look leaves no queued orbit.
-            Vector3 previousFocus = transform.position - previousOrbit;
-            transform.position = Vector3.Lerp(previousFocus, lookTarget + previousPunchLag, followInterpolation)
-                + orbitOffset
-                + (punchFocusLag - previousPunchLag);
+            Vector3 previousFocus = transform.position - previousOrbit - previousPunchLag;
+            transform.position = FollowPosition(previousFocus, lookTarget, orbitOffset * EncounterDistanceScale,
+                followInterpolation) + punchFocusLag;
             lookTarget += punchFocusLag;
             transform.LookAt(lookTarget);
             feedback?.ApplyOffset();

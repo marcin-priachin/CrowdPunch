@@ -48,10 +48,21 @@ namespace CrowdPunch.Mono.Player
             cameraFollow=FindFirstObjectByType<Mono.Camera.CameraFollow>();
             if(settings!=null) {
                 groundHeight=settings.colliderSize.y*.5f;
-                if(cameraFollow!=null) cameraFollow.EncounterLookHeight=settings.cameraLookHeight;
+                if(cameraFollow!=null) {
+                    cameraFollow.EncounterLookHeight=settings.cameraLookHeight;
+                    cameraFollow.EncounterDistanceScale=settings.cameraDistanceScale;
+                }
             }
         }
-        private void OnDisable() { if(active==this) active=null; attacks?.Clear(); downing?.Clear(); if(cameraFollow!=null) cameraFollow.EncounterLookHeight=0; }
+        private void OnDisable() {
+            if(active==this) active=null;
+            attacks?.Clear();
+            downing?.Clear();
+            if(cameraFollow!=null) {
+                cameraFollow.EncounterLookHeight=0;
+                cameraFollow.EncounterDistanceScale=1f;
+            }
+        }
         private void OnDestroy() { attacks?.Dispose(); downing?.Dispose(); if(material!=null) Destroy(material); }
         private void LateUpdate()
         {
