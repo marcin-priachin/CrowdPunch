@@ -2,6 +2,7 @@ using System;
 using CrowdPunch.Configuration;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 namespace CrowdPunch.Mono.Player
 {
@@ -26,6 +27,8 @@ namespace CrowdPunch.Mono.Player
 
         public float PunchRadius => settings == null ? 0f : settings.Radius;
         internal InputAction PunchAction => settings == null ? null : settings.FindAttackAction();
+        internal bool CommittingDisplayedAim => trajectoryPreview != null && trajectoryPreview.DisplayedLastFrame
+            && CanPunch() && PressedThisFrame(attackAction);
         public event Action PunchStarted;
         public event Action CooldownStarted;
         public event Action PunchStateReset;
@@ -98,16 +101,46 @@ namespace CrowdPunch.Mono.Player
                 ecsBridge.ClearPunchPreview();
                 return;
             }
-            if (FeedbackTimeController.IsSuspended) { ecsBridge?.ClearPunchPreview(); return; }
+            if (FeedbackTimeController.BlocksGameplayInput) { ecsBridge?.ClearPunchPreview(); return; }
             PublishPunchPreview();
             UpdateCooldownFeedback();
 
-            if (attackAction == null || !attackAction.WasPressedThisFrame())
-            {
-                return;
-            }
+            if (PressedThisFrame(attackAction)) RequestPunch();
+        }
 
-            RequestPunch();
+        private static bool PressedThisFrame(InputAction action)
+        {
+            if (action == null || !action.enabled) return false;
+            bool pressed = action.WasPressedThisFrame();
+            if (!action.IsPressed()) return pressed;
+            // Read every binding even on the first press so Unity tracks short taps.
+            var bindings = new PunchBindings();
+            var active = action.activeControl;
+            foreach (var control in action.controls)
+                if (control is ButtonControl button)
+                    bindings.Observe(control == active, button.wasPressedThisFrame,
+                        button.isPressed || button.wasReleasedThisFrame);
+            return pressed || bindings.AlternatePressed;
+        }
+
+        // Button actions merge all bindings into a single held state. A stronger
+        // button can also take over from a partially held trigger.
+        internal struct PunchBindings
+        {
+            private bool activePressed, otherPressed, otherHeldOrReleased;
+
+            // Keep the action's normal release threshold for a lone analog trigger.
+            public bool AlternatePressed => otherPressed || (activePressed && otherHeldOrReleased);
+
+            public void Observe(bool active, bool pressed, bool heldOrReleased)
+            {
+                if (active) activePressed |= pressed;
+                else
+                {
+                    otherPressed |= pressed;
+                    otherHeldOrReleased |= heldOrReleased;
+                }
+            }
         }
 
         private void PublishPunchPreview()
@@ -169,7 +202,7 @@ namespace CrowdPunch.Mono.Player
 
         internal bool CanPunch()
         {
-            return isActiveAndEnabled && !FeedbackTimeController.IsSuspended && ecsBridge != null
+            return isActiveAndEnabled && !FeedbackTimeController.BlocksGameplayInput && ecsBridge != null
                 && !ecsBridge.PlayerDefeated && settings != null
                 && !awaitingPunchResult && Time.time >= nextPunchTime;
         }

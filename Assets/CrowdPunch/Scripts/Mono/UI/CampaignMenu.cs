@@ -98,7 +98,7 @@ namespace CrowdPunch.Mono.UI
                 settings?.CancelBindingCapture();
                 // Pause on the overlay's closing update without accepting that update's input.
                 if (!PlatformSession.OverlayActive && pauseForFocus && CanPauseAutomatically)
-                    OpenAutomaticPause();
+                    OpenPause();
                 return;
             }
             if (sequence.TransitionInProgress && !sequence.LoadingMenuPreview)
@@ -149,7 +149,7 @@ namespace CrowdPunch.Mono.UI
             }
             if (pauseForFocus && CanPauseAutomatically)
             {
-                OpenAutomaticPause();
+                OpenPause();
                 return;
             }
             if (CanPauseAutomatically)
@@ -164,7 +164,7 @@ namespace CrowdPunch.Mono.UI
                 if (activeGameplayGamepad is { added: false })
                 {
                     activeGameplayGamepad = null;
-                    OpenAutomaticPause();
+                    OpenPause();
                     return;
                 }
             }
@@ -195,7 +195,7 @@ namespace CrowdPunch.Mono.UI
             }
             else if (sequence.Screen == CampaignScreen.Playing && pause?.WasPressedThisFrame() == true)
             {
-                Show(Page.Pause);
+                OpenPause();
             }
         }
 
@@ -522,7 +522,7 @@ namespace CrowdPunch.Mono.UI
             return button;
         }
 
-        private void OpenAutomaticPause()
+        private void OpenPause()
         {
             pauseMenu.BlockResumeThisFrame();
             Show(Page.Pause);

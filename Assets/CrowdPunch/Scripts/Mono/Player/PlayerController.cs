@@ -1,5 +1,6 @@
 using System;
 using CrowdPunch.Configuration;
+using CrowdPunch.Mono.Camera;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -19,6 +20,11 @@ namespace CrowdPunch.Mono.Player
         [SerializeField] private PlayerMovementSettings settings;
         private InputAction moveAction;
         private InputAction dashAction;
+        private CameraFollow cameraFollow;
+        private PlayerPunch playerPunch;
+        private int dashPressFrame = -1;
+        private Vector2 dashPressMovement;
+        private double dashPressTime;
         private Vector3 dashDirection;
         private float dashTimeRemaining;
         private bool dashActive;
@@ -73,6 +79,7 @@ namespace CrowdPunch.Mono.Player
 
             moveAction = settings.FindMoveAction();
             dashAction = settings.FindDashAction();
+            if (movementCamera != null) cameraFollow = movementCamera.GetComponent<CameraFollow>();
 
             initialPosition = transform.position;
             initialRotation = transform.rotation;
@@ -80,6 +87,7 @@ namespace CrowdPunch.Mono.Player
 
         private void Start()
         {
+            playerPunch = GetComponent<PlayerPunch>();
             ecsBridge.ObstacleDisplacementReceived += ApplyObstacleDisplacement;
             if (playerHealth == null)
             {
@@ -95,14 +103,23 @@ namespace CrowdPunch.Mono.Player
         private void OnEnable()
         {
             moveAction?.Enable();
-            dashAction?.Enable();
+            if (dashAction != null)
+            {
+                dashAction.performed += CaptureDashPress;
+                dashAction.Enable();
+            }
             if (ecsBridge != null) ecsBridge.CanApplyPunchApproach = true;
         }
 
         private void OnDisable()
         {
             moveAction?.Disable();
-            dashAction?.Disable();
+            if (dashAction != null)
+            {
+                dashAction.performed -= CaptureDashPress;
+                dashAction.Disable();
+            }
+            dashPressFrame = -1;
             EndDash();
             if (ecsBridge != null) ecsBridge.CanApplyPunchApproach = false;
             travelWeight = 1f;
@@ -118,31 +135,63 @@ namespace CrowdPunch.Mono.Player
             }
         }
 
+        private Vector2 ReadMovement() => moveAction == null ? Vector2.zero
+            : PlayerPreferences.ReadStick(moveAction, moveAction.ReadValue<Vector2>(), out _);
+
+        private void CaptureDashPress(InputAction.CallbackContext context)
+        {
+            // PLAYER-002: a direction can be released later in the same input update.
+            if (dashPressFrame == Time.frameCount) return;
+            dashPressMovement = ReadMovement();
+            dashPressTime = context.time;
+            dashPressFrame = Time.frameCount;
+        }
+
+        internal static Vector3 ResolveDashDirection(Vector2 atPress, Vector2 current, Vector3 right, Vector3 forward)
+        {
+            // Mouse and keyboard may report in either order in the same update.
+            // Both samples already have the player's dead zone applied.
+            Vector2 input = atPress.sqrMagnitude > 0f ? atPress : current;
+            Vector3 direction = right * input.x + forward * input.y;
+            float length = direction.magnitude;
+            return length > 0f ? direction / length : forward;
+        }
+
+        internal static float FirstDashStep(float scaledDelta, float unscaledDelta, double pressAge)
+        {
+            // Keep normal frames responsive. A stall before the press is not dash travel.
+            const float regularFrame = 1f / 30f;
+            if (unscaledDelta <= regularFrame) return scaledDelta;
+            float elapsed = Mathf.Clamp((float)pressAge, regularFrame, .05f);
+            return scaledDelta * Mathf.Min(1f, elapsed / unscaledDelta);
+        }
+
         private void Update()
         {
             if (ecsBridge.PlayerDefeated) EndDash();
-            if (ecsBridge.PlayerDefeated || FeedbackTimeController.IsSuspended) { LocomotionVelocity = Vector3.zero; return; }
+            if (ecsBridge.PlayerDefeated || FeedbackTimeController.BlocksGameplayInput) { LocomotionVelocity = Vector3.zero; return; }
             ApplyResolvedMovement(false);
 
-            Vector2 moveInput = moveAction == null
-                ? Vector2.zero
-                : PlayerPreferences.ReadStick(moveAction, moveAction.ReadValue<Vector2>(), out _);
+            Vector2 moveInput = ReadMovement();
 
-            Vector3 cameraForward = movementCamera == null ? Vector3.forward : movementCamera.forward;
+            Vector3 cameraForward = cameraFollow != null && cameraFollow.isActiveAndEnabled
+                ? cameraFollow.GameplayForward(playerPunch != null && playerPunch.CommittingDisplayedAim)
+                : movementCamera == null ? Vector3.forward : movementCamera.forward;
             cameraForward.y = 0f;
             cameraForward.Normalize();
 
-            Vector3 cameraRight = movementCamera == null ? Vector3.right : movementCamera.right;
-            cameraRight.y = 0f;
-            cameraRight.Normalize();
+            Vector3 cameraRight = Vector3.Cross(Vector3.up, cameraForward);
 
             Vector3 movement = Vector3.ClampMagnitude(
                 cameraRight * moveInput.x + cameraForward * moveInput.y,
                 1f);
 
-            if (dashAction != null && dashAction.WasPressedThisFrame() && Time.time >= nextDashTime)
+            float dashDelta = Time.deltaTime;
+            if (dashPressFrame == Time.frameCount && !IsDashing && Time.time >= nextDashTime)
             {
-                dashDirection = movement.sqrMagnitude > 0.001f ? movement.normalized : cameraForward;
+                dashDirection = ResolveDashDirection(dashPressMovement, moveInput, cameraRight, cameraForward);
+                dashDelta = FirstDashStep(dashDelta, Time.unscaledDeltaTime,
+                    Time.realtimeSinceStartupAsDouble - dashPressTime);
                 dashTimeRemaining = settings.DashDuration;
                 dashActive = true;
                 nextDashTime = Time.time + dashTimeRemaining + settings.DashCooldown;
@@ -158,7 +207,7 @@ namespace CrowdPunch.Mono.Player
             else if (IsDashing)
             {
                 float safeDashDuration = Mathf.Max(0.001f, settings.DashDuration);
-                float dashStep = Mathf.Min(Time.deltaTime, dashTimeRemaining);
+                float dashStep = Mathf.Min(dashDelta, dashTimeRemaining);
                 float dashSpeed = settings.DashDistance / safeDashDuration;
                 playerDisplacement = dashStep * dashSpeed * dashDirection;
                 dashTimeRemaining -= dashStep;
@@ -261,6 +310,7 @@ namespace CrowdPunch.Mono.Player
             LocomotionVelocity = Vector3.zero;
             dashDirection = Vector3.zero;
             nextDashTime = 0f;
+            dashPressFrame = -1;
             knockbackVelocity = Vector3.zero;
             travelWeight = 1f;
             transform.SetPositionAndRotation(initialPosition, initialRotation);

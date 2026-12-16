@@ -14,6 +14,10 @@ namespace CrowdPunch.Mono.Player
         private double levelClearUntil;
         private float levelClearScale;
         private bool paused, transitioning, transitionPhysicsWarmup, menuPreview, levelClear;
+        private int resumedFrame = -1;
+        // A UI submit can also be bound to gameplay (for example Enter punches).
+        internal static bool BlocksGameplayInput => IsSuspended
+            || instance != null && instance.resumedFrame == Time.frameCount;
         public static bool IsMenuPreview => instance != null && instance.menuPreview;
         internal static bool IsPaused => instance != null && instance.paused;
         internal static bool IsTransitioning => instance != null && instance.transitioning;
@@ -53,6 +57,7 @@ namespace CrowdPunch.Mono.Player
         public static void SetPaused(bool value)
         {
             if (instance == null) { Time.timeScale = value ? 0f : 1f; return; }
+            if (instance.paused && !value) instance.resumedFrame = Time.frameCount;
             instance.paused = value;
             CancelEffects();
         }

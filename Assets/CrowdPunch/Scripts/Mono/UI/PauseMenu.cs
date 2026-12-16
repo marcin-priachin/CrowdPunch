@@ -10,6 +10,8 @@ using UnityEngine.UI;
 namespace CrowdPunch.Mono.UI
 {
     /// <summary>Owns pause input and the short, gamepad-navigable run menu.</summary>
+    // Resolve the menu after level state (-200), before player input (-100).
+    [DefaultExecutionOrder(-150)]
     public sealed class PauseMenu : MonoBehaviour
     {
         private const string PauseActionName = "Game/Pause";
@@ -28,14 +30,14 @@ namespace CrowdPunch.Mono.UI
         private bool hasApplicationFocus;
         private bool focusLostWhilePlaying;
         private int focusGainedFrame = -1;
-        private int automaticPauseFrame = -1;
+        private int pauseOpenedFrame = -1;
         private CampaignMenu campaignMenu;
         private RuntimeDebugPanel debugPanel;
 
         internal bool IsMenuOpen => campaignMenu != null ? campaignMenu.IsOpen : isPaused;
         internal bool CanResume => hasApplicationFocus && focusGainedFrame != Time.frameCount
-            && automaticPauseFrame != Time.frameCount && !PlatformSession.BlocksInput;
-        internal void BlockResumeThisFrame() => automaticPauseFrame = Time.frameCount;
+            && pauseOpenedFrame != Time.frameCount && !PlatformSession.BlocksInput;
+        internal void BlockResumeThisFrame() => pauseOpenedFrame = Time.frameCount;
         private bool CanPauseAutomatically => campaignMenu != null ? campaignMenu.CanPauseAutomatically
             : !isPaused && (gauntletSequence == null || (gauntletSequence.CurrentLevelIndex >= 0
                 && !gauntletSequence.TransitionInProgress && !gauntletSequence.WaitingForEndScreen
@@ -127,7 +129,6 @@ namespace CrowdPunch.Mono.UI
             if (campaignMenu != null) { campaignMenu.Tick(pauseAction, pauseForFocus); return; }
             if (pauseForFocus && !PlatformSession.OverlayActive)
             {
-                BlockResumeThisFrame();
                 SetPaused(true);
                 return;
             }
@@ -173,6 +174,7 @@ namespace CrowdPunch.Mono.UI
             isPaused = paused;
             if (paused)
             {
+                BlockResumeThisFrame();
                 CrowdPunch.Mono.Player.FeedbackTimeController.SetPaused(true);
                 menuRoot.SetActive(true);
                 FitLegacyMenu();
