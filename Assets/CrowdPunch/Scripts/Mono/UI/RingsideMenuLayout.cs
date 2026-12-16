@@ -11,6 +11,7 @@ namespace CrowdPunch.Mono.UI
     {
         private const float ReferenceWidth = 1920;
         private const float ReferenceHeight = 1080;
+        private const float StampPeak = 1.24f;
         private readonly RectTransform viewport, frame;
         private readonly bool levelClear;
         private readonly bool topAligned;
@@ -68,13 +69,16 @@ namespace CrowdPunch.Mono.UI
         {
             var contextLabel = string.IsNullOrEmpty(kicker) ? null : RingsideUi.Label(Content, kicker, 24, 66, RingsideUi.Muted);
             int size = levelClear ? 146 : 104;
-            var label = RingsideUi.Label(Content, title, size, size + 8, RingsideUi.Paper, true);
+            var label = (LocalizedUiLabel)RingsideUi.Label(Content, title, size, size + 8, RingsideUi.Paper, true);
             float width = Content.rect.width - Content.GetComponent<VerticalLayoutGroup>().padding.horizontal;
             if (label.preferredWidth > width * 1.65f)
                 label.fontSize = Mathf.RoundToInt(size * .86f);
+            RingsideUi.FitWords(label, width - 12, 48);
             if (contextLabel != null) RingsideUi.LetLabelGrow(contextLabel, 44);
             float lineHeight = Mathf.Max(size + 8, RingsideUi.TextHeight(label, width));
-            float headingHeight = ((LocalizedUiLabel)label).HeightToContainInk(width, lineHeight);
+            float headingHeight = label.HeightToContainInk(width, lineHeight);
+            // Reserve the vertical overshoot on both sides, including multi-line results.
+            if (result) headingHeight *= StampPeak;
             RingsideUi.LetLabelGrow(label, headingHeight + 4);
             CelComicUi.AddInkShadow(label, 4);
             RingsideUi.Rule(Content, RingsideUi.Red, levelClear ? 6 : 4);
@@ -98,7 +102,7 @@ namespace CrowdPunch.Mono.UI
             stamp.AnimateScaleTweenX = new MMTweenType(new AnimationCurve(
                 new Keyframe(0f, .91f), new Keyframe(.29f, 1.045f), new Keyframe(1f, 1f)));
             stamp.AnimateScaleTweenY = new MMTweenType(new AnimationCurve(
-                new Keyframe(0f, 1.24f), new Keyframe(.29f, .89f), new Keyframe(.65f, 1.035f), new Keyframe(1f, 1f)));
+                new Keyframe(0f, StampPeak), new Keyframe(.29f, .89f), new Keyframe(.65f, 1.035f), new Keyframe(1f, 1f)));
             player.Initialization();
             player.PlayFeedbacks();
         }

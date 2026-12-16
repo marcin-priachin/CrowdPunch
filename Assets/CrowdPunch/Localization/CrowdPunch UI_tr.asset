@@ -87,7 +87,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415760
-    m_Localized: Sonraki seviye
+    m_Localized: "Sonraki"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415761
@@ -167,15 +167,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415780
-    m_Localized: ' / EN IYI PUAN'
+    m_Localized: " / EN İYİ SKOR"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415781
-    m_Localized: TAMAMLAYICI REPLAY
+    m_Localized: "TEKRAR TAMAMLANDI"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415782
-    m_Localized: 'En iyi puan: {0:N0} puan'
+    m_Localized: "En iyi skor: {0:N0} puan"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415783
@@ -187,7 +187,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415785
-    m_Localized: EN IYI PUAN
+    m_Localized: "EN İYİ SKOR"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415786
@@ -279,7 +279,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804373
-    m_Localized: "Giri\u015F Cihaz\u0131"
+    m_Localized: "Giriş aygıtı"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804374
@@ -311,11 +311,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804381
-    m_Localized: Kamera hassasiyetleri
+    m_Localized: "Kamera hassasiyeti"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804382
-    m_Localized: "Kamera D\xF6n\xFC\u015F\xFC"
+    m_Localized: "Kamera dönüşünü ters çevir"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804383
@@ -323,7 +323,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804384
-    m_Localized: Temel
+    m_Localized: "Birincil"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804385
@@ -351,15 +351,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804391
-    m_Localized: fare hareketleri
+    m_Localized: "Fare hareketi"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804392
-    m_Localized: "G\xF6nderilmemi\u015F"
+    m_Localized: "Atanmamış"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804393
-    m_Localized: "Mouse hareket kameray\u0131 d\xF6nd\xFCr\xFCr.Ayr\u0131ca a\u015Fa\u011F\u0131daki d\xF6nd\xFCrme anahtarlar\u0131n\u0131 ba\u011Flayabilirsiniz."
+    m_Localized: "Kamerayı döndürmek için fareyi hareket ettir. Aşağıdan dönüş tuşları da atayabilirsin."
     m_Metadata:
       m_Items: []
   - m_Id: 2984804394
@@ -371,19 +371,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804396
-    m_Localized: "Ba\u011Flay\u0131c\u0131 G\xFCncelle\u015Ftirme"
+    m_Localized: "Atama güncellendi"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804397
-    m_Localized: "Ba\u011Flant\u0131 iptal edildi"
+    m_Localized: "Atama iptal edildi"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804398
-    m_Localized: "\u015Eimdiden {0}'a atand\u0131"
+    m_Localized: "Zaten şu eyleme atanmış: {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804399
-    m_Localized: "B\xFCy\xFCk Boyut"
+    m_Localized: "Ana ses düzeyi"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804400
@@ -395,11 +395,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804402
-    m_Localized: "d\xFC\u015Fman \xE7arp\u0131\u015Fma sesleri"
+    m_Localized: "Kalabalıktaki çarpışmalar"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804403
-    m_Localized: "men\xFC sesleri"
+    m_Localized: "Menü sesleri"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804404
@@ -451,7 +451,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804416
-    m_Localized: "G\xF6r\xFCnt\xFCleme Preset"
+    m_Localized: "Grafik ön ayarı"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804417
@@ -459,7 +459,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804418
-    m_Localized: performans
+    m_Localized: "Performans"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804419
@@ -467,23 +467,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804420
-    m_Localized: "Rendering \xE7\xF6z\xFCn\xFCrl\xFCk \xF6l\xE7e\u011Fi"
+    m_Localized: "İşleme ölçeği"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804421
-    m_Localized: "Kenar Yumu\u015Fatma"
+    m_Localized: "Kenar yumuşatma"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804422
-    m_Localized: Kaliteli Etkiler
+    m_Localized: "Efekt kalitesi"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804423
-    m_Localized: Tam Kalite
+    m_Localized: "Tam"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804424
-    m_Localized: "d\xFC\u015F\xFCk kalite"
+    m_Localized: "Düşük"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804425
@@ -656,6 +656,102 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 20636217409559
     m_Localized: "Kalabalık görüntülenemiyor. Grafik sürücüsünü güncelle veya hesaplama gölgelendiricilerini destekleyen bir GPU'ya geç ve oyunu yeniden başlat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Sefer sahibine ulaşılamıyor. Hesaba özel ayrı bir kayıt kullanılıyor. Tekrar denemek için oyunu yeniden başlat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409561
+    m_Localized: "Ayrı hesap kaydı kurtarılamadı. Tekrar denemek için oyunu yeniden başlat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409562
+    m_Localized: "Yerel sıfırlamalar farklı. Asıl dosyalar korunuyor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409563
+    m_Localized: "Kayıt çakışmasını incele"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409564
+    m_Localized: "Çevrimdışı misafir seferi. Steam seferini açmak için Steam’e giriş yapıp oyunu yeniden başlat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409565
+    m_Localized: "KAYIT ÇAKIŞMASI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409566
+    m_Localized: "Seferler ayrı ayrı sıfırlandı. İki kopyanın da yerini alacak kaydı seç veya yerel olarak devam etmek için iptal et."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409567
+    m_Localized: "Bu cihazda bitirilen seviye sayısı  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409568
+    m_Localized: "Steam’de bitirilen seviye sayısı  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409569
+    m_Localized: "Cihazdaki kaydı tut"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409570
+    m_Localized: "Steam kaydını tut"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409571
+    m_Localized: "KAYIT BEKLİYOR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409572
+    m_Localized: "Seviyeyi bitirdiğin kaydedildi. Çıkarsan kaydedilmemiş puanın silinir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409573
+    m_Localized: "Çıkarsan bu seviyeyi bitirmiş sayılmazsın."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409574
+    m_Localized: "Kaydetmeyi tekrar dene"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409575
+    m_Localized: "Kaydetmeden çık"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409576
+    m_Localized: "Sefer kaydı geçici olarak kullanılamıyor. Kayıt yeniden denenecek."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409577
+    m_Localized: "Sefer sıfırlama zamanı gelecekte görünüyor. Cihaz saatini kontrol et."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409578
+    m_Localized: "Kayıt sürümü desteklenmiyor. Kayıt duraklatıldı."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409579
+    m_Localized: "Daha yeni bir yerel sıfırlama geri yüklendi. Seviyeyi bitirdiğin kaydedilmedi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409580
+    m_Localized: "Steam sıfırlama zamanı gelecekte görünüyor. Eşitlemeden önce saati kontrol et."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409581
+    m_Localized: "Steam Cloud çakışması. Bir kayıt seçene kadar eşitleme duraklatıldı."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409582
+    m_Localized: "Steam Cloud kapalı. Cihaza kaydediliyor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409583
+    m_Localized: "Steam Cloud eşitlemesi bekleniyor. Yerel kayıt kullanılıyor."
     m_Metadata:
       m_Items: []
   references:

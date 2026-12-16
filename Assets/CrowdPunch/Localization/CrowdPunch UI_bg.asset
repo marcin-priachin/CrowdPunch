@@ -87,7 +87,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415760
-    m_Localized: "\u0421\u043B\u0435\u0434\u0432\u0430\u0449\u043E \u043D\u0438\u0432\u043E"
+    m_Localized: "Напред"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415761
@@ -99,7 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415763
-    m_Localized: "\u0420\u0410\u0417\u0414\u0415\u041B {0:00} \u0417\u0410\u0412\u042A\u0420\u0428\u0415\u041D"
+    m_Localized: "ГЛАВА {0:00} Е ЗАВЪРШЕНА"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415764
@@ -171,7 +171,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415781
-    m_Localized: "\u041F\u0420\u041E\u0414\u042A\u041B\u0416\u0410\u0412\u0410 \u0420\u0415\u041F\u0420\u041E\u0414\u0423\u041A\u0426\u0418\u042F\u0422\u0410"
+    m_Localized: "ЗАВЪРШЕНО ОТНОВО"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415782
@@ -279,7 +279,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804373
-    m_Localized: "\u0412\u0445\u043E\u0434\u043D\u0438 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430"
+    m_Localized: "Входно устройство"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804374
@@ -311,11 +311,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804381
-    m_Localized: "\u041A\u0430\u043C\u0435\u0440\u043D\u0430 \u0447\u0443\u0432\u0441\u0442\u0432\u0438\u0442\u0435\u043B\u043D\u043E\u0441\u0442"
+    m_Localized: "Чувствителност на камерата"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804382
-    m_Localized: "\u041E\u0431\u0440\u0430\u0442\u043D\u0430 \u043A\u0430\u043C\u0435\u0440\u0430 \u0440\u043E\u0442\u0430\u0446\u0438\u044F"
+    m_Localized: "Обратно въртене на камерата"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804383
@@ -323,7 +323,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804384
-    m_Localized: "\u041F\u044A\u0440\u0432\u043E\u043D\u0430\u0447\u0430\u043B\u043D\u043E"
+    m_Localized: "Основно"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804385
@@ -351,15 +351,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804391
-    m_Localized: "\u0434\u0432\u0438\u0436\u0435\u043D\u0438\u0435\u0442\u043E \u043D\u0430 \u043C\u0438\u0448\u043A\u0430\u0442\u0430"
+    m_Localized: "Движение на мишката"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804392
-    m_Localized: "\u041D\u0435\u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438"
+    m_Localized: "Незададено"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804393
-    m_Localized: "\u0434\u0432\u0438\u0436\u0435\u043D\u0438\u0435\u0442\u043E \u043D\u0430 \u043C\u0438\u0448\u043A\u0430\u0442\u0430 \u0432\u044A\u0440\u0442\u0438 \u043A\u0430\u043C\u0435\u0440\u0430\u0442\u0430. \u043C\u043E\u0436\u0435\u0442\u0435 \u0441\u044A\u0449\u043E \u0434\u0430 \u0441\u0432\u044A\u0440\u0436\u0435\u0442\u0435 \u0440\u043E\u0442\u0430\u0446\u0438\u043E\u043D\u043D\u0438\u0442\u0435 \u043A\u043B\u044E\u0447\u043E\u0432\u0435 \u043F\u043E-\u0434\u043E\u043B\u0443."
+    m_Localized: "Движете мишката, за да завъртите камерата. По-долу можете да зададете и клавиши за въртене."
     m_Metadata:
       m_Items: []
   - m_Id: 2984804394
@@ -371,19 +371,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804396
-    m_Localized: "\u0417\u0430\u0434\u044A\u043B\u0436\u0438\u0442\u0435\u043B\u043D\u043E \u0430\u043A\u0442\u0443\u0430\u043B\u0438\u0437\u0438\u0440\u0430\u043D\u0430"
+    m_Localized: "Назначението е променено"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804397
-    m_Localized: "\u0417\u0430\u0434\u044A\u043B\u0436\u0438\u0442\u0435\u043B\u043D\u043E \u043E\u0442\u043C\u0435\u043D\u0435\u043D\u043E"
+    m_Localized: "Промяната е отменена"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804398
-    m_Localized: "\u0414\u043E\u043F\u044A\u043B\u043D\u0438\u0442\u0435\u043B\u043D\u0430 \u0438\u043D\u0444\u043E\u0440\u043C\u0430\u0446\u0438\u044F \u0437\u0430 {0}"
+    m_Localized: "Вече е зададено за {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804399
-    m_Localized: "\u041C\u0430\u0433\u0438\u0441\u0442\u044A\u0440\u0441\u043A\u0438 \u043E\u0431\u0435\u043C"
+    m_Localized: "Обща сила на звука"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804400
@@ -395,11 +395,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804402
-    m_Localized: "\u0423\u0434\u0430\u0440\u044A\u0442 \u043D\u0430 \u0432\u0440\u0430\u0433\u0430 \u0437\u0432\u0443\u0447\u0438"
+    m_Localized: "Сблъсъци в тълпата"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804403
-    m_Localized: "\u041C\u0435\u043D\u044E \u0437\u0432\u0443\u0446\u0438"
+    m_Localized: "Звуци в менютата"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804404
@@ -451,23 +451,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804416
-    m_Localized: "\u0413\u0440\u0430\u0444\u0438\u0447\u043D\u0438 \u043F\u0440\u0435\u0441\u0442\u0438\u0436\u043D\u0438\u0446\u0438"
+    m_Localized: "Графичен профил"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804417
-    m_Localized: "\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u0438"
+    m_Localized: "Стандартен"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804418
-    m_Localized: "\u0438\u0437\u043F\u044A\u043B\u043D\u0435\u043D\u0438\u0435\u0442\u043E"
+    m_Localized: "Производителност"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804419
-    m_Localized: "\u041A\u044A\u0434\u0435\u0442\u043E"
+    m_Localized: "По избор"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804420
-    m_Localized: "\u0420\u0430\u0437\u043C\u0435\u0440 \u043D\u0430 \u0440\u0435\u0437\u043E\u043B\u044E\u0446\u0438\u044F\u0442\u0430"
+    m_Localized: "Мащаб на рендиране"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804421
@@ -475,15 +475,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804422
-    m_Localized: "\u0415\u0444\u0435\u043A\u0442\u044A\u0442 \u043D\u0430 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u043E\u0442\u043E"
+    m_Localized: "Качество на ефектите"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804423
-    m_Localized: "\u041F\u044A\u043B\u043D\u043E \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u043E"
+    m_Localized: "Пълно"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804424
-    m_Localized: "\u041D\u0430\u043C\u0430\u043B\u0435\u043D\u043E \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u043E"
+    m_Localized: "Намалено"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804425
@@ -656,6 +656,102 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 20636217409559
     m_Localized: "Тълпата не може да се покаже. Обновете графичния драйвер или използвайте видеокарта с поддръжка на изчислителни шейдъри, след което рестартирайте играта."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Собственикът на кампанията е недостъпен. Използва се отделен запис за акаунта. Рестартирайте играта за нов опит."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409561
+    m_Localized: "Отделният запис за акаунта не може да се възстанови. Рестартирайте играта за нов опит."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409562
+    m_Localized: "Локалните нулирания се различават. Оригиналните файлове са защитени."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409563
+    m_Localized: "Преглед на конфликта"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409564
+    m_Localized: "Офлайн кампания за гост. Влезте в Steam и рестартирайте играта, за да отворите кампанията си в Steam."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409565
+    m_Localized: "КОНФЛИКТ НА ЗАПИСИ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409566
+    m_Localized: "Кампаниите са нулирани поотделно. Изберете запис, който да замени и двете копия, или откажете, за да продължите локално."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409567
+    m_Localized: "Завършени нива на устройството  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409568
+    m_Localized: "Завършени нива в Steam  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409569
+    m_Localized: "Запази записа от устройството"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409570
+    m_Localized: "Запази записа от Steam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409571
+    m_Localized: "ЧАКА СЕ ЗАПИС"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409572
+    m_Localized: "Завършването на нивото е записано. При изход ще загубите незаписания резултат."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409573
+    m_Localized: "При изход завършването на нивото няма да се зачете."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409574
+    m_Localized: "Нов опит за запис"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409575
+    m_Localized: "Изход без запис"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409576
+    m_Localized: "Записът временно е недостъпен. Играта ще опита отново."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409577
+    m_Localized: "Часът на нулиране е в бъдещето. Проверете часовника на устройството."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409578
+    m_Localized: "Неподдържана версия на записа. Записването е спряно временно."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409579
+    m_Localized: "Възстановено е по-ново локално нулиране. Завършването не е записано."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409580
+    m_Localized: "Часът на нулиране в Steam е в бъдещето. Проверете часовника преди синхронизиране."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409581
+    m_Localized: "Конфликт в Steam Cloud. Синхронизирането е спряно до избор на запис."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409582
+    m_Localized: "Steam Cloud е изключен. Записва се локално."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409583
+    m_Localized: "Изчаква се синхронизиране със Steam Cloud. Използва се локалният запис."
     m_Metadata:
       m_Items: []
   references:

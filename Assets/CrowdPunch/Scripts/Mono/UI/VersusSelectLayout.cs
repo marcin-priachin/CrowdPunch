@@ -246,7 +246,10 @@ namespace CrowdPunch.Mono.UI
             var strip = replayStrip = Block(frame, "Replay result", 20, 568, 984, 82, RingsideUi.Ink);
             Block(strip, "Red rule", 0, 0, 984, 3, RingsideUi.Red);
             var heading = Label(strip, "REPLAY COMPLETE", 13, 14, 223, 29, 28, RingsideUi.Paper, true);
-            float originTop = 15 + FitLabel(heading, 29);
+            RingsideUi.FitWords(heading, 215, 18);
+            float headingHeight = heading.HeightToContainInk(223, Mathf.Max(29, RingsideUi.TextHeight(heading, 223)));
+            heading.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, headingHeight);
+            float originTop = 22 + headingHeight;
             var origin = Label(strip, replayedTag, 13, originTop, 223, 22, 18, RingsideUi.Sky);
             origin.name = "Replayed level";
             float originBottom = originTop + FitLabel(origin, 22);
@@ -268,13 +271,18 @@ namespace CrowdPunch.Mono.UI
                 height = Mathf.Max(height, statsTop + stats.rect.height + 12);
             }
             const float retryLeft = 689;
-            const float nextLeft = 816;
-            const float nextWidth = 158;
-            var retrySlot = Place(strip, "Retry action", retryLeft, 19, 116, 44);
-            var nextSlot = Place(strip, "Next action", nextLeft, 19, nextWidth, 44);
+            const float gap = 11;
+            const float available = ActionRight - retryLeft - gap;
+            var retrySlot = Place(strip, "Retry action", retryLeft, 19, 0, 44);
+            var nextSlot = Place(strip, "Next action", retryLeft, 19, 0, 44);
             var retryButton = RingsideUi.Action(retrySlot, "Retry", retry, true, true, 44, 24);
             var nextButton = RingsideUi.Action(nextSlot, "Next Level", next, canAdvance, false, 44, 24);
-            float buttonHeight = Mathf.Max(RingsideUi.FitAction(retryButton, 116, 44),
+            float retryWidth = FitReplayActions(retryButton, nextButton, available);
+            float nextWidth = available - retryWidth;
+            retrySlot.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, retryWidth);
+            nextSlot.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, nextWidth);
+            nextSlot.anchoredPosition = new Vector2(retryLeft + retryWidth + gap, -19);
+            float buttonHeight = Mathf.Max(RingsideUi.FitAction(retryButton, retryWidth, 44),
                 RingsideUi.FitAction(nextButton, nextWidth, 44));
             retrySlot.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, buttonHeight);
             nextSlot.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, buttonHeight);
@@ -282,7 +290,7 @@ namespace CrowdPunch.Mono.UI
             if (!string.IsNullOrEmpty(nextTag))
             {
                 float nextCaptionTop = 23 + buttonHeight;
-                var destination = Label(strip, nextTag, retryLeft, nextCaptionTop, nextLeft + nextWidth - retryLeft,
+                var destination = Label(strip, nextTag, retryLeft, nextCaptionTop, ActionRight - retryLeft,
                     20, 17, canAdvance ? RingsideUi.Sky : RingsideUi.Muted, right: true);
                 destination.name = "Next level destination";
                 height = Mathf.Max(height, nextCaptionTop + FitLabel(destination, 20) + 9);
@@ -297,6 +305,25 @@ namespace CrowdPunch.Mono.UI
             CelComicUi.Stretch((RectTransform)nextButton.transform);
             FitDeck();
             return (retryButton, canAdvance ? nextButton : null);
+        }
+
+        private static float FitReplayActions(Button retry, Button next, float available)
+        {
+            var left = retry.GetComponentInChildren<LocalizedUiLabel>();
+            var right = next.GetComponentInChildren<LocalizedUiLabel>();
+            left.resizeTextForBestFit = right.resizeTextForBestFit = false;
+            // Same focus insets on both buttons. Leave room for rounding at the final raster density.
+            float inset = left.rectTransform.offsetMin.x - left.rectTransform.offsetMax.x + 12;
+            float space = available - 2 * inset;
+            float total = left.preferredWidth + right.preferredWidth;
+            if (total > space)
+                left.fontSize = right.fontSize = Mathf.Max(18, Mathf.FloorToInt(left.fontSize * space / total));
+
+            // If a caption still needs two lines, reserve the longest word before sharing spare width.
+            bool wrap = left.preferredWidth + right.preferredWidth > space;
+            float retryWidth = wrap ? RingsideUi.LongestWord(left) : left.preferredWidth;
+            float nextWidth = wrap ? RingsideUi.LongestWord(right) : right.preferredWidth;
+            return Mathf.Round(inset + space * retryWidth / Mathf.Max(1f, retryWidth + nextWidth));
         }
 
         private static Choice Action(Transform parent, string name, float x, float y, float width, float height,

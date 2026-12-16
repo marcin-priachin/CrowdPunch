@@ -7,6 +7,7 @@ using CrowdPunch.Mono.UI;
 using NUnit.Framework;
 using UnityEditor.Localization;
 using UnityEngine;
+using UnityEngine.TextCore.LowLevel;
 using UnityEngine.UI;
 
 namespace CrowdPunch.Tests.Editor
@@ -78,6 +79,24 @@ namespace CrowdPunch.Tests.Editor
             Assert.That(LocalizationEditorSettings.GetLocale(expected), Is.Not.Null);
         }
 
+        [TestCase("english", "ja-JP", SystemLanguage.Japanese, "en")]
+        [TestCase("latam", "es-ES", SystemLanguage.Spanish, "es-419")]
+        [TestCase("tchinese", "zh-CN", SystemLanguage.ChineseSimplified, "zh-TW")]
+        [TestCase("", "zh-Hant-HK", SystemLanguage.Chinese, "zh-TW")]
+        [TestCase(null, "zh-SG", SystemLanguage.Chinese, "zh-CN")]
+        [TestCase(null, "pt_BR", SystemLanguage.Portuguese, "pt-BR")]
+        [TestCase(null, "pt-PT", SystemLanguage.Portuguese, "pt-PT")]
+        [TestCase(null, "es-MX", SystemLanguage.Spanish, "es-419")]
+        [TestCase(null, "es-ES", SystemLanguage.Spanish, "es-ES")]
+        [TestCase(" ", "uk-UA", SystemLanguage.English, "uk")]
+        [TestCase(null, "", SystemLanguage.Korean, "ko")]
+        [TestCase(null, "", SystemLanguage.Polish, "pl")]
+        [TestCase(null, "xx", SystemLanguage.Unknown, "en")]
+        public void SteamSelectionPrecedesGuestUiCulture(string steam, string culture, SystemLanguage system, string expected)
+        {
+            Assert.That(SteamLocaleSelector.StartupCode(steam, culture, system), Is.EqualTo(expected));
+        }
+
         [TestCase(false, false, false, true, false, 0f)]
         [TestCase(false, false, false, false, false, 1f)]
         [TestCase(true, false, false, false, false, 0f)]
@@ -124,10 +143,70 @@ namespace CrowdPunch.Tests.Editor
             {
                 string context = $"{table.LocaleIdentifier}: {entry.Key}";
                 string translation = table.GetEntry(entry.Id)?.LocalizedValue;
-                Assert.That(translation, Is.Not.Null.And.Not.Empty, context);
+                Assert.That(string.IsNullOrWhiteSpace(translation), Is.False, context);
                 Assert.That(arguments.Matches(translation).Select(match => match.Value),
                     Is.EquivalentTo(arguments.Matches(entry.Key).Select(match => match.Value)), context);
             }
+        }
+
+        [Test]
+        public void Loop007SaveChoicesDoNotFallBackToEnglish()
+        {
+            var collection = LocalizationEditorSettings.GetStringTableCollection(GameText.TableName);
+            string[] decisions =
+            {
+                "Campaign owner unavailable. Using a separate account save. Restart to retry.",
+                "A separate account save could not be recovered. Restart to retry.",
+                "Local campaign resets differ. The original files are protected.",
+                "Offline guest campaign. Sign in to Steam and restart to open your Steam campaign.",
+                "These campaigns were reset separately. Choose which one replaces both copies, or cancel to keep playing locally.",
+                "Review Save Conflict", "SAVE CONFLICT", "Keep Device Save", "Keep Steam Save",
+                "Levels cleared on this device  {0}", "Levels cleared on Steam  {0}",
+                "SAVE PENDING", "Retry Save", "Leave Unsaved", "Leaving will discard this clear.",
+                "Level completion is saved. Leaving will discard the pending score.",
+                "The campaign save is temporarily unavailable. Saving will retry.",
+                "Campaign reset time is in the future. Check the device clock.",
+                "This campaign save uses an unsupported version. Saving is paused.",
+                "A newer local campaign reset was recovered. This clear was not saved.",
+                "Steam reset time is in the future. Check the clock before syncing.",
+                "Steam Cloud conflict. Sync paused until you choose a save.",
+                "Steam Cloud disabled. Saving locally.", "Steam Cloud sync pending. Using the local save."
+            };
+            foreach (var table in collection.StringTables.Where(t => t.LocaleIdentifier.Code != "en"))
+            foreach (string key in decisions)
+                Assert.That(table.GetEntry(key)?.LocalizedValue, Is.Not.Null.And.Not.EqualTo(key),
+                    $"{table.LocaleIdentifier}: {key}");
+        }
+
+        [TestCase("ja", "Japanese")]
+        [TestCase("ko", "Korean")]
+        [TestCase("zh-CN", "ChineseSimplified")]
+        [TestCase("zh-TW", "ChineseTraditional")]
+        public void BundledFontCoversTableWithoutSystemFallback(string code, string face)
+        {
+            var table = LocalizationEditorSettings.GetStringTableCollection(GameText.TableName)
+                .StringTables.Single(t => t.LocaleIdentifier.Code == code);
+            var path = $"Assets/CrowdPunch/Resources/LocalizedFonts/{face}.ttf";
+            Assert.That(FontEngine.LoadFontFace(System.IO.File.ReadAllBytes(path), 24), Is.EqualTo(FontEngineError.Success));
+            try
+            {
+                var missing = table.Values.SelectMany(entry => entry.LocalizedValue).Distinct()
+                    .Where(c => !char.IsControl(c) && !FontEngine.TryGetGlyphIndex(c, out _)).ToArray();
+                Assert.That(missing, Is.Empty, $"{face} is missing {new string(missing)}");
+            }
+            finally
+            {
+                FontEngine.UnloadFontFace();
+            }
+        }
+
+        [Test]
+        public void ArabicProgressUsesWordsBetweenCompletedAndTotalCounts()
+        {
+            var table = LocalizationEditorSettings.GetStringTableCollection(GameText.TableName)
+                .StringTables.Single(t => t.LocaleIdentifier.Code == "ar");
+            string value = table.GetEntry("{0} / {1} CLEARED").LocalizedValue;
+            Assert.That(string.Format(value, 1, 10), Does.Contain("1 \u0645\u0646 10"));
         }
 
 #if UNITY_EDITOR_WIN

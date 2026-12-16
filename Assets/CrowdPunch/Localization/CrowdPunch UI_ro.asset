@@ -87,11 +87,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415760
-    m_Localized: "Nivelul urm\u0103tor"
+    m_Localized: "Înainte"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415761
-    m_Localized: "\xCEncearc\u0103 din nou"
+    m_Localized: "Reîncearcă"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415762
@@ -99,7 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415763
-    m_Localized: CAPITOLUL {0:00} COMPLETAT
+    m_Localized: "CAPITOLUL {0:00} FINALIZAT"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415764
@@ -171,7 +171,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415781
-    m_Localized: "REPRODUCERE COMPLET\u0102"
+    m_Localized: "NIVEL REJUCAT"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415782
@@ -279,7 +279,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804373
-    m_Localized: Dispozitivul de intrare
+    m_Localized: "Dispozitiv de intrare"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804374
@@ -315,7 +315,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804382
-    m_Localized: "Camera invers\u0103 de rota\u021Bie"
+    m_Localized: "Inversează rotația camerei"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804383
@@ -323,7 +323,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804384
-    m_Localized: "Primar\u0103"
+    m_Localized: "Principal"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804385
@@ -351,15 +351,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804391
-    m_Localized: "Mi\u0219c\u0103ri Mouse"
+    m_Localized: "Mișcarea mouse-ului"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804392
-    m_Localized: "ne\xEEndeplinite"
+    m_Localized: "Neatribuit"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804393
-    m_Localized: "Mi\u0219carea mouse-ului roteaz\u0103 camera. pute\u021Bi lega \u0219i cheile de rotire mai jos."
+    m_Localized: "Mișcă mouse-ul pentru a roti camera. Mai jos poți aloca și taste pentru rotire."
     m_Metadata:
       m_Items: []
   - m_Id: 2984804394
@@ -371,19 +371,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804396
-    m_Localized: Actualizare obligatorie
+    m_Localized: "Alocare actualizată"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804397
-    m_Localized: Legat anulate
+    m_Localized: "Alocare anulată"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804398
-    m_Localized: "A fost numit \xEEn num\u0103r de {0}"
+    m_Localized: "Deja alocat pentru {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804399
-    m_Localized: Volumul de master
+    m_Localized: "Volum general"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804400
@@ -395,11 +395,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804402
-    m_Localized: "Soarele de coliziune du\u0219man\u0103"
+    m_Localized: "Ciocniri între inamici"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804403
-    m_Localized: Menu sunete
+    m_Localized: "Sunete de meniu"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804404
@@ -451,11 +451,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804416
-    m_Localized: "Grafic\u0103 Preset"
+    m_Localized: "Profil grafic"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804417
-    m_Localized: Standardul
+    m_Localized: "Standard"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804418
@@ -463,27 +463,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804419
-    m_Localized: personalizat
+    m_Localized: "Personalizat"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804420
-    m_Localized: "Scala de rezolu\u021Bie"
+    m_Localized: "Scală de randare"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804421
-    m_Localized: Antialiasing
+    m_Localized: "Netezirea marginilor"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804422
-    m_Localized: "Efectele calit\u0103\u021Bii"
+    m_Localized: "Calitatea efectelor"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804423
-    m_Localized: "Calitatea complet\u0103"
+    m_Localized: "Maximă"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804424
-    m_Localized: "calitatea redus\u0103"
+    m_Localized: "Redusă"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804425
@@ -656,6 +656,102 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 20636217409559
     m_Localized: "Mulțimea nu poate fi afișată. Actualizează driverul grafic sau folosește o placă video care acceptă shadere de calcul, apoi repornește jocul."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Proprietarul campaniei nu este disponibil. Se folosește o salvare separată pentru cont. Repornește jocul pentru a reîncerca."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409561
+    m_Localized: "Salvarea separată a contului nu a putut fi recuperată. Repornește jocul pentru a reîncerca."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409562
+    m_Localized: "Resetările locale diferă. Fișierele originale sunt protejate."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409563
+    m_Localized: "Verifică acest conflict"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409564
+    m_Localized: "Campanie offline de oaspete. Conectează-te la Steam și repornește jocul pentru a deschide campania de pe Steam."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409565
+    m_Localized: "CONFLICT DE SALVĂRI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409566
+    m_Localized: "Campaniile au fost resetate separat. Alege salvarea care va înlocui ambele copii sau anulează pentru a continua local."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409567
+    m_Localized: "Niveluri finalizate pe dispozitiv  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409568
+    m_Localized: "Niveluri finalizate pe Steam  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409569
+    m_Localized: "Păstrează salvarea locală"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409570
+    m_Localized: "Păstrează salvarea Steam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409571
+    m_Localized: "SALVARE ÎN AȘTEPTARE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409572
+    m_Localized: "Finalizarea nivelului a fost salvată. Dacă ieși, pierzi scorul nesalvat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409573
+    m_Localized: "Dacă ieși, finalizarea acestui nivel nu se va înregistra."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409574
+    m_Localized: "Reîncearcă salvarea"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409575
+    m_Localized: "Ieși fără să salvezi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409576
+    m_Localized: "Salvare temporar indisponibilă. Jocul va încerca din nou să salveze."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409577
+    m_Localized: "Data resetării campaniei este în viitor. Verifică ceasul dispozitivului."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409578
+    m_Localized: "Versiune de salvare incompatibilă. Salvarea este suspendată."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409579
+    m_Localized: "S-a recuperat o resetare locală mai recentă. Finalizarea nu a fost salvată."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409580
+    m_Localized: "Data resetării pe Steam este în viitor. Verifică ceasul înainte de sincronizare."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409581
+    m_Localized: "Conflict Steam Cloud. Sincronizarea este suspendată până alegi o salvare."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409582
+    m_Localized: "Steam Cloud dezactivat. Se salvează local."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409583
+    m_Localized: "Sincronizare Steam Cloud în așteptare. Se folosește salvarea locală."
     m_Metadata:
       m_Items: []
   references:

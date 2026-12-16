@@ -87,7 +87,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415760
-    m_Localized: Livello successivo
+    m_Localized: "Avanti"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415761
@@ -99,7 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415763
-    m_Localized: CAPITOLO {0:00} COMPLETO
+    m_Localized: "CAPITOLO {0:00} COMPLETATO"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415764
@@ -167,11 +167,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415780
-    m_Localized: ' / IL MIGLIOR PUNTEGGIO'
+    m_Localized: " / MIGLIOR PUNTEGGIO"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415781
-    m_Localized: RIPRODUZIONE COMPLETA
+    m_Localized: "LIVELLO RIPETUTO"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415782
@@ -187,7 +187,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415785
-    m_Localized: IL MIGLIOR PUNTEGGIO
+    m_Localized: "MIGLIOR PUNTEGGIO"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415786
@@ -279,7 +279,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804373
-    m_Localized: Dispositivi di ingresso
+    m_Localized: "Dispositivo di input"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804374
@@ -295,7 +295,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804377
-    m_Localized: Ruota telecamera
+    m_Localized: "Ruota visuale"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804378
@@ -311,11 +311,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804381
-    m_Localized: "Sensibilit\xE0 della fotocamera"
+    m_Localized: "Sensibilità della visuale"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804382
-    m_Localized: Rotazione della fotocamera inversa
+    m_Localized: "Inverti rotazione della visuale"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804383
@@ -351,7 +351,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804391
-    m_Localized: Il movimento del mouse
+    m_Localized: "Movimento del mouse"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804392
@@ -359,7 +359,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804393
-    m_Localized: Il movimento del mouse ruota la fotocamera. puoi anche legare le chiavi di rotazione sotto.
+    m_Localized: "Muovi il mouse per ruotare la visuale. Puoi anche assegnare i tasti di rotazione qui sotto."
     m_Metadata:
       m_Items: []
   - m_Id: 2984804394
@@ -371,19 +371,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804396
-    m_Localized: Aggiornamento obbligatorio
+    m_Localized: "Assegnazione aggiornata"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804397
-    m_Localized: Il legame annullato
+    m_Localized: "Assegnazione annullata"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804398
-    m_Localized: "gi\xE0 assegnato a {0}"
+    m_Localized: "Già assegnato a {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804399
-    m_Localized: Il volume di Master
+    m_Localized: "Volume generale"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804400
@@ -395,11 +395,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804402
-    m_Localized: La collisione dei nemici suona
+    m_Localized: "Urti nella folla"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804403
-    m_Localized: Il menu suona
+    m_Localized: "Suoni del menu"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804404
@@ -451,23 +451,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804416
-    m_Localized: Grafica Preset
+    m_Localized: "Profilo grafico"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804417
-    m_Localized: standard
+    m_Localized: "Standard"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804418
-    m_Localized: prestazioni
+    m_Localized: "Prestazioni"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804419
-    m_Localized: personalizzato
+    m_Localized: "Personalizzato"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804420
-    m_Localized: Scala di risoluzione Rendering
+    m_Localized: "Scala di rendering"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804421
@@ -475,15 +475,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804422
-    m_Localized: "Effetti di qualit\xE0"
+    m_Localized: "Qualità effetti"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804423
-    m_Localized: "Qualit\xE0 piena"
+    m_Localized: "Piena"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804424
-    m_Localized: "ridotta qualit\xE0"
+    m_Localized: "Ridotta"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804425
@@ -658,6 +658,102 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 20636217409559
     m_Localized: "Impossibile visualizzare la folla. Aggiorna il driver grafico o usa una GPU che supporti i compute shader, poi riavvia il gioco."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Proprietario della campagna non disponibile. In uso un salvataggio separato dell’account. Riavvia il gioco per riprovare."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409561
+    m_Localized: "Impossibile recuperare il salvataggio separato dell’account. Riavvia il gioco per riprovare."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409562
+    m_Localized: "Gli azzeramenti locali non coincidono. I file originali sono protetti."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409563
+    m_Localized: "Esamina conflitto"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409564
+    m_Localized: "Campagna ospite offline. Accedi a Steam e riavvia il gioco per aprire la tua campagna di Steam."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409565
+    m_Localized: "CONFLITTO TRA SALVATAGGI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409566
+    m_Localized: "Le campagne sono state azzerate separatamente. Scegli quale salvataggio sostituirà entrambe le copie o annulla per continuare in locale."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409567
+    m_Localized: "Livelli completati sul dispositivo  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409568
+    m_Localized: "Livelli completati su Steam  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409569
+    m_Localized: "Mantieni salvataggio locale"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409570
+    m_Localized: "Mantieni salvataggio Steam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409571
+    m_Localized: "SALVATAGGIO IN ATTESA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409572
+    m_Localized: "Completamento salvato. Se esci, perderai il punteggio in attesa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409573
+    m_Localized: "Se esci, perderai il completamento del livello."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409574
+    m_Localized: "Riprova a salvare"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409575
+    m_Localized: "Esci senza salvare"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409576
+    m_Localized: "Salvataggio temporaneamente non disponibile. Il gioco riproverà a salvare."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409577
+    m_Localized: "Data di azzeramento futura. Controlla l’orologio del dispositivo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409578
+    m_Localized: "Versione del salvataggio non supportata. Salvataggio sospeso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409579
+    m_Localized: "Recuperato un azzeramento locale più recente. Completamento non salvato."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409580
+    m_Localized: "Data di azzeramento Steam futura. Controlla l’orologio prima di sincronizzare."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409581
+    m_Localized: "Conflitto Steam Cloud. Sincronizzazione sospesa finché non scegli un salvataggio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409582
+    m_Localized: "Steam Cloud disattivato. Salvataggio locale."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409583
+    m_Localized: "Sincronizzazione Steam Cloud in attesa. In uso il salvataggio locale."
     m_Metadata:
       m_Items: []
   references:

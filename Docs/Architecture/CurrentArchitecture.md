@@ -5518,8 +5518,11 @@ campaign keeps its open menu and restores selection on close. Additive encounter
 its required physics warm-up under blackout, then waits for the overlay to close before entering play.
 
 Unity Localization selects among the 31 languages supported by Steam's per-game language API,
-with English as the fallback. Local Windows launches use Polish on a Polish OS and English
-otherwise. The `CrowdPunch UI` table collection covers the campaign front end, settings, and
+with English as the fallback. A supplied Steam game language takes precedence. Without one,
+`SteamLocaleSelector` checks the OS UI culture and then Unity's system language. Neutral
+Spanish, Portuguese and Chinese default to Spain, Portugal and Simplified Chinese respectively
+unless Unity identifies Traditional Chinese. No language override is stored in campaign data.
+The `CrowdPunch UI` table collection covers the campaign front end, settings, and
 common gameplay UI labels. Shared terminology draws from the [pinned Polyglot Gamedev sheet](https://github.com/PolyglotGamedev/mastersheet/blob/bcd3b189c29cc3ffcb51bbd8d90319b86c92e5b5/PolyglotGamedev-Master.csv).
 The added translations combine the sheet, locally machine-translated drafts, and direct edits
 for campaign, controls, and objective terminology.

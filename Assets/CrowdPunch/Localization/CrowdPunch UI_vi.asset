@@ -87,7 +87,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415760
-    m_Localized: "M\xE0n ti\u1EBFp theo"
+    m_Localized: "Màn sau"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415761
@@ -99,7 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415763
-    m_Localized: "CH\u01AF\u01A0NG {0:00} HO\xC0N TH\xC0NH"
+    m_Localized: "ĐÃ HOÀN THÀNH CHƯƠNG {0:00}"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415764
@@ -167,15 +167,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415780
-    m_Localized: " / \u0110I\u1EC2M T\u1ED0T NH\u1EA4T"
+    m_Localized: " / ĐIỂM CAO NHẤT"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415781
-    m_Localized: "REPLAY HO\xC0N CH\u1EC8NH"
+    m_Localized: "ĐÃ CHƠI LẠI XONG"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415782
-    m_Localized: "\u0110\xE1nh gi\xE1 t\u1ED1t nh\u1EA5t: {0:N0} \u0111i\u1EC3m"
+    m_Localized: "Điểm cao nhất: {0:N0} điểm"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415783
@@ -187,7 +187,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415785
-    m_Localized: "\u0110I\u1EC2M T\u1ED0T NH\u1EA4T"
+    m_Localized: "ĐIỂM CAO NHẤT"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415786
@@ -199,7 +199,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804353
-    m_Localized: "ch\u01A1i l\u1EA1i"
+    m_Localized: "Chơi lại"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804354
@@ -279,7 +279,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804373
-    m_Localized: "Input thi\u1EBFt b\u1ECB"
+    m_Localized: "Thiết bị nhập"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804374
@@ -311,11 +311,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804381
-    m_Localized: "Camera nh\u1EA1y c\u1EA3m"
+    m_Localized: "Độ nhạy camera"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804382
-    m_Localized: "Camera quay ng\u01B0\u1EE3c"
+    m_Localized: "Đảo chiều xoay camera"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804383
@@ -323,7 +323,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804384
-    m_Localized: "Ch\u1EE7 y\u1EBFu"
+    m_Localized: "Chính"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804385
@@ -335,31 +335,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804387
-    m_Localized: "l\xEAn"
+    m_Localized: "Lên"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804388
-    m_Localized: "xu\u1ED1ng"
+    m_Localized: "Xuống"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804389
-    m_Localized: "b\xEAn tr\xE1i"
+    m_Localized: "Trái"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804390
-    m_Localized: "\u0111\xFAng"
+    m_Localized: "Phải"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804391
-    m_Localized: "phong tr\xE0o chu\u1ED9t"
+    m_Localized: "Di chuyển chuột"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804392
-    m_Localized: "Kh\xF4ng b\u1ED5 nhi\u1EC7m"
+    m_Localized: "Chưa gán"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804393
-    m_Localized: "Di chuy\u1EC3n chu\u1ED9t xoay m\xE1y \u1EA3nh. b\u1EA1n c\u0169ng c\xF3 th\u1EC3 g\u1EAFn kh\xF3a xoay b\xEAn d\u01B0\u1EDBi."
+    m_Localized: "Di chuyển chuột để xoay camera. Bạn cũng có thể gán phím xoay ở bên dưới."
     m_Metadata:
       m_Items: []
   - m_Id: 2984804394
@@ -371,19 +371,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804396
-    m_Localized: "Cung c\u1EA5p Update"
+    m_Localized: "Đã cập nhật phím gán"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804397
-    m_Localized: "li\xEAn k\u1EBFt h\u1EE7y"
+    m_Localized: "Đã hủy gán phím"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804398
-    m_Localized: "\u0110\xE3 \u0111\u01B0\u1EE3c quy \u0111\u1ECBnh cho {0}"
+    m_Localized: "Đã gán cho {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804399
-    m_Localized: "Th\u1EA1c s\u0129 Volume"
+    m_Localized: "Âm lượng tổng"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804400
@@ -391,15 +391,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804401
-    m_Localized: "hi\u1EC7u \u1EE9ng \xE2m thanh"
+    m_Localized: "Hiệu ứng âm thanh"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804402
-    m_Localized: "Kh\u1EE7ng ho\u1EA3ng k\u1EBB th\xF9 \xE2m thanh"
+    m_Localized: "Tiếng va chạm giữa kẻ địch"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804403
-    m_Localized: "Menu \xE2m thanh"
+    m_Localized: "Âm thanh menu"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804404
@@ -451,7 +451,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804416
-    m_Localized: "\u0110\u1ED3 h\u1ECDa Preset"
+    m_Localized: "Thiết lập đồ họa sẵn có"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804417
@@ -463,27 +463,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804419
-    m_Localized: "t\xF9y ch\u1EC9nh"
+    m_Localized: "Tùy chỉnh"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804420
-    m_Localized: "\u0110\u1ED9 ph\xE2n gi\u1EA3i Rendering"
+    m_Localized: "Tỉ lệ kết xuất"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804421
-    m_Localized: "ch\u1ED1ng \u0111\u1ED3ng minh"
+    m_Localized: "Khử răng cưa"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804422
-    m_Localized: "\u1EA2nh h\u01B0\u1EDFng ch\u1EA5t l\u01B0\u1EE3ng"
+    m_Localized: "Chất lượng hiệu ứng"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804423
-    m_Localized: "Ch\u1EA5t l\u01B0\u1EE3ng \u0111\u1EA7y \u0111\u1EE7"
+    m_Localized: "Đầy đủ"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804424
-    m_Localized: "Gi\u1EA3m ch\u1EA5t l\u01B0\u1EE3ng"
+    m_Localized: "Giảm"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804425
@@ -656,6 +656,102 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 20636217409559
     m_Localized: "Không thể hiển thị đám đông. Hãy cập nhật trình điều khiển đồ họa hoặc chuyển sang GPU hỗ trợ compute shader, rồi khởi động lại trò chơi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Không xác định được chủ chiến dịch. Đang dùng bản lưu riêng cho tài khoản. Khởi động lại trò chơi để thử lại."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409561
+    m_Localized: "Không thể khôi phục bản lưu riêng của tài khoản. Khởi động lại trò chơi để thử lại."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409562
+    m_Localized: "Các lần đặt lại chiến dịch trên máy không khớp. Các tệp gốc được bảo vệ."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409563
+    m_Localized: "Xem xung đột bản lưu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409564
+    m_Localized: "Chiến dịch khách ngoại tuyến. Đăng nhập Steam và khởi động lại trò chơi để mở chiến dịch Steam của bạn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409565
+    m_Localized: "XUNG ĐỘT BẢN LƯU"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409566
+    m_Localized: "Hai chiến dịch đã được đặt lại riêng. Chọn bản lưu để ghi đè cả hai bản hoặc hủy để tiếp tục chơi trên máy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409567
+    m_Localized: "Số màn đã qua trên thiết bị này  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409568
+    m_Localized: "Số màn đã qua trên Steam  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409569
+    m_Localized: "Giữ bản lưu trên máy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409570
+    m_Localized: "Giữ bản lưu Steam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409571
+    m_Localized: "ĐANG CHỜ LƯU"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409572
+    m_Localized: "Đã lưu kết quả qua màn. Nếu thoát, bạn sẽ mất số điểm chưa lưu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409573
+    m_Localized: "Nếu thoát, lần qua màn này sẽ không được ghi nhận."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409574
+    m_Localized: "Thử lưu lại"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409575
+    m_Localized: "Thoát không lưu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409576
+    m_Localized: "Tạm thời không thể dùng bản lưu chiến dịch. Trò chơi sẽ thử lưu lại."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409577
+    m_Localized: "Thời điểm đặt lại chiến dịch nằm trong tương lai. Hãy kiểm tra đồng hồ thiết bị."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409578
+    m_Localized: "Phiên bản bản lưu không được hỗ trợ. Đã tạm dừng lưu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409579
+    m_Localized: "Đã khôi phục lần đặt lại mới hơn trên máy. Lần qua màn này chưa được lưu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409580
+    m_Localized: "Thời điểm đặt lại trên Steam nằm trong tương lai. Kiểm tra đồng hồ trước khi đồng bộ."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409581
+    m_Localized: "Xung đột Steam Cloud. Tạm dừng đồng bộ cho đến khi bạn chọn bản lưu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409582
+    m_Localized: "Steam Cloud đã tắt. Đang lưu trên máy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409583
+    m_Localized: "Đang chờ đồng bộ Steam Cloud. Đang dùng bản lưu trên máy."
     m_Metadata:
       m_Items: []
   references:

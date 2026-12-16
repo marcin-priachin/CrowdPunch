@@ -167,19 +167,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415780
-    m_Localized: " / \uCD5C\uACE0\uC758 \uC810\uC218"
+    m_Localized: " / 최고 점수"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415781
-    m_Localized: "\uBCF5\uC81C \uC644\uC131"
+    m_Localized: "재도전 완료"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415782
-    m_Localized: "\uCD5C\uACE0\uC758 \uC810\uC218: {0:N0} \uC810\uC218"
+    m_Localized: "최고 점수 {0:N0}점"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415783
-    m_Localized: "{0} \uC810"
+    m_Localized: "{0}점"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415784
@@ -187,7 +187,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415785
-    m_Localized: "\uCD5C\uACE0\uC758 \uC810\uC218"
+    m_Localized: "최고 점수"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415786
@@ -311,11 +311,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804381
-    m_Localized: "\uCE74\uBA54\uB77C \uBBFC\uAC10\uC131"
+    m_Localized: "카메라 감도"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804382
-    m_Localized: "\uBC18\uB300 \uCE74\uBA54\uB77C \uD68C\uC804"
+    m_Localized: "카메라 회전 방향 반전"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804383
@@ -323,7 +323,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804384
-    m_Localized: "\uCD08\uAE30"
+    m_Localized: "기본"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804385
@@ -351,15 +351,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804391
-    m_Localized: "\uB9C8\uC6B0\uC2A4 \uC6B4\uB3D9"
+    m_Localized: "마우스 이동"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804392
-    m_Localized: "\uBD80\uC5EC\uBC1B\uC9C0 \uC54A\uC740"
+    m_Localized: "미지정"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804393
-    m_Localized: "\uB9C8\uC6B0\uC2A4 \uC6C0\uC9C1\uC784\uC740 \uCE74\uBA54\uB77C\uB97C \uD68C\uC804\uD569\uB2C8\uB2E4.\uB2F9\uC2E0\uC740 \uB610\uD55C \uC544\uB798\uB85C \uD68C\uC804 \uC5F4\uC1E0\uB97C \uBB36\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+    m_Localized: "마우스를 움직여 카메라를 회전합니다. 아래에서 회전 키도 설정할 수 있습니다."
     m_Metadata:
       m_Items: []
   - m_Id: 2984804394
@@ -371,19 +371,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804396
-    m_Localized: "\uBB36\uC5EC \uC5C5\uB370\uC774\uD2B8"
+    m_Localized: "키 설정을 변경했습니다"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804397
-    m_Localized: "\uBB36\uC74C \uCDE8\uC18C"
+    m_Localized: "키 설정을 취소했습니다"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804398
-    m_Localized: "\uC774\uBBF8 {0}\uC5D0 \uD560\uB2F9\uB418\uC5C8\uC2B5\uB2C8\uB2E4"
+    m_Localized: "이미 {0}에 할당되어 있습니다"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804399
-    m_Localized: "\uB9C8\uC2A4\uD130 \uBCFC\uB968"
+    m_Localized: "전체 음량"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804400
@@ -395,11 +395,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804402
-    m_Localized: "\uC801\uC758 \uCDA9\uB3CC \uC18C\uB9AC"
+    m_Localized: "적 충돌음"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804403
-    m_Localized: "\uBA54\uB274 \uC18C\uB9AC"
+    m_Localized: "메뉴 효과음"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804404
@@ -451,7 +451,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804416
-    m_Localized: "\uADF8\uB798\uD53D \uD504\uB808\uC820\uD14C\uC774\uC158"
+    m_Localized: "그래픽 사전 설정"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804417
@@ -459,31 +459,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804418
-    m_Localized: "\uC131\uACFC"
+    m_Localized: "성능"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804419
-    m_Localized: "\uCE90\uC2A4\uD305"
+    m_Localized: "사용자 지정"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804420
-    m_Localized: "\uB80C\uB354\uB9C1 \uC194\uB8E8\uC158 \uC2A4\uCF00\uC77C"
+    m_Localized: "렌더링 배율"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804421
-    m_Localized: "\uC548\uD2F0\uC5D0\uC77C\uB9AC\uC5B4\uC2F1"
+    m_Localized: "안티앨리어싱"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804422
-    m_Localized: "\uD488\uC9C8 \uD6A8\uACFC"
+    m_Localized: "효과 품질"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804423
-    m_Localized: "\uC644\uC804\uD55C \uD488\uC9C8"
+    m_Localized: "최대"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804424
-    m_Localized: "\uB0AE\uC740 \uD488\uC9C8"
+    m_Localized: "낮음"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804425
@@ -656,6 +656,102 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 20636217409559
     m_Localized: "군중을 표시할 수 없습니다. 그래픽 드라이버를 업데이트하거나 컴퓨트 셰이더를 지원하는 GPU로 전환한 후 게임을 다시 시작하세요."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "캠페인 소유자를 확인할 수 없어 별도 계정 저장 파일을 사용합니다. 다시 시도하려면 게임을 재시작하세요."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409561
+    m_Localized: "별도 계정 저장 파일을 복구하지 못했습니다. 게임을 재시작해 다시 시도하세요."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409562
+    m_Localized: "로컬 캠페인 초기화 기록이 다릅니다. 원본 파일은 보호됩니다."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409563
+    m_Localized: "저장 충돌 확인"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409564
+    m_Localized: "오프라인 게스트 캠페인입니다. Steam 캠페인을 열려면 Steam에 로그인한 뒤 게임을 재시작하세요."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409565
+    m_Localized: "저장 충돌"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409566
+    m_Localized: "두 캠페인이 따로 초기화되었습니다. 두 사본을 모두 덮어쓸 파일을 선택하거나 취소하여 로컬에서 계속 플레이하세요."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409567
+    m_Localized: "이 기기에서 완료한 스테이지  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409568
+    m_Localized: "Steam에서 완료한 스테이지  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409569
+    m_Localized: "기기 저장 파일 유지"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409570
+    m_Localized: "Steam 저장 파일 유지"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409571
+    m_Localized: "저장 대기 중"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409572
+    m_Localized: "스테이지 완료는 저장되었습니다. 나가면 저장 대기 중인 점수가 사라집니다."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409573
+    m_Localized: "나가면 이번 스테이지 완료 기록이 사라집니다."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409574
+    m_Localized: "저장 재시도"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409575
+    m_Localized: "저장하지 않고 나가기"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409576
+    m_Localized: "일시적으로 저장 파일을 사용할 수 없습니다. 저장을 다시 시도합니다."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409577
+    m_Localized: "캠페인 초기화 시간이 미래로 설정되어 있습니다. 기기 시계를 확인하세요."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409578
+    m_Localized: "지원하지 않는 저장 파일 버전입니다. 저장이 일시 중지되었습니다."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409579
+    m_Localized: "더 최근의 로컬 초기화 상태를 복구했습니다. 이번 완료 기록은 저장되지 않았습니다."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409580
+    m_Localized: "Steam 초기화 시간이 미래입니다. 동기화 전에 시계를 확인하세요."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409581
+    m_Localized: "Steam 클라우드 충돌입니다. 저장 파일을 선택할 때까지 동기화가 중지됩니다."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409582
+    m_Localized: "Steam 클라우드가 꺼져 있습니다. 로컬에 저장합니다."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409583
+    m_Localized: "Steam 클라우드 동기화 대기 중입니다. 로컬 저장 파일을 사용합니다."
     m_Metadata:
       m_Items: []
   references:

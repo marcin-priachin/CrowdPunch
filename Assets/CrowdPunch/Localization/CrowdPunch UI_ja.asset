@@ -167,15 +167,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415780
-    m_Localized: " / \u6700\u9AD8\u306E\u30B9\u30B3\u30A2"
+    m_Localized: " / ベストスコア"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415781
-    m_Localized: "\u518D\u751F\u5B8C\u4E86"
+    m_Localized: "再プレイ完了"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415782
-    m_Localized: "\u30D9\u30B9\u30C8\u30B9\u30B3\u30A2: {0:N0} \u30DD\u30A4\u30F3\u30C8"
+    m_Localized: "ベストスコア {0:N0} 点"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415783
@@ -187,7 +187,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415785
-    m_Localized: "\u6700\u9AD8\u306E\u30B9\u30B3\u30A2"
+    m_Localized: "ベストスコア"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415786
@@ -315,7 +315,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804382
-    m_Localized: "\u9006\u8EE2\u30AB\u30E1\u30E9\u56DE\u8EE2"
+    m_Localized: "カメラの回転を反転"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804383
@@ -323,7 +323,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804384
-    m_Localized: "\u521D\u5FC3\u8005"
+    m_Localized: "メイン"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804385
@@ -351,15 +351,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804391
-    m_Localized: "\u30DE\u30A6\u30B9\u306E\u52D5\u304D"
+    m_Localized: "マウス移動"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804392
-    m_Localized: "\u672A\u5206\u5272"
+    m_Localized: "未設定"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804393
-    m_Localized: "\u30DE\u30A6\u30B9\u306E\u52D5\u304D\u306F\u30AB\u30E1\u30E9\u3092\u56DE\u8EE2\u3057\u307E\u3059. \u3042\u306A\u305F\u306F\u307E\u305F\u3001\u4E0B\u306E\u56DE\u8EE2\u30AD\u30FC\u3092\u7D50\u3073\u3064\u3051\u308B\u3053\u3068\u304C\u3067\u304D\u307E\u3059\u3002"
+    m_Localized: "マウスを動かすとカメラが回転します。下の項目でキーも割り当てられます。"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804394
@@ -371,19 +371,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804396
-    m_Localized: "\u5F37\u5236\u66F4\u65B0"
+    m_Localized: "割り当てを変更しました"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804397
-    m_Localized: "\u7FA9\u52D9\u30AD\u30E3\u30F3\u30BB\u30EB"
+    m_Localized: "割り当てをキャンセルしました"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804398
-    m_Localized: "\u3059\u3067\u306B {0} \u306B\u5272\u308A\u5F53\u3066\u3089\u308C\u305F"
+    m_Localized: "すでに「{0}」に割り当てられています"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804399
-    m_Localized: "\u30DE\u30B9\u30BF\u30FC\u30FB\u30DC\u30EA\u30E5\u30FC\u30E0"
+    m_Localized: "全体音量"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804400
@@ -395,11 +395,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804402
-    m_Localized: "\u6575\u306E\u885D\u7A81\u97F3"
+    m_Localized: "敵同士の衝突音"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804403
-    m_Localized: "\u30E1\u30CB\u30E5\u30FC\u97F3"
+    m_Localized: "メニュー操作音"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804404
@@ -451,7 +451,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804416
-    m_Localized: "\u30B0\u30E9\u30D5\u30A3\u30C3\u30AF\u30D7\u30EC\u30B9"
+    m_Localized: "画質プリセット"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804417
@@ -459,15 +459,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804418
-    m_Localized: "\u5B9F\u7E3E"
+    m_Localized: "パフォーマンス優先"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804419
-    m_Localized: "\u30AB\u30B9\u30BF\u30DE\u30A4\u30BA"
+    m_Localized: "カスタム"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804420
-    m_Localized: "Rendering \u89E3\u6790\u30B9\u30B1\u30FC\u30EB"
+    m_Localized: "描画スケール"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804421
@@ -475,15 +475,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804422
-    m_Localized: "\u54C1\u8CEA\u52B9\u679C"
+    m_Localized: "エフェクト品質"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804423
-    m_Localized: "\u5B8C\u5168\u54C1\u8CEA"
+    m_Localized: "通常"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804424
-    m_Localized: "\u4F4E\u54C1\u8CEA"
+    m_Localized: "低"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804425
@@ -656,6 +656,102 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 20636217409559
     m_Localized: "群衆を表示できません。グラフィックスドライバーを更新するか、コンピュートシェーダー対応のGPUに切り替えてから、ゲームを再起動してください。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "キャンペーンの所有者を確認できないため、別のアカウント用セーブデータを使用中です。再試行するにはゲームを再起動してください。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409561
+    m_Localized: "別のアカウント用セーブデータを復元できません。ゲームを再起動して再試行してください。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409562
+    m_Localized: "ローカルのリセット履歴が異なります。元のファイルは保護されています。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409563
+    m_Localized: "セーブの競合を確認"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409564
+    m_Localized: "オフラインのゲスト用キャンペーンです。Steamのキャンペーンを開くには、Steamにサインインしてゲームを再起動してください。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409565
+    m_Localized: "セーブの競合"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409566
+    m_Localized: "各キャンペーンは別々にリセットされました。両方を上書きするデータを選ぶか、キャンセルしてローカルで続けてください。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409567
+    m_Localized: "この端末でクリアしたステージ数  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409568
+    m_Localized: "Steamでクリアしたステージ数  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409569
+    m_Localized: "端末のデータを残す"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409570
+    m_Localized: "Steamのデータを残す"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409571
+    m_Localized: "セーブ保留中"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409572
+    m_Localized: "ステージクリアは保存済みです。終了すると未保存のスコアは失われます。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409573
+    m_Localized: "終了すると今回のクリア記録は失われます。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409574
+    m_Localized: "セーブを再試行"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409575
+    m_Localized: "保存せずに戻る"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409576
+    m_Localized: "一時的にセーブデータを利用できません。自動で保存を再試行します。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409577
+    m_Localized: "リセット日時が未来です。端末の時計を確認してください。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409578
+    m_Localized: "未対応のセーブデータです。保存を一時停止しました。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409579
+    m_Localized: "新しいローカルのリセット状態を復元しました。今回のクリアは保存されませんでした。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409580
+    m_Localized: "Steamのリセット日時が未来です。同期前に時計を確認してください。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409581
+    m_Localized: "Steamクラウドで競合が発生しました。データを選ぶまで同期を停止します。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409582
+    m_Localized: "Steamクラウドは無効です。端末に保存します。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409583
+    m_Localized: "Steamクラウドの同期待ちです。端末のデータを使用中です。"
     m_Metadata:
       m_Items: []
   references:

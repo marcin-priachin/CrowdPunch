@@ -91,7 +91,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415761
-    m_Localized: Zkusit znovu
+    m_Localized: "Znovu"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415762
@@ -99,7 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415763
-    m_Localized: "\u010CL\xC1NEK {0:00} KOMPLETN\xCD"
+    m_Localized: "KAPITOLA {0:00} DOKONČENA"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415764
@@ -171,7 +171,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415781
-    m_Localized: "REPLAY KOMPLETN\xCD"
+    m_Localized: "ZNOVU DOKONČENO"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415782
@@ -311,11 +311,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804381
-    m_Localized: "Citlivost fotoapar\xE1tu"
+    m_Localized: "Citlivost kamery"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804382
-    m_Localized: "Obr\xE1cen\xFD fotoapar\xE1t"
+    m_Localized: "Obrátit otáčení kamery"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804383
@@ -323,7 +323,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804384
-    m_Localized: "Prim\xE1rn\xED"
+    m_Localized: "Hlavní"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804385
@@ -343,23 +343,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804389
-    m_Localized: vlevo
+    m_Localized: "Vlevo"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804390
-    m_Localized: vpravo
+    m_Localized: "Vpravo"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804391
-    m_Localized: "pohyb my\u0161i"
+    m_Localized: "Pohyb myši"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804392
-    m_Localized: "Nezam\u011Bstnan\xFD"
+    m_Localized: "Nepřiřazeno"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804393
-    m_Localized: "Hnut\xED my\u0161i ot\xE1\u010D\xED fotoapar\xE1t.M\u016F\u017Eete tak\xE9 p\u0159ipojit rota\u010Dn\xED kl\xED\u010De n\xED\u017Ee."
+    m_Localized: "Pohybem myši otáčíte kamerou. Níže můžete přiřadit i klávesy pro otáčení."
     m_Metadata:
       m_Items: []
   - m_Id: 2984804394
@@ -371,11 +371,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804396
-    m_Localized: "Z\xE1vazn\xE9 aktualizace"
+    m_Localized: "Přiřazení změněno"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804397
-    m_Localized: "Povinnost zru\u0161en\xE1"
+    m_Localized: "Přiřazení zrušeno"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804398
@@ -383,7 +383,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804399
-    m_Localized: "Mistrovsk\xFD objem"
+    m_Localized: "Celková hlasitost"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804400
@@ -395,11 +395,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804402
-    m_Localized: "Nep\u0159\xEDtelsk\xE1 kolize zvon\xED"
+    m_Localized: "Střety v davu"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804403
-    m_Localized: "Menu zvuk\u016F"
+    m_Localized: "Zvuky nabídky"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804404
@@ -451,7 +451,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804416
-    m_Localized: "Grafick\xE9 p\u0159edstaven\xED"
+    m_Localized: "Grafický profil"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804417
@@ -459,31 +459,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804418
-    m_Localized: "V\xFDkony"
+    m_Localized: "Výkon"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804419
-    m_Localized: "Customov\xE1"
+    m_Localized: "Vlastní"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804420
-    m_Localized: "Rozli\u0161ovac\xED rozsah"
+    m_Localized: "Měřítko vykreslování"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804421
-    m_Localized: Antialiasing
+    m_Localized: "Vyhlazování hran"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804422
-    m_Localized: "\xDA\u010Dinky kvality"
+    m_Localized: "Kvalita efektů"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804423
-    m_Localized: "Kompletn\xED kvalita"
+    m_Localized: "Plná"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804424
-    m_Localized: "Sn\xED\u017Een\xE1 kvalita"
+    m_Localized: "Snížená"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804425
@@ -656,6 +656,102 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 20636217409559
     m_Localized: "Dav nelze zobrazit. Aktualizujte ovladač grafické karty nebo použijte kartu podporující výpočetní shadery a poté hru restartujte."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Vlastník kampaně není dostupný. Používá se samostatná pozice účtu. Pro další pokus restartujte hru."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409561
+    m_Localized: "Samostatnou pozici účtu nelze obnovit. Zkuste hru restartovat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409562
+    m_Localized: "Místní obnovení kampaně se liší. Původní soubory jsou chráněny."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409563
+    m_Localized: "Prověřit konflikt pozic"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409564
+    m_Localized: "Offline kampaň hosta. Pro otevření kampaně ze Steamu se přihlaste ke Steamu a restartujte hru."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409565
+    m_Localized: "KONFLIKT POZIC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409566
+    m_Localized: "Kampaně byly resetovány zvlášť. Vyberte pozici, která nahradí obě kopie, nebo volbu zrušte a pokračujte místně."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409567
+    m_Localized: "Úrovně dokončené na zařízení  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409568
+    m_Localized: "Úrovně dokončené na Steamu  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409569
+    m_Localized: "Ponechat místní pozici"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409570
+    m_Localized: "Ponechat pozici ze Steamu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409571
+    m_Localized: "ČEKÁ SE NA ULOŽENÍ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409572
+    m_Localized: "Dokončení úrovně uloženo. Při odchodu přijdete o neuložené skóre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409573
+    m_Localized: "Při odchodu se dokončení této úrovně nezapočítá."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409574
+    m_Localized: "Zkusit znovu uložit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409575
+    m_Localized: "Odejít bez uložení"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409576
+    m_Localized: "Uložená pozice je dočasně nedostupná. Hra zkusí uložení znovu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409577
+    m_Localized: "Čas resetu kampaně je v budoucnosti. Zkontrolujte hodiny zařízení."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409578
+    m_Localized: "Nepodporovaná verze pozice. Ukládání pozastaveno."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409579
+    m_Localized: "Obnoven novější místní reset. Dokončení úrovně se neuložilo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409580
+    m_Localized: "Čas resetu na Steamu je v budoucnosti. Před synchronizací zkontrolujte hodiny."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409581
+    m_Localized: "Konflikt služby Steam Cloud. Synchronizace pozastavena do výběru pozice."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409582
+    m_Localized: "Steam Cloud vypnut. Hra se ukládá místně."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409583
+    m_Localized: "Čeká se na synchronizaci se Steam Cloud. Používá se místní pozice."
     m_Metadata:
       m_Items: []
   references:

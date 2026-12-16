@@ -171,7 +171,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415781
-    m_Localized: "\u91CD\u590D\u5B8C\u6574"
+    m_Localized: "再次通关"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415782
@@ -311,11 +311,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804381
-    m_Localized: "\u76F8\u673A\u654F\u611F\u6027"
+    m_Localized: "镜头灵敏度"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804382
-    m_Localized: "\u76F8\u673A\u9006\u8F6C"
+    m_Localized: "反转镜头旋转方向"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804383
@@ -323,7 +323,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804384
-    m_Localized: "\u521D\u7EA7"
+    m_Localized: "主要"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804385
@@ -351,7 +351,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804391
-    m_Localized: "\u9F20\u6807\u8FD0\u52A8"
+    m_Localized: "移动鼠标"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804392
@@ -359,7 +359,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804393
-    m_Localized: "\u9F20\u6807\u8FD0\u52A8\u65CB\u8F6C\u6444\u50CF\u5934,\u60A8\u4E5F\u53EF\u4EE5\u5C06\u65CB\u8F6C\u952E\u8FDE\u63A5\u5230\u4E0B\u65B9\u3002"
+    m_Localized: "移动鼠标即可旋转镜头。你也可以在下方绑定旋转按键。"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804394
@@ -371,19 +371,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804396
-    m_Localized: "\u5F3A\u5236\u66F4\u65B0"
+    m_Localized: "已更新按键绑定"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804397
-    m_Localized: "\u5F3A\u5236\u53D6\u6D88"
+    m_Localized: "已取消按键绑定"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804398
-    m_Localized: "\u5DF2\u5206\u914D\u5230 {0}"
+    m_Localized: "已绑定到“{0}”"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804399
-    m_Localized: "\u5927\u91CF\u5927\u5E08"
+    m_Localized: "主音量"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804400
@@ -391,15 +391,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804401
-    m_Localized: "\u97F3\u54CD\u6548\u679C"
+    m_Localized: "音效"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804402
-    m_Localized: "\u654C\u4EBA\u51B2\u7A81\u58F0\u97F3"
+    m_Localized: "敌人碰撞声"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804403
-    m_Localized: "\u83DC\u5355\u58F0\u97F3"
+    m_Localized: "菜单音效"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804404
@@ -451,39 +451,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804416
-    m_Localized: "\u56FE\u5F62\u9884\u544A\u7247"
+    m_Localized: "画质预设"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804417
-    m_Localized: "\u6A19\u6E96"
+    m_Localized: "标准"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804418
-    m_Localized: "\u8868\u6F14"
+    m_Localized: "性能优先"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804419
-    m_Localized: "\u4E2A\u6027\u5316"
+    m_Localized: "自定义"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804420
-    m_Localized: "Rendering \u5206\u8FA8\u7387\u5C3A\u5BF8"
+    m_Localized: "渲染比例"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804421
-    m_Localized: "\u6297\u6298\u53E0"
+    m_Localized: "抗锯齿"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804422
-    m_Localized: "\u6548\u5E94\u8D28\u91CF"
+    m_Localized: "特效质量"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804423
-    m_Localized: "\u5168\u54C1\u8D28"
+    m_Localized: "完整"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804424
-    m_Localized: "\u4F4E\u8D28\u91CF"
+    m_Localized: "降低"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804425
@@ -547,7 +547,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804440
-    m_Localized: "\u8BC4\u5206"
+    m_Localized: "分数"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804441
@@ -656,6 +656,102 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 20636217409559
     m_Localized: "无法显示人群。请更新显卡驱动程序或切换至支持计算着色器的显卡，然后重新启动游戏。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "无法确认战役所有者，正在使用独立的账号存档。请重启游戏后重试。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409561
+    m_Localized: "无法恢复独立的账号存档。请重启游戏后重试。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409562
+    m_Localized: "本地战役重置记录不一致。原始文件已受保护。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409563
+    m_Localized: "查看存档冲突"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409564
+    m_Localized: "当前为离线访客战役。请登录 Steam 并重启游戏以打开你的 Steam 战役。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409565
+    m_Localized: "存档冲突"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409566
+    m_Localized: "这两份战役存档分别重置过。请选择一份存档覆盖两份副本，或取消并继续在本地游玩。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409567
+    m_Localized: "此设备已通过的关卡数  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409568
+    m_Localized: "Steam 已通过的关卡数  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409569
+    m_Localized: "保留设备存档"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409570
+    m_Localized: "保留 Steam 存档"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409571
+    m_Localized: "等待保存"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409572
+    m_Localized: "通关记录已保存。离开将丢失待保存的分数。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409573
+    m_Localized: "离开将丢失本次通关记录。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409574
+    m_Localized: "重试保存"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409575
+    m_Localized: "不保存并离开"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409576
+    m_Localized: "战役存档暂时不可用。将自动重试保存。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409577
+    m_Localized: "战役重置时间晚于当前时间。请检查设备时钟。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409578
+    m_Localized: "不支持此存档版本，已暂停保存。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409579
+    m_Localized: "已恢复较新的本地重置记录。本次通关未保存。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409580
+    m_Localized: "Steam 重置时间晚于当前时间。请在同步前检查时钟。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409581
+    m_Localized: "Steam 云存档冲突。选择存档前将暂停同步。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409582
+    m_Localized: "Steam 云已禁用。正在本地保存。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409583
+    m_Localized: "等待 Steam 云同步。正在使用本地存档。"
     m_Metadata:
       m_Items: []
   references:

@@ -87,7 +87,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415760
-    m_Localized: Level berikutnya
+    m_Localized: "Lanjut"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415761
@@ -99,7 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415763
-    m_Localized: BAB {0:00} LENGKAP
+    m_Localized: "BAB {0:00} SELESAI"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415764
@@ -171,7 +171,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415781
-    m_Localized: REPRODUKSI LENGKAP
+    m_Localized: "LEVEL SELESAI LAGI"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415782
@@ -279,7 +279,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804373
-    m_Localized: Perangkat Input
+    m_Localized: "Perangkat input"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804374
@@ -287,7 +287,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804375
-    m_Localized: Keyboard dan mouse
+    m_Localized: "Papan ketik dan tetikus"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804376
@@ -311,11 +311,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804381
-    m_Localized: Sensitivitas Kamera
+    m_Localized: "Sensitivitas kamera"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804382
-    m_Localized: Kamera Terbalik Rotasi
+    m_Localized: "Balik arah rotasi kamera"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804383
@@ -323,7 +323,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804384
-    m_Localized: utama
+    m_Localized: "Utama"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804385
@@ -335,11 +335,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804387
-    m_Localized: naik
+    m_Localized: "Atas"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804388
-    m_Localized: ke bawah
+    m_Localized: "Bawah"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804389
@@ -347,19 +347,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804390
-    m_Localized: yang benar
+    m_Localized: "Kanan"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804391
-    m_Localized: Pergerakan Mouse
+    m_Localized: "Gerakan tetikus"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804392
-    m_Localized: tidak ditugaskan
+    m_Localized: "Belum diatur"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804393
-    m_Localized: Gerakan tetikus memutar kamera. Anda juga dapat mengikat kunci putaran di bawah.
+    m_Localized: "Gerakkan tetikus untuk memutar kamera. Kamu juga bisa mengatur tombol rotasi di bawah."
     m_Metadata:
       m_Items: []
   - m_Id: 2984804394
@@ -371,23 +371,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804396
-    m_Localized: Mengikat Updated
+    m_Localized: "Penetapan tombol diperbarui"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804397
-    m_Localized: Tuntutan dibatalkan
+    m_Localized: "Penetapan tombol dibatalkan"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804398
-    m_Localized: yang sudah terdaftar pada {0}
+    m_Localized: "Sudah digunakan untuk {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804399
-    m_Localized: Jumlah Master
+    m_Localized: "Volume utama"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804400
-    m_Localized: Musiknya
+    m_Localized: "Musik"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804401
@@ -395,11 +395,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804402
-    m_Localized: Tabrakan musuh terdengar
+    m_Localized: "Benturan antarmusuh"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804403
-    m_Localized: Menu bunyi
+    m_Localized: "Suara menu"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804404
@@ -451,7 +451,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804416
-    m_Localized: Grafis Praset
+    m_Localized: "Prasetel grafis"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804417
@@ -459,31 +459,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804418
-    m_Localized: prestasi
+    m_Localized: "Performa"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804419
-    m_Localized: Custom yang
+    m_Localized: "Kustom"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804420
-    m_Localized: Skala Resolusi
+    m_Localized: "Skala render"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804421
-    m_Localized: Anti-Aliasi
+    m_Localized: "Anti-aliasing"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804422
-    m_Localized: Efek Kualitas
+    m_Localized: "Kualitas efek"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804423
-    m_Localized: Kualitas penuh
+    m_Localized: "Penuh"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804424
-    m_Localized: Mengurangi kualitas
+    m_Localized: "Rendah"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804425
@@ -658,6 +658,102 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 20636217409559
     m_Localized: "Kerumunan tidak dapat ditampilkan. Perbarui driver grafis atau gunakan GPU yang mendukung compute shader, lalu mulai ulang game."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Pemilik kampanye tidak tersedia. Berkas simpanan terpisah untuk akun ini digunakan. Mulai ulang game untuk mencoba lagi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409561
+    m_Localized: "Simpanan akun terpisah tidak dapat dipulihkan. Mulai ulang game untuk mencoba lagi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409562
+    m_Localized: "Pengaturan ulang kampanye lokal berbeda. Berkas asli dilindungi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409563
+    m_Localized: "Tinjau konflik simpanan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409564
+    m_Localized: "Kampanye tamu luring. Masuk ke Steam dan mulai ulang game untuk membuka kampanye Steam milikmu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409565
+    m_Localized: "KONFLIK SIMPANAN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409566
+    m_Localized: "Kedua kampanye diatur ulang secara terpisah. Pilih simpanan untuk mengganti kedua salinan atau batalkan untuk terus bermain secara lokal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409567
+    m_Localized: "Level selesai di perangkat ini  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409568
+    m_Localized: "Level selesai di Steam  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409569
+    m_Localized: "Pakai simpanan perangkat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409570
+    m_Localized: "Pakai simpanan Steam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409571
+    m_Localized: "MENUNGGU PENYIMPANAN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409572
+    m_Localized: "Penyelesaian level tersimpan. Jika keluar, skor yang belum disimpan akan hilang."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409573
+    m_Localized: "Jika keluar, penyelesaian level ini tidak akan tercatat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409574
+    m_Localized: "Coba simpan lagi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409575
+    m_Localized: "Keluar tanpa menyimpan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409576
+    m_Localized: "Simpanan kampanye sementara tidak tersedia. Game akan mencoba menyimpan lagi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409577
+    m_Localized: "Waktu pengaturan ulang kampanye ada di masa depan. Periksa jam perangkat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409578
+    m_Localized: "Versi simpanan tidak didukung. Penyimpanan dijeda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409579
+    m_Localized: "Pengaturan ulang lokal yang lebih baru dipulihkan. Penyelesaian level tidak tersimpan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409580
+    m_Localized: "Waktu pengaturan ulang Steam ada di masa depan. Periksa jam sebelum sinkronisasi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409581
+    m_Localized: "Konflik Steam Cloud. Sinkronisasi dijeda hingga kamu memilih simpanan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409582
+    m_Localized: "Steam Cloud nonaktif. Menyimpan secara lokal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409583
+    m_Localized: "Menunggu sinkronisasi Steam Cloud. Simpanan lokal digunakan."
     m_Metadata:
       m_Items: []
   references:

@@ -75,7 +75,6 @@ namespace CrowdPunch.Mono.Platform
 
         private void Initialize()
         {
-            GameLanguage = Application.systemLanguage == SystemLanguage.Polish ? "polish" : "english";
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             string requested = Argument("-platform");
             bool useMock = Application.isEditor ? requested != "steam" : requested == "mock";

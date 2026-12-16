@@ -1,5 +1,7 @@
 using System;
+using System.Globalization;
 using CrowdPunch.Mono.Platform;
+using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 
@@ -8,9 +10,40 @@ namespace CrowdPunch.Mono.UI
     [Serializable]
     internal sealed class SteamLocaleSelector : IStartupLocaleSelector
     {
-        public Locale GetStartupLocale(ILocalesProvider availableLocales) =>
-            availableLocales.GetLocale(LocaleCode(PlatformSession.Current?.GameLanguage))
-            ?? availableLocales.GetLocale("en");
+        public Locale GetStartupLocale(ILocalesProvider availableLocales)
+        {
+            string code = StartupCode(PlatformSession.Current?.GameLanguage, CultureInfo.CurrentUICulture.Name,
+                Application.systemLanguage);
+            return availableLocales.GetLocale(code) ?? availableLocales.GetLocale("en");
+        }
+
+        internal static string StartupCode(string steam, string culture, SystemLanguage system)
+        {
+            if (!string.IsNullOrWhiteSpace(steam)) return LocaleCode(steam);
+
+            // The UI culture retains regional information that SystemLanguage can lose.
+            string tag = culture?.Replace('_', '-').ToLowerInvariant() ?? string.Empty;
+            string language = tag.Split('-')[0];
+            if (language == "zh")
+            {
+                if (tag.StartsWith("zh-hant") || tag is "zh-tw" or "zh-hk" or "zh-mo") return "zh-TW";
+                if (tag == "zh" && system == SystemLanguage.ChineseTraditional) return "zh-TW";
+                return "zh-CN";
+            }
+            if (language == "es") return tag is "es" or "es-es" or "es-gq" ? "es-ES" : "es-419";
+            if (language == "pt") return tag == "pt-br" ? "pt-BR" : "pt-PT";
+            if (language == "nn") return "nb";
+            string code = LocaleCode(language);
+            if (code != "en" || language == "en") return code;
+
+            return system switch
+            {
+                SystemLanguage.Chinese or SystemLanguage.ChineseSimplified => "zh-CN",
+                SystemLanguage.ChineseTraditional => "zh-TW",
+                SystemLanguage.Korean => "ko",
+                _ => LocaleCode(system.ToString())
+            };
+        }
 
         internal static string LocaleCode(string language) => language?.Trim().ToLowerInvariant() switch
         {

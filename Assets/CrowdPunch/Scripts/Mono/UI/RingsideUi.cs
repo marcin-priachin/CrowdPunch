@@ -49,6 +49,21 @@ namespace CrowdPunch.Mono.UI
         internal static float TextHeight(Text label, float width) =>
             Mathf.Ceil(((LocalizedUiLabel)label).HeightForWidth(width)) + 4f;
 
+        internal static float LongestWord(LocalizedUiLabel label)
+        {
+            float width = 0;
+            foreach (string word in label.text.Split(' ', '\n'))
+                width = Mathf.Max(width, label.WidthOf(word));
+            return Mathf.Ceil(width);
+        }
+
+        internal static void FitWords(LocalizedUiLabel label, float width, int minimumSize)
+        {
+            float word = LongestWord(label);
+            if (word > width)
+                label.fontSize = Mathf.Max(minimumSize, Mathf.FloorToInt(label.fontSize * width / word));
+        }
+
         internal static void LetLabelGrow(Text label, float minimumHeight)
         {
             var layout = label.GetComponent<LayoutElement>();
@@ -59,11 +74,12 @@ namespace CrowdPunch.Mono.UI
 
         internal static float FitAction(Button button, float width, float minimumHeight)
         {
-            var label = button.GetComponentInChildren<Text>();
+            var label = button.GetComponentInChildren<LocalizedUiLabel>();
             label.resizeTextForBestFit = false;
             float labelWidth = width - 4 - label.rectTransform.offsetMin.x + label.rectTransform.offsetMax.x;
+            FitWords(label, labelWidth - 6, Mathf.CeilToInt(label.fontSize * .8f));
             float labelHeight = Mathf.Max(minimumHeight - 4, TextHeight(label, labelWidth) + 6);
-            float height = ((LocalizedUiLabel)label).HeightToContainInk(labelWidth, labelHeight) + 4;
+            float height = label.HeightToContainInk(labelWidth, labelHeight) + 4;
             button.GetComponent<LayoutElement>().preferredHeight = height;
             return height;
         }

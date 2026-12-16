@@ -657,6 +657,102 @@ MonoBehaviour:
     m_Key: "Cannot display the crowd. Update your graphics driver or switch to a GPU that supports compute shaders, then restart."
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409560
+    m_Key: "Campaign owner unavailable. Using a separate account save. Restart to retry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409561
+    m_Key: "A separate account save could not be recovered. Restart to retry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409562
+    m_Key: "Local campaign resets differ. The original files are protected."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409563
+    m_Key: "Review Save Conflict"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409564
+    m_Key: "Offline guest campaign. Sign in to Steam and restart to open your Steam campaign."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409565
+    m_Key: "SAVE CONFLICT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409566
+    m_Key: "These campaigns were reset separately. Choose which one replaces both copies, or cancel to keep playing locally."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409567
+    m_Key: "Levels cleared on this device  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409568
+    m_Key: "Levels cleared on Steam  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409569
+    m_Key: "Keep Device Save"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409570
+    m_Key: "Keep Steam Save"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409571
+    m_Key: "SAVE PENDING"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409572
+    m_Key: "Level completion is saved. Leaving will discard the pending score."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409573
+    m_Key: "Leaving will discard this clear."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409574
+    m_Key: "Retry Save"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409575
+    m_Key: "Leave Unsaved"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409576
+    m_Key: "The campaign save is temporarily unavailable. Saving will retry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409577
+    m_Key: "Campaign reset time is in the future. Check the device clock."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409578
+    m_Key: "This campaign save uses an unsupported version. Saving is paused."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409579
+    m_Key: "A newer local campaign reset was recovered. This clear was not saved."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409580
+    m_Key: "Steam reset time is in the future. Check the clock before syncing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409581
+    m_Key: "Steam Cloud conflict. Sync paused until you choose a save."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409582
+    m_Key: "Steam Cloud disabled. Saving locally."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409583
+    m_Key: "Steam Cloud sync pending. Using the local save."
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

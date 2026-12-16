@@ -83,15 +83,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415759
-    m_Localized: TASO SUORITETTU!
+    m_Localized: "TASO LÄPÄISTY!"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415760
-    m_Localized: Seuraava taso
+    m_Localized: "Seuraava"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415761
-    m_Localized: "Yrit\xE4 uudelleen"
+    m_Localized: "Uudelleen"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415762
@@ -99,7 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415763
-    m_Localized: "P\xC4\xC4OSAT {0:00} T\xC4YNN\xC4"
+    m_Localized: "LUKU {0:00} LÄPÄISTY"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415764
@@ -171,11 +171,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415781
-    m_Localized: "T\xC4YDELLINEN TOISTO"
+    m_Localized: "LÄPÄISTY UUDELLEEN"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415782
-    m_Localized: "Parhaat tulokset: {0:N0} pistett\xE4"
+    m_Localized: "Parhaat pisteet: {0:N0}"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415783
@@ -227,7 +227,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804360
-    m_Localized: SUORITETTU
+    m_Localized: "LÄPÄISTY"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804361
@@ -279,7 +279,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804373
-    m_Localized: "Sis\xE4\xE4nk\xE4ynti laite"
+    m_Localized: "Syöttölaite"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804374
@@ -315,7 +315,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804382
-    m_Localized: "P\xE4invastainen kameran kierros"
+    m_Localized: "Käännä kameran kiertosuunta"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804383
@@ -351,15 +351,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804391
-    m_Localized: "hiiren liikett\xE4"
+    m_Localized: "Hiiren liike"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804392
-    m_Localized: "m\xE4\xE4r\xE4tt\xF6m\xE4t"
+    m_Localized: "Ei määritetty"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804393
-    m_Localized: "Hiiren liike k\xE4\xE4nt\xE4\xE4 kameran. Voit my\xF6s liitt\xE4\xE4 k\xE4\xE4nt\xE4misen avaimet alla."
+    m_Localized: "Liikuta hiirtä kääntääksesi kameraa. Voit myös määrittää kääntönäppäimet alla."
     m_Metadata:
       m_Items: []
   - m_Id: 2984804394
@@ -371,19 +371,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804396
-    m_Localized: "Pakollinen p\xE4ivitys"
+    m_Localized: "Määritys päivitetty"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804397
-    m_Localized: Sitoutuminen peruutettu
+    m_Localized: "Määritys peruttu"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804398
-    m_Localized: "Se on jo m\xE4\xE4ritelty {0}"
+    m_Localized: "Jo käytössä toiminnolla {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804399
-    m_Localized: "P\xE4\xE4m\xE4\xE4r\xE4 Volume"
+    m_Localized: "Yleisvoimakkuus"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804400
@@ -395,11 +395,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804402
-    m_Localized: Vihollisen ristiriita kuulostaa
+    m_Localized: "Törmäykset väkijoukossa"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804403
-    m_Localized: "Menu \xE4\xE4nt\xE4"
+    m_Localized: "Valikkoäänet"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804404
@@ -451,23 +451,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804416
-    m_Localized: Grafiikka Preset
+    m_Localized: "Grafiikkaprofiili"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804417
-    m_Localized: Standardi
+    m_Localized: "Vakio"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804418
-    m_Localized: suorituskyky
+    m_Localized: "Suorituskyky"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804419
-    m_Localized: "K\xE4sitelty"
+    m_Localized: "Mukautettu"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804420
-    m_Localized: Rendering resoluution mittakaava
+    m_Localized: "Piirtotarkkuuden skaala"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804421
@@ -475,15 +475,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804422
-    m_Localized: Laatuvaikutukset
+    m_Localized: "Tehosteiden laatu"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804423
-    m_Localized: "T\xE4ydellinen laatu"
+    m_Localized: "Täysi"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804424
-    m_Localized: "V\xE4hentynyt laatu"
+    m_Localized: "Alennettu"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804425
@@ -656,6 +656,102 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 20636217409559
     m_Localized: "Väkijoukkoa ei voi näyttää. Päivitä näytönohjaimen ajuri tai vaihda laskentavarjostimia tukevaan näytönohjaimeen ja käynnistä peli uudelleen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Kampanjan omistajaa ei tavoiteta. Käytössä on erillinen tilikohtainen tallennus. Yritä uudelleen käynnistämällä peli uudestaan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409561
+    m_Localized: "Tilin erillistä tallennusta ei voitu palauttaa. Käynnistä peli uudelleen ja yritä taas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409562
+    m_Localized: "Paikalliset nollaukset eroavat toisistaan. Alkuperäiset tiedostot on suojattu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409563
+    m_Localized: "Tarkista ristiriita"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409564
+    m_Localized: "Vieraskampanja ilman verkkoyhteyttä. Avaa Steam-kampanjasi kirjautumalla Steamiin ja käynnistämällä peli uudelleen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409565
+    m_Localized: "TALLENNUSTEN RISTIRIITA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409566
+    m_Localized: "Kampanjat nollattiin erikseen. Valitse tallennus, joka korvaa molemmat kopiot, tai peruuta ja jatka paikallisesti."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409567
+    m_Localized: "Tällä laitteella läpäistyjä tasoja  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409568
+    m_Localized: "Steamissa läpäistyjä tasoja  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409569
+    m_Localized: "Säilytä laitteen tallennus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409570
+    m_Localized: "Säilytä Steamin tallennus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409571
+    m_Localized: "TALLENNUS ODOTTAA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409572
+    m_Localized: "Tason läpäisy on tallennettu. Jos poistut, menetät tallentamattomat pisteet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409573
+    m_Localized: "Jos poistut, tason läpäisyä ei kirjata."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409574
+    m_Localized: "Yritä tallentaa uudelleen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409575
+    m_Localized: "Poistu tallentamatta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409576
+    m_Localized: "Tallennus ei ole juuri nyt käytettävissä. Peli yrittää tallennusta uudelleen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409577
+    m_Localized: "Kampanjan nollausaika on tulevaisuudessa. Tarkista laitteen kello."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409578
+    m_Localized: "Tallennusversiota ei tueta. Tallentaminen on keskeytetty."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409579
+    m_Localized: "Uudempi paikallinen nollaus palautettiin. Läpäisyä ei tallennettu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409580
+    m_Localized: "Steamin nollausaika on tulevaisuudessa. Tarkista kello ennen synkronointia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409581
+    m_Localized: "Steam Cloudissa on ristiriita. Synkronointi jatkuu, kun valitset tallennuksen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409582
+    m_Localized: "Steam Cloud ei ole käytössä. Tallennetaan paikallisesti."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409583
+    m_Localized: "Steam Cloudin synkronointi odottaa. Paikallinen tallennus on käytössä."
     m_Metadata:
       m_Items: []
   references:

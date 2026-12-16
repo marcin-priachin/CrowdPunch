@@ -87,11 +87,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415760
-    m_Localized: Volgend niveau
+    m_Localized: "Volgende"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415761
-    m_Localized: Opnieuw proberen
+    m_Localized: "Opnieuw"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415762
@@ -171,7 +171,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415781
-    m_Localized: REPRODUCTIE VOLTOOID
+    m_Localized: "OPNIEUW VOLTOOID"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415782
@@ -279,7 +279,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804373
-    m_Localized: Input apparaat
+    m_Localized: "Invoerapparaat"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804374
@@ -311,11 +311,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804381
-    m_Localized: Camera gevoeligheid
+    m_Localized: "Cameragevoeligheid"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804382
-    m_Localized: Omgekeerde camera rotatie
+    m_Localized: "Camerarotatie omkeren"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804383
@@ -323,7 +323,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804384
-    m_Localized: Primaire
+    m_Localized: "Primair"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804385
@@ -351,15 +351,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804391
-    m_Localized: Mouse beweging
+    m_Localized: "Muisbeweging"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804392
-    m_Localized: Ontoegedeeld
+    m_Localized: "Niet toegewezen"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804393
-    m_Localized: Mouse beweging draait de camera. u kunt ook de rotatie sleutels hieronder binden.
+    m_Localized: "Beweeg de muis om de camera te draaien. Je kunt hieronder ook toetsen toewijzen om te draaien."
     m_Metadata:
       m_Items: []
   - m_Id: 2984804394
@@ -371,19 +371,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804396
-    m_Localized: Binding bijgewerkt
+    m_Localized: "Toewijzing bijgewerkt"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804397
-    m_Localized: Binding geannuleerd
+    m_Localized: "Toewijzing geannuleerd"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804398
-    m_Localized: Al aangekondigd aan {0}
+    m_Localized: "Al toegewezen aan {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804399
-    m_Localized: Meester Volume
+    m_Localized: "Hoofdvolume"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804400
@@ -395,11 +395,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804402
-    m_Localized: De vijandelijke strijd klinkt
+    m_Localized: "Botsingen in de menigte"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804403
-    m_Localized: Menu geluiden
+    m_Localized: "Menugeluiden"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804404
@@ -451,39 +451,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804416
-    m_Localized: Graphica Preset
+    m_Localized: "Grafisch profiel"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804417
-    m_Localized: standaard
+    m_Localized: "Standaard"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804418
-    m_Localized: prestaties
+    m_Localized: "Prestaties"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804419
-    m_Localized: Customisatie
+    m_Localized: "Aangepast"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804420
-    m_Localized: Rendering resolutie schaal
+    m_Localized: "Renderschaal"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804421
-    m_Localized: Anti-kartelvorming
+    m_Localized: "Anti-aliasing"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804422
-    m_Localized: Effecten kwaliteit
+    m_Localized: "Effectkwaliteit"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804423
-    m_Localized: Volledige kwaliteit
+    m_Localized: "Volledig"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804424
-    m_Localized: Verminderde kwaliteit
+    m_Localized: "Verlaagd"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804425
@@ -658,6 +658,102 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 20636217409559
     m_Localized: "De menigte kan niet worden weergegeven. Werk het grafische stuurprogramma bij of gebruik een GPU die compute shaders ondersteunt. Start daarna het spel opnieuw."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Eigenaar van campagne niet beschikbaar. Apart opslagbestand voor dit account in gebruik. Herstart het spel om het opnieuw te proberen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409561
+    m_Localized: "Apart opslagbestand van account kon niet worden hersteld. Herstart het spel om het opnieuw te proberen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409562
+    m_Localized: "Lokale resets verschillen. De oorspronkelijke bestanden zijn beveiligd."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409563
+    m_Localized: "Opslagconflict bekijken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409564
+    m_Localized: "Offline gastcampagne. Meld je aan bij Steam en herstart het spel om je Steam-campagne te openen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409565
+    m_Localized: "OPSLAGCONFLICT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409566
+    m_Localized: "Deze campagnes zijn apart gereset. Kies welk bestand beide kopieën vervangt of annuleer om lokaal verder te spelen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409567
+    m_Localized: "Levels voltooid op dit apparaat  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409568
+    m_Localized: "Levels voltooid op Steam  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409569
+    m_Localized: "Lokaal bestand behouden"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409570
+    m_Localized: "Steam-bestand behouden"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409571
+    m_Localized: "NOG NIET OPGESLAGEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409572
+    m_Localized: "Voltooiing opgeslagen. Als je weggaat, verlies je de nog niet opgeslagen score."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409573
+    m_Localized: "Als je weggaat, gaat de voltooiing van dit level verloren."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409574
+    m_Localized: "Opnieuw opslaan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409575
+    m_Localized: "Verlaten zonder opslaan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409576
+    m_Localized: "Opslagbestand tijdelijk niet beschikbaar. Opslaan wordt opnieuw geprobeerd."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409577
+    m_Localized: "De resetdatum ligt in de toekomst. Controleer de apparaatklok."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409578
+    m_Localized: "Versie van opslagbestand niet ondersteund. Opslaan gepauzeerd."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409579
+    m_Localized: "Recentere lokale reset hersteld. Voltooiing niet opgeslagen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409580
+    m_Localized: "Steam-reset ligt in de toekomst. Controleer de klok vóór synchronisatie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409581
+    m_Localized: "Steam Cloud-conflict. Synchronisatie gepauzeerd tot je een bestand kiest."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409582
+    m_Localized: "Steam Cloud uitgeschakeld. Er wordt lokaal opgeslagen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409583
+    m_Localized: "Steam Cloud-synchronisatie in afwachting. Lokaal bestand in gebruik."
     m_Metadata:
       m_Items: []
   references:

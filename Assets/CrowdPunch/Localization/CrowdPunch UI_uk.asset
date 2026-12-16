@@ -87,11 +87,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415760
-    m_Localized: "\u041D\u0430\u0441\u0442\u0443\u043F\u043D\u0438\u0439 \u0440\u0456\u0432\u0435\u043D\u044C"
+    m_Localized: "Далі"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415761
-    m_Localized: "\u0421\u043F\u0440\u043E\u0431\u0443\u0432\u0430\u0442\u0438 \u0437\u043D\u043E\u0432\u0443"
+    m_Localized: "Знову"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415762
@@ -99,7 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415763
-    m_Localized: "\u0420\u041E\u0417\u0414\u0406\u041B {0:00} \u041F\u041E\u0412\u041D\u0418\u0419"
+    m_Localized: "РОЗДІЛ {0:00} ПРОЙДЕНО"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415764
@@ -167,15 +167,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415780
-    m_Localized: " / \u041D\u0410\u0419\u041A\u0420\u0410\u0429\u0418\u0419 \u0420\u0415\u0417\u0423\u041B\u042C\u0422\u0410\u0422"
+    m_Localized: " / РЕКОРД"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415781
-    m_Localized: "\u0420\u0415\u0410\u0411\u0406\u041B\u0406\u0422\u0410\u0426\u0406\u042F \u041F\u041E\u0412\u041D\u0410"
+    m_Localized: "ПРОЙДЕНО ЗНОВУ"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415782
-    m_Localized: "\u041D\u0430\u0439\u043A\u0440\u0430\u0449\u0438\u0439 \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442: {0:N0} \u0431\u0430\u043B\u0456\u0432"
+    m_Localized: "Рекорд: {0:N0} очк."
     m_Metadata:
       m_Items: []
   - m_Id: 2976415783
@@ -187,7 +187,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415785
-    m_Localized: "\u041D\u0410\u0419\u041A\u0420\u0410\u0429\u0418\u0419 \u0420\u0415\u0417\u0423\u041B\u042C\u0422\u0410\u0422"
+    m_Localized: "РЕКОРД"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415786
@@ -199,11 +199,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804353
-    m_Localized: "\u0417\u043D\u043E\u0432\u0443 \u0433\u0440\u0430\u0442\u0438"
+    m_Localized: "Зіграти ще"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804354
-    m_Localized: "\u0417\u0430\u0431\u043B\u043E\u043A\u043E\u0432\u0430\u043D\u043E"
+    m_Localized: "Закрито"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804355
@@ -215,7 +215,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804357
-    m_Localized: "\u0417\u0410\u0411\u041B\u041E\u041A\u041E\u0412\u0410\u041D\u041E"
+    m_Localized: "ЗАКРИТО"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804358
@@ -279,7 +279,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804373
-    m_Localized: "\u0412\u0445\u0456\u0434\u043D\u0456 \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u0457"
+    m_Localized: "Пристрій введення"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804374
@@ -311,11 +311,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804381
-    m_Localized: "\u041A\u0430\u043C\u0435\u0440\u0430 \u0447\u0443\u0442\u043B\u0438\u0432\u043E\u0441\u0442\u0456"
+    m_Localized: "Чутливість камери"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804382
-    m_Localized: "\u041E\u0431\u0435\u0440\u0442\u0430\u043D\u043D\u044F \u0444\u043E\u0442\u043E\u043A\u0430\u043C\u0435\u0440\u0438"
+    m_Localized: "Інвертувати обертання камери"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804383
@@ -323,7 +323,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804384
-    m_Localized: "\u041F\u0435\u0440\u0432\u0438\u043D\u043D\u0456"
+    m_Localized: "Основне"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804385
@@ -335,19 +335,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804387
-    m_Localized: "\u041F\u0456\u0434\u043D\u0456\u043C\u0456\u0442\u044C"
+    m_Localized: "Вгору"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804388
-    m_Localized: "\u041D\u0438\u0436\u0447\u0435"
+    m_Localized: "Вниз"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804389
-    m_Localized: "\u043B\u0456\u0432\u043E\u0440\u0443\u0447"
+    m_Localized: "Ліворуч"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804390
-    m_Localized: "\u041F\u0440\u0430\u0432\u0430"
+    m_Localized: "Праворуч"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804391
@@ -355,11 +355,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804392
-    m_Localized: "\u041D\u0435\u043F\u0440\u0438\u0441\u0432\u043E\u0454\u043D\u0438\u0439"
+    m_Localized: "Не призначено"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804393
-    m_Localized: "\u0420\u0443\u0445 \u043C\u0438\u0448\u0456 \u043E\u0431\u0435\u0440\u0442\u0430\u0454 \u043A\u0430\u043C\u0435\u0440\u0443. \u0412\u0438 \u0442\u0430\u043A\u043E\u0436 \u043C\u043E\u0436\u0435\u0442\u0435 \u0437\u0432'\u044F\u0437\u0430\u0442\u0438 \u043A\u043B\u044E\u0447\u0456 \u043E\u0431\u0435\u0440\u0442\u0430\u043D\u043D\u044F \u043D\u0438\u0436\u0447\u0435."
+    m_Localized: "Рухайте мишею, щоб обертати камеру. Нижче також можна призначити клавіші обертання."
     m_Metadata:
       m_Items: []
   - m_Id: 2984804394
@@ -371,19 +371,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804396
-    m_Localized: "\u0417\u0432'\u044F\u0437\u0430\u043D\u0456 \u043E\u043D\u043E\u0432\u043B\u0435\u043D\u0456"
+    m_Localized: "Призначення змінено"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804397
-    m_Localized: "\u0417\u0432'\u044F\u0437\u043A\u0438 \u0441\u043A\u0430\u0441\u043E\u0432\u0430\u043D\u0456"
+    m_Localized: "Призначення скасовано"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804398
-    m_Localized: "\u0417\u0430\u0433\u0430\u043B\u044C\u043D\u0430 \u043A\u0456\u043B\u044C\u043A\u0456\u0441\u0442\u044C \u0443\u0447\u0430\u0441\u043D\u0438\u043A\u0456\u0432 \u2013 {0} \u043E\u0441\u0456\u0431."
+    m_Localized: "Уже призначено для дії «{0}»"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804399
-    m_Localized: "\u041C\u0430\u0433\u0456\u0441\u0442\u0440 \u0432\u043E\u043B\u0456"
+    m_Localized: "Загальна гучність"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804400
@@ -391,15 +391,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804401
-    m_Localized: "\u0437\u0432\u0443\u043A\u043E\u0432\u0456 \u0435\u0444\u0435\u043A\u0442\u0438"
+    m_Localized: "Звукові ефекти"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804402
-    m_Localized: "\u0412\u043E\u0440\u043E\u0433 \u0437\u0456\u0442\u043A\u043D\u0435\u043D\u043D\u044F \u0437\u0432\u0443\u0447\u0438\u0442\u044C"
+    m_Localized: "Зіткнення в натовпі"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804403
-    m_Localized: "\u041C\u0435\u043D\u044E \u0437\u0432\u0443\u0447\u0438\u0442\u044C"
+    m_Localized: "Звуки меню"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804404
@@ -451,7 +451,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804416
-    m_Localized: "\u0413\u0440\u0430\u0444\u0456\u043A\u0438 \u041F\u0440\u0435\u0441\u0435\u0442"
+    m_Localized: "Профіль графіки"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804417
@@ -459,31 +459,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804418
-    m_Localized: "\u0412\u0438\u043A\u043E\u043D\u0430\u043D\u043D\u044F"
+    m_Localized: "Продуктивність"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804419
-    m_Localized: "\u041A\u0421\u041D\u0423\u041C\u041A\u0421"
+    m_Localized: "Власний"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804420
-    m_Localized: "\u0420\u043E\u0437\u043C\u0456\u0440 \u0440\u043E\u0437\u0448\u0438\u0440\u0435\u043D\u043D\u044F \u0440\u0435\u0437\u043E\u043B\u044E\u0446\u0456\u0457"
+    m_Localized: "Масштаб рендерингу"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804421
-    m_Localized: "\u0410\u043D\u0442\u0438-\u0430\u043B\u0456\u0430\u0446\u0456\u044F"
+    m_Localized: "Згладжування"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804422
-    m_Localized: "\u0415\u0444\u0435\u043A\u0442\u0438 \u044F\u043A\u0456\u0441\u0442\u044C"
+    m_Localized: "Якість ефектів"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804423
-    m_Localized: "\u041F\u043E\u0432\u043D\u0430 \u044F\u043A\u0456\u0441\u0442\u044C"
+    m_Localized: "Повна"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804424
-    m_Localized: "\u0417\u043D\u0438\u0436\u0435\u043D\u043D\u044F \u044F\u043A\u043E\u0441\u0442\u0456"
+    m_Localized: "Знижена"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804425
@@ -547,7 +547,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804440
-    m_Localized: "\u0420\u0415\u0417\u0423\u041B\u042C\u0422\u0410\u0422\u0418"
+    m_Localized: "РЕЗУЛЬТАТ"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804441
@@ -656,6 +656,102 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 20636217409559
     m_Localized: "Не вдалося відобразити натовп. Оновіть графічний драйвер або виберіть відеокарту з підтримкою обчислювальних шейдерів і перезапустіть гру."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Власник кампанії недоступний. Використовується окреме збереження облікового запису. Перезапустіть гру для повторної спроби."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409561
+    m_Localized: "Не вдалося відновити окреме збереження облікового запису. Перезапустіть гру."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409562
+    m_Localized: "Локальні скидання кампанії різняться. Початкові файли захищено."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409563
+    m_Localized: "Переглянути конфлікт"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409564
+    m_Localized: "Гостьова кампанія офлайн. Увійдіть у Steam і перезапустіть гру, щоб відкрити свою кампанію Steam."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409565
+    m_Localized: "КОНФЛІКТ ЗБЕРЕЖЕНЬ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409566
+    m_Localized: "Кампанії скинуто окремо. Виберіть збереження, яке замінить обидві копії, або скасуйте вибір, щоб продовжити локально."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409567
+    m_Localized: "Пройдено рівнів на пристрої  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409568
+    m_Localized: "Пройдено рівнів у Steam  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409569
+    m_Localized: "Залишити дані пристрою"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409570
+    m_Localized: "Залишити дані Steam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409571
+    m_Localized: "ОЧІКУВАННЯ ЗАПИСУ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409572
+    m_Localized: "Проходження рівня збережено. У разі виходу незбережені очки буде втрачено."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409573
+    m_Localized: "У разі виходу проходження цього рівня не буде зараховано."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409574
+    m_Localized: "Повторити збереження"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409575
+    m_Localized: "Вийти без збереження"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409576
+    m_Localized: "Збереження тимчасово недоступне. Гра повторить спробу."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409577
+    m_Localized: "Час скидання кампанії ще не настав. Перевірте годинник пристрою."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409578
+    m_Localized: "Версія файлу не підтримується. Збереження призупинено."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409579
+    m_Localized: "Відновлено новіше локальне скидання. Проходження не збережено."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409580
+    m_Localized: "Час скидання у Steam ще не настав. Перевірте годинник перед синхронізацією."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409581
+    m_Localized: "Конфлікт Steam Cloud. Синхронізацію призупинено до вибору збереження."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409582
+    m_Localized: "Steam Cloud вимкнено. Дані зберігаються локально."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409583
+    m_Localized: "Очікування синхронізації Steam Cloud. Використовується локальне збереження."
     m_Metadata:
       m_Items: []
   references:

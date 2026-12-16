@@ -83,11 +83,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415759
-    m_Localized: "NIVEAU TERMIN\xC9 !"
+    m_Localized: "NIVEAU TERMINÉ !"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415760
-    m_Localized: Niveau suivant
+    m_Localized: "Suivant"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415761
@@ -99,7 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415763
-    m_Localized: CHAPITRE {0:00} COMPLET
+    m_Localized: "CHAPITRE {0:00} TERMINÉ"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415764
@@ -171,7 +171,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415781
-    m_Localized: "REPRODUCTION COMPL\xC8TE"
+    m_Localized: "NIVEAU REJOUÉ"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415782
@@ -279,7 +279,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804373
-    m_Localized: Introduction de dispositifs
+    m_Localized: "Périphérique d’entrée"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804374
@@ -315,7 +315,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804382
-    m_Localized: "R\xE9version de la cam\xE9ra"
+    m_Localized: "Inverser la rotation de la caméra"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804383
@@ -323,7 +323,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804384
-    m_Localized: primaire
+    m_Localized: "Principale"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804385
@@ -351,15 +351,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804391
-    m_Localized: Le mouvement de la souris
+    m_Localized: "Mouvement de la souris"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804392
-    m_Localized: "Non assign\xE9"
+    m_Localized: "Non attribué"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804393
-    m_Localized: "Le mouvement de la souris tourne la cam\xE9ra. Vous pouvez \xE9galement joindre les cl\xE9s de rotation ci-dessous."
+    m_Localized: "Déplacez la souris pour faire pivoter la caméra. Vous pouvez aussi attribuer des touches de rotation ci-dessous."
     m_Metadata:
       m_Items: []
   - m_Id: 2984804394
@@ -371,19 +371,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804396
-    m_Localized: "Mise \xE0 jour obligatoire"
+    m_Localized: "Affectation modifiée"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804397
-    m_Localized: "Bande annul\xE9e"
+    m_Localized: "Affectation annulée"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804398
-    m_Localized: "Il a d\xE9j\xE0 \xE9t\xE9 d\xE9pos\xE9 \xE0 {0}"
+    m_Localized: "Déjà attribué à {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804399
-    m_Localized: "Ma\xEEtrise du volume"
+    m_Localized: "Volume général"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804400
@@ -395,11 +395,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804402
-    m_Localized: Le bruit de l'ennemi
+    m_Localized: "Chocs dans la foule"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804403
-    m_Localized: Menu des sons
+    m_Localized: "Sons des menus"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804404
@@ -451,7 +451,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804416
-    m_Localized: "Les graphiques pr\xE9disent"
+    m_Localized: "Profil graphique"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804417
@@ -463,27 +463,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804419
-    m_Localized: "personnalis\xE9"
+    m_Localized: "Personnalisé"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804420
-    m_Localized: "L\u2019\xE9chelle de r\xE9solution"
+    m_Localized: "Échelle de rendu"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804421
-    m_Localized: Antialiasing
+    m_Localized: "Anticrénelage"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804422
-    m_Localized: "Effets de la qualit\xE9"
+    m_Localized: "Qualité des effets"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804423
-    m_Localized: "Qualit\xE9 compl\xE8te"
+    m_Localized: "Maximale"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804424
-    m_Localized: "Qualit\xE9 r\xE9duite"
+    m_Localized: "Réduite"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804425
@@ -658,6 +658,102 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 20636217409559
     m_Localized: "Impossible d’afficher la foule. Mettez à jour le pilote graphique ou passez à une carte compatible avec les shaders de calcul, puis relancez le jeu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "Propriétaire de la campagne indisponible. Sauvegarde de compte distincte utilisée. Relancez le jeu pour réessayer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409561
+    m_Localized: "Impossible de récupérer la sauvegarde de compte distincte. Relancez le jeu pour réessayer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409562
+    m_Localized: "Les réinitialisations locales diffèrent. Les fichiers d’origine sont protégés."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409563
+    m_Localized: "Examiner le conflit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409564
+    m_Localized: "Campagne invité hors ligne. Connectez-vous à Steam et relancez le jeu pour accéder à votre campagne Steam."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409565
+    m_Localized: "CONFLIT DE SAUVEGARDES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409566
+    m_Localized: "Ces campagnes ont été réinitialisées séparément. Choisissez la sauvegarde qui remplacera les deux copies ou annulez pour continuer en local."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409567
+    m_Localized: "Niveaux terminés sur cet appareil  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409568
+    m_Localized: "Niveaux terminés sur Steam  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409569
+    m_Localized: "Garder la sauvegarde locale"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409570
+    m_Localized: "Garder la sauvegarde Steam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409571
+    m_Localized: "SAUVEGARDE EN ATTENTE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409572
+    m_Localized: "Niveau terminé et enregistré. Si vous quittez, le score en attente sera perdu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409573
+    m_Localized: "Si vous quittez, la réussite de ce niveau sera perdue."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409574
+    m_Localized: "Réessayer de sauvegarder"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409575
+    m_Localized: "Quitter sans sauvegarder"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409576
+    m_Localized: "Sauvegarde temporairement indisponible. Nouvel essai automatique."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409577
+    m_Localized: "La date de réinitialisation est dans le futur. Vérifiez l’horloge de l’appareil."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409578
+    m_Localized: "Version de sauvegarde incompatible. Sauvegarde suspendue."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409579
+    m_Localized: "Réinitialisation locale plus récente restaurée. Réussite du niveau non enregistrée."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409580
+    m_Localized: "Date de réinitialisation Steam dans le futur. Vérifiez l’horloge avant la synchronisation."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409581
+    m_Localized: "Conflit Steam Cloud. Synchronisation suspendue jusqu’au choix d’une sauvegarde."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409582
+    m_Localized: "Steam Cloud désactivé. Sauvegarde locale."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409583
+    m_Localized: "Synchronisation Steam Cloud en attente. Sauvegarde locale utilisée."
     m_Metadata:
       m_Items: []
   references:

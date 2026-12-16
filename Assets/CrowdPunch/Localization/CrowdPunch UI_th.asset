@@ -91,7 +91,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415761
-    m_Localized: "\u0E25\u0E2D\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"
+    m_Localized: "ลองใหม่"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415762
@@ -99,7 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415763
-    m_Localized: "\u0E1B\u0E23\u0E30\u0E40\u0E20\u0E17 {0:00} \u0E40\u0E15\u0E47\u0E21"
+    m_Localized: "จบบทที่ {0:00} แล้ว"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415764
@@ -123,7 +123,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415769
-    m_Localized: "\u0E1A\u0E17 {0:00} / {1}"
+    m_Localized: "บทที่ {0:00} / {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415770
@@ -159,7 +159,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415778
-    m_Localized: "\u0E1A\u0E17 {0:00}"
+    m_Localized: "บทที่ {0:00}"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415779
@@ -167,15 +167,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415780
-    m_Localized: " / \u0E2B\u0E21\u0E32\u0E22\u0E40\u0E25\u0E02\u0E17\u0E35\u0E48\u0E14\u0E35\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14"
+    m_Localized: " / คะแนนสูงสุด"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415781
-    m_Localized: "\u0E01\u0E32\u0E23\u0E40\u0E25\u0E48\u0E19\u0E40\u0E15\u0E47\u0E21\u0E23\u0E39\u0E1B\u0E41\u0E1A\u0E1A"
+    m_Localized: "เล่นซ้ำจบแล้ว"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415782
-    m_Localized: "\u0E2B\u0E21\u0E32\u0E22\u0E40\u0E25\u0E02\u0E17\u0E35\u0E48\u0E14\u0E35\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14: {0:N0} \u0E08\u0E38\u0E14"
+    m_Localized: "คะแนนสูงสุด {0:N0} คะแนน"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415783
@@ -187,7 +187,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2976415785
-    m_Localized: "\u0E2B\u0E21\u0E32\u0E22\u0E40\u0E25\u0E02\u0E17\u0E35\u0E48\u0E14\u0E35\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14"
+    m_Localized: "คะแนนสูงสุด"
     m_Metadata:
       m_Items: []
   - m_Id: 2976415786
@@ -279,7 +279,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804373
-    m_Localized: "\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C\u0E2D\u0E34\u0E19\u0E1E\u0E38\u0E15"
+    m_Localized: "อุปกรณ์ควบคุม"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804374
@@ -311,11 +311,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804381
-    m_Localized: "\u0E04\u0E27\u0E32\u0E21\u0E44\u0E27\u0E15\u0E48\u0E2D\u0E01\u0E25\u0E49\u0E2D\u0E07"
+    m_Localized: "ความไวกล้อง"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804382
-    m_Localized: "\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E2B\u0E21\u0E38\u0E19"
+    m_Localized: "กลับทิศการหมุนกล้อง"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804383
@@ -351,15 +351,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804391
-    m_Localized: "\u0E01\u0E32\u0E23\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E44\u0E2B\u0E27\u0E02\u0E2D\u0E07\u0E40\u0E21\u0E32\u0E2A\u0E4C"
+    m_Localized: "การขยับเมาส์"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804392
-    m_Localized: "\u0E44\u0E21\u0E48\u0E01\u0E4D\u0E32\u0E2B\u0E19\u0E14"
+    m_Localized: "ยังไม่กำหนด"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804393
-    m_Localized: "\u0E01\u0E32\u0E23\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E44\u0E2B\u0E27\u0E02\u0E2D\u0E07\u0E40\u0E21\u0E32\u0E2A\u0E4C\u0E2B\u0E21\u0E38\u0E19\u0E01\u0E25\u0E49\u0E2D\u0E07 \u0E19\u0E2D\u0E01\u0E08\u0E32\u0E01\u0E19\u0E35\u0E49\u0E04\u0E38\u0E13\u0E22\u0E31\u0E07\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E21\u0E42\u0E22\u0E07\u0E04\u0E35\u0E22\u0E4C\u0E2B\u0E21\u0E38\u0E19\u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07"
+    m_Localized: "ขยับเมาส์เพื่อหมุนกล้อง หรือกำหนดปุ่มหมุนกล้องด้านล่าง"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804394
@@ -371,19 +371,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804396
-    m_Localized: "\u0E1B\u0E23\u0E31\u0E1A\u0E1B\u0E23\u0E38\u0E07"
+    m_Localized: "เปลี่ยนการกำหนดปุ่มแล้ว"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804397
-    m_Localized: "\u0E1B\u0E23\u0E31\u0E1A\u0E22\u0E01\u0E40\u0E25\u0E34\u0E01"
+    m_Localized: "ยกเลิกการกำหนดปุ่มแล้ว"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804398
-    m_Localized: "\u0E17\u0E35\u0E48\u0E01\u0E4D\u0E32\u0E2B\u0E19\u0E14\u0E44\u0E27\u0E49\u0E41\u0E25\u0E49\u0E27 {0}"
+    m_Localized: "กำหนดให้ {0} แล้ว"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804399
-    m_Localized: "\u0E21\u0E37\u0E2D\u0E2A\u0E21\u0E31\u0E04\u0E23\u0E40\u0E25\u0E48\u0E19"
+    m_Localized: "ระดับเสียงหลัก"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804400
@@ -395,11 +395,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804402
-    m_Localized: "\u0E04\u0E27\u0E32\u0E21\u0E15\u0E49\u0E32\u0E19\u0E17\u0E32\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E23\u0E1A\u0E01\u0E27\u0E19"
+    m_Localized: "เสียงศัตรูชนกัน"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804403
-    m_Localized: "\u0E42\u0E21\u0E14\u0E39\u0E25"
+    m_Localized: "เสียงเมนู"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804404
@@ -451,7 +451,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804416
-    m_Localized: "\u0E01\u0E23\u0E32\u0E1F\u0E34\u0E01 Preset"
+    m_Localized: "ชุดการตั้งค่ากราฟิก"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804417
@@ -459,31 +459,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2984804418
-    m_Localized: "\u0E01\u0E32\u0E23\u0E41\u0E2A\u0E14\u0E07\u0E1C\u0E25"
+    m_Localized: "เน้นประสิทธิภาพ"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804419
-    m_Localized: "\u0E1B\u0E23\u0E31\u0E1A\u0E41\u0E15\u0E48\u0E07"
+    m_Localized: "กำหนดเอง"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804420
-    m_Localized: "\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E25\u0E30\u0E40\u0E2D\u0E35\u0E22\u0E14 Rendering"
+    m_Localized: "สเกลการเรนเดอร์"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804421
-    m_Localized: Antialiasing
+    m_Localized: "การลบรอยหยัก"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804422
-    m_Localized: "\u0E1C\u0E25 \u0E04\u0E38\u0E13\u0E20\u0E32\u0E1E"
+    m_Localized: "คุณภาพเอฟเฟกต์"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804423
-    m_Localized: "\u0E04\u0E38\u0E13\u0E20\u0E32\u0E1E\u0E40\u0E15\u0E47\u0E21\u0E23\u0E39\u0E1B\u0E41\u0E1A\u0E1A"
+    m_Localized: "เต็มรูปแบบ"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804424
-    m_Localized: "\u0E04\u0E38\u0E13\u0E20\u0E32\u0E1E\u0E25\u0E14\u0E25\u0E07"
+    m_Localized: "ลดลง"
     m_Metadata:
       m_Items: []
   - m_Id: 2984804425
@@ -656,6 +656,102 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 20636217409559
     m_Localized: "ไม่สามารถแสดงฝูงชนได้ โปรดอัปเดตไดรเวอร์กราฟิกหรือเปลี่ยนไปใช้ GPU ที่รองรับ Compute Shader แล้วเริ่มเกมใหม่"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409560
+    m_Localized: "ไม่พบเจ้าของแคมเปญ กำลังใช้ไฟล์บันทึกแยกสำหรับบัญชีนี้ เริ่มเกมใหม่เพื่อลองอีกครั้ง"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409561
+    m_Localized: "กู้คืนไฟล์บันทึกแยกของบัญชีไม่ได้ เริ่มเกมใหม่เพื่อลองอีกครั้ง"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409562
+    m_Localized: "ข้อมูลการรีเซ็ตแคมเปญในเครื่องไม่ตรงกัน ไฟล์ต้นฉบับได้รับการป้องกันไว้"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409563
+    m_Localized: "ตรวจสอบข้อมูลที่ขัดแย้งกัน"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409564
+    m_Localized: "แคมเปญผู้เล่นชั่วคราวแบบออฟไลน์ ลงชื่อเข้าใช้ Steam แล้วเริ่มเกมใหม่เพื่อเปิดแคมเปญ Steam ของคุณ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409565
+    m_Localized: "ข้อมูลบันทึกขัดแย้งกัน"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409566
+    m_Localized: "แคมเปญทั้งสองถูกรีเซ็ตแยกกัน เลือกไฟล์ที่จะใช้แทนทั้งสองสำเนา หรือยกเลิกเพื่อเล่นต่อในเครื่อง"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409567
+    m_Localized: "จำนวนด่านที่ผ่านบนอุปกรณ์นี้  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409568
+    m_Localized: "จำนวนด่านที่ผ่านบน Steam  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409569
+    m_Localized: "เก็บไฟล์จากอุปกรณ์"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409570
+    m_Localized: "เก็บไฟล์จาก Steam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409571
+    m_Localized: "รอบันทึก"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409572
+    m_Localized: "บันทึกการผ่านด่านแล้ว หากออก คะแนนที่ยังไม่ได้บันทึกจะหายไป"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409573
+    m_Localized: "หากออก จะไม่นับการผ่านด่านครั้งนี้"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409574
+    m_Localized: "ลองบันทึกอีกครั้ง"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409575
+    m_Localized: "ออกโดยไม่บันทึก"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409576
+    m_Localized: "ใช้ไฟล์บันทึกแคมเปญไม่ได้ชั่วคราว เกมจะลองบันทึกอีกครั้ง"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409577
+    m_Localized: "เวลารีเซ็ตแคมเปญอยู่ในอนาคต โปรดตรวจสอบนาฬิกาของอุปกรณ์"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409578
+    m_Localized: "ไม่รองรับเวอร์ชันของไฟล์นี้ หยุดบันทึกชั่วคราว"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409579
+    m_Localized: "กู้คืนการรีเซ็ตในเครื่องที่ใหม่กว่าแล้ว ไม่ได้บันทึกการผ่านด่านครั้งนี้"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409580
+    m_Localized: "เวลารีเซ็ตบน Steam อยู่ในอนาคต ตรวจสอบนาฬิกาก่อนซิงค์"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409581
+    m_Localized: "ข้อมูล Steam Cloud ขัดแย้งกัน หยุดซิงค์จนกว่าจะเลือกไฟล์บันทึก"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409582
+    m_Localized: "ปิด Steam Cloud อยู่ กำลังบันทึกในเครื่อง"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409583
+    m_Localized: "รอซิงค์กับ Steam Cloud กำลังใช้ไฟล์บันทึกในเครื่อง"
     m_Metadata:
       m_Items: []
   references:
