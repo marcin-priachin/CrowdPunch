@@ -1377,7 +1377,7 @@ An unexploded Explosive detonates when it collides with another enemy while eith
 
 Blast launches and secondary detonations inherit the triggering attack's launch ownership and chain identity. A blast triggered by a direct player launch, a propagated hit, or an earlier player-owned blast produces player-owned launches. Unlaunched proximity detonations are enemy-owned.
 
-Lethal damage from player-triggered enemy shots, Mushroom beams, Trail sections, and Wizard impact zones detonates an unexploded Exploder. The blast inherits the triggering attack's player ownership and chain identity. Alien Spike's on-hit mode can also detonate on a nonlethal hit (SPIKE-003).
+Lethal damage from player-triggered enemy shots, Mushroom beams, Trail sections, Wizard impact zones, and Flame Dragon fire detonates an unexploded Exploder. The blast inherits the triggering attack's player ownership and chain identity. Alien Spike's on-hit mode can also detonate on a nonlethal hit (SPIKE-003).
 
 ### ENEMY-014 - Armored Normal Enemy
 
@@ -2353,8 +2353,10 @@ Apply damage plus a small outward horizontal push to the player and eligible wal
 enemies, including elites; this never launches or starts propagation. Already-launched
 enemy victims receive damage with unchanged velocity, launch ownership, sequence and
 collision history. Preserve COMBAT-011 deferred defeat. Intact armor and its shared
-protection window block damage and push without stage loss. Flame never requests
-Exploder detonation, including on flame kills; dragon-body collision remains ordinary.
+protection window block damage and push without stage loss. Lethal player-owned flame
+detonates an unexploded Exploder once (ENEMY-013). The blast inherits player ownership
+and credit for the punch that started the chain. Other flame damage does not request
+detonation. Dragon-body collision follows the ordinary rules.
 Bosses and puzzle objects receive no damage/activation. Flame kill credit follows the
 emitter's current launch ownership and chain depth, without changing victim ownership;
 normal/other-owned flame receives no Player credit.

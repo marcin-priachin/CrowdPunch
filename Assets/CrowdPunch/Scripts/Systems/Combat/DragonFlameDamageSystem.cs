@@ -53,6 +53,7 @@ namespace CrowdPunch.Systems.Combat
                     DynamicBuffer<DragonFlameClock>>().WithNone<RespawnRequest>().WithEntityAccess())
             {
                 if (!DragonFlameGeometry.TryCone(source, pose.ValueRO, tuning.ValueRO, flame.ValueRO, launch.ValueRO, life.ValueRO.Generation, out var cone) || cone.Active == 0) continue;
+                var flameAttribution = EnemyLaunchTransition.CaptureChain(source, cone.Generation, cone.Launch);
                 float reach = cone.Profile.Length + maxRadius;
                 int2 min = (int2)math.floor((cone.Mouth.xz - reach) / cell), max = (int2)math.floor((cone.Mouth.xz + reach) / cell);
                 for (int x = min.x; x <= max.x; x++) for (int z = min.y; z <= max.y; z++)
@@ -63,13 +64,14 @@ namespace CrowdPunch.Systems.Combat
                     if (!DragonFlameGeometry.EnemyEligible(cone, c.Entity, dragons.HasComponent(c.Entity), armor) ||
                         !DragonFlameGeometry.Exposed(cone, c.Position, c.Radius, world, enemies, cone.Tuning.GroundY + .25f) ||
                         !Tick(clocks, c.Entity, c.Generation, now, tuning.ValueRO.HitInterval)) continue;
-                    // Pending ordinary impacts retain their own attribution; flame never requests Exploder detonation or a launch.
+                    // Settle pending impacts first so flame only owns damage it actually deals.
                     EnemyDamageResolution.ApplyPending(em, c.Entity, now);
                     if (em.GetComponentData<Health>(c.Entity).Current <= 0) continue;
                     em.SetComponentData(c.Entity, new DamageRequest { Amount = cone.Profile.EnemyDamage,
                         DefeatPunchSequence = cone.Launch.OriginatingPunchSequence });
                     em.SetComponentEnabled<DamageRequest>(c.Entity, true);
-                    EnemyDamageResolution.ApplyPending(em, c.Entity, now, cone.Launch.Owner, source, cone.Launch.FeedbackChainDepth, cone.Generation);
+                    EnemyDamageResolution.ApplyPending(em, c.Entity, now, flameAttribution.Owner, source,
+                        flameAttribution.Depth, cone.Generation, detonationTrigger: flameAttribution);
                     if (em.GetComponentData<EnemyLaunchState>(c.Entity).Phase == EnemyLaunchPhase.Launched) continue;
                     var velocity = em.GetComponentData<PhysicsVelocity>(c.Entity);
                     velocity.Linear += Push(c.Position, cone.Body, cone.Profile.EnemyPush);

@@ -155,11 +155,84 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetBuffer<DragonFlameClock>(source).Length, Is.Zero);
             if (intact) Assert.That(em.GetComponentData<EnemyArmor>(target).Stages, Is.EqualTo(EnemyArmor.Fresh.Stages));
         }
-        [Test] public void Dragon004_ExploderDeathDoesNotDetonate()
+        private void MakeExploder(float health)
         {
+            em.AddComponentData(target, new ExplosiveEnemySettings { Radius = 7, Damage = 20 });
             em.AddComponent<ExplosiveEnemyState>(target); em.AddComponent<ExplosiveDetonationRequest>(target);
-            em.SetComponentEnabled<ExplosiveDetonationRequest>(target, false); em.SetComponentData(target, new Health { Current = 1, Max = 100 }); Damage();
-            Assert.That(Hp, Is.Zero); Assert.That(em.IsComponentEnabled<ExplosiveDetonationRequest>(target), Is.False);
+            em.AddComponent<ExternalImpulse>(target);
+            em.SetComponentEnabled<ExplosiveDetonationRequest>(target, false);
+            em.SetComponentEnabled<ExternalImpulse>(target, false);
+            em.SetComponentData(target, new Health { Current = health, Max = health });
+            Move(target, new float3(0, 0, 8));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Dragon004_Enemy013_LethalPlayerFlameDetonatesOnceWithPunchCredit(bool pendingBossDetonation)
+        {
+            const uint punch = 42;
+            MakeExploder(5);
+            var dragonLaunch = em.GetComponentData<EnemyLaunchState>(source);
+            dragonLaunch.OriginatingPunchSequence = punch;
+            em.SetComponentData(source, dragonLaunch);
+            if (pendingBossDetonation)
+            {
+                em.SetComponentData(target, new EnemyLaunchState { Phase = EnemyLaunchPhase.Launched, Owner = EnemyLaunchOwner.Boss });
+                em.SetComponentData(target, new ExplosiveDetonationRequest
+                {
+                    Trigger = new LaunchChainAttribution { Owner = EnemyLaunchOwner.Boss }
+                });
+                em.SetComponentEnabled<ExplosiveDetonationRequest>(target, true);
+            }
+
+            var bystander = Enemy(new float3(5, 0, 6));
+            em.SetComponentData(bystander, new Health { Current = 5, Max = 5 });
+            em.AddComponent<ExternalImpulse>(bystander);
+            em.SetComponentEnabled<ExternalImpulse>(bystander, false);
+
+            Damage();
+            Assert.That(Hp, Is.Zero);
+            Assert.That(em.IsComponentEnabled<ExplosiveDetonationRequest>(target), Is.True);
+            var request = em.GetComponentData<ExplosiveDetonationRequest>(target);
+            Assert.That(request.Trigger.Owner, Is.EqualTo(EnemyLaunchOwner.Player));
+            Assert.That(request.Trigger.PunchSequence, Is.EqualTo(punch));
+            Assert.That(em.GetComponentData<Health>(bystander).Current, Is.EqualTo(5), "Bystander is outside the flame cone");
+
+            var explosions = world.GetOrCreateSystemManaged<ExplosionResolutionSystem>();
+            explosions.Update();
+            Assert.That(em.GetComponentData<ExplosiveEnemyState>(target).HasExploded, Is.EqualTo(1));
+            Assert.That(em.IsComponentEnabled<ExplosiveDetonationRequest>(target), Is.False);
+            Assert.That(em.GetComponentData<EnemyDamageState>(target).DefeatPunchSequence, Is.EqualTo(punch));
+            Assert.That(em.GetComponentData<EnemyDamageState>(target).DefeatOwner, Is.EqualTo(EnemyLaunchOwner.Player));
+            var blastLaunch = em.GetComponentData<EnemyLaunchState>(bystander);
+            Assert.That(blastLaunch.Owner, Is.EqualTo(EnemyLaunchOwner.Player));
+            Assert.That(blastLaunch.OriginatingPunchSequence, Is.EqualTo(punch));
+            Assert.That(blastLaunch.FeedbackChainDepth, Is.EqualTo(dragonLaunch.FeedbackChainDepth + 1));
+            Assert.That(em.GetComponentData<DamageRequest>(bystander).Amount, Is.EqualTo(20));
+
+            world.GetOrCreateSystem<DamageApplicationSystem>().Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<EnemyDamageState>(bystander).DefeatPunchSequence, Is.EqualTo(punch));
+            em.SetComponentData(target, request);
+            em.SetComponentEnabled<ExplosiveDetonationRequest>(target, true);
+            explosions.Update();
+            Assert.That(em.IsComponentEnabled<ExplosiveDetonationRequest>(target), Is.False);
+            Assert.That(em.IsComponentEnabled<DamageRequest>(bystander), Is.False);
+            Assert.That(em.GetComponentData<EnemyLaunchState>(bystander).LaunchSequence, Is.EqualTo(blastLaunch.LaunchSequence));
+        }
+
+        [TestCase(EnemyLaunchPhase.Launched, EnemyLaunchOwner.Player, 100, false)]
+        [TestCase(EnemyLaunchPhase.Launched, EnemyLaunchOwner.Boss, 5, true)]
+        [TestCase(EnemyLaunchPhase.Active, EnemyLaunchOwner.Player, 5, true)]
+        public void Dragon004_Enemy013_OnlyLethalPlayerFlameQueuesDetonation(
+            EnemyLaunchPhase phase, EnemyLaunchOwner owner, float startingHealth, bool lethal)
+        {
+            MakeExploder(startingHealth);
+            tuning.EnemyMode = DragonEnemyFlameMode.BurstsAndLaunches;
+            em.SetComponentData(source, tuning);
+            SourceLaunch(phase, owner);
+            Damage();
+            Assert.That(Hp, Is.EqualTo(lethal ? 0 : startingHealth - tuning.Launched.EnemyDamage));
+            Assert.That(em.IsComponentEnabled<ExplosiveDetonationRequest>(target), Is.False);
         }
         [Test] public void Dragon004_NormalBurstDoesNotInheritHistoricalPlayerCredit()
         {

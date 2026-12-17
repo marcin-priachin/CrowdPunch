@@ -1452,9 +1452,11 @@ enemy bodies and triggers. Sweeps start above the authored arena floor. Ground p
 (`groundY = -1` in this encounter), independent of arena-volume center or flight altitude.
 Intact armor/protection, bosses and protected Snake parts are filtered through existing
 rules. Damage uses `EnemyDamageResolution` with emitter attribution. Normal bursts
-ignore historical launch credit retained by the body's recovery state. Small horizontal
-push directly adds velocity only for victims outside Launched; it never creates an
-ExternalImpulse, launch propagation or Exploder detonation request. `DragonPlayerHitSystem`
+ignore historical launch credit retained by the body's recovery state. Lethal
+player-owned flame queues the shared Exploder detonation with the Dragon's punch
+and chain attribution (ENEMY-013, DRAGON-004). The next post-physics explosion pass
+handles the request before enemy recovery and defeat counting. Small horizontal push
+adds velocity directly to victims outside Launched. `DragonPlayerHitSystem`
 publishes dedicated damage/push through `PlayerEcsBridge.DragonFlameReceived`, handled by
 Mono-owned player health without ordinary invulnerability gates.
 
