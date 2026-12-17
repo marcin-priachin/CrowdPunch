@@ -367,7 +367,7 @@ namespace CrowdPunch.Editor
             boss.settings.health=600; boss.settings.rollingAim=RollingAim.Reflect;
             boss.settings.pauseDurations=new Vector3(2.5f,1.8f,1.2f); EditorUtility.SetDirty(boss.settings);
             var encounter=UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
-            var wave=WaveAsset("CP60_01_Rolling_Pressure",W("Rolling Pressure",8,new[]{Range(-12,0,5,20),Range(12,0,5,20)},x:2),LoadCampaignProfiles(),CampaignData+"Waves/");
+            var wave=WaveAsset("CP60_01_Rolling_Pressure",W("Rolling Pressure",8,new[]{Range(-12,0,5,20),Range(12,0,5,20)},x:2,delay:1),LoadCampaignProfiles(),CampaignData+"Waves/");
             var wd=new SerializedObject(wave); wd.FindProperty("replenishWhileBossLives").boolValue=true;
             wd.FindProperty("bossReplenishDelay").floatValue=4; wd.ApplyModifiedPropertiesWithoutUndo();
             encounter.rollingBoss=boss;
