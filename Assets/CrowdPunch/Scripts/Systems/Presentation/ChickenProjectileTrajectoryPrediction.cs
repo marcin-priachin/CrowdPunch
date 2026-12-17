@@ -20,6 +20,7 @@ namespace CrowdPunch.Systems.Presentation
             var projectile = em.GetComponentData<ChickenProjectile>(shot);
             if (!em.HasComponent<ChickenTuning>(projectile.Boss) || timestep <= 0f) return;
             var tuning = em.GetComponentData<ChickenTuning>(projectile.Boss);
+            position = ChickenProjectileSystem.ClampToArena(position, tuning);
             var bossPosition = em.GetComponentData<LocalTransform>(projectile.Boss).Position;
             projectile.Velocity = math.normalizesafe(direction) * tuning.ReturnSpeed;
             projectile.Redirected = 1;
@@ -56,9 +57,9 @@ namespace CrowdPunch.Systems.Presentation
                 float remaining = dt;
                 for (int segment = 0; segment <= tuning.BounceLimit && remaining > .000001f; segment++)
                 {
-                    float wall = ChickenProjectileSystem.WallFraction(position, projectile.Velocity * remaining,
-                        tuning, out float3 normal);
-                    float3 end = position + projectile.Velocity * remaining * wall;
+                    float wall = ChickenProjectileSystem.SweepArena(position, projectile.Velocity * remaining,
+                        tuning, out float3 end, out float3 normal);
+                    bool wallHit = math.any(normal.xz != 0f);
                     float stop = 1f;
                     bool consumed = false, bossHit = false;
                     if (canHitPlayer && ChickenProjectileSystem.Sweep(position, end, player.Position,
@@ -67,8 +68,8 @@ namespace CrowdPunch.Systems.Presentation
                     if (ChickenProjectileSystem.Sweep(position, end, bossPosition,
                         tuning.ProjectileRadius + tuning.BodyRadius, out float bossAt) && bossAt < stop)
                     { stop = bossAt; consumed = true; bossHit = true; }
-                    end = math.lerp(position, end, stop);
-                    float firstAt = consumed || wall < 1f ? 1f : float.PositiveInfinity;
+                    if (stop < 1f) end = ChickenProjectileSystem.ClampToArena(math.lerp(position, end, stop), tuning);
+                    float firstAt = consumed || wallHit ? 1f : float.PositiveInfinity;
                     for (int i = 0; i < enemies.Length; i++)
                     {
                         Entity enemy = enemies[i];
@@ -92,11 +93,10 @@ namespace CrowdPunch.Systems.Presentation
                     if (bossHit)
                         impacts.Add(new LaunchTrajectoryImpact { Position = position, Direction = projectile.Velocity });
                     if (consumed) return;
-                    if (wall >= 1f) break;
+                    if (!wallHit) break;
                     remaining *= 1f - wall;
                     ChickenProjectileSystem.Reflect(ref projectile, normal);
                     if (projectile.Bounces >= tuning.BounceLimit) return;
-                    position += normal * .001f;
                 }
                 elapsed += dt;
             }

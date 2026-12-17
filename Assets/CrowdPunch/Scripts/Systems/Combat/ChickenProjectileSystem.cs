@@ -27,24 +27,24 @@ namespace CrowdPunch.Systems.Combat
                 if(!em.HasComponent<ChickenBoss>(p.Boss) || em.GetComponentData<ChickenBoss>(p.Boss).Phase==ChickenPhase.Defeated)
                 { commands.DestroyEntity(entity); continue; }
                 var t=em.GetComponentData<ChickenTuning>(p.Boss);
-                Guide(em,entity,ref p,pose.ValueRO.Position,launchTuning,dt);
+                float3 position = ClampToArena(pose.ValueRO.Position, t);
+                Guide(em,entity,ref p,position,launchTuning,dt);
                 float remaining=math.min(dt,math.max(0,t.Lifetime-p.Age)); p.Age+=dt;
-                bool destroy=false; float3 position=pose.ValueRO.Position;
+                bool destroy=false;
                 float3? impactPosition = null;
                 bool hasBridge = PlayerBridgeRegistry.TryGetBridge(out var bridge);
                 var burstOwner = p.Redirected != 0 ? EnemyLaunchOwner.Player : EnemyLaunchOwner.None;
                 bool canHitPlayer = player.CanBeHitByAttack(burstOwner);
                 for(int segment=0;segment<=t.BounceLimit && remaining>.000001f;segment++)
                 {
-                    float fraction=WallFraction(position,p.Velocity*remaining,t,out float3 normal);
-                    float3 end=position+p.Velocity*remaining*fraction;
+                    float fraction = SweepArena(position, p.Velocity * remaining, t, out float3 end, out float3 normal);
                     float stop=1; bool playerHit=false,bossHit=false;
                     if(canHitPlayer && Sweep(position,end,player.Position,t.ProjectileRadius+player.Radius,out float playerAt))
                     { stop=playerAt; playerHit=true; }
                     var bossPose=em.GetComponentData<LocalTransform>(p.Boss).Position;
                     if(p.Redirected!=0 && Sweep(position,end,bossPose,t.ProjectileRadius+t.BodyRadius,out float bossAt) && bossAt<stop)
                     { stop=bossAt; playerHit=false; bossHit=true; }
-                    end=math.lerp(position,end,stop);
+                    if (stop < 1f) end = ClampToArena(math.lerp(position, end, stop), t);
                     foreach(var (enemyPose,launch,tier,contact,enemy) in
                         SystemAPI.Query<RefRO<LocalTransform>,RefRO<EnemyLaunchState>,RefRO<EnemyTier>,RefRO<EnemyContactDamageSettings>>()
                             .WithAll<Enemy>().WithNone<RespawnRequest>().WithEntityAccess())
@@ -88,11 +88,11 @@ namespace CrowdPunch.Systems.Combat
                         destroy = true;
                         break;
                     }
-                    if(fraction>=1) break;
+                    if (!math.any(normal.xz != 0f)) break;
                     remaining*=1-fraction;
                     impactPosition ??= position;
-                    Reflect(ref p,normal); position+=normal*.001f;
-                    if (hasBridge) bridge.ReceiveProjectileBurst(ProjectileVisualKind.Boss, position, normal, .65f, burstOwner);
+                    Reflect(ref p,normal);
+                    if (hasBridge) bridge.ReceiveProjectileBurst(ProjectileVisualKind.Boss, position, math.normalize(normal), .65f, burstOwner);
                     if(p.Bounces>=t.BounceLimit) { destroy=true; break; }
                 }
                 pose.ValueRW.Position=position;
@@ -128,24 +128,46 @@ namespace CrowdPunch.Systems.Combat
             }
         }
 
-        internal static void Reflect(ref ChickenProjectile p,float3 normal)
-        { p.Velocity=math.reflect(p.Velocity,normal); p.Bounces++; p.HomingTarget=Entity.Null;p.HomingSecondsRemaining=0; }
-
-        internal static float WallFraction(float3 start,float3 displacement,in ChickenTuning t,out float3 normal)
+        internal static void Reflect(ref ChickenProjectile p, float3 normal)
         {
-            float2 limit=math.max(new float2(.01f),t.ArenaHalfSize-t.ProjectileRadius);
-            float2 min=t.ArenaCenter-limit,max=t.ArenaCenter+limit;
-            float fraction=1; normal=float3.zero;
-            if(math.abs(displacement.x)>.00001f)
-            {
-                float f=((displacement.x>0?max.x:min.x)-start.x)/displacement.x;
-                if(f>=0 && f<fraction) { fraction=f; normal=new float3(displacement.x>0?-1:1,0,0); }
-            }
-            if(math.abs(displacement.z)>.00001f)
-            {
-                float f=((displacement.z>0?max.y:min.y)-start.z)/displacement.z;
-                if(f>=0 && f<fraction) { fraction=f; normal=new float3(0,0,displacement.z>0?-1:1); }
-            }
+            // A corner hits both perpendicular walls at once. Flip each contacted axis.
+            p.Velocity.xz = math.select(p.Velocity.xz, -p.Velocity.xz, normal.xz != 0f);
+            p.Bounces++;
+            p.HomingTarget = Entity.Null;
+            p.HomingSecondsRemaining = 0f;
+        }
+
+        private static float2 ArenaInset(in ChickenTuning tuning) =>
+            math.max(float2.zero, tuning.ArenaHalfSize - tuning.ProjectileRadius);
+
+        internal static float3 ClampToArena(float3 position, in ChickenTuning tuning)
+        {
+            float2 inset = ArenaInset(tuning);
+            position.xz = math.clamp(position.xz, tuning.ArenaCenter - inset, tuning.ArenaCenter + inset);
+            return position;
+        }
+
+        // CHICKEN-003: include exact endpoint hits and return a bounded endpoint for every segment.
+        internal static float SweepArena(float3 start, float3 displacement, in ChickenTuning tuning,
+            out float3 end, out float3 normal)
+        {
+            float2 inset = ArenaInset(tuning);
+            float2 min = tuning.ArenaCenter - inset;
+            float2 max = tuning.ArenaCenter + inset;
+            float2 delta = displacement.xz;
+            float2 target = start.xz + delta;
+            float2 wall = math.select(min, max, delta > 0f);
+            bool2 crosses = (delta > 0f & target >= max) | (delta < 0f & target <= min);
+            float2 entry = new float2(
+                crosses.x ? math.saturate((wall.x - start.x) / delta.x) : float.PositiveInfinity,
+                crosses.y ? math.saturate((wall.y - start.z) / delta.y) : float.PositiveInfinity);
+            float fraction = math.min(1f, math.cmin(entry));
+            bool2 contact = entry <= fraction;
+            normal = float3.zero;
+            normal.xz = math.select(float2.zero, -math.sign(delta), contact);
+            end = start + displacement * fraction;
+            // Snap contacted axes to the wall so rounding cannot leak into the next sweep.
+            end.xz = math.clamp(math.select(end.xz, wall, contact), min, max);
             return fraction;
         }
         internal static bool Sweep(float3 start,float3 end,float3 center,float radius,out float fraction)
