@@ -56,7 +56,7 @@ namespace CrowdPunch.Editor
         };
 
         private static Wave RollingCrowd()
-            => W("Rolling Crowd",6,new[]{Range(-13,0,6,28),Range(13,0,6,28),Range(0,-9,16,6)},batch:4,interval:5);
+            => W("Rolling Crowd",6,new[]{Range(-13,0,6,28),Range(13,0,6,28),Range(0,-9,16,6)},delay:1,batch:4,interval:5);
 
         private static Wave ChapterThreeGateCrowd(bool final, EnemyWaveSettings.SpawnRectangle[] ranges)
             => final
