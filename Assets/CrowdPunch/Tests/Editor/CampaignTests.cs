@@ -731,10 +731,28 @@ namespace CrowdPunch.Tests
                 Assert.That(wave.Enemies.All(e=>e.Settings!=null && e.Settings.EnemyPrefab!=null),Is.True,wave.name);
                 Assert.That(wave.Enemies.Sum(e=>e.MinimumCount),Is.EqualTo(wave.TotalEnemyCount),wave.name);
                 Assert.That(wave.Enemies.All(e=>AssetDatabase.GetAssetPath(e.Settings).StartsWith("Assets/CrowdPunch/Data/Settings/Enemies/")),Is.True);
+                // LOOP-011: scheduled groups should offer a chain when they arrive.
+                // Finale specialist entries use independent timers and live in Data/Campaign/Finale.
+                int pairEndpoints = wave.LinkedPairCount * 2;
+                int remaining = wave.TotalEnemyCount + pairEndpoints + wave.EliteEnemies.Sum(e => e.Count);
+                while (remaining > 0)
+                {
+                    int requested = wave.SpawnMode == EnemyWaveSpawnMode.Batched
+                        ? Mathf.Min(remaining, Mathf.Max(1, wave.BatchSize))
+                        : remaining;
+                    int paired = Mathf.Min(pairEndpoints, ((requested + 1) / 2) * 2);
+                    pairEndpoints -= paired;
+                    int batch = Mathf.Max(requested, paired);
+                    Assert.That(batch, Is.GreaterThanOrEqualTo(2), wave.name + " schedules a one-enemy batch.");
+                    remaining -= batch;
+                }
             }
+            var crossfire = waves.Single(w => w.name == "CP05_02_East_Fire");
+            Assert.That(crossfire.Enemies.Select(e => e.MinimumCount), Is.EqualTo(new[] { 5, 2, 1 }));
+            Assert.That(crossfire.BatchSize, Is.EqualTo(4));
             var large=waves.Where(w=>w.name.StartsWith("CP08_")).OrderBy(w=>w.name).ToArray();
-            Assert.That(large.Select(w=>w.TotalEnemyCount),Is.EqualTo(new[]{32,48,64,72}));
-            Assert.That(large.Sum(w=>w.TotalEnemyCount),Is.EqualTo(216));
+            Assert.That(large.Select(w=>w.TotalEnemyCount),Is.EqualTo(new[]{32,40,48,56}));
+            Assert.That(large.Sum(w=>w.TotalEnemyCount),Is.EqualTo(176));
             var floor=AssetDatabase.LoadAssetAtPath<Mesh>("Assets/CrowdPunch/Data/Campaign/Layouts/Campaign_08_Floor.asset");
             Assert.That(floor.bounds.size.x,Is.EqualTo(88)); Assert.That(floor.bounds.size.z,Is.EqualTo(88));
         }

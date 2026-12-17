@@ -34,7 +34,7 @@ wave-clear encounters, excluding introductions and ammunition-dependent support.
 
 First encounters retain one clear-to-advance checkpoint and no static hazards:
 
-- Mushroom Shooter, 5: **6B+1M > 6B+2R+1M**. Read committed warning, cover clipping and the player-owned piercing launch beam.
+- Mushroom Shooter, 5: **6B+1M > 5B+2R+1M**. Read committed warning, cover clipping and the player-owned piercing launch beam.
 - Alien Spike, 15: **7B+1AS** as a clear checkpoint. Read radial volleys before later phases introduce Spike–Exploder chains across the diagonal.
 - Sporella, 43: **7B+1SP** as a clear checkpoint. Read the sweep from west cover before the mixed practice phases.
 
@@ -84,10 +84,18 @@ immediately. Clear-gated phases retain a 3s next-wave delay. Placement rejection
 a batch safely. Objective/boss initial support uses 4/6s and existing per-body 4s
 replacement, with unchanged bounded populations and completion ownership.
 
-Level 8 uses an 88 x 88m court with 32/48/64/72 enemies (216 total, including
-150 Baselines, 44 Ranged and 22 Mushroom Shooters). At eight enemies every six
-seconds, the 27th and final batch can arrive around 159s. Actual clear time
-depends on placement and surviving enemies.
+Level 5's final phase arrives in two groups of four. Scheduled batches in levels
+1–80 contain at least two enemies. Levels 27 and 65 keep their final rosters and
+use batches of eight and ten respectively. The 9-body barricade pools arrive in
+groups of three. Affected 13-body barricade and boss pools arrive in groups of
+five, five and three. The finale's independent specialist timers release one
+Ranged, one Alien Spike and one Sporella at their authored times.
+
+The DP-01 pacing adjustment (LOOP-008/011) sets level 8's four phases to
+32/40/48/56 enemies (176 total, including 122 Baselines, 37 Ranged and 17
+Mushroom Shooters). The 88 x 88m court and four spawn banks retain their layout.
+At eight enemies every six seconds, the 22nd and final batch can arrive around
+129s. Actual clear time depends on placement and surviving enemies.
 Level 9 uses a 50 x 50m court and 22/26/32 enemies. The opening draws from two
 banks in batches of six. The northeast then brings four Mushroom Shooters in
 batches of eight, starting three seconds after the last opening batch. The west
@@ -449,10 +457,10 @@ Verification for implementation: check no early appearances and every recurrence
 | 02 | Choose the Angle / clear waves | 28 x 32 shallow trapezoid; one offset rock island; west and east banks | 8B ~> 12B; batch 4/4.5s, east follows final west batch immediately | None | Launch a surviving western enemy into the eastern reinforcements | 60-90s |
 | 03 | Across the Court / clear waves | 30 x 36 elongated hexagon; two small side rocks; north then east bank | 6B+1R > 10B+2R | None | Introduce ranged pressure with nearby launch ammunition | 75-105s |
 | 04 | Break Through / break barricade and reach exit | 24 x 38 funnel with broad rear court; north exit; lateral support rectangles | Hold 8B; 3 barricade hits | None | Low-pressure deliberate shots at a solid target; cross the exposed exit | 60-90s |
-| 05 | Crossfire / clear waves | 34 x 32 offset diamond; two separated cover islands; west then east bank | 6B+1M > 6B+2R+1M; batch 4/6s | None | Mushroom Shooter introduction: dodge the locked beam and launch a piercing counterattack | 75-105s |
+| 05 | Crossfire / clear waves | 34 x 32 offset diamond; two separated cover islands; west then east bank | 6B+1M > 5B+2R+1M (batch 4/6s) | None | Mushroom Shooter introduction rewards dodging the locked beam and aiming a piercing counterattack | 75-105s |
 | 06 | Push the Block / knock into place | 32 x 38 open village court with the original straight 10m rail | Hold 8B; five net forward hits | None | Move the block to the socket by launching bodies along the rail | 75-105s |
 | 07 | Through the Opening / destroy rotating-cover target | 34 x 34 octagon; open ring around enclosure; south/west support | Hold 8B; 3 hits; 100-degree opening, continuous 20 degrees/s | None | Introduce opening timing and dangerous returned bodies | 75-105s |
-| 08 | Changing Sides / clear waves | 88 x 88 broad court; two offset rock islands, connected open combat areas; north, west, east, north-east banks | 22B+7R+3M ~> 34B+9R+5M ~> 44B+13R+7M ~> 50B+15R+7M; batch 8/6s | None | Sustained mixed reinforcement; launch Shooters through crowds and change firing angles | Playtest shortened cadence |
+| 08 | Changing Sides / clear waves | 88 x 88 broad court; two offset rock islands, connected open combat areas; north, west, east, north-east banks | 22B+7R+3M ~> 28B+8R+4M ~> 33B+10R+5M ~> 39B+12R+5M (batch 8/6s) | None | Sustained mixed reinforcement rewards launching Shooters through crowds and changing firing angles | Playtest the shorter reinforcement schedule |
 | 09 | One Good Shot / clear waves | 50 x 50 fan-shaped court with a west rock and room to circle it | 16B+6R ~> 17B+5R+4M ~> 21B+7R+4M; batches 6/8/8 every 4.5s | None | Turn the northeast Mushroom Shooters' beams onto the groups arriving from west | Playtest |
 | 10 | Falling Giants / defeat Dino with pillars | Preserve Gauntlet_22 arena and all three pillar positions | Hold 8B general support plus 2B per unconsumed pillar | None | Bait pursuit and topple pillars with player-owned bodies; 3 successful hits | 2-3min |
 
@@ -496,7 +504,7 @@ Level 7 cover keeps reflection multiplier 1.0, no hit response, and existing enc
 | 24 | Hold the Line / protect point through finite waves | 32 x 96 lane, broad open middle, zone at south end; north spawns | 12B > 16B > 20B; batch 4/4s; first breach fails | None | Defense introduction; hit approaching bodies away from the zone | 90-120s |
 | 25 | Hot Ground / clear waves | 56 x 56 clipped court, off-centre hot island; north/east opening banks, then opposing banks | 19B+5R ~> 20B+7R+5D ~> 25B+9R+6D+4M; batches 6/5s then 8/9 every 4s | 12m diameter permanent hot island | Change shooting angles between timed groups, with cool routes around the hot island | Playtest |
 | 26 | Safe Side / knock into place | 34 x 42 stair court; three 10m legs; quarry island inside the first bend; west and northeast banks | Hold 10B+2X; 15 net forward hits | G1 lower outer pocket | Move around the island to line up the eastbound shot after the first bend | 90-120s |
-| 27 | Wait for the Warning / clear waves | 56 x 60 two-lane court around a long island; west opening, northeast reinforcements, then opposing banks | 18B+6D ~> 18B+9R+7D ~> 25B+10R+7D+4M; batches 6/5s then 8/9 every 4s | 27 x 6m periodic crossing from the island to the east wall | Time the direct east crossing to reach the shooters or take the cool west route around the island | Playtest |
+| 27 | Wait for the Warning / clear waves | 56 x 60 two-lane court around a long island; west opening, northeast reinforcements, then opposing banks | 18B+6D ~> 18B+9R+7D ~> 25B+10R+7D+4M (batches 6/5s then 8/4s) | 27 x 6m periodic crossing from the island to the east wall | Time the direct east crossing to reach the shooters or take the cool west route around the island | Playtest |
 | 28 | Crowd Channels / clear waves | 100 x 100 court, two staggered long islands with broad end gaps; north, west, east, split side banks | 26B+10R+6A+6M ~> 30B+15R+4A+6M+1E > 40B+14X+12D+6AS ~> 48B+12R+10D+6A+10M+2E, batch 8/6s | G1 outer pocket and P2 southwest and north crossings at 0s/4s offsets | Break armor with bodies, stop the first Elite's replacements, then use Spike bursts on explosive groups | 3.5-4.5min |
 | 29 | Window of Safety / destroy rotating-cover target | 38 x 36 ring court; south and east outcrops frame two firing lanes; southwest and northeast support | Hold 10B; 3 hits; 100-degree opening, continuous 20 degrees/s | None | Switch between the southwest and northeast lanes as the opening turns | 60-90s |
 | 30 | Chicken Run / defeat boss | Preserve Gauntlet_20 open arena and solid perimeter | Hold 6B; existing single/paired shot stages | None | Return punchable shots while respecting dangerous rebounds | 2-3min |
@@ -556,7 +564,7 @@ Gatekeeper's campaign-owned introduction in Chapter 4 retains 300 health, existi
 | 62 | Side Door / break barricade and reach exit | 6 distinct ascending sectors, 36 x 264m total; final original side approach; northeast 2m gates | Hold 8 > 9 > 11 > 12 > 14 > 16; final 11B+1R+2X+1D+1A; 6 gates x 3 hits in saved asset | Two reduced periodic fore-sector patches; final original P2 | Read broader earlier routes before the final side gate | Fresh pacing playtest |
 | 63 | Draw a Line / clear waves | 70 x 70 court with three lanes around offset low rock islands | 15B+5M+6T+4R+1LP ~> 17B+4M+5T+8D+1F+1LP+1R ~> 19B+6M+7T+5R+5X+2SP ~> 23B+7M+8T+7D+5R+2F+1LP; batches 8/9/10/11 every 4s; 168 enemies | Three staggered 3 x 6m strips with bypasses | Shift between lanes to redirect Trails through Mushroom Shooters | Playtest |
 | 64 | Shell Island / destroy shell and core target | 38 x 38 notched court with two offset ice islands around the central shell | Hold 11B+1R+2X+2D; 4 shell explosions | G2 in existing opposite outer pockets | Set up from either cool lane and move around the islands when Dashers commit | Playtest |
-| 65 | Three Approaches / clear waves | 70 x 72 court with three connected bays and two long islands | 15B+1S+4SP+1LP+5R+5D ~> 18B+5AS+9X+6D+2R ~> 20B+5A+2F+2LP+8R+6T+3D ~> 24B+5A+2F+2LP+8R+6T+3W+4X; batches 8/9/10/11 every 4s; 176 clearance enemies | Three staggered 3 x 6m approach strips | Rotate between north, west and east before the final diagonal and its Wizard zones | Playtest |
+| 65 | Three Approaches / clear waves | 70 x 72 court with three connected bays and two long islands | 15B+1S+4SP+1LP+5R+5D ~> 18B+5AS+9X+6D+2R ~> 20B+5A+2F+2LP+8R+6T+3D ~> 24B+5A+2F+2LP+8R+6T+3W+4X (batches 8/9/10/10 every 4s, 176 clearance enemies) | Three staggered 3 x 6m approach strips | Rotate between north, west and east before the final diagonal and its Wizard zones | Playtest |
 | 66 | Set the Pace / destroy rotating-cover target | 38 x 40 offset ring with two southern firing bays between staggered stone shelves; lateral support | Hold 12B+2X; 4 hits; 90-degree opening, 38 degrees/s, reversal every 6s, successful-hit pause 1s | None | Circle the shelves for a new angle or use the pause to follow up a successful shot | 75-105s |
 | 67 | Keep It Moving / clear waves | 72 x 72 court, staggered islands and a continuous outer loop | 16B+4M+3F+6R+4D+3X ~> 18B+6A+2F+1S+8D+7X ~> 21B+3F+6M+8R+4D+6X ~> 24B+7A+3F+2S+8D+8X+6R; batches 8/9/10/11 every 4s; 184 clearance enemies | Three staggered 3 x 6m strips inside the loop | Circle flame and Armor pressure to reach Snake tails or line up throws across the court | Playtest |
 | 68 | Shifting Front / clear waves | 100 x 100 four-bay court with widely separated islands and a broad central cross; north, west, east, south, split side, north banks | 16B+6M+6R+7D+1F+2LP ~> 19B+6AS+15X+4D+2LP ~> 23B+8A+6R+9X+2F+3LP+2E > 23B+2S+4SP+6T+10D+7X+2LP ~> 26B+1F+5SP+7M+5R+10D+6X+2LP ~> 26B+1S+2F+4AS+6X+5A+8R+4D+2W+3LP; batch 8/6s | Six staggered 3 x 6m approach strips with a broad central crossing | Change angles for each sector, clear the Elite checkpoint, then circle to exposed Snake tips | 4-5min |
@@ -622,7 +630,7 @@ room confinement also applies to specialist movement and newly started attacks.
 4. Extend the existing Level Play Editor window with Campaign/Legacy choices. All 23 legacy encounters remain editable/playable through that window without touching campaign saves. The player build includes Bootstrap and implemented campaign scenes only; validation and legacy scenes stay development-only.
 5. Author Chapter 1 scenes, ECS SubScenes, wave assets, campaign-owned objective/boss settings, entry points and distinct kit layouts. Preserve Dino's arena and pillar placements. Reuse the current additive scene lifecycle and Mono/ECS bridge ownership.
 6. Update LOOP-002..006 and resolve the campaign-specific scope of OQ-009/013/018. Document architecture after actual implementation. Leave unrelated weapons, effect grammar, art/input and hardware-performance questions open.
-7. Verify save/reopen, sequential unlocks, replay, New Campaign confirmation, retry/full-health, completion/transition cleanup, boss authority, Chapter 1 boundary, keyboard/controller menus, legacy save isolation and build registration. Compile through dotnet when practical and Unity after import; inspect baking and play every Chapter 1 encounter. Check aiming, replenishment, geometry/navigation, timing and representative crowd performance separately. In level 8, verify the 88 x 88m footprint, 216 authored enemies across four waves (largest allocation 72), navigation/collision/presentation cost and actual clear time. Larger-wave duration remains tuning-dependent; do not claim it from spawn counts alone. Report any unavailable runtime verification explicitly.
+7. Verify save/reopen, sequential unlocks, replay, New Campaign confirmation, retry/full-health, completion/transition cleanup, boss authority, Chapter 1 boundary, keyboard/controller menus, legacy save isolation and build registration. Compile through dotnet when practical and Unity after import. Inspect baking and play every Chapter 1 encounter. Check aiming, replenishment, geometry/navigation, timing and representative crowd performance separately. In level 8, verify the 88 x 88m footprint, 176 authored enemies across four waves (largest allocation 56), navigation/collision/presentation cost and actual clear time. Measure clear time in playtests. Report any unavailable runtime verification explicitly.
 
 ## Review status
 

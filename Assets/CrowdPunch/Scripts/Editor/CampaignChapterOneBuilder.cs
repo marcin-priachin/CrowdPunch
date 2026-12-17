@@ -31,16 +31,16 @@ namespace CrowdPunch.Editor
             new Level { Name="Break Through", Outline=new[]{new Vector2(-12,-19),new Vector2(12,-19),new Vector2(9,19),new Vector2(-9,19)}, Spacing=new Vector2(16,30), Entry=new Vector2(0,-13), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Gate Ammunition",8,new[]{Range(-5,-2,4,16),Range(5,-2,4,16)}) } },
             new Level { Name="Crossfire", Outline=Clipped(34,32,7), Spacing=new Vector2(24,22), Entry=new Vector2(0,-9), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                W("West Fire",6,new[]{Range(-8,3,5,12)},mushroom:1), W("East Fire",6,new[]{Range(8,3,5,12)},r:2,mushroom:1) } },
+                W("West Fire",6,new[]{Range(-8,3,5,12)},mushroom:1), W("East Fire",5,new[]{Range(8,3,5,12)},r:2,mushroom:1) } },
             new Level { Name="Push the Block", Outline=Clipped(32,38,3), Spacing=new Vector2(26,32), Entry=new Vector2(0,-13), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Lane Ammunition",8,new[]{Range(-9,0,5,24),Range(9,0,5,24)}) } },
             new Level { Name="Through the Opening", Outline=Clipped(34,34,5), Spacing=new Vector2(28,28), Entry=new Vector2(0,-11), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Opening Ammunition",8,new[]{Range(-10,0,4,18),Range(0,-10,16,4)}) } },
             new Level { Name="Changing Sides", Outline=Rectangle(88,88), Spacing=new Vector2(84,84), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("North Crowd",22,new[]{Range(0,15.84f,56.32f,21.12f)},r:7,mushroom:3),
-                W("West Crowd",34,new[]{Range(-22,0,21.12f,56.32f)},r:9,mushroom:5),
-                W("East Crowd",44,new[]{Range(22,0,21.12f,56.32f)},r:13,mushroom:7),
-                W("Last Crowd",50,new[]{Range(13.42f,21.12f,56.32f,21.12f)},r:15,mushroom:7) } },
+                W("West Crowd",28,new[]{Range(-22,0,21.12f,56.32f)},r:8,mushroom:4),
+                W("East Crowd",33,new[]{Range(22,0,21.12f,56.32f)},r:10,mushroom:5),
+                W("Last Crowd",39,new[]{Range(13.42f,21.12f,56.32f,21.12f)},r:12,mushroom:5) } },
             new Level { Name="One Good Shot", Outline=new[]{new Vector2(-15,-25),new Vector2(15,-25),new Vector2(25,40f/3),new Vector2(50f/3,25),new Vector2(-50f/3,25),new Vector2(-25,40f/3)}, Spacing=new Vector2(38,44), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Clear Line",16,new[]{Range(-9,6,8,12),Range(9,6,8,12)},r:6),
                 W("Distant Threat",17,new[]{Range(11,12,14,12)},r:5,mushroom:4),
@@ -119,7 +119,7 @@ namespace CrowdPunch.Editor
                 CampaignBuildRegistration.Apply();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("Campaign Chapter One authored: ten encounters, campaign-owned tuning, 216-enemy large arena, preserved legacy content.");
+            Debug.Log("Campaign Chapter One authored with campaign-owned tuning and a 176-enemy large arena.");
         }
 
         private static void AuthorCampaignInterior(int number, Level design)

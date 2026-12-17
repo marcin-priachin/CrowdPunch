@@ -42,7 +42,7 @@ MonoBehaviour:
   activationMode: 2
   duration: 0
   spawnMode: 1
-  batchSize: 9
+  batchSize: 8
   batchInterval: 4
   armoredAmmunitionProfile: {fileID: 0}
   wizardAmmunitionProfile: {fileID: 0}

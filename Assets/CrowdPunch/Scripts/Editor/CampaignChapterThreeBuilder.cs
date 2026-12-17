@@ -42,7 +42,7 @@ namespace CrowdPunch.Editor
             new Level { Name="Wait for the Warning",Outline=Clipped(56,60,5),Spacing=new Vector2(50,54),Entry=new Vector2(4,-16),Lanes=Array.Empty<Vector4>(),Waves=new[]{
                 W("First Warning",18,new[]{Range(-15,-4,14,24),Range(-9,17,14,10)},d:6,next:4,batch:6,interval:5,replenishWhileBossLives:false),
                 W("Cross the Warning",18,new[]{Range(15,12,16,13),Range(-13,18,14,12)},r:9,d:7,delay:0,next:4,batch:8,interval:4,replenishWhileBossLives:false),
-                W("On Both Sides",25,new[]{Range(15,-13,16,14),Range(-13,13,16,15)},r:10,d:7,mushroom:4,delay:0,batch:9,interval:4,replenishWhileBossLives:false) } },
+                W("On Both Sides",25,new[]{Range(15,-13,16,14),Range(-13,13,16,15)},r:10,d:7,mushroom:4,delay:0,batch:8,interval:4,replenishWhileBossLives:false) } },
             new Level { Name="Crowd Channels",Outline=Rectangle(100,100),Spacing=new Vector2(96,96),Entry=new Vector2(0,-16),Lanes=Array.Empty<Vector4>(),Waves=new[]{
                 new Wave { Name="North Shields",B=26,R=10,A=6,Mushroom=6,Batch=8,Interval=6,NextAfter=6,
                     Ranges=new[]{Range(0,32,50,12)} },

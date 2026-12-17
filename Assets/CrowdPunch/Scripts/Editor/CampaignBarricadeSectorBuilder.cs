@@ -64,6 +64,9 @@ namespace CrowdPunch.Editor
                 var wave = crowd.Waves.Single();
                 var data = new SerializedObject(wave);
                 data.FindProperty("totalEnemyCount").intValue = total;
+                // Keep the 9- and 13-body pools while avoiding a final one-body batch.
+                if (total is 9 or 13)
+                    data.FindProperty("batchSize").intValue = total == 9 ? 3 : 5;
                 var entries = data.FindProperty("enemies"); entries.ClearArray();
                 for (int kind = 0; kind < counts.Length; kind++)
                 {
