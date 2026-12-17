@@ -35,7 +35,7 @@ MonoBehaviour:
   shockwaveRadius: 24
   landingRadius: 11
   groundInterval: 3
-  playerDamage: 1
+  playerDamage: 20
   enemyDamage: 15
   pushSpeed: 13
   reboundSafetyDegrees: 35
