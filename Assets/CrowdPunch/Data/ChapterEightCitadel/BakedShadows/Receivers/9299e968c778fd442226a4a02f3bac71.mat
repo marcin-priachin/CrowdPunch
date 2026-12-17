@@ -25,7 +25,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BakedShadowMask:
-        m_Texture: {fileID: 2800000, guid: 8811620b75af8f6429a460c25924ebf7, type: 3}
+        m_Texture: {fileID: 2800000, guid: 50a105449a5a3544bac657ba032ef76e, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BaseMap:

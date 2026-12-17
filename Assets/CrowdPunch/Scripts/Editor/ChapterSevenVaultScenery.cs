@@ -25,9 +25,9 @@ namespace CrowdPunch.Editor
                 {
                     float z = Mathf.Lerp(bounds.min.z - 3, bounds.max.z + 3, (i + .5f) / bays);
                     var p = new Vector3(bounds.center.x + side * (bounds.extents.x + 14), y, z);
-                    Buttress(root, p + new Vector3(-side * 4, 0, 0), 5.6f, -side * 90);
+                    Buttress(root, p + new Vector3(-side * 3.28f, 0, 0), 5.6f, side * 90);
                     Crystal(root, p + new Vector3(side * 8, 0, 6), 3.3f + i % 3, i * 71 + stage);
-                    if (stage == 62 || i == 0) Vault(root, p + new Vector3(side * 9, 0, -4), 8 + i % 3, -side * 90);
+                    if (stage == 62 || i == 0) Vault(root, p + new Vector3(side * 9, 0, -4), 8 + i % 3, side * 90);
                 }
             }
             // Low near-side buildings and a closed return gallery leave the entry view clear.
@@ -55,7 +55,7 @@ namespace CrowdPunch.Editor
                     for (int i = 0; i < rooms.Length; i++)
                     {
                         var p = new Vector3(bounds.min.x - 25, y, rooms[i].center.z);
-                        if (i % 3 == 0) Vault(root, p, 8 + i, 90);
+                        if (i % 3 == 0) Vault(root, p, 8 + i, -90);
                         else if (i % 3 == 1) Crystal(root, p, 5 + i, 62 + i);
                         else Tower(root, p, 11 + i, 90);
                     }
@@ -63,7 +63,7 @@ namespace CrowdPunch.Editor
                 case 63:
                     foreach (int side in new[] {-1, 1})
                     {
-                        var p = new Vector3(bounds.center.x + side * (bounds.extents.x + 26), y, bounds.center.z);
+                        var p = new Vector3(bounds.center.x + side * (bounds.extents.x + 32), y, bounds.center.z);
                         Shape(root, "Recessed meltwater channel", p, new Vector3(4, .06f, bounds.size.z + 10), Surface("Slate"));
                         foreach (int bank in new[] {-1, 1}) Shape(root, "Meltwater stone bank", p + Vector3.right * bank * 2.4f, new Vector3(.7f, .6f, bounds.size.z + 10), Surface("Limestone", true));
                     }
@@ -78,14 +78,14 @@ namespace CrowdPunch.Editor
                     break;
                 case 66:
                     Vault(root, North(), 16, 0);
-                    var wheel = Shape(root, "Inert distant regulator wheel", North(0, 27) + Vector3.up * 8, new Vector3(6, .5f, 6), Surface("Ochre", true), true);
+                    var wheel = Shape(root, "Inert distant regulator wheel", North(0, 26.01f) + Vector3.up * 7.2f, new Vector3(6, .5f, 6), Surface("Ochre", true), true);
                     wheel.transform.localRotation = Quaternion.Euler(90, 0, 0);
                     foreach (int side in new[] {-1, 1}) Tower(root, North(side * 17, 34), 15, side * 10);
                     break;
                 case 67:
                     foreach (int side in new[] {-1, 1}) for (int i = 0; i < 4; i++)
                     {
-                        var p = new Vector3(bounds.center.x + side * (bounds.extents.x + 7), y, bounds.min.z + 5 + i * bounds.size.z / 4);
+                        var p = new Vector3(bounds.center.x + side * (bounds.extents.x + 6.5f), y, bounds.min.z + 5 + i * bounds.size.z / 4);
                         Shape(root, "Low rime garden bed", p, new Vector3(3.4f, .35f, 4.5f), Surface("Limestone", true));
                         Crystal(root, p + Vector3.up * .35f, 1.3f, i + stage);
                         Model(root, "kenney_nature-kit", "plant_bush", p + new Vector3(0, .35f, 1.1f), new Vector3(2.5f, 1.2f, 2), Surface("Sage", true), i * 47);
@@ -98,8 +98,32 @@ namespace CrowdPunch.Editor
                     Crystal(root, North(-17, 29), 12, 69); Crystal(root, North(18, 40), 15, 70);
                     Vault(root, North(0, 27), 15, 0); break;
                 case 70:
-                    foreach (int side in new[] {-1, 1}) {Tower(root, North(side * 20, 31), 23, side * 8); Vault(root, North(side * 9, 25), 12, side * 5);}
+                    foreach (int side in new[] {-1, 1}) {Tower(root, North(side * 23, 31), 23, side * 8); Vault(root, North(side * 9, 25), 12, side * 5);}
                     Vault(root, North(0, 47), 25, 0); break;
+            }
+            ClearFrontages(root, bounds);
+        }
+
+        // VISION-006: reserve the facades before placing the ice clusters around them.
+        internal static void ClearFrontages(Transform root, Bounds court)
+        {
+            var layout = new SceneryFootprints();
+            var items = root.Cast<Transform>().Where(t => t.gameObject.activeSelf && t.GetComponentInChildren<MeshRenderer>() != null).ToArray();
+            foreach (var t in items)
+                if (t.name is "Connected vault side gallery" or "Vault return wall" or "tower-square" or
+                    "Recessed meltwater channel" or "Meltwater stone bank")
+                    layout.Reserve(SceneryFootprints.BoundsOf(t));
+            foreach (var vault in items.Where(t => t.name == "Complete frozen vault entrance"))
+            {
+                var outwards = vault.position - court.ClosestPoint(vault.position);
+                layout.Place(new[] { vault }, .35f, 16, outwards);
+            }
+            var crystals = items.Where(t => t.name == "Margin ice crystal").ToArray();
+            for (int i = 0; i < crystals.Length; i += 3)
+            {
+                // Short crystals belong on the raised garden beds.
+                if (crystals[i].localScale.y < 2) continue;
+                layout.Place(new[] { crystals[i], crystals[i + 1], crystals[i + 2] }, .3f, 18);
             }
         }
 

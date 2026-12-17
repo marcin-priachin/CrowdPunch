@@ -80,7 +80,7 @@ namespace CrowdPunch.Editor
                     Stock(root,new Vector3(court.min.x-9,y,court.min.z+5),6,1);break;
                 case 27:
                     for(int i=0;i<3;i++)
-                        Kiln(root,new Vector3(court.min.x-10,i==2?firstTerraceTop:y,court.min.z+7+i*10),i);
+                        Kiln(root,new Vector3(court.min.x-10,y,court.min.z+7+i*10+(i==2?.6f:0)),i);
                     Shelter(root,new Vector3(court.max.x+11,y,court.max.z-5),-90);break;
                 case 28:
                     QuarryFace(root,new Vector3(court.min.x-16,y,court.center.z+15),false);
@@ -88,14 +88,31 @@ namespace CrowdPunch.Editor
                     Shelter(root,new Vector3(court.center.x+18,y,court.min.z-11),0);
                     Stock(root,new Vector3(court.center.x-15,y,court.min.z-9),7,1);break;
                 case 29:
-                    for(int side=-1;side<=1;side+=2)
-                        Shape(root,"Rotunda abutment",new Vector3(court.center.x+side*9,y,court.max.z+8.4f),new Vector3(3,7,5),Surface("Limestone",true));
                     Winch(root,new Vector3(court.min.x-11,y,court.min.z+9),90);break;
                 case 30:
                     Winch(root,new Vector3(floors[0].min.x-11,firstTerraceTop,floors[0].center.z+8),-90);
                     Winch(root,new Vector3(court.max.x+13,y,court.center.z+6),90);
                     Stock(root,new Vector3(court.center.x-7,y,court.min.z-9),6,2);break;
             }
+            ClearStonework(root,court);
+        }
+
+        // VISION-006: the cliff may meet the aqueduct ends, but must not bury the piers or sheds.
+        internal static void ClearStonework(Transform root, Bounds court)
+        {
+            var layout = new SceneryFootprints();
+            var items = root.Cast<Transform>().Where(t => t.gameObject.activeSelf && t.GetComponentInChildren<MeshRenderer>() != null).ToArray();
+            layout.Reserve(court);
+            foreach (var t in items)
+                if (t.name is "Aqueduct arcade" or "Quarry supply shelter" or "Cut stone stock" or
+                    "Lime kiln body" or "Quarry lifting station" or "Stepped extraction face" or "Extraction terrace")
+                    layout.Reserve(SceneryFootprints.BoundsOf(t));
+            foreach (var t in items.Where(t => t.name.StartsWith("rock_tall") || t.name.StartsWith("rock_large")))
+                layout.Place(new[] { t }, .25f, 24, t.position - court.ClosestPoint(t.position), reserve: false);
+            foreach (var t in items.Where(t => t.name.StartsWith("rock_tall") || t.name.StartsWith("rock_large")))
+                layout.Reserve(SceneryFootprints.BoundsOf(t));
+            foreach (var tree in items.Where(t => t.name == "tree_pineSmallA"))
+                layout.Place(new[] { tree }, .3f, 16);
         }
 
         private static void Exterior(Transform root,Bounds court,float y)

@@ -22,12 +22,16 @@ namespace CrowdPunch.Editor
             foreach(int side in new[]{-1,1})
             {
                 float x=court.center.x+side*(court.extents.x+9);
-                Workshop(root,new Vector3(x,y,court.min.z-8),new Vector3(12,2.8f,9),false,false,180,entranceBase:.16f);
-                Shape(root,"Delivery loading apron",new Vector3(x,y,court.min.z-10),new Vector3(13.5f,.16f,14),Ground);
+                Workshop(root,new Vector3(x,y,court.min.z-8),new Vector3(12,2.8f,9),false,false,180,entranceBase:.20f);
+                Shape(root,"Delivery loading apron",new Vector3(x,y,court.min.z-10),new Vector3(14,.20f,16),Ground);
             }
-            float deliveryPavingExtension = stage is 11 or (>= 14 and <= 18) ? 5.8f : 0f;
-            Shape(root,"Delivery street paving",new Vector3(court.center.x,y-.04f,court.min.z-13+deliveryPavingExtension*.5f),
-                new Vector3(court.size.x+4,.16f,10+deliveryPavingExtension),Ground);
+            Shape(root,"Delivery street paving",new Vector3(court.center.x,y,court.min.z-10),
+                new Vector3(court.size.x+4,.20f,16),Ground);
+            // Continue both low wings toward the centre while leaving a clear delivery lane.
+            foreach(int side in new[]{-1,1})
+            for(float offset=court.extents.x+9-12.6f;offset>=11;offset-=12.6f)
+                Workshop(root,new Vector3(court.center.x+side*offset,y,court.min.z-8),
+                    new Vector3(12,2.8f,9),false,false,180,entranceBase:.20f);
 
             // A second, solid perimeter hides the ground beyond the first street from
             // elevated and diagonal views, including the 100 m great yard.

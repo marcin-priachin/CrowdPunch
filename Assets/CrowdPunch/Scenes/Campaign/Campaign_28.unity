@@ -266,7 +266,7 @@ Transform:
   m_GameObject: {fileID: 29229176}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.94551855, z: 0, w: 0.3255682}
-  m_LocalPosition: {x: 66, y: -0.86152184, z: 0}
+  m_LocalPosition: {x: 65.603325, y: -0.86152184, z: 0.3043807}
   m_LocalScale: {x: 5.169562, y: 5.169562, z: 5.169562}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -303,7 +303,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.Scenes::Unity.Scenes.SubScene
   _SceneAsset: {fileID: 102900000, guid: 6eede8d7fa08b9e4888ad50b512bd1f6, type: 3}
-  _HierarchyColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   AutoLoadScene: 1
   _SceneGUID:
     Value:
@@ -3478,6 +3477,7 @@ MonoBehaviour:
   equator: {r: 0.2, g: 0.25, b: 0.28, a: 1}
   ground: {r: 0.1, g: 0.12, b: 0.13, a: 1}
   ambientMultiplier: 1
+  characterShadowFill: 0
   sun: {fileID: 727063370}
   overrideAtmosphere: 1
   skybox: {fileID: 2100000, guid: f2ed78b9b727eab43868ca2ce9a2cb4d, type: 2}
@@ -4770,7 +4770,7 @@ Transform:
   m_GameObject: {fileID: 450444742}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.94551855, z: 0, w: 0.3255682}
-  m_LocalPosition: {x: -66, y: -0.86152184, z: 0}
+  m_LocalPosition: {x: -65.13896, y: -0.86152184, z: -2.0787287}
   m_LocalScale: {x: 5.169562, y: 5.169562, z: 5.169562}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -5581,7 +5581,7 @@ Transform:
   m_GameObject: {fileID: 596594184}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.47715876, z: 0, w: 0.87881714}
-  m_LocalPosition: {x: 37, y: -0.098138094, z: 64.08588}
+  m_LocalPosition: {x: 37.358948, y: -0.098138094, z: 66.81235}
   m_LocalScale: {x: 20.437246, y: 20.437246, z: 20.437246}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6298,7 +6298,7 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 727063369}
   m_Enabled: 1
-  serializedVersion: 12
+  serializedVersion: 13
   m_Type: 1
   m_Color: {r: 1, g: 0.95, b: 0.83, a: 1}
   m_Intensity: 1.25
@@ -6350,7 +6350,7 @@ Light:
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
   m_ForceVisible: 0
-  m_ShadowRadius: 0
+  m_ShapeRadius: 0
   m_ShadowAngle: 0
   m_LightUnit: 1
   m_LuxAtDistance: 1

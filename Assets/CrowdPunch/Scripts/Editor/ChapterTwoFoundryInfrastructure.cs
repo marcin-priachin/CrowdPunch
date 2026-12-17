@@ -73,9 +73,8 @@ namespace CrowdPunch.Editor
             foreach(int side in new[]{-1,1})
             {
                 float x=side<0?court.min.x-5.5f:court.max.x+5.5f;
-                // The rear concourse starts at back + 2. Butt the slabs together;
-                // two paving tops at the same height compete in the depth buffer.
-                Shape(root,"Side service paving",new Vector3(x,y,court.center.z-2.25f),new Vector3(7,.20f,court.size.z+8.5f),Ground);
+                // Both cross streets meet the side strips two metres beyond the court.
+                Shape(root,"Side service paving",new Vector3(x,y,court.center.z),new Vector3(7,.20f,court.size.z+4),Ground);
                 for(float z=court.min.z;z<court.max.z+5;z+=5)
                     Shape(root,"Drainage channel",new Vector3(x+side*2.8f,y+.21f,z),new Vector3(.25f,.05f,4.4f),Coal);
             }
@@ -94,7 +93,7 @@ namespace CrowdPunch.Editor
             for(int i=0;i<count;i++)
                 Model(root,machine && i==0?"machine-fortified":"box-large",p+new Vector3(-2.5f+(i%3)*2.3f,.45f,(i/3)*2-1),new Vector3(2,2.2f,1.8f),i%2==0?Teal:Steel,(i%2)*90);
             // Grounded steps make the loading platform part of the building's service edge.
-            for(int i=0;i<3;i++)Shape(root,"Dock access step",p+new Vector3(2.6f,0,-3.75f+i*.3f),new Vector3(1.6f,.15f*(i+1),.3f),Steel);
+            for(int i=0;i<3;i++)Shape(root,"Dock access step",p+new Vector3(2.6f,0,-3.75f+i*.3f),new Vector3(1.6f,.20f+.25f*(i+1)/3,.3f),Steel);
         }
 
         internal static void WorkshopDock(Transform root,Vector3 facade,bool machine)
@@ -105,7 +104,7 @@ namespace CrowdPunch.Editor
             foreach(int side in new[]{-1,1})
                 Shape(root,"Dock canopy upright",facade+new Vector3(side*3.6f,.45f,-2.55f),new Vector3(.18f,2.95f,.18f),Steel);
             for(int i=0;i<3;i++)
-                Shape(root,"Dock access step",facade+new Vector3(0,0,-3.57f+i*.3f),new Vector3(2.4f,.15f*(i+1),.3f),Steel);
+                Shape(root,"Dock access step",facade+new Vector3(0,.20f,-3.57f+i*.3f),new Vector3(2.4f,.25f*(i+1)/3,.3f),Steel);
             Model(root,machine?"machine-fortified":"box-large",facade+new Vector3(-3,.45f,-1.3f),
                 new Vector3(1.3f,1.65f,1.5f),Teal);
         }

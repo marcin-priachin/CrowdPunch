@@ -4146,7 +4146,7 @@ Transform:
   m_GameObject: {fileID: 1117153691}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.9723699, z: 0, w: -0.23344545}
-  m_LocalPosition: {x: -39, y: -0.40574914, z: 20}
+  m_LocalPosition: {x: -41.656296, y: -0.40574914, z: 20.711752}
   m_LocalScale: {x: 14.285022, y: 14.285022, z: 14.285022}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4432,7 +4432,7 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1171967770}
   m_Enabled: 1
-  serializedVersion: 12
+  serializedVersion: 13
   m_Type: 1
   m_Color: {r: 1, g: 0.95, b: 0.83, a: 1}
   m_Intensity: 1.25
@@ -4484,7 +4484,7 @@ Light:
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
   m_ForceVisible: 0
-  m_ShadowRadius: 0
+  m_ShapeRadius: 0
   m_ShadowAngle: 0
   m_LightUnit: 1
   m_LuxAtDistance: 1
@@ -5746,6 +5746,7 @@ MonoBehaviour:
   equator: {r: 0.2, g: 0.25, b: 0.28, a: 1}
   ground: {r: 0.1, g: 0.12, b: 0.13, a: 1}
   ambientMultiplier: 1
+  characterShadowFill: 0
   sun: {fileID: 1171967771}
   overrideAtmosphere: 1
   skybox: {fileID: 2100000, guid: f2ed78b9b727eab43868ca2ce9a2cb4d, type: 2}
@@ -7782,7 +7783,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.Scenes::Unity.Scenes.SubScene
   _SceneAsset: {fileID: 102900000, guid: f39861c911dea2b4580d5e0b0fd9cd13, type: 3}
-  _HierarchyColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   AutoLoadScene: 1
   _SceneGUID:
     Value:

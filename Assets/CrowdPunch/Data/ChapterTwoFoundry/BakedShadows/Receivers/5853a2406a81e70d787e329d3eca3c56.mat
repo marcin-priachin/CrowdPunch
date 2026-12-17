@@ -18,8 +18,7 @@ Material:
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap:
-    CrowdPunchSourceMaterial: Assets/CrowdPunch/Data/ChapterTwoFoundry/TrackCargo/Materials/Rail
-      iron.mat
+    CrowdPunchSourceMaterial: Assets/CrowdPunch/Data/ChapterTwoFoundry/TrackCargo/Materials/Rail iron.mat
   disabledShaderPasses: []
   m_LockedProperties: 
   m_SavedProperties:

@@ -37,10 +37,20 @@ namespace CrowdPunch.Editor
                 if (child.name != "Windmill timber sail" && child.name != "Cream windmill sail") continue;
                 var renderer = child.GetComponent<MeshRenderer>();
                 ApplySail(child.GetComponent<MeshFilter>(), axle.position, child.name == "Cream windmill sail");
+                PreserveSweep(renderer);
                 // The baked-only lighting policy cannot follow the rotor. Keep the sail's
                 // receiver chart and leave its old fixed silhouette out of the new bake.
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
             }
+        }
+
+        internal static void PreserveSweep(MeshRenderer renderer)
+        {
+            if (renderer.name != "Windmill timber sail" && renderer.name != "Cream windmill sail") return;
+            // Static batching replaces the full-turn bounds with the rest-pose vertex bounds.
+            var flags = GameObjectUtility.GetStaticEditorFlags(renderer.gameObject);
+            GameObjectUtility.SetStaticEditorFlags(renderer.gameObject, flags &
+                ~(StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic));
         }
 
         private static void ApplyFoliage(MeshFilter filter, bool tree)
@@ -69,27 +79,41 @@ namespace CrowdPunch.Editor
         private static void ApplySail(MeshFilter filter, Vector3 axle, bool cloth)
         {
             var source = filter.sharedMesh;
-            if (IsWindMesh(source)) return;
             var sail = filter.transform;
-            int restAngle = Mathf.RoundToInt(sail.eulerAngles.z) % 360;
-            var path = MeshPath(source, (cloth ? "Cloth" : "Timber") + restAngle);
+            var existing = new List<Vector4>();
+            source.GetUVs(WindChannel, existing);
+            var data = new List<Vector4>(source.vertexCount);
+            float radius = 0;
+            var key = new Hash128();
+            foreach (var vertex in source.vertices)
+            {
+                // World offsets change when an arena is resized, even at the same blade angle.
+                Vector2 offset = sail.TransformPoint(vertex) - axle;
+                data.Add(new Vector4(offset.x, offset.y, 0, RotorTag));
+                radius = Mathf.Max(radius, offset.magnitude);
+                key.Append(offset.x);
+                key.Append(offset.y);
+            }
+            if (existing.Count > 0)
+            {
+                if (!existing.TrueForAll(v => v.w == RotorTag))
+                    throw new InvalidOperationException("Unexpected windmill UV8 data on " + source.name);
+                bool matches = true;
+                for (int i = 0; i < existing.Count; i++)
+                    if ((existing[i] - data[i]).sqrMagnitude > .000001f) matches = false;
+                if (matches) return;
+            }
+            var path = MeshPath(source, (cloth ? "Cloth" : "Timber") + key);
             var windMesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (windMesh == null)
             {
-                var data = new List<Vector4>(source.vertexCount);
-                float radius = 0;
-                foreach (var vertex in source.vertices)
-                {
-                    Vector2 offset = sail.TransformPoint(vertex) - axle;
-                    data.Add(new Vector4(offset.x, offset.y, 0, RotorTag));
-                    radius = Mathf.Max(radius, offset.magnitude);
-                }
                 // A full turn occupies a disk around the axle in the plane of the sail.
                 var center = sail.InverseTransformPoint(new Vector3(axle.x, axle.y, sail.position.z));
-                var scale = sail.lossyScale;
-                var bounds = new Bounds(center, new Vector3(2 * radius / scale.x,
-                    2 * radius / scale.y, source.bounds.size.z));
-                windMesh = CreateMesh(source, path, data, bounds);
+                var inverse = sail.worldToLocalMatrix;
+                float diameter = 2 * (radius + .01f);
+                var bounds = new Bounds(center, new Vector3(diameter * new Vector2(inverse.m00, inverse.m01).magnitude,
+                    diameter * new Vector2(inverse.m10, inverse.m11).magnitude, source.bounds.size.z));
+                windMesh = CreateMesh(source, path, data, bounds, existing.Count > 0);
             }
             filter.sharedMesh = windMesh;
         }
@@ -103,9 +127,9 @@ namespace CrowdPunch.Editor
             return $"{MeshFolder}/{part}_{Hash128.Compute(guid + "/" + localId)}.asset";
         }
 
-        private static Mesh CreateMesh(Mesh source, string path, List<Vector4> data, Bounds bounds)
+        private static Mesh CreateMesh(Mesh source, string path, List<Vector4> data, Bounds bounds, bool replaceRotor = false)
         {
-            if (source.HasVertexAttribute(VertexAttribute.TexCoord7))
+            if (!replaceRotor && source.HasVertexAttribute(VertexAttribute.TexCoord7))
                 throw new InvalidOperationException("Village wind meshes need a free UV8 channel: " + source.name);
             var mesh = Object.Instantiate(source);
             mesh.name = source.name + WindMeshSuffix;

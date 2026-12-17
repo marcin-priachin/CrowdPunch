@@ -290,7 +290,9 @@ Shader "CrowdPunch/Cel/Painted Foundry"
                 if(_Meadow>.5)
                 {
                     float2 q=abs(p.xz-_Bounds.xy);
-                    float edgeNoise=(Noise(p.xz*.35)-.5)*1.6+(Noise(p.xz*1.2)-.5)*.45;
+                    // Keep the same lattice value on both sides of each world-space path cell.
+                    float edgeNoise=(SpatialNoise(float3(p.xz*.35,0))-.5)*1.6
+                        +(SpatialNoise(float3(p.xz*1.2,0))-.5)*.45;
                     float side=abs(q.x-(_Bounds.z+5));
                     float north=q.x;
                     float sideMask=(1-smoothstep(2,3.2,side+edgeNoise))*(1-smoothstep(_Bounds.w+10,_Bounds.w+18,q.y));

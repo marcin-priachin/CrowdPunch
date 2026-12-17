@@ -40,21 +40,25 @@ namespace CrowdPunch.Editor
             var climbing=Surface("Climbing foliage",new Color(.24f,.36f,.12f));
             foreach(var house in root.Cast<Transform>().Where(t=>t.name=="Terracotta village house").ToArray())
             {
-                var front=house.TransformPoint(new Vector3(0,0,-4.5f));
+                var front=house.TransformPoint(new Vector3(-1.8f,0,-3.8f));
                 // A broad doorstep and garden edge visually anchor each building.
-                var step=Block(details,"Limestone doorstep",front-Vector3.up*.1f,new Vector3(3,.25f,1.3f),stone);
+                var step=Block(details,"Limestone doorstep",front-Vector3.up*.06f,new Vector3(2.5f,.27f,1.3f),stone);
                 step.transform.rotation=house.rotation;
                 var bench=house.TransformPoint(new Vector3(4.5f,0,0));
                 Model(details,"Fantasy Props","Bench",bench,new Vector3(2.3f,1.1f,1),house.eulerAngles.y+90);
-                Model(details,"Fantasy Props","Barrel",house.TransformPoint(new Vector3(-4.3f,0,-2)),
+                // The mill tower fills the left side yard. Dress the open front instead.
+                bool annex=root.Cast<Transform>().Any(t=>t.name=="Mill annex passage" &&
+                    Vector3.Distance(t.position,house.position)<6);
+                Model(details,"Fantasy Props","Barrel",house.TransformPoint(annex ?
+                    new Vector3(-5.4f,0,-4.6f) : new Vector3(-4.6f,0,-2)),
                     new Vector3(1.1f,1.5f,1.1f),Next(0,360));
                 Model(details,"Fantasy Props",stage%2==0?"FarmCrate_Carrot":"FarmCrate_Apple",
-                    house.TransformPoint(new Vector3(-4.6f,0,-3.5f)),new Vector3(1.2f,.8f,1),house.eulerAngles.y);
+                    house.TransformPoint(annex ? new Vector3(-4,0,-4.3f) : new Vector3(-4.6f,0,-3.5f)),new Vector3(1.2f,.8f,1),house.eulerAngles.y);
                 Model(details,"Stylized Nature","Bush_Common_Flowers",house.TransformPoint(new Vector3(3.5f,0,-3.9f)),
                     new Vector3(2.2f,1.1f,1.6f),Next(0,360));
-                for(int i=0;i<3;i++)
+                foreach(int side in new[]{-1,1})
                 {
-                    var p=house.TransformPoint(new Vector3(-2.5f+i*2.5f,.25f,3.4f));
+                    var p=house.TransformPoint(new Vector3(side*2.5f,-.05f,3.4f));
                     var post=Block(details,"Garden trellis",p,new Vector3(.16f,2.7f,.16f),wood);
                     post.transform.rotation=house.rotation;
                     Model(details,"Medieval Village","Prop_Vine2",p,new Vector3(1.5f,2.2f,.25f),house.eulerAngles.y,climbing);
@@ -65,7 +69,7 @@ namespace CrowdPunch.Editor
             {
                 var p=Ground(floor.center.x+side*(floor.extents.x+10),floor.center.z-3,floor,stage);
                 for(int i=0;i<3;i++)
-                    Block(details,"Stored oak beams",p+new Vector3(0,i*.24f,i%2*.25f),new Vector3(3,.2f,.7f),wood);
+                    Block(details,"Stored oak beams",p+new Vector3(0,i*.2f,i%2*.25f),new Vector3(3,.2f,.7f),wood);
                 Model(details,"Medieval Village","Prop_Crate",p+new Vector3(side*2,0,2),new Vector3(1.3f,1.3f,1.3f),Next(-20,20));
             }
         }
