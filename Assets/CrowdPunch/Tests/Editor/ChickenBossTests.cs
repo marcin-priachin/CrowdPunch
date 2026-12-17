@@ -18,6 +18,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
 using Unity.Transforms;
+using UnityEditor;
 using UnityEngine;
 namespace CrowdPunch.Tests
 {
@@ -455,6 +456,67 @@ namespace CrowdPunch.Tests
             if(leads) Assert.Greater(p.Velocity.x,1); else Assert.AreEqual(0,p.Velocity.x,.0001f);
             Assert.AreEqual(t.FireSpeed,math.length(p.Velocity),.0001f);
         }
+
+        [TestCase(30)]
+        [TestCase(70)]
+        public void Chicken003_WallFacingReleaseStartsInsideArena(int level)
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<ChickenBossSettings>(
+                $"Assets/CrowdPunch/Data/Campaign/Settings/L{level}_Chicken.asset");
+            Assert.That(settings, Is.Not.Null);
+            var tuning = settings.Bake();
+            tuning.ArenaHalfSize = new float2(18f);
+            tuning.ProjectilePrefab = prefab;
+            em.SetComponentData(boss, tuning);
+
+            float wall = tuning.ArenaHalfSize.x;
+            var bossPosition = new float3(wall - tuning.BodyRadius - .15f, tuning.ProjectileHeight, 0f);
+            em.SetComponentData(boss, LocalTransform.FromPosition(bossPosition));
+            em.SetComponentData(boss, new ChickenBoss { Stage = 1, Phase = ChickenPhase.WindUp, ShotsRemaining = 1 });
+            em.SetComponentData(player, new PlayerSnapshot { IsAvailable = true,
+                Position = new float3(wall - .3f, tuning.ProjectileHeight, 0f), Velocity = new float3(4f, 0f, 0f) });
+
+            world.GetOrCreateSystem<ChickenAttackSystem>().Update(world.Unmanaged);
+
+            using var shots = em.CreateEntityQuery(typeof(ChickenProjectile));
+            var shot = shots.GetSingletonEntity();
+            var position = em.GetComponentData<LocalTransform>(shot).Position;
+            Assert.That(position.x + tuning.ProjectileRadius, Is.LessThanOrEqualTo(wall));
+            Assert.That(position.y, Is.EqualTo(tuning.ProjectileHeight));
+            Assert.That(em.GetComponentData<ChickenProjectile>(shot).Velocity.x, Is.EqualTo(tuning.FireSpeed).Within(.0001f));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Chicken003_ExactCornerAndOutsideStartBounceBackInside(bool outsideStart)
+        {
+            t.ProjectileRadius = .5f;
+            t.ReturnSpeed = math.length(new float2(8f));
+            em.SetComponentData(boss, t);
+            float edge = t.ArenaHalfSize.x - t.ProjectileRadius;
+            float start = outsideStart ? edge + .01f : edge - 1f;
+            var position = new float3(start, 1f, start);
+            var velocity = new float3(8f, 0f, 8f);
+            var shot = Shot(position, velocity, redirected: 1);
+            world.SetTime(new TimeData(11, .125f));
+
+            Projectiles();
+
+            var pose = em.GetComponentData<LocalTransform>(shot);
+            var projectile = em.GetComponentData<ChickenProjectile>(shot);
+            Assert.That(projectile.Bounces, Is.EqualTo(1));
+            Assert.That(projectile.Velocity, Is.EqualTo(-velocity));
+            Assert.That(pose.Position.xz, Is.EqualTo(new float2(outsideStart ? edge - 1f : edge)));
+
+            using var points = new NativeList<float3>(Allocator.Temp);
+            using var impacts = new NativeList<LaunchTrajectoryImpact>(Allocator.Temp);
+            ChickenProjectileTrajectoryPrediction.Trace(em, shot, position, velocity, default, default,
+                .125f, 1, .125f, points, impacts);
+            foreach (var point in points)
+                Assert.That(math.cmax(point.xz), Is.LessThanOrEqualTo(edge));
+            Assert.That(math.distance(points[points.Length - 1], pose.Position), Is.LessThan(.0001f));
+        }
+
         [Test] public void Chicken003_MultipleSweptBouncesConsumeAtLimitInOneStep()
         {
             t.BounceLimit=2; em.SetComponentData(boss,t);

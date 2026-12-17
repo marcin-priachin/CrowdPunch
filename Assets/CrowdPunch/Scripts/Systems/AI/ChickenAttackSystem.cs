@@ -1,4 +1,5 @@
 using CrowdPunch.Components;
+using CrowdPunch.Systems.Combat;
 using CrowdPunch.Systems.Groups;
 using CrowdPunch.Systems.InputBridge;
 using Unity.Burst;
@@ -67,7 +68,12 @@ namespace CrowdPunch.Systems.AI
                 b.Facing=quaternion.LookRotationSafe(direction,math.up());
                 if(b.Remaining>0) continue;
                 var shot=commands.Instantiate(t.ProjectilePrefab);
-                float3 start=p+direction*(t.BodyRadius+t.ProjectileRadius+.15f); start.y=t.ProjectileHeight;
+                // The muzzle offset can cross a wall when the boss fires toward the nearby perimeter.
+                float3 origin = p;
+                origin.y = t.ProjectileHeight;
+                origin = ChickenProjectileSystem.ClampToArena(origin, t);
+                ChickenProjectileSystem.SweepArena(origin, direction * (t.BodyRadius + t.ProjectileRadius + .15f),
+                    t, out float3 start, out _);
                 commands.SetComponent(shot,LocalTransform.FromPositionRotationScale(start,quaternion.identity,t.ProjectileRadius*2));
                 commands.SetComponent(shot,new ChickenProjectile { Boss=entity,Velocity=direction*t.FireSpeed,Launch=1 });
                 b.ShotsRemaining--; b.SinceShot=0; b.ShotSequence++;
