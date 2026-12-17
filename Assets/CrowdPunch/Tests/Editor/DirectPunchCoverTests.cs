@@ -9,6 +9,7 @@ using Unity.Physics;
 using Unity.Transforms;
 using UnityEngine;
 using BoxCollider = Unity.Physics.BoxCollider;
+using CapsuleCollider = Unity.Physics.CapsuleCollider;
 using SphereCollider = Unity.Physics.SphereCollider;
 
 namespace CrowdPunch.Tests
@@ -101,6 +102,96 @@ namespace CrowdPunch.Tests
             Assert.That(result.ShowBlock, Is.False);
             Assert.That(manager.IsComponentEnabled<DamageRequest>(near), Is.True);
             Assert.That(manager.IsComponentEnabled<DamageRequest>(far), Is.EqualTo(!solidBetweenEnemies));
+        }
+
+        [TestCase(typeof(BossPart), false)]
+        [TestCase(typeof(ChickenBoss), false)]
+        [TestCase(typeof(DinoBoss), false)]
+        [TestCase(typeof(RollingBoss), false)]
+        [TestCase(typeof(FinaleBoss), false)]
+        [TestCase(typeof(DinoBoss), true)]
+        [TestCase(typeof(FinaleBoss), true)]
+        public void Combat008_BossSurfaceUsesArmoredPunchFeedback(System.Type bossType, bool behindCover)
+        {
+            using var world = new World("Boss punch feedback");
+            using var capsule = CapsuleCollider.Create(new CapsuleGeometry
+            {
+                Radius = 2f, Vertex0 = -math.up(), Vertex1 = math.up()
+            });
+            using var obstacle = BoxCollider.Create(new BoxGeometry
+            {
+                Orientation = quaternion.identity, Size = new float3(4f, 4f, .5f)
+            });
+            using var physicsOwner = new PhysicsWorld(1, 0, 0);
+            var manager = world.EntityManager;
+            var origin = new float3(0f, 1f, 0f);
+            Entity boss = manager.CreateEntity(ComponentType.ReadWrite(bossType), typeof(LocalTransform),
+                typeof(PhysicsCollider), typeof(Health));
+            manager.SetComponentData(boss, LocalTransform.FromPosition(origin + math.forward() * 11.5f));
+            manager.SetComponentData(boss, new Health { Current = 100f, Max = 100f });
+            manager.SetComponentData(boss, new PhysicsCollider { Value = capsule });
+            if (bossType == typeof(BossPart))
+                manager.SetComponentData(boss, new BossPart
+                {
+                    Kind = BossPartKind.LeftHand, Encounter = manager.CreateEntity(typeof(BossEncounter))
+                });
+            if (bossType == typeof(FinaleBoss))
+            {
+                manager.SetComponentData(boss, new FinaleBoss { Phase = FinalePhase.Downed, Health = 100f });
+                manager.AddComponentData(boss, new Barricade { Size = new float3(4f, 6f, 4f), HitsRemaining = 1 });
+            }
+            if (behindCover)
+            {
+                var physics = physicsOwner;
+                var bodies = physics.StaticBodies;
+                bodies[0] = Body(manager.CreateEntity(), obstacle, origin + math.forward() * 5f);
+                physics.CollisionWorld.BuildBroadphase(ref physics, .02f, float3.zero);
+                manager.CreateSingleton(new PhysicsWorldSingleton { PhysicsWorld = physics });
+            }
+
+            var root = new GameObject("Boss punch player");
+            PlayerBridgeRegistry.TryGetBridge(out var previous);
+            var bridge = root.AddComponent<PlayerEcsBridge>();
+            try
+            {
+                PlayerBridgeRegistry.Register(bridge);
+                int resolved = 0, impacts = 0, sounds = 0;
+                bridge.PunchResolved += (_, hit, body) =>
+                {
+                    resolved++;
+                    Assert.That(hit, Is.EqualTo(!behindCover));
+                    Assert.That(body, Is.EqualTo(!behindCover));
+                    Assert.That(bridge.ArmorBlockOnly, Is.EqualTo(!behindCover));
+                };
+                bridge.ImpactReceived += impact =>
+                {
+                    impacts++;
+                    Assert.That(impact.Kind, Is.EqualTo(CombatImpactKind.PunchBlocked));
+                    Assert.That(impact.Position.z, Is.EqualTo(9.5f).Within(.02f));
+                };
+                bridge.GameplaySfxReceived += (cue, _) =>
+                {
+                    sounds++;
+                    Assert.That(cue, Is.EqualTo(GameplaySfxCue.ArmorBlock));
+                };
+                Entity player = manager.CreateEntity(typeof(PlayerSnapshot), typeof(PunchRequest));
+                Punch(world, player, origin);
+                var presentation = world.GetOrCreateSystem<PresentationBridgeSystem>();
+                presentation.Update(world.Unmanaged);
+                presentation.Update(world.Unmanaged);
+                Assert.That(resolved, Is.EqualTo(1));
+                Assert.That(impacts, Is.EqualTo(behindCover ? 0 : 1));
+                Assert.That(sounds, Is.EqualTo(behindCover ? 0 : 1));
+                Assert.That(manager.GetComponentData<Health>(boss).Current, Is.EqualTo(100f));
+                if (bossType == typeof(FinaleBoss))
+                    Assert.That(manager.GetComponentData<FinaleBoss>(boss).Health, Is.EqualTo(100f));
+            }
+            finally
+            {
+                PlayerBridgeRegistry.Unregister(bridge);
+                if (previous != null) PlayerBridgeRegistry.Register(previous);
+                Object.DestroyImmediate(root);
+            }
         }
 
         private static PunchRequest Punch(World world, Entity player, float3 origin)

@@ -301,13 +301,15 @@ namespace CrowdPunch.Tests
 
         [Test] public void Roll001_RealDirectPunchCannotDamageOrLaunchBoss()
         {
+            using var collider = Unity.Physics.CapsuleCollider.Create(new CapsuleGeometry { Radius = t.BodyRadius });
+            em.AddComponentData(boss, new PhysicsCollider { Value = collider });
             var p=em.CreateEntity(typeof(PlayerSnapshot),typeof(PunchRequest));
             em.SetComponentData(p,new PunchRequest { Origin=t.InitialPosition-new float3(0,0,2),Direction=math.forward(),Range=5,Radius=2,Damage=1000,Strength=100 });
             world.GetOrCreateSystem<PunchDetectionSystem>().Update(world.Unmanaged);
             Assert.AreEqual(t.Health,em.GetComponentData<Health>(boss).Current);
             Assert.AreEqual(float3.zero,em.GetComponentData<PhysicsVelocity>(boss).Linear);
             Assert.AreEqual(RollingPhase.Pause,em.GetComponentData<RollingBoss>(boss).Phase);
-            Assert.IsFalse(em.GetComponentData<PunchRequest>(p).HitEnemy);
+            Assert.IsTrue(em.GetComponentData<PunchRequest>(p).HitEnemy);
         }
 
         [TestCase(RollingTargeting.EveryLivingState,true)] [TestCase(RollingTargeting.VulnerableStates,false)]

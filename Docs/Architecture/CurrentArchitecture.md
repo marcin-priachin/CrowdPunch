@@ -3546,9 +3546,11 @@ This result is delivered even when there are no enemies or trajectory preview is
 matching result before accepting another request and selects the configured hit or miss duration (PLAYER-009).
 `PunchTrajectoryPreview` uses that same readiness gate to hide the dotted path, endpoint
 and impact accents until a punch can start (INFO-005, PLAYER-008, CHICKEN-003).
-The ECS forecast and independent solid arrows are unchanged. For blocked armor or barricade punches,
+For blocked armor, boss body, or barricade punches,
 `PunchRequest` carries a single contact for `PresentationBridgeSystem` to relay as
-`PunchBlocked` through the existing impact channel (ENEMY-014, BARRICADE-004).
+`PunchBlocked` through the existing impact channel (ENEMY-014, BARRICADE-004, COMBAT-008).
+Boss bodies use their capsule colliders or the Wraith's existing box overlap and share the
+Armored sound and body-contact acknowledgement.
 Successful launches, projectile redirects and the dedicated shell response take
 priority over that accent. The comic impact pool renders it without damage feedback.
 The shared settings retain the existing 1.25-second hit cooldown and add `MissCooldown` at 0.25 seconds; zero disables

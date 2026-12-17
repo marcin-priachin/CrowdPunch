@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using CrowdPunch.Components;
 using CrowdPunch.Systems.Groups;
 using Unity.Burst;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -19,12 +20,15 @@ namespace CrowdPunch.Systems.Combat
     public partial struct PunchDetectionSystem : ISystem
     {
         private const float KnuckleReach = .1f;
+        private EntityQuery bossBodies;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
             state.RequireForUpdate<PlayerSnapshot>();
             state.RequireForUpdate<PunchRequest>();
+            bossBodies = new EntityQueryBuilder(Allocator.Temp).WithAll<PhysicsCollider, LocalTransform>()
+                .WithAny<BossPart, ChickenBoss, DinoBoss, RollingBoss>().Build(ref state);
         }
 
         [BurstCompile]
@@ -85,13 +89,8 @@ namespace CrowdPunch.Systems.Combat
                 {
                     punchRequest.HitEnemy = true;
                     punchRequest.HitEnemyBody = true;
-                    if (!punchRequest.HitArmor && SystemAPI.HasComponent<EnemyArmor>(enemy))
-                    {
-                        punchRequest.HitArmor = true;
-                        punchRequest.ArmorContact = pose.Position;
-                        punchRequest.ShowBlock = true;
-                        punchRequest.BlockContact = pose.Position + math.up() * .85f;
-                    }
+                    if (SystemAPI.HasComponent<EnemyArmor>(enemy))
+                        RecordArmorBlock(ref punchRequest, pose.Position, pose.Position + math.up() * .85f);
                     RecordContactApproach(state.EntityManager, enemy, pose, playerPosition,
                         ref punchRequest, ref closestApproach);
                     continue;
@@ -122,6 +121,8 @@ namespace CrowdPunch.Systems.Combat
                         ref punchRequest, ref closestApproach);
                 }
             }
+            RecordBossBlock(state.EntityManager, punch, cover, ref punchRequest);
+
             if (!punchRequest.ShowBlock && closestCover < float.MaxValue)
             {
                 punchRequest.ShowBlock = true;
@@ -132,8 +133,15 @@ namespace CrowdPunch.Systems.Combat
             {
                 if (SystemAPI.HasComponent<TrackObject>(target)) continue;
                 if (!BarricadeHitResolution.ContainsPunch(wall.ValueRO, transform.ValueRO, punch)) continue;
-                punchRequest.HitEnemy = true;
                 float3 contact = BarricadeHitResolution.ClosestPoint(wall.ValueRO, transform.ValueRO, punch.Origin);
+                if (SystemAPI.HasComponent<FinaleBoss>(target))
+                {
+                    if (SystemAPI.GetComponent<FinaleBoss>(target).Phase != FinalePhase.Defeated
+                        && !cover.BlocksContact(punch.Origin, contact, target))
+                        RecordArmorBlock(ref punchRequest, contact, contact);
+                    continue;
+                }
+                punchRequest.HitEnemy = true;
                 if (SystemAPI.HasComponent<ShellTarget>(target))
                 {
                     // Shells already distinguish blocks and exposed-core damage.
@@ -141,7 +149,7 @@ namespace CrowdPunch.Systems.Combat
                         contact, invincibilitySeconds, punch.PunchSequence);
                     appliedPunch = true;
                 }
-                else if (!punchRequest.ShowBlock && !SystemAPI.HasComponent<FinaleBoss>(target))
+                else if (!punchRequest.ShowBlock)
                 {
                     punchRequest.ShowBlock = true;
                     punchRequest.BlockContact = contact;
@@ -170,11 +178,93 @@ namespace CrowdPunch.Systems.Combat
                     RecordApproach(ContactApproach(gap, center - playerPosition), ref punchRequest, ref closestApproach);
                 }
             }
-            // BARRICADE-004 / ENEMY-014: one quiet block only when nothing else connected successfully.
+            // BARRICADE-004 / ENEMY-014 / COMBAT-008: a productive hit takes priority over the block effect.
             punchRequest.ShowBlock &= !appliedPunch && !punchRequest.RedirectedProjectile;
             punchRequest.IsResolved = true;
             SystemAPI.SetComponent(punchEntity, punchRequest);
             SystemAPI.SetComponentEnabled<PunchRequest>(punchEntity, false);
+        }
+
+        // COMBAT-007/008: report contact with boss bodies. Their encounters resolve damage.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void RecordBossBlock(EntityManager manager, in PunchSpecification punch, in DirectPunchCover cover,
+            ref PunchRequest request)
+        {
+            if (request.HitArmor || bossBodies.IsEmptyIgnoreFilter) return;
+
+            float closest = float.MaxValue;
+            float3 bossContact = default;
+            using var bodies = bossBodies.ToEntityArray(Allocator.Temp);
+            foreach (Entity target in bodies)
+            {
+                if (!IsLiveBoss(manager, target)
+                    || !TryGetBossContact(manager.GetComponentData<PhysicsCollider>(target),
+                        manager.GetComponentData<LocalTransform>(target), punch, out float3 contact)
+                    || cover.BlocksContact(punch.Origin, contact, target)) continue;
+                float distance = math.distancesq(punch.Origin, contact);
+                if (distance >= closest) continue;
+                closest = distance;
+                bossContact = contact;
+            }
+            if (closest < float.MaxValue)
+                RecordArmorBlock(ref request, bossContact, bossContact);
+        }
+
+        private static void RecordArmorBlock(ref PunchRequest request, float3 soundContact, float3 effectContact)
+        {
+            request.HitEnemy = true;
+            request.HitEnemyBody = true;
+            if (request.HitArmor) return;
+            request.HitArmor = true;
+            request.ArmorContact = soundContact;
+            request.ShowBlock = true;
+            request.BlockContact = effectContact;
+        }
+
+        private static bool IsLiveBoss(EntityManager manager, Entity target)
+        {
+            if (manager.HasComponent<BossPart>(target))
+            {
+                Entity encounter = manager.GetComponentData<BossPart>(target).Encounter;
+                return manager.HasComponent<BossEncounter>(encounter)
+                    && manager.GetComponentData<BossEncounter>(encounter).Cycle != BossCycle.Defeated;
+            }
+            return manager.HasComponent<Health>(target) && manager.GetComponentData<Health>(target).Current > 0f;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static bool TryGetBossContact(in PhysicsCollider collider, in LocalTransform pose,
+            in PunchSpecification punch, out float3 contact)
+        {
+            contact = default;
+            float2 forward = math.normalizesafe(punch.Direction.xz);
+            if (!collider.IsValid || math.lengthsq(forward) < .5f) return false;
+
+            // The four boss types in this query use upright capsules. Test the point in the
+            // punch volume closest to the capsule axis so its surface can be hit at full reach.
+            float2 side = new float2(forward.y, -forward.x);
+            float3 offset = pose.Position - punch.Origin;
+            float radius = math.max(0f, punch.Radius);
+            float3 point = punch.Origin;
+            point.xz += forward * math.clamp(math.dot(forward, offset.xz), 0f, math.max(0f, punch.Range))
+                + side * math.clamp(math.dot(side, offset.xz), -radius, radius);
+            point.y += math.clamp(offset.y, -radius, radius);
+            var body = new RigidBody
+            {
+                Collider = collider.Value,
+                WorldFromBody = new RigidTransform(pose.Rotation, pose.Position),
+                Scale = pose.Scale
+            };
+            if (!body.CalculateDistance(new PointDistanceInput
+                {
+                    Position = point, MaxDistance = .001f, Filter = CollisionFilter.Default
+                }, out DistanceHit hit)) return false;
+
+            contact = body.CastRay(new RaycastInput
+            {
+                Start = punch.Origin, End = point, Filter = CollisionFilter.Default
+            }, out RaycastHit entry) ? entry.Position : hit.Position;
+            return true;
         }
 
         // Keep collider distance dispatch out of the Burst-compiled update's stack frame.

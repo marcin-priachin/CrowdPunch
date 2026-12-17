@@ -745,6 +745,8 @@ Status: Must
 
 Bosses and elite enemies may use dedicated UI or stronger telegraphs because they are rare, decision-critical targets.
 
+Direct punches that connect with a boss's body use the same block feedback and hit-confirmed cooldown as punches against protected Armored enemies (ENEMY-014, PLAYER-009).
+
 ### COMBAT-009 — Tuning Discipline
 
 Status: Should

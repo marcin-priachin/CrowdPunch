@@ -19,6 +19,9 @@ namespace CrowdPunch.Systems.Combat
             this.enemies = enemies;
         }
 
+        public bool BlocksContact(float3 origin, float3 contact, Entity target)
+            => world.NumBodies != 0 && Cast(origin, contact, target, out _);
+
         [MethodImpl(MethodImplOptions.NoInlining)]
         public bool Blocks(EntityManager manager, Entity target, in LocalTransform pose, in PunchSpecification punch,
             out RaycastHit obstruction)
