@@ -56,7 +56,7 @@ namespace CrowdPunch.Editor
                 float progress = room / (float)index;
                 int total = last ? finalCount : Mathf.FloorToInt(Mathf.Lerp(8, finalCount, progress));
                 // Keep ample replenishing Baselines as usable gate/armor ammunition.
-                int explosives = last ? 2 : 1;
+                int explosives = last || (level == 74 && room == 4) ? 2 : 1;
                 int ranged = room > 0 ? 1 : 0;
                 int dashers = progress >= .5f ? 1 : 0;
                 int armored = progress >= .75f ? 1 : 0;
@@ -109,7 +109,8 @@ namespace CrowdPunch.Editor
                             * (BarricadeRoomWidths[index] * .5f - 4), 2,
                             Mathf.Lerp(bounds.minimum.y, bounds.maximum.y, .48f));
                         item.FindPropertyRelative("Width").floatValue = 2;
-                        item.FindPropertyRelative("Depth").floatValue = 8;
+                        // BARRICADE-009: in sector three the east bank offers twice the west bank's area.
+                        item.FindPropertyRelative("Depth").floatValue = level == 74 && room == 2 && bank == 0 ? 4 : 8;
                     }
                 }
                 data.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(wave);

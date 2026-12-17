@@ -325,10 +325,17 @@ and Spikes, then north and diagonal groups. Its two slanted islands open
 different recovery shots, and Armor phases retain their ammunition safeguard.
 Timed handoffs at 71 and 73 start four seconds after a phase's last batch.
 
+Level 74 keeps the seven gates and existing room activation delays. Room 3
+weights the east bank twice as heavily as the west by area. Room 5 supplies
+10 Baselines, one Ranged, two Exploders and one Dasher (BARRICADE-009).
+
 Levels 75 and 77 use different finite groups of 18/20/24 and 20/22/24,
 respectively, in batches of four every four seconds. Level 75 moves from
 Ranged and Exploders to Armor and Dashers, then a Trail group. Level 77
 opens with Armor and Exploders and closes with Ranged, Dashers and Wizards.
+At 77 the first two groups sample the west and east halves respectively at
+twice the opposite half's weight. The entire 28 x 8m strip stays available
+for placement. The final group uses uniform sampling (PROTECT-001).
 One breach fails the attempt and the final clear resolves every attacker.
 The existing armor fallback stays eligible in subsequent phases while
 protected armor survives. These defenses exclude Elites, Wizard ammunition
@@ -340,6 +347,9 @@ Baselines (38.4%), two Elites and 32 LinkedPair endpoints. Three Snakes add
 archetypes appear across the six phases. The shared cap remains two concurrent
 Ninja ambushes. It uses batches of eight every six seconds. The midpoint after
 phase 3 clears all survivors and Elite support, then pauses three seconds.
+The split north restart combines Ninja ambushes with Mushroom beams. The
+side banks then bring Snakes and Trails, moving the twelve tail segments
+from phase 4 to phase 5 without changing clearance counts (LOOP-011).
 The final phase clears all survivors and persistent Wizard zones. Armor
 ammunition applies at the midpoint and final gates.
 
@@ -578,11 +588,11 @@ Gatekeeper's campaign-owned introduction in Chapter 4 retains 300 health, existi
 | 71 | Find Your Feet / clear waves | 72 x 74 tapered court with one far island and broad side banks | 7B+1N > 27B+2N+7X+6R+6D ~> 31B+3N+9R+8D+5X+4M ~> 33B+4N+10R+10D+7X+4M; batches 4/5s then 9/11/12 every 4s; 184 enemies | None | Learn one Ninja's arrival, dash and recovery, then change angles as the side groups arrive | Playtest |
 | 72 | Thread the Crowd / destroy rotating-cover target | 42 x 40 asymmetric ring with four low stone obstacles and a clear outer loop; side support | Hold 13B+1W+1T+1M; 4 hits; 100-degree opening, 42 degrees/s, reversal every 5s | None | Rotate between south, west and north firing lanes when specialist attacks cut off an approach | 90-120s |
 | 73 | Committed Lines / clear waves | 74 x 76 court with two slanted islands and east, west, north and diagonal banks | 16B+3N+6SP+2LP+7R+4D ~> 18B+5A+5AS+8X+6D+2R ~> 22B+5A+1S+2F+2N+2LP+8T+8R ~> 24B+5A+1S+2F+3N+2LP+7T+8D+6R; batches 9/10/11/12 every 4s; 196 clearance enemies | Four staggered 3 x 4m strips | Use the island angles to punish Ninja recovery before pressure shifts to another lane | Playtest |
-| 74 | Open the Last Gate / break barricade and reach exit | 7 distinct ascending sectors, 38 x 322m total; final original two bends; sealed 2m gates | Hold 8 > 9 > 11 > 13 > 14 > 16 > 18; final 13B+1R+2X+1D+1A; 7 gates x 3 hits in saved asset | Three reduced periodic fore-sector patches; final original G2 | Escalate crowd and angle pressure toward the last gate | Fresh pacing playtest |
+| 74 | Open the Last Gate / break barricade and reach exit | 7 distinct ascending sectors, 38 x 322m total; final original two bends; sealed 2m gates | Hold 8 > 9 > 11 > 13 > 14 > 16 > 18; final 13B+1R+2X+1D+1A; 7 gates x 3 hits in saved asset | Three reduced periodic fore-sector patches; final original G2 | Favor the east bank in room 3 and two Exploders in room 5 before the final armored rooms | Fresh pacing playtest |
 | 75 | Guard the Approach / protect point through finite waves | 32 x 96 alternating island pairs, three broad north approaches | 10B+4R+4X ~> 12B+2A+6D ~> 13B+4R+4X+3T; batch 4/4s | Four staggered 3 x 6m switchback and approach strips | Break armor and keep attackers off the zone as fresh groups arrive | 90-120s |
 | 76 | A Clear Purpose / destroy shell and core target | 36 x 38 court with staggered inner wings, an offset northwest island and an open central approach | Hold 11B+2X+2D+2T+1M; 3 shell explosions | None | Switch between approaches under Dasher, Trail and Mushroom Shooter pressure, then find a fresh shot on the exposed core | Playtest |
-| 77 | Final Stand / protect point through finite waves | 32 x 96 broad zigzag approaches, two long islands with generous end gaps | 10B+2A+4X+4D ~> 11B+5X+5D+1R ~> 12B+6R+4D+2W; batch 4/4s | Four staggered 3 x 6m side strips | Reposition around the islands to intercept early Exploders and late Wizards | 90-120s |
-| 78 | Claim the Ground / clear waves | 100 x 100 court, staggered rock crescents forming broad linked combat areas; north, west, east, split north, split sides, far banks | 15B+2N+6M+7R+6D+2LP ~> 18B+2F+6AS+13X+5D+2LP ~> 22B+8A+2E+9R+9X+3LP > 22B+2S+5SP+6T+1F+8D+6X+3LP ~> 25B+3N+5SP+7M+6R+8D+4X+3LP ~> 27B+1S+2F+4AS+6A+2W+8R+10X+6D+3LP; batch 8/6s | Seven staggered 3 x 6m strips across all four sectors and the central crossing | Shift launch angles with each bank and clear the Elite checkpoint before the final mixed groups | 4-5min |
+| 77 | Final Stand / protect point through finite waves | 32 x 96 broad zigzag approaches, two long islands with generous end gaps | 10B+2A+4X+4D ~> 11B+5X+5D+1R ~> 12B+6R+4D+2W; batch 4/4s | Four staggered 3 x 6m side strips | Intercept west then east pressure before the full-width Wizard finish | 90-120s |
+| 78 | Claim the Ground / clear waves | 100 x 100 court, staggered rock crescents forming broad linked combat areas; north, west, east, split north, split sides, far banks | 15B+2N+6M+7R+6D+2LP ~> 18B+2F+6AS+13X+5D+2LP ~> 22B+8A+2E+9R+9X+3LP > 20B+3N+5SP+7M+1F+8D+6X+3LP ~> 27B+2S+5SP+6T+6R+8D+4X+3LP ~> 27B+1S+2F+4AS+6A+2W+8R+10X+6D+3LP; batch 8/6s | Seven staggered 3 x 6m strips across all four sectors and the central crossing | Shift launch angles with each bank and clear the Elite checkpoint before the final mixed groups | 4-5min |
 | 79 | Room to Breathe / clear waves | 76 x 80 open tapered court with one far rock and broad flanks | 26B+10X+8D ~> 27B+12R+9D ~> 29B+10X+8R+7D ~> 33B+14R+9D+6X; batches 9/10/11/12 every 5s; 208 enemies | None | Set up clean cross-court launches against familiar enemies before the Gatekeeper rematch | Playtest |
 | 80 | Gatekeeper Returns / defeat boss | Exact Gatekeeper arena geometry; safe interior support | Hold 12B+1R; at most one live non-Baseline; three stages | P2 in side sectors, clear central shooting apron | Harder positioning; 0.65/0.65/0.85s warnings, retain recoveries; 360 health | 3-4min |
 

@@ -30,6 +30,9 @@ MonoBehaviour:
     Weight: 0
   eliteEnemies: []
   spawnRectangles:
+  - Center: {x: -7, y: 2, z: 41}
+    Width: 14
+    Depth: 8
   - Center: {x: 0, y: 2, z: 41}
     Width: 28
     Depth: 8

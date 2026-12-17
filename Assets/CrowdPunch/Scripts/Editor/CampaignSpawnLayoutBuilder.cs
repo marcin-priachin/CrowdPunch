@@ -74,7 +74,10 @@ namespace CrowdPunch.Editor
                                 Vector2 target = large ? (lateral ? new Vector2(24, 64) : new Vector2(64, 24))
                                     : lateral ? new Vector2(12, 24) : new Vector2(28, 14);
                                 if (room != null) target = new Vector2(10, 22);
-                                if (crowd.GetComponent<ProtectedPointAuthoring>() != null) target = new Vector2(28, 8);
+                                // Preserve the side weighting in Open the Last Gate and Final Stand.
+                                if (wave.name == "CP74_Room03_Ammunition" && bankCenter.x < 0) target.y = 11;
+                                if (crowd.GetComponent<ProtectedPointAuthoring>() != null)
+                                    target = new Vector2(level == 77 && rectangles.arraySize > 1 ? bankHalf.x * 2 : 28, 8);
                                 if (level % 10 == 0 && Mathf.Abs(bankCenter.x) < 1 && Mathf.Abs(bankCenter.y) < 1)
                                     target = new Vector2(28, 28);
                                 Vector2 low = bankCenter - bankHalf, high = bankCenter + bankHalf;
