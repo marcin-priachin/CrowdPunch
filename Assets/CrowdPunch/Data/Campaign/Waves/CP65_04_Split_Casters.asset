@@ -51,7 +51,7 @@ MonoBehaviour:
   activationMode: 2
   duration: 0
   spawnMode: 1
-  batchSize: 11
+  batchSize: 10
   batchInterval: 4
   armoredAmmunitionProfile: {fileID: 11400000, guid: a12c749ec1ba4b17aac7000000000023, type: 2}
   wizardAmmunitionProfile: {fileID: 11400000, guid: a12c749ec1ba4b17aac7000000000023, type: 2}

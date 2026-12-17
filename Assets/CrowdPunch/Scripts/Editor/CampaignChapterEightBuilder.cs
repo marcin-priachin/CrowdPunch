@@ -318,7 +318,7 @@ namespace CrowdPunch.Editor
             tuning.slam.Anticipation=.65f; tuning.lunge.Anticipation=.65f; tuning.sweep.Anticipation=.85f;
             EditorUtility.SetDirty(tuning);
             var encounter=UnityEngine.Object.FindFirstObjectByType<EnemyWaveSequenceAuthoring>();
-            var wave=WaveAsset("CP80_01_Gatekeeper_Returns",W("Gatekeeper Returns",12,new[]{Range(0,0,20,18)},r:1),LoadCampaignProfiles(),CampaignData+"Waves/");
+            var wave=WaveAsset("CP80_01_Gatekeeper_Returns",W("Gatekeeper Returns",12,new[]{Range(0,0,20,18)},r:1,batch:5,interval:1.5f),LoadCampaignProfiles(),CampaignData+"Waves/");
             var wd=new SerializedObject(wave); wd.FindProperty("replenishWhileBossLives").boolValue=true;
             wd.FindProperty("bossReplenishDelay").floatValue=4; wd.ApplyModifiedPropertiesWithoutUndo();
             var data=new SerializedObject(encounter); data.FindProperty("waves").arraySize=1;

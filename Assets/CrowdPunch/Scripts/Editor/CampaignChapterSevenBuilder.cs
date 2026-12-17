@@ -151,7 +151,7 @@ namespace CrowdPunch.Editor
                     ReplenishWhileBossLives=false,Ranges=new[]{Range(-23,2,12,18),Range(-16,22,12,10)}},
                 new Wave {Name="East Trails",B=20,A=5,Dragon=2,LinkedPairs=2,R=8,Trail=6,D=3,Batch=10,Interval=4,Delay=0,NextAfter=4,
                     ReplenishWhileBossLives=false,Ranges=new[]{Range(25,8,8,16),Range(18,-18,12,14)}},
-                new Wave {Name="Split Casters",B=24,A=5,Dragon=2,LinkedPairs=2,R=8,Trail=6,Wizard=3,X=4,Batch=11,Interval=4,Delay=0,
+                new Wave {Name="Split Casters",B=24,A=5,Dragon=2,LinkedPairs=2,R=8,Trail=6,Wizard=3,X=4,Batch=10,Interval=4,Delay=0,
                     ReplenishWhileBossLives=false,Ranges=new[]{Range(-16,24,12,10),Range(22,-15,14,14)}}} },
             new Level { Name="Set the Pace", Outline=new[]{new Vector2(-19,-20),new Vector2(19,-20),new Vector2(19,10),new Vector2(12,20),new Vector2(-11,20),new Vector2(-19,12)},
                 Spacing=new Vector2(32,34), Entry=new Vector2(0,-15), Lanes=Array.Empty<Vector4>(), Waves=new[]{

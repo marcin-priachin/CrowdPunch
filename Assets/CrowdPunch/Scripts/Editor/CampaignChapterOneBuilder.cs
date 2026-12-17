@@ -31,7 +31,7 @@ namespace CrowdPunch.Editor
             new Level { Name="Break Through", Outline=new[]{new Vector2(-12,-19),new Vector2(12,-19),new Vector2(9,19),new Vector2(-9,19)}, Spacing=new Vector2(16,30), Entry=new Vector2(0,-13), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Gate Ammunition",8,new[]{Range(-5,-2,4,16),Range(5,-2,4,16)}) } },
             new Level { Name="Crossfire", Outline=Clipped(34,32,7), Spacing=new Vector2(24,22), Entry=new Vector2(0,-9), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                W("West Fire",6,new[]{Range(-8,3,5,12)},mushroom:1), W("East Fire",6,new[]{Range(8,3,5,12)},r:2,mushroom:1) } },
+                W("West Fire",6,new[]{Range(-8,3,5,12)},mushroom:1), W("East Fire",5,new[]{Range(8,3,5,12)},r:2,mushroom:1) } },
             new Level { Name="Push the Block", Outline=Clipped(32,38,3), Spacing=new Vector2(26,32), Entry=new Vector2(0,-13), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Lane Ammunition",8,new[]{Range(-9,0,5,24),Range(9,0,5,24)}) } },
             new Level { Name="Through the Opening", Outline=Clipped(34,34,5), Spacing=new Vector2(28,28), Entry=new Vector2(0,-11), Lanes=Array.Empty<Vector4>(), Waves=new[]{

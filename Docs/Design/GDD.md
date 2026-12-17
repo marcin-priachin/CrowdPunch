@@ -252,7 +252,7 @@ pre-boss encounters. Chapter targets and affected encounters are recorded in
 opening specialist roster and stage budgets. The finale preserves anchor
 ammunition and keeps anchor approaches clear of blanket ground danger.
 
-Level 5 has 6B+1M, then 6B+2R+1M after clearance. Level 8 has 22B+7R+3M,
+Level 5 has 6B+1M, then 5B+2R+1M after clearance. Level 8 has 22B+7R+3M,
 34B+9R+5M, 44B+13R+7M and 50B+15R+7M (216 total). Level 9 has 16B+6R,
 17B+5R+4M and 21B+7R+4M on a 50 x 50m court. B/R/M denote Baseline/Ranged/Mushroom Shooter.
 Levels 2/8/9 use timed advancement and final cumulative clearance. Levels 1/3/5 retain
