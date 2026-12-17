@@ -38,10 +38,10 @@ Their final assets use `AllCurrentAndPreviousEnemiesDefeated`. Levels 1/3/5 reta
 cumulative clear checkpoints. Objective/boss ownership, bounded supply and existing
 per-body four-second replacement remain unchanged at 4/6/7/10.
 
-Level 8 retains 270 enemies across 40/60/76/94 allocations, now 186 Baselines,
-56 Ranged and 28 Mushroom Shooters. These are phase allocations, not concurrency
-caps; surviving enemies can overlap later phases. The Mushroom beam is owned by
-its arena/emitter and does not expire when a wave index advances.
+Following DP-01, level 8 schedules 176 enemies across 32/40/48/56 allocations,
+with 122 Baselines, 37 Ranged and 17 Mushroom Shooters. Surviving enemies can
+overlap later phases. The Mushroom beam is owned by its arena and emitter and
+stays active when a wave index advances.
 
 `ChapterOneReinforcementCheck` is an explicit Editor-only integration probe with an
 isolated temporary save, injected enemy/objective defeat, and shortened waits except

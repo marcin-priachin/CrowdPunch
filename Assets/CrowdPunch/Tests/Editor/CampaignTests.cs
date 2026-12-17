@@ -733,8 +733,8 @@ namespace CrowdPunch.Tests
                 Assert.That(wave.Enemies.All(e=>AssetDatabase.GetAssetPath(e.Settings).StartsWith("Assets/CrowdPunch/Data/Settings/Enemies/")),Is.True);
             }
             var large=waves.Where(w=>w.name.StartsWith("CP08_")).OrderBy(w=>w.name).ToArray();
-            Assert.That(large.Select(w=>w.TotalEnemyCount),Is.EqualTo(new[]{32,48,64,72}));
-            Assert.That(large.Sum(w=>w.TotalEnemyCount),Is.EqualTo(216));
+            Assert.That(large.Select(w=>w.TotalEnemyCount),Is.EqualTo(new[]{32,40,48,56}));
+            Assert.That(large.Sum(w=>w.TotalEnemyCount),Is.EqualTo(176));
             var floor=AssetDatabase.LoadAssetAtPath<Mesh>("Assets/CrowdPunch/Data/Campaign/Layouts/Campaign_08_Floor.asset");
             Assert.That(floor.bounds.size.x,Is.EqualTo(88)); Assert.That(floor.bounds.size.z,Is.EqualTo(88));
         }

@@ -84,10 +84,11 @@ immediately. Clear-gated phases retain a 3s next-wave delay. Placement rejection
 a batch safely. Objective/boss initial support uses 4/6s and existing per-body 4s
 replacement, with unchanged bounded populations and completion ownership.
 
-Level 8 uses an 88 x 88m court with 32/48/64/72 enemies (216 total, including
-150 Baselines, 44 Ranged and 22 Mushroom Shooters). At eight enemies every six
-seconds, the 27th and final batch can arrive around 159s. Actual clear time
-depends on placement and surviving enemies.
+The DP-01 pacing adjustment (LOOP-008/011) sets level 8's four phases to
+32/40/48/56 enemies (176 total, including 122 Baselines, 37 Ranged and 17
+Mushroom Shooters). The 88 x 88m court and four spawn banks retain their layout.
+At eight enemies every six seconds, the 22nd and final batch can arrive around
+129s. Actual clear time depends on placement and surviving enemies.
 Level 9 uses a 50 x 50m court and 22/26/32 enemies. The opening draws from two
 banks in batches of six. The northeast then brings four Mushroom Shooters in
 batches of eight, starting three seconds after the last opening batch. The west
@@ -452,7 +453,7 @@ Verification for implementation: check no early appearances and every recurrence
 | 05 | Crossfire / clear waves | 34 x 32 offset diamond; two separated cover islands; west then east bank | 6B+1M > 6B+2R+1M; batch 4/6s | None | Mushroom Shooter introduction: dodge the locked beam and launch a piercing counterattack | 75-105s |
 | 06 | Push the Block / knock into place | 32 x 38 open village court with the original straight 10m rail | Hold 8B; five net forward hits | None | Move the block to the socket by launching bodies along the rail | 75-105s |
 | 07 | Through the Opening / destroy rotating-cover target | 34 x 34 octagon; open ring around enclosure; south/west support | Hold 8B; 3 hits; 100-degree opening, continuous 20 degrees/s | None | Introduce opening timing and dangerous returned bodies | 75-105s |
-| 08 | Changing Sides / clear waves | 88 x 88 broad court; two offset rock islands, connected open combat areas; north, west, east, north-east banks | 22B+7R+3M ~> 34B+9R+5M ~> 44B+13R+7M ~> 50B+15R+7M; batch 8/6s | None | Sustained mixed reinforcement; launch Shooters through crowds and change firing angles | Playtest shortened cadence |
+| 08 | Changing Sides / clear waves | 88 x 88 broad court; two offset rock islands, connected open combat areas; north, west, east, north-east banks | 22B+7R+3M ~> 28B+8R+4M ~> 33B+10R+5M ~> 39B+12R+5M (batch 8/6s) | None | Sustained mixed reinforcement rewards launching Shooters through crowds and changing firing angles | Playtest the shorter reinforcement schedule |
 | 09 | One Good Shot / clear waves | 50 x 50 fan-shaped court with a west rock and room to circle it | 16B+6R ~> 17B+5R+4M ~> 21B+7R+4M; batches 6/8/8 every 4.5s | None | Turn the northeast Mushroom Shooters' beams onto the groups arriving from west | Playtest |
 | 10 | Falling Giants / defeat Dino with pillars | Preserve Gauntlet_22 arena and all three pillar positions | Hold 8B general support plus 2B per unconsumed pillar | None | Bait pursuit and topple pillars with player-owned bodies; 3 successful hits | 2-3min |
 
@@ -622,7 +623,7 @@ room confinement also applies to specialist movement and newly started attacks.
 4. Extend the existing Level Play Editor window with Campaign/Legacy choices. All 23 legacy encounters remain editable/playable through that window without touching campaign saves. The player build includes Bootstrap and implemented campaign scenes only; validation and legacy scenes stay development-only.
 5. Author Chapter 1 scenes, ECS SubScenes, wave assets, campaign-owned objective/boss settings, entry points and distinct kit layouts. Preserve Dino's arena and pillar placements. Reuse the current additive scene lifecycle and Mono/ECS bridge ownership.
 6. Update LOOP-002..006 and resolve the campaign-specific scope of OQ-009/013/018. Document architecture after actual implementation. Leave unrelated weapons, effect grammar, art/input and hardware-performance questions open.
-7. Verify save/reopen, sequential unlocks, replay, New Campaign confirmation, retry/full-health, completion/transition cleanup, boss authority, Chapter 1 boundary, keyboard/controller menus, legacy save isolation and build registration. Compile through dotnet when practical and Unity after import; inspect baking and play every Chapter 1 encounter. Check aiming, replenishment, geometry/navigation, timing and representative crowd performance separately. In level 8, verify the 88 x 88m footprint, 216 authored enemies across four waves (largest allocation 72), navigation/collision/presentation cost and actual clear time. Larger-wave duration remains tuning-dependent; do not claim it from spawn counts alone. Report any unavailable runtime verification explicitly.
+7. Verify save/reopen, sequential unlocks, replay, New Campaign confirmation, retry/full-health, completion/transition cleanup, boss authority, Chapter 1 boundary, keyboard/controller menus, legacy save isolation and build registration. Compile through dotnet when practical and Unity after import. Inspect baking and play every Chapter 1 encounter. Check aiming, replenishment, geometry/navigation, timing and representative crowd performance separately. In level 8, verify the 88 x 88m footprint, 176 authored enemies across four waves (largest allocation 56), navigation/collision/presentation cost and actual clear time. Measure clear time in playtests. Report any unavailable runtime verification explicitly.
 
 ## Review status
 
