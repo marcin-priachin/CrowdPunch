@@ -3530,6 +3530,13 @@ zero to range, and lateral distance up to radius. Height is checked independentl
 do not lose horizontal reach. Detection, aim-assist membership, and trajectory preview all use `PunchResolution.Contains`
 with the player-punch cause (PLAYER-003). Elite punches retain their circular cross-section.
 
+For DS-02 and COMBAT-004, all three paths run `DirectPunchCover` on in-range direct body candidates.
+It queries solid physics geometry, ignoring crowd bodies and triggers. When the center is hidden,
+it samples the actual target collider for contact inside the punch footprint. A fully obstructed
+body receives no impulse, damage, or contact approach. If no body or orb connects, detection can
+use the existing block feedback at the cover. Objective hits and secondary impacts retain their
+own resolution rules.
+
 `PunchDetectionSystem` records resolution and whether any `PunchResolution.TryApply` call succeeded on the existing
 `PunchRequest`, then disables the request. `PresentationBridgeSystem` reads that result through the non-enableable
 `PlayerSnapshot` singleton and sends the request sequence and hit flag through `PlayerEcsBridge.PunchResolved`.

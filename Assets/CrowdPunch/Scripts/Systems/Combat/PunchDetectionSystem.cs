@@ -53,7 +53,11 @@ namespace CrowdPunch.Systems.Combat
             punch.AimRevision = punchRequest.AimRevision;
             punch.HomingDuration = launchSettings.LaunchHomingDuration;
             float3 playerPosition = SystemAPI.GetComponent<PlayerSnapshot>(punchEntity).Position;
+            var cover = SystemAPI.TryGetSingleton<PhysicsWorldSingleton>(out var physics)
+                ? new DirectPunchCover(physics.CollisionWorld, SystemAPI.GetComponentLookup<Enemy>(true)) : default;
             float closestApproach = float.MaxValue;
+            float closestCover = float.MaxValue;
+            float3 coverContact = default;
             bool appliedPunch = false;
             foreach ((RefRO<LocalTransform> transform, RefRO<EnemyLaunchState> launchState,
                          RefRO<Health> health, RefRO<EnemyTier> tier, Entity enemy) in
@@ -63,29 +67,37 @@ namespace CrowdPunch.Systems.Combat
                          .WithEntityAccess())
             {
                 LocalTransform pose = transform.ValueRO;
+                if (!PunchResolution.IsEligible(launchState.ValueRO, health.ValueRO, punch)
+                    || !PunchResolution.Contains(state.EntityManager, enemy, pose.Position, punch)
+                    || SystemAPI.HasComponent<BossPart>(enemy)) continue;
+                if (cover.Blocks(state.EntityManager, enemy, pose, punch, out var obstruction))
+                {
+                    float distance = math.distancesq(punch.Origin, obstruction.Position);
+                    if (distance < closestCover)
+                    {
+                        closestCover = distance;
+                        coverContact = obstruction.Position;
+                    }
+                    punchRequest.HitEnemy = true;
+                    continue;
+                }
                 if (ArmorHitResolution.IsProtected(state.EntityManager, enemy))
                 {
-                    if (PunchResolution.IsEligible(launchState.ValueRO, health.ValueRO, punch)
-                        && PunchResolution.Contains(state.EntityManager, enemy, pose.Position, punch))
+                    punchRequest.HitEnemy = true;
+                    punchRequest.HitEnemyBody = true;
+                    if (!punchRequest.HitArmor && SystemAPI.HasComponent<EnemyArmor>(enemy))
                     {
-                        punchRequest.HitEnemy = true;
-                        punchRequest.HitEnemyBody = true;
-                        if (!punchRequest.HitArmor && SystemAPI.HasComponent<EnemyArmor>(enemy))
-                        {
-                            punchRequest.HitArmor = true;
-                            punchRequest.ArmorContact = pose.Position;
-                            punchRequest.ShowBlock = true;
-                            punchRequest.BlockContact = pose.Position + math.up() * .85f;
-                        }
-                        RecordContactApproach(state.EntityManager, enemy, pose, playerPosition,
-                            ref punchRequest, ref closestApproach);
+                        punchRequest.HitArmor = true;
+                        punchRequest.ArmorContact = pose.Position;
+                        punchRequest.ShowBlock = true;
+                        punchRequest.BlockContact = pose.Position + math.up() * .85f;
                     }
+                    RecordContactApproach(state.EntityManager, enemy, pose, playerPosition,
+                        ref punchRequest, ref closestApproach);
                     continue;
                 }
                 PunchSpecification targetPunch = punch;
-                if (!PunchResolution.FiresInPlace(state.EntityManager, enemy, launchState.ValueRO.Phase)
-                    && PunchResolution.IsEligible(launchState.ValueRO, health.ValueRO, punch)
-                    && PunchResolution.Contains(state.EntityManager, enemy, transform.ValueRO.Position, punch))
+                if (!PunchResolution.FiresInPlace(state.EntityManager, enemy, launchState.ValueRO.Phase))
                 {
                     bool committed = PunchAimAssist.TryGetCommittedDirection(state.EntityManager, enemy,
                         punchRequest.AimRevision, out float3 assistedDirection, out Entity committedTarget);
@@ -109,6 +121,11 @@ namespace CrowdPunch.Systems.Combat
                     RecordContactApproach(state.EntityManager, enemy, pose, playerPosition,
                         ref punchRequest, ref closestApproach);
                 }
+            }
+            if (!punchRequest.ShowBlock && closestCover < float.MaxValue)
+            {
+                punchRequest.ShowBlock = true;
+                punchRequest.BlockContact = coverContact;
             }
 
             foreach (var (wall, transform, target) in SystemAPI.Query<RefRO<Barricade>, RefRO<LocalTransform>>().WithEntityAccess())

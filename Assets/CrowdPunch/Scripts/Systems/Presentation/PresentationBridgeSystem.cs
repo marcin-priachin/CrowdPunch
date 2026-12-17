@@ -56,16 +56,19 @@ namespace CrowdPunch.Systems.Presentation
         }
 
         private static bool DrawLinkedPairSwing(EntityManager em, CollisionWorld world, ComponentLookup<Enemy> enemies,
-            PlayerEcsBridge bridge, Entity source, float3 position, float3 launchDirection, in PunchSpecification punch)
+            PlayerEcsBridge bridge, Entity source, float3 position, float3 launchDirection, in PunchSpecification punch,
+            in DirectPunchCover cover)
         {
             if (!LinkedPairLaunchResolution.TryGet(em, source, out var record, out var pair)) return false;
             Entity partner = source == pair.A ? pair.B : pair.A;
             if (!em.IsEnabled(partner)) return false;
             var launch = em.GetComponentData<EnemyLaunchState>(partner);
-            float3 pivot = em.GetComponentData<LocalTransform>(partner).Position;
+            var partnerPose = em.GetComponentData<LocalTransform>(partner);
+            float3 pivot = partnerPose.Position;
             if (launch.Phase == EnemyLaunchPhase.Launched
                 || (EnemyLaunchTransition.CanReceivePlayerPunch(launch, em.GetComponentData<Health>(partner))
-                    && PunchResolution.Contains(pivot, punch))) return false;
+                    && PunchResolution.Contains(pivot, punch)
+                    && !cover.Blocks(em, partner, partnerPose, punch, out _))) return false;
 
             float2 offset = position.xz - pivot.xz;
             float radius = math.length(offset);
@@ -175,6 +178,7 @@ namespace CrowdPunch.Systems.Presentation
             float groundHeight = bridge.TrajectoryGroundHeight;
             bool hasWorld = SystemAPI.TryGetSingleton<PhysicsWorldSingleton>(out var previewPhysics);
             var enemies = SystemAPI.GetComponentLookup<Enemy>(true);
+            var cover = hasWorld ? new DirectPunchCover(previewPhysics.CollisionWorld, enemies) : default;
 
             foreach ((RefRO<LocalTransform> transform, RefRO<EnemyLaunchState> launchState, RefRO<Health> health,
                          RefRO<EnemyTier> tier, Entity enemy) in
@@ -194,7 +198,8 @@ namespace CrowdPunch.Systems.Presentation
                 }
 
                 float3 toEnemy = enemyPosition - origin;
-                if (!SnakePunchOcclusion.CanReach(state.EntityManager, enemy, volume.Origin))
+                if (!SnakePunchOcclusion.CanReach(em, enemy, volume.Origin)
+                    || cover.Blocks(em, enemy, transform.ValueRO, volume, out _))
                 {
                     continue;
                 }
@@ -222,7 +227,7 @@ namespace CrowdPunch.Systems.Presentation
                 bool hasPoint = PunchAimAssist.TryGetLockedPoint(state.EntityManager, enemy, enemyPosition, out float3 aimPoint);
                 Entity aimTarget = hasPoint ? SystemAPI.GetComponent<PunchAimAssistTarget>(enemy).Target : Entity.Null;
                 bool swingPreview = hasWorld && DrawLinkedPairSwing(em, previewPhysics.CollisionWorld, enemies, bridge,
-                    enemy, enemyPosition, launchDirection, volume);
+                    enemy, enemyPosition, launchDirection, volume, cover);
                 if (!swingPreview)
                     sources.Add(new LaunchPreviewSource { Entity = enemy, Direction = launchDirection,
                         HasAimPoint = hasPoint ? (byte)1 : (byte)0, AimPoint = aimPoint, AimTarget = aimTarget,

@@ -41,7 +41,9 @@ namespace CrowdPunch.Systems.Combat
             } : default;
             SystemAPI.TryGetSingleton<EnemyLaunchSettings>(out var tuning);
             var collision = SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
-            var visibility = new LaunchObstructionCollector { Enemies = SystemAPI.GetComponentLookup<Enemy>(true),
+            var enemies = SystemAPI.GetComponentLookup<Enemy>(true);
+            var cover = new DirectPunchCover(collision, enemies);
+            var visibility = new LaunchObstructionCollector { Enemies = enemies,
                 Covers = SystemAPI.GetComponentLookup<RotatingCover>(true),
                 Enclosures = SystemAPI.GetComponentLookup<CoverEnclosure>(true), IgnoreMovingCovers = true,
                 BossParts = SystemAPI.GetComponentLookup<BossPart>(true), IgnoreTargetBossHands = true };
@@ -60,7 +62,8 @@ namespace CrowdPunch.Systems.Combat
                         || ArmorHitResolution.IsProtected(em, source)
                         || SnakeHitRules.Protected(em, source)
                         || em.HasComponent<RespawnRequest>(source) && em.IsComponentEnabled<RespawnRequest>(source)
-                        || !SnakePunchOcclusion.CanReach(em, source, volume.Origin))
+                        || !SnakePunchOcclusion.CanReach(em, source, volume.Origin)
+                        || cover.Blocks(em, source, pose.ValueRO, volume, out _))
                     { aim.ValueRW = default; continue; }
                     float speed = em.HasComponent<DasherSettings>(source)
                         ? em.GetComponentData<DasherSettings>(source).DashSpeed : bridge.PunchPreviewStrength;
