@@ -10,9 +10,17 @@ namespace CrowdPunch.Editor
     // VISION-004/006: metre-proportioned islands keep long walls from stretching cube charts.
     internal static class ChapterNineCrownShadows
     {
-        internal const float BoxDensityScale = 4;
         private const float ChartSpan = 12;
         private const float ChartGutter = .1f;
+
+        // Full prop density on the 100 m galleries and terraces alone fills dozens of atlases.
+        // Keep 15 texels per metre on subdivided surfaces and 40 on the smaller trim.
+        internal static float BoxDensityScale(MeshRenderer renderer)
+        {
+            var size = renderer.transform.lossyScale;
+            return Mathf.Max(Mathf.Abs(size.x), Mathf.Max(Mathf.Abs(size.y), Mathf.Abs(size.z))) > ChartSpan
+                ? 1.5f : 4f;
+        }
 
         internal static bool Applies(MeshRenderer renderer, string output)
         {
@@ -20,7 +28,9 @@ namespace CrowdPunch.Editor
                 !renderer.GetComponentsInParent<Transform>(true).Any(t => t.name == ChapterNineCrownBuilder.RootName)) return false;
             var mesh = renderer.GetComponent<MeshFilter>()?.sharedMesh;
             if(mesh == null) return false;
-            if(mesh.name.StartsWith("Crown metric box ")) return true;
+            // Saved, subdivided wall meshes can be renamed to their asset hash on import.
+            if(AssetDatabase.GetAssetPath(mesh).StartsWith(output + "/Meshes/MetricBoxes/", System.StringComparison.Ordinal) ||
+                mesh.name.StartsWith("Crown metric box ")) return true;
             return mesh.vertexCount <= 36 && mesh.triangles.Length == 36 && mesh.vertices.All(v =>
                 Mathf.Abs(Mathf.Abs(v.x)-.5f)<.00001f && Mathf.Abs(Mathf.Abs(v.y)-.5f)<.00001f && Mathf.Abs(Mathf.Abs(v.z)-.5f)<.00001f);
         }

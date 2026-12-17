@@ -20,7 +20,9 @@ namespace CrowdPunch.Editor
                 !renderer.GetComponentsInParent<Transform>(true).Any(t => t.name == ChapterSevenVaultBuilder.RootName)) return false;
             var mesh = renderer.GetComponent<MeshFilter>()?.sharedMesh;
             if(mesh == null) return false;
-            if(mesh.name.StartsWith("Vault metric box ")) return true;
+            // Saved, subdivided wall meshes can be renamed to their asset hash on import.
+            if(AssetDatabase.GetAssetPath(mesh).StartsWith(output + "/Meshes/MetricBoxes/", System.StringComparison.Ordinal) ||
+                mesh.name.StartsWith("Vault metric box ")) return true;
             return mesh.vertexCount <= 36 && mesh.triangles.Length == 36 && mesh.vertices.All(v =>
                 Mathf.Abs(Mathf.Abs(v.x)-.5f)<.00001f && Mathf.Abs(Mathf.Abs(v.y)-.5f)<.00001f && Mathf.Abs(Mathf.Abs(v.z)-.5f)<.00001f);
         }

@@ -29,7 +29,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 228e07e8062615c47bb82d5bfaa155bb, type: 3}
+        m_Texture: {fileID: 2800000, guid: baf23df249cc3974fafd9a18167df712, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _DirtMap:

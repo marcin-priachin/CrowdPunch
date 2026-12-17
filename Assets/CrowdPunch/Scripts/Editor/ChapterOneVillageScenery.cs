@@ -100,7 +100,7 @@ namespace CrowdPunch.Editor
                     Gate(root,north,23);
                     for(int side=-1;side<=1;side+=2)
                     {
-                        House(root,north+new Vector3(side*29,0,5),0,2);
+                        House(root,north+new Vector3(side*29,0,8),0,2);
                         Model(root,"kenney_castle","wall",north+new Vector3(side*26,0,0),new Vector3(20,8,3),0,Stone);
                     }
                     break;
@@ -109,13 +109,14 @@ namespace CrowdPunch.Editor
             {
                 var p=c+new Vector3(side*(x+4),-.15f,z-3);
                 Block(root,"Waypost",p,new Vector3(.26f,3.8f,.26f),Timber);
-                Model(root,"KayKit","banner_blue",p+new Vector3(0,2.2f,0),new Vector3(1.5f,1.8f,.16f),0,Cloth);
+                Model(root,"KayKit","banner_blue",p+new Vector3(0,2.2f,-.2f),new Vector3(1.5f,1.8f,.16f),0,Cloth);
             }
             Motes(root,c+new Vector3(-x-4,1,0));
             Motes(root,c+new Vector3(x+4,1,0));
             ChapterOneVillageDetails.Build(root,floor,stage);
             ClearBuildingCanopies(root);
             ChapterOneVillagePlanting.ClearPaths(root,floor,stage);
+            ChapterOneVillageClearance.Apply(root,floor);
             ChapterOneVillageGrounding.Apply(root);
         }
 
@@ -134,19 +135,20 @@ namespace CrowdPunch.Editor
                 if(buildings.Any(b=>b.Intersects(BoundsOf(tree)))) Object.DestroyImmediate(tree.gameObject);
         }
 
-        private static void House(Transform root,Vector3 bottom,float yaw,int variant)
+        private static void House(Transform root,Vector3 bottom,float yaw,int variant,bool mill=false)
         {
             var group=new GameObject("Terracotta village house").transform; group.SetParent(root,false);
             float height=variant==2?7:5;
             // The footing must protrude beyond the walls, not share their vertical faces.
             Block(group,"Stone footing",new Vector3(0,-.55f,0),new Vector3(7.4f,.8f,6.4f),Stone);
             ChapterOneVillageHouseBody.Create(group,height,Plaster);
-            Model(group,"Medieval Village","Door_2_Round",new Vector3(-1.8f,0,-3.16f),new Vector3(1.4f,2.7f,.2f),0,Timber);
+            Model(group,"Medieval Village","Door_2_Round",new Vector3(-1.8f,.22f,-3.08f),new Vector3(1.4f,2.7f,.2f),0,Timber);
             for(int face=0;face<4;face++)
             {
                 var rotation=Quaternion.Euler(0,face*90,0);
+                if(mill && face==1) continue;
                 float depth=face%2==0?3.04f:3.54f;
-                Model(group,"Medieval Village","Window_Wide_Round1",rotation*new Vector3(0,1.7f,-depth),new Vector3(2.2f,2.4f,.22f),face*90,Timber);
+                Model(group,"Medieval Village","Window_Wide_Round1",rotation*new Vector3(face==0?.8f:0,1.7f,-depth),new Vector3(2.2f,2.4f,.22f),face*90,Timber);
             }
             Block(group,"Timber cornice",new Vector3(0,height-.3f,0),new Vector3(7.15f,.25f,6.15f),Timber);
             Model(group,"Medieval Village","Roof_RoundTiles_8x8",new Vector3(0,height,0),new Vector3(8.5f,3.2f,7.5f),0,Roof);
@@ -156,23 +158,25 @@ namespace CrowdPunch.Editor
             group.SetPositionAndRotation(bottom,Quaternion.Euler(0,yaw,0));
         }
 
-        private static void Tower(Transform root,Vector3 p,float height,bool fortified)
+        private static void Tower(Transform root,Vector3 p,float height,bool fortified,int gateSide=0)
         {
             Model(root,"kenney_castle","tower-square-base",p,new Vector3(7,height*.45f,7),0,Stone);
             Model(root,"kenney_castle","tower-square-mid",p+Vector3.up*(height*.45f),new Vector3(7,height*.55f,7),0,Stone);
             Model(root,"kenney_castle",fortified?"tower-square-top":"tower-square-top-roof-high-windows",p+Vector3.up*height,new Vector3(8,5,8),0,fortified?Stone:Roof);
-            for(int face=0;face<4;face++)
+            // The banner owns the front, and the gate roof meets the inner faces.
+            for(int face=1;face<4;face++)
             {
+                if((gateSide==1 && face==1) || (gateSide==-1 && face==3)) continue;
                 var rotation=Quaternion.Euler(0,face*90,0);
-                Model(root,"Medieval Village","Window_Wide_Round1",p+rotation*new Vector3(0,height*.72f,-3.57f),new Vector3(2.3f,3.2f,.2f),face*90,Timber);
+                Model(root,"Medieval Village","Window_Wide_Round1",p+rotation*new Vector3(0,Mathf.Min(height*.72f,height-3.5f),-3.57f),new Vector3(2.3f,3.2f,.2f),face*90,Timber);
             }
             Model(root,"KayKit","banner_blue",p+new Vector3(0,height*.6f,-3.6f),new Vector3(2.2f,4,.2f),0,Cloth);
         }
 
         private static void Gate(Transform root,Vector3 p,float height)
         {
-            Tower(root,p+Vector3.left*12,height,true);
-            Tower(root,p+Vector3.right*12,height,true);
+            Tower(root,p+Vector3.left*12,height,true,-1);
+            Tower(root,p+Vector3.right*12,height,true,1);
             Model(root,"kenney_castle","gate",p,new Vector3(17,height*.7f,4),0,Stone);
             Model(root,"Medieval Village","Door_4_Round",p+new Vector3(0,0,-2.12f),new Vector3(7,height*.5f,.3f),0,Timber);
             Model(root,"Medieval Village","Roof_RoundTiles_8x8",p+Vector3.up*(height*.7f),new Vector3(18,3,6),0,Roof);
@@ -182,7 +186,7 @@ namespace CrowdPunch.Editor
         {
             // The annex stands beside the tower: neither roof nor wall faces intersect.
             // A recessed low passage joins the buildings behind their main facades.
-            House(root,p+Vector3.right*8,0,2);
+            House(root,p+Vector3.right*8,0,2,true);
             Tower(root,p,14,false);
             Block(root,"Mill annex passage",p+new Vector3(4,0,1),new Vector3(1.2f,3,2.8f),Plaster);
             Block(root,"Mill passage timber roof",p+new Vector3(4,3,1),new Vector3(1.4f,.25f,3.2f),Timber);
@@ -214,7 +218,6 @@ namespace CrowdPunch.Editor
             {
                 var p=c+new Vector3(side*(floor.extents.x+15),-.18f,(i-(count-1)*.5f)*8);
                 Model(root,"Fantasy Props","Stall_Cart_Empty",p,new Vector3(4,3.5f,2.8f),side*90);
-                Block(root,"Blue market awning",p+Vector3.up*3.6f,new Vector3(4.5f,.18f,3.3f),i%2==0?Cloth:Plaster);
                 Model(root,"Fantasy Props","FarmCrate_Carrot",p+new Vector3(0,1.2f,0),new Vector3(1.5f,.9f,1.2f));
             }
         }
@@ -228,7 +231,7 @@ namespace CrowdPunch.Editor
             {
                 var point=p+new Vector3(0,0,(i-1.5f)*7);
                 Block(root,"Raised garden stone bed",point,new Vector3(5,.45f,4),Stone);
-                Model(root,"Stylized Nature","Bush_Common",point+Vector3.up*.4f,new Vector3(4.5f,1.2f,3.5f),i*32);
+                Model(root,"Stylized Nature","Bush_Common",point+Vector3.up*.4f,new Vector3(4.2f,1.2f,3.2f),i*180);
                 Model(root,"Fantasy Props","Bench",point+new Vector3(-4,0,0),new Vector3(2.6f,1.4f,1),90);
             }
         }

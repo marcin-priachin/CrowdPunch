@@ -215,7 +215,7 @@ namespace CrowdPunch.Editor
             Shape(t,"Bell tower masonry",Vector3.up*.5f,new Vector3(width,height*.66f,width),Surface("Limestone",true));
             foreach(int x in new[]{-1,1})foreach(int z in new[]{-1,1})Shape(t,"Open belfry pier",new Vector3(x*width*.4f,height*.66f,z*width*.4f),new Vector3(width*.2f,height*.22f,width*.2f),Surface("Limestone",true));
             Shape(t,"Belfry cornice",Vector3.up*(height*.88f),new Vector3(width+1,.4f,width+1),Surface("Slate",true));
-            Grave(t,"detail-chalice",new Vector3(0,height*.70f,0),new Vector3(width*.5f,height*.12f,width*.5f),"Ochre");
+            Grave(t,"detail-chalice",new Vector3(0,height*.66f+.5f,0),new Vector3(width*.5f,height*.12f,width*.5f),"Ochre");
             Grave(t,"pillar-obelisk",Vector3.up*(height*.88f+.4f),new Vector3(width*.7f,height*.25f,width*.7f),"Limestone");
         }
 

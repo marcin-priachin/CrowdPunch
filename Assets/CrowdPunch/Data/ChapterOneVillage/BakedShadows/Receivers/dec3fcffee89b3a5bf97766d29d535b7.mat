@@ -18,8 +18,7 @@ Material:
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap:
-    CrowdPunchPaintedVillageSource: Assets/CrowdPunch/Data/ChapterOneVillage/Exits/Sign
-      inset.mat
+    CrowdPunchPaintedVillageSource: Assets/CrowdPunch/Data/ChapterOneVillage/Exits/Sign inset.mat
     CrowdPunchSourceMaterial: Assets/CrowdPunch/Data/ChapterOneVillage/PaintedLook/Materials/01e243b7c1a6fb34fa9e431344563357_Solid.mat
   disabledShaderPasses: []
   m_LockedProperties: 

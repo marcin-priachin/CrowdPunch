@@ -13,7 +13,7 @@ namespace CrowdPunch.Editor
             float y=court.max.y-.12f;
             float left=court.min.x,right=court.max.x,front=court.min.z,back=court.max.z;
             GroundPlane(root,new Vector3(court.center.x,y,court.center.z),new Vector3(court.size.x+484,1,court.size.z+484));
-            float frontageSetback = stage is 11 or (>= 14 and <= 18) ? 3f : 0f;
+            const float frontageSetback = 3f;
             float frontage = back + frontageSetback;
             ServiceAprons(root,court,y,frontageSetback);
 
@@ -58,12 +58,12 @@ namespace CrowdPunch.Editor
                 case 12:
                     Tank(root,new Vector3(left-6,y,court.center.z-4),6,4.2f);
                     Tank(root,new Vector3(right+6,y,court.center.z-1),8,5);
-                    BoilerConnections(root,court,y,court.center.z-4,court.center.z-1);
+                    BoilerConnections(root,court,y,court.center.z-4,court.center.z-1,frontageSetback);
                     LoadingBay(root,new Vector3(right+7,y,front+4),4,true);
                     break;
                 case 13:
-                    Workshop(root,new Vector3(left-14,y,back+4),new Vector3(10,10,15),true);
-                    Shape(root,"Exit service bridge",new Vector3(court.center.x,y+5.8f,back+11),new Vector3(10,.7f,3),Steel);
+                    Workshop(root,new Vector3(left-14,y,frontage+4),new Vector3(10,10,15),true);
+                    Shape(root,"Exit service bridge",new Vector3(court.center.x,y+5.8f,frontage+11),new Vector3(10,.7f,3),Steel);
                     LoadingBay(root,new Vector3(left-6,y,front+5),4,false);
                     break;
                 case 14:
@@ -111,7 +111,7 @@ namespace CrowdPunch.Editor
                 {
                     LoadingBay(root,new Vector3(left-6,y,front+6),6,false);
                     float cargoEnd=Cargo(root,new Vector3(right+5,y,front+5),8);
-                    Gantry(root,new Vector3(court.center.x,y,back+1),court.size.x+17.6f,6);
+                    Gantry(root,new Vector3(court.center.x,y,frontage+1),court.size.x+17.6f,6);
                     Model(root,"crane-lift",new Vector3(right+13,y,court.center.z),new Vector3(6,8,6),Teal);
                     Quay(root,new Vector3(right+6,y,court.center.z),court.size.z*.65f,cargoEnd);
                     break;
@@ -119,7 +119,7 @@ namespace CrowdPunch.Editor
                 case 20:
                     Tank(root,new Vector3(left-6,y,court.center.z-3),7,5);
                     Tank(root,new Vector3(right+6,y,court.center.z-3),7,5);
-                    BoilerConnections(root,court,y,court.center.z-3,court.center.z-3);
+                    BoilerConnections(root,court,y,court.center.z-3,court.center.z-3,frontageSetback);
                     Fuel(root,new Vector3(left-6,y,front+4),2);
                     break;
             }
@@ -128,7 +128,7 @@ namespace CrowdPunch.Editor
             SeparateDrainEnds(root);
         }
 
-        private static void BoilerConnections(Transform root,Bounds court,float y,float leftTankZ,float rightTankZ,float frontageSetback=0)
+        private static void BoilerConnections(Transform root,Bounds court,float y,float leftTankZ,float rightTankZ,float frontageSetback)
         {
             foreach(int side in new[]{-1,1})
             {

@@ -54,29 +54,48 @@ namespace CrowdPunch.Editor
                     // Five scenic destinations follow the five existing sectors.
                     for(int sector=0;sector<5;sector++)
                     {
-                        var f=floors.OrderBy(f=>f.center.z).ElementAt(Mathf.Min(sector,floors.Length-1));
-                        var p=new Vector3(b.min.x-22,y,f.center.z);
-                        if(sector==0){Store(root,p,7,90,false);Supplies(root,p+Vector3.forward*8,sector);}
+                        // A continuous floor still has five distinct destinations.
+                        float z=floors.Length==5 ? floors.OrderBy(f=>f.center.z).ElementAt(sector).center.z :
+                            Mathf.Lerp(b.min.z,b.max.z,(sector+.5f)/5);
+                        var p=new Vector3(b.min.x-26,y,z);
+                        if(sector==0){Store(root,p,7,-90,false);Supplies(root,p+Vector3.forward*8,sector);}
                         else if(sector==1)Cistern(root,p,9);
                         else if(sector==2)Rock(root,p,19,56);
-                        else if(sector==3){Store(root,p,8,90,true);Windwheel(root,p+Vector3.forward*13,10);}
+                        else if(sector==3){Store(root,p,8,-90,true);Windwheel(root,p+Vector3.forward*13,10);}
                         else Tower(root,p,17,90);
                     }
                     Tower(root,North(0,30),19,0);break;
                 case 57:
                     foreach(int side in new[]{-1,1})
                     {
-                        Cistern(root,new Vector3(b.center.x+side*(b.extents.x+19),y,b.max.z-7),8);
-                        for(int i=0;i<3;i++)Model(root,"kenney_nature-kit","tree_palmDetailedTall",new Vector3(b.center.x+side*(b.extents.x+28),y,b.max.z-12+i*9),new Vector3(8,11+i,8),Surface("Sage",true),side*35+i*27);
+                        Cistern(root,new Vector3(b.center.x+side*(b.extents.x+23),y,b.max.z-7),8);
+                        for(int i=0;i<3;i++)Model(root,"kenney_nature-kit","tree_palmDetailedTall",new Vector3(b.center.x+side*(b.extents.x+32),y,b.max.z-12+i*9),new Vector3(8,11+i,8),Surface("Sage",true),side*35+i*27);
                     }
                     Store(root,North(),9,0,false);break;
                 case 58:
                     foreach(int side in new[]{-1,1}){Rock(root,North(side*35,48),30,side*23);Tower(root,North(side*16,28),14,side*15);}break;
                 case 59:
-                    Rock(root,North(-22,40),28,15);Rock(root,North(22,54),34,-20);Store(root,North(0,25),5,0,true);break;
+                    Rock(root,North(-22,40),28,15);Rock(root,North(22,54),34,-20);Store(root,North(0,29),5,0,true);break;
                 case 60:
-                    foreach(int side in new[]{-1,1}){Tower(root,North(side*24,33),21,side*12);Store(root,North(side*14,23),8,side*10,false);}
+                    foreach(int side in new[]{-1,1}){Tower(root,North(side*24,33),21,side*12);Store(root,North(side*14,29),8,side*10,false);}
                     Windwheel(root,North(0,49),18);break;
+            }
+            ClearLandmarks(root,b);
+        }
+
+        // VISION-006: keep the rock silhouettes behind stores and waterworks.
+        internal static void ClearLandmarks(Transform root, Bounds court)
+        {
+            var layout = new SceneryFootprints();
+            var items = root.Cast<Transform>().Where(t => t.gameObject.activeSelf && t.GetComponentInChildren<MeshRenderer>() != null).ToArray();
+            foreach (var t in items)
+                if (t.name is "Caravan service store" or "Wind-eroded outpost" or "Clifftop signal tower" or
+                    "Sandstone water cistern" or "tree_palmDetailedTall" or "Windwheel blue sail")
+                    layout.Reserve(SceneryFootprints.BoundsOf(t));
+            foreach (var rock in items.Where(t => t.name == "rock_largeC"))
+            {
+                var outward = rock.position - court.ClosestPoint(rock.position);
+                layout.Place(new[] { rock }, .45f, 36, outward, reserve: false);
             }
         }
 
@@ -148,13 +167,13 @@ namespace CrowdPunch.Editor
         private static void Windwheel(Transform root,Vector3 p,float height)
         {
             Tower(root,p,height*.7f,0);
-            var hub=p+new Vector3(0,height*.73f,-height*.16f-.25f);
-            Shape(root,"Stationary windwheel hub",hub,new Vector3(.65f,.65f,.6f),Surface("Ochre",true),true);
+            var hub=p+new Vector3(0,height*.7f+.2f,-height*.098f-.72f);
+            Shape(root,"Stationary windwheel hub",hub+new Vector3(0,-.325f,.35f),new Vector3(.65f,.65f,1.1f),Surface("Ochre",true));
             // Stationary machinery has no swept volume intersecting architecture or objectives.
             for(int i=0;i<6;i++)
             {
                 var rotation=Quaternion.Euler(0,0,i*60);
-                var blade=Shape(root,"Windwheel blue sail",hub+rotation*Vector3.up*(height*.19f)-Vector3.up*(height*.28f)*.5f,new Vector3(.65f,height*.28f,.12f),Surface("Fabric",true));
+                var blade=Shape(root,"Windwheel blue sail",hub+rotation*Vector3.up*(height*.165f)-Vector3.up*(height*.33f)*.5f,new Vector3(.65f,height*.33f,.12f),Surface("Fabric",true));
                 blade.transform.localRotation=rotation;
             }
         }
@@ -188,10 +207,12 @@ namespace CrowdPunch.Editor
             }
             for(int i=0;i<segments;i++)
             {
-                float h=18+Mathf.Floor((Mathf.Sin(i*.45f+stage)+1)*3)*2,h2=18+Mathf.Floor((Mathf.Sin((i+1)*.45f+stage)+1)*3)*2;
-                Quad(v,t,P(i,44,0),P(i,57,h),P(i+1,57,h2),P(i+1,44,0));
-                Quad(v,t,P(i,57,h),P(i,77,h),P(i+1,77,h2),P(i+1,57,h2));
-                Quad(v,t,P(i,77,h),P(i,120,0),P(i+1,120,0),P(i+1,77,h2));
+                // Close both the angle and the stepped height at the first sample.
+                int j=(i+1)%segments;
+                float h=18+Mathf.Floor((Mathf.Sin(i*.45f+stage)+1)*3)*2,h2=18+Mathf.Floor((Mathf.Sin(j*.45f+stage)+1)*3)*2;
+                Quad(v,t,P(i,44,0),P(i,57,h),P(j,57,h2),P(j,44,0));
+                Quad(v,t,P(i,57,h),P(i,77,h),P(j,77,h2),P(j,57,h2));
+                Quad(v,t,P(i,77,h),P(i,120,0),P(j,120,0),P(j,77,h2));
             }
             MeshObject(root,"Continuous canyon mesa rim",SaveMesh("Canyon mesa rim "+stage,v,t),Surface("Cliff",true,true));
         }

@@ -18,8 +18,7 @@ Material:
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap:
-    CrowdPunchPaintedVillageSource: Assets/CrowdPunch/Data/ChapterOneVillage/Exits/Oak
-      end grain.mat
+    CrowdPunchPaintedVillageSource: Assets/CrowdPunch/Data/ChapterOneVillage/Exits/Oak end grain.mat
     CrowdPunchSourceMaterial: Assets/CrowdPunch/Data/ChapterOneVillage/PaintedLook/Materials/aa51b312f19f53d43a4ebf53d47daeeb_Solid.mat
   disabledShaderPasses: []
   m_LockedProperties: 

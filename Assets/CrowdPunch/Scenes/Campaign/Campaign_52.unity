@@ -15632,7 +15632,7 @@ Transform:
   m_GameObject: {fileID: 695135269}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.43837115, z: 0, w: 0.89879405}
-  m_LocalPosition: {x: -19.333332, y: -0.48002332, z: 73}
+  m_LocalPosition: {x: -19.333332, y: -0.48002332, z: 77.75}
   m_LocalScale: {x: 12.799534, y: 12.799534, z: 12.799534}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -31121,7 +31121,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1214082912}
-  m_Mesh: {fileID: 4300000, guid: 010db6bb249ff9f4e903059d53f2e44a, type: 2}
+  m_Mesh: {fileID: 4300000, guid: f3134f5890281d741ab33cd3811fe19b, type: 2}
 --- !u!1 &1218658772
 GameObject:
   m_ObjectHideFlags: 0
@@ -52007,6 +52007,7 @@ MonoBehaviour:
   equator: {r: 0.17, g: 0.2, b: 0.26, a: 1}
   ground: {r: 0.1, g: 0.085, b: 0.065, a: 1}
   ambientMultiplier: 1
+  characterShadowFill: 0
   sun: {fileID: 848417250}
   overrideAtmosphere: 1
   skybox: {fileID: 2100000, guid: 540bd1a861f8e9747b8e475761ed863b, type: 2}

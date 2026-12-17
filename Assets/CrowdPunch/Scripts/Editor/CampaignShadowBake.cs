@@ -179,6 +179,7 @@ namespace CrowdPunch.Editor
                 }
                 GameObjectUtility.SetStaticEditorFlags(renderer.gameObject,StaticEditorFlags.BatchingStatic|StaticEditorFlags.ContributeGI|
                         StaticEditorFlags.OccluderStatic|StaticEditorFlags.OccludeeStatic|StaticEditorFlags.ReflectionProbeStatic);
+                if (villageTerrain) ChapterOneVillageWind.PreserveSweep(renderer);
                 renderer.receiveGI=ReceiveGI.Lightmaps;
                 var filter=renderer.GetComponent<MeshFilter>();
                 bool citadelBox=ChapterEightCitadelShadows.Applies(renderer,Output);
@@ -188,7 +189,7 @@ namespace CrowdPunch.Editor
                     ? ChapterSevenVaultShadows.ForRenderer(renderer,Output) : LightmapMesh(filter.sharedMesh);
                 var serialized=new SerializedObject(renderer);
                 float scale=renderer.name=="Continuous cloud earth"?.025f:renderer.name.Contains("cloud banks")?.07f:
-                    crownBox?ChapterNineCrownShadows.BoxDensityScale:citadelBox?ChapterEightCitadelShadows.BoxDensityScale:vaultBox?ChapterSevenVaultShadows.BoxDensityScale:
+                    crownBox?ChapterNineCrownShadows.BoxDensityScale(renderer):citadelBox?ChapterEightCitadelShadows.BoxDensityScale:vaultBox?ChapterSevenVaultShadows.BoxDensityScale:
                     renderer.name=="Continuous citadel ash earth"?.04f:
                     renderer.name.StartsWith("Closed volcanic skyline ")?.10f:
                     renderer.name=="Continuous necropolis earth"?.04f:

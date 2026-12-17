@@ -154,29 +154,8 @@ namespace CrowdPunch.Tests
                 }
             }
         }
-        [Test] public void Ground007_VaultParticlesUseTheRealPhaseAndClearWhenUnintroduced()
-        {
-            using var world=new Unity.Entities.World("Vault particle presentation regression");
-            var em=world.EntityManager;
-            var entity=em.CreateEntity(typeof(GroundHazard),typeof(GroundHazardState),typeof(GroundHazardAppearance));
-            em.SetComponentData(entity,new GroundHazard{Shape=GroundHazardShape.Circle,Radius=3});
-            em.SetComponentData(entity,new GroundHazardAppearance{Style=GroundHazardStyle.Vault});
-            var camera=new GameObject("Particle test camera",typeof(Camera));camera.tag="MainCamera";
-            Mesh generated=null;
-            try
-            {
-                var system=world.GetOrCreateSystemManaged<CrowdPunch.Systems.Presentation.GroundHazardParticlePresentationSystem>();
-                var field=system.GetType().GetField("mesh",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
-                generated=(Mesh)field.GetValue(system);
-                foreach(var phase in new[]{GroundHazardPhase.Inactive,GroundHazardPhase.Warning,GroundHazardPhase.Active})
-                {
-                    world.SetTime(new Unity.Core.TimeData(1,.02f));em.SetComponentData(entity,new GroundHazardState{Introduced=1,Phase=phase});system.Update();
-                    Assert.That(((Mesh)field.GetValue(system)).vertexCount,Is.GreaterThan(0),phase.ToString());
-                }
-                em.SetComponentData(entity,new GroundHazardState());system.Update();Assert.That(((Mesh)field.GetValue(system)).vertexCount,Is.Zero);
-            }
-            finally{if(generated!=null)Object.DestroyImmediate(generated);Object.DestroyImmediate(camera);}
-        }
+        [Test] public void Ground007_VaultParticlesUseTheRealPhaseAndClearWhenUnintroduced() =>
+            ChapterHazardParticleAssertions.CheckPhases(GroundHazardStyle.Vault);
         [Test] public void Shell005_ReliquaryHasOneBranchingFracturePerStageAndExposedFace()
         {
             var scene=EditorSceneManager.OpenScene("Assets/CrowdPunch/Scenes/Campaign/Campaign_64/Campaign_64 Sub Scene.unity");

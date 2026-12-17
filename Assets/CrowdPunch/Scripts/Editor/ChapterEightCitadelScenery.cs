@@ -22,8 +22,8 @@ namespace CrowdPunch.Editor
                 for(int i=0;i<bays;i++)
                 {
                     float z=Mathf.Lerp(b.min.z-4,b.max.z+4,(i+.5f)/bays);
-                    Pier(root,new Vector3(x-side*2.7f,y,z),6.4f,-side*90,i+stage);
-                    Banner(root,new Vector3(x-side*2.06f,y+1.4f,z+3.8f),-side*90,3.3f);
+                    Pier(root,new Vector3(x-side*2.7f,y,z),6.4f,side*90,i+stage);
+                    Banner(root,new Vector3(x-side*2.06f,y+1.4f,z+3.8f),side*90,3.3f);
                     if(i%2==0)Tower(root,new Vector3(x+side*6,y,z+5),11+i%3*2,-side*90);
                 }
             }
@@ -47,37 +47,36 @@ namespace CrowdPunch.Editor
                 case 71:
                     Gatehouse(root,North(),15,0);foreach(int s in new[]{-1,1})Tower(root,North(s*19,35),17,0);break;
                 case 72:
-                    Gatehouse(root,North(),19,0);Crown(root,North(0,31)+Vector3.up*14,5);
-                    foreach(int s in new[]{-1,1})Banner(root,North(s*14,23),0,7);break;
+                    Gatehouse(root,North(),19,0,5);break;
                 case 73:
-                    foreach(int s in new[]{-1,1})Gatehouse(root,new Vector3(b.center.x+s*(b.extents.x+29),y,b.center.z),12,-s*90);
+                    foreach(int s in new[]{-1,1})Gatehouse(root,new Vector3(b.center.x+s*(b.extents.x+29),y,b.center.z),12,s*90);
                     Tower(root,North(),22,0);break;
                 case 74:
                     var rooms=floors.OrderBy(f=>f.center.z).ToArray();
                     for(int i=0;i<rooms.Length;i++)
                     {
                         var p=new Vector3(b.center.x+(i%2==0?-1:1)*(b.extents.x+29),y,rooms[i].center.z);
-                        if(i%3==0)Gatehouse(root,p,11+i, i%2==0?90:-90);
+                        if(i%3==0)Gatehouse(root,p,11+i, i%2==0?-90:90);
                         else if(i%3==1)Tower(root,p,15+i,0);
                         else {Pier(root,p,10+i,90,i);Crown(root,p+Vector3.up*(10+i),3.5f);}
                     }
-                    Gatehouse(root,North(0,36),24,0);Crown(root,North(0,36)+Vector3.up*18,7);break;
+                    Gatehouse(root,North(0,36),24,0,7);break;
                 case 75:
                     foreach(int s in new[]{-1,1})for(int i=0;i<3;i++)
                     {
                         var p=new Vector3(b.center.x+s*(b.extents.x+27),y,b.min.z+10+i*b.size.z/3);
-                        Gatehouse(root,p,11,-s*90);Stores(root,p+new Vector3(-s*7,0,5),s);
+                        Gatehouse(root,p,11,s*90);Stores(root,p+new Vector3(-s*7,0,5),s);
                     }
                     Gatehouse(root,North(),17,0);break;
                 case 76:
-                    Gatehouse(root,North(),22,0);Crown(root,North()+Vector3.up*17,7);
+                    Gatehouse(root,North(),22,0,7);
                     foreach(int s in new[]{-1,1})Tower(root,North(s*22,40),23,0);break;
                 case 77:
-                    foreach(int s in new[]{-1,1})for(int i=0;i<3;i++)Tower(root,new Vector3(b.center.x+s*(b.extents.x+26),y,b.min.z+12+i*b.size.z/3),17+i*3,0);
+                    foreach(int s in new[]{-1,1})for(int i=0;i<3;i++)Tower(root,new Vector3(b.center.x+s*(b.extents.x+27),y,b.min.z+12+i*b.size.z/3),17+i*3,0);
                     Gatehouse(root,North(),26,0);break;
                 case 78:
-                    Gatehouse(root,North(0,39),30,0);Crown(root,North(0,39)+Vector3.up*23,9);
-                    foreach(int s in new[]{-1,1}) {Tower(root,North(s*38,37),30,0);Gatehouse(root,new Vector3(b.center.x+s*(b.extents.x+32),y,b.center.z),22,-s*90);}break;
+                    Gatehouse(root,North(0,39),30,0,9);
+                    foreach(int s in new[]{-1,1}) {Tower(root,North(s*38,37),30,0);Gatehouse(root,new Vector3(b.center.x+s*(b.extents.x+32),y,b.center.z),22,s*90);}break;
                 case 79:
                     Throne(root,North(0,34));foreach(int s in new[]{-1,1})Tower(root,North(s*22,38),14,0);break;
                 case 80:
@@ -103,7 +102,7 @@ namespace CrowdPunch.Editor
             Shape(root,"Banner brass hanger",new Vector3(0,height,-.02f),new Vector3(height*.53f,.12f,.16f),Surface("Ochre",true));
             Shape(root,"Painted banner seal",new Vector3(0,height*.49f,-.065f),new Vector3(height*.16f,height*.24f,.025f),Surface("Ochre",true));
         }
-        private static void Gatehouse(Transform parent,Vector3 p,float size,float yaw)
+        private static void Gatehouse(Transform parent,Vector3 p,float size,float yaw,float crownSize=0)
         {
             var root=Group(parent,"Complete ceremonial gatehouse",p,yaw);
             float depth=size*.5f,height=size*.76f,radius=size*.27f,spring=size*.32f;
@@ -118,6 +117,7 @@ namespace CrowdPunch.Editor
             Shape(root,"Recessed iron doors",new Vector3(0,0,-depth*.5f+.57f),new Vector3(radius*2,spring+radius,.18f),Surface("Slate",true));
             Arch(root,"Royal arch",size,radius,spring,-depth*.5f-.05f,9);
             for(int i=0;i<7;i++)Shape(root,"Gatehouse crown merlon",new Vector3((i-3)*size/7,height+.4f,.15f),new Vector3(size/10,1.3f,depth+.5f),Surface("Limestone",true));
+            if(crownSize>0)Crown(parent,p+Vector3.up*(height+.4f+1.3f),crownSize);
         }
         private static void Arch(Transform root,string name,float size,float radius,float spring,float z,int segments)
         {
@@ -155,7 +155,8 @@ namespace CrowdPunch.Editor
             Shape(root,"Throne dais",Vector3.zero,new Vector3(17,1.1f,12),Surface("Limestone",true));
             Shape(root,"Throne seat",new Vector3(0,1.1f,0),new Vector3(10,4,7),Surface("Slate",true));
             Shape(root,"Throne tall back",new Vector3(0,5.1f,3),new Vector3(10,12,1),Surface("Slate",true));
-            foreach(int s in new[]{-1,1})Shape(root,"Throne arm",new Vector3(s*4.6f,5.1f,0),new Vector3(.8f,2.6f,7),Surface("Ochre",true));
+            // End at the front of the backrest. Shared outer faces flicker during an orbit.
+            foreach(int s in new[]{-1,1})Shape(root,"Throne arm",new Vector3(s*4.6f,5.1f,-.5f),new Vector3(.8f,2.6f,6),Surface("Ochre",true));
             Banner(root,new Vector3(0,7.1f,2.42f),0,7);Crown(root,new Vector3(0,17.1f,3),10);
         }
         private static void Stores(Transform parent,Vector3 p,int side)
@@ -180,10 +181,11 @@ namespace CrowdPunch.Editor
                 float offset=layer*52;
                 for(int i=0;i<count;i++)
                 {
-                    float h=22+layer*15+(Mathf.Sin(i*1.7f+stage)+1)*9,next=22+layer*15+(Mathf.Sin((i+1)*1.7f+stage)+1)*9;
-                    Quad(v,t,P(i,49+offset,0),P(i,73+offset,h),P(i+1,73+offset,next),P(i+1,49+offset,0));
-                    Quad(v,t,P(i,73+offset,h),P(i,94+offset,h*.65f),P(i+1,94+offset,next*.65f),P(i+1,73+offset,next));
-                    Quad(v,t,P(i,94+offset,h*.65f),P(i,135+offset,0),P(i+1,135+offset,0),P(i+1,94+offset,next*.65f));
+                    int j=(i+1)%count;
+                    float h=22+layer*15+(Mathf.Sin(i*1.7f+stage)+1)*9,next=22+layer*15+(Mathf.Sin(j*1.7f+stage)+1)*9;
+                    Quad(v,t,P(i,49+offset,0),P(i,73+offset,h),P(j,73+offset,next),P(j,49+offset,0));
+                    Quad(v,t,P(i,73+offset,h),P(i,94+offset,h*.65f),P(j,94+offset,next*.65f),P(j,73+offset,next));
+                    Quad(v,t,P(i,94+offset,h*.65f),P(i,135+offset,0),P(j,135+offset,0),P(j,94+offset,next*.65f));
                 }
                 MeshObject(root,"Closed volcanic skyline "+layer,SaveMesh($"Volcanic skyline {stage} layer {layer}",v,t),Surface("Cliff",true,layer==1));
             }
