@@ -40,6 +40,7 @@ Pass
     {
         "LightMode" = "UniversalForwardOnly"
     }
+    Stencil { Ref 4 WriteMask 4 Comp Always Pass Replace }
 
 // Render State
 Cull Back

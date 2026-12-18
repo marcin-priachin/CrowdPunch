@@ -1,0 +1,70 @@
+using CrowdPunch.Configuration;
+using CrowdPunch.Mono.Levels;
+using CrowdPunch.Mono.Player;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace CrowdPunch.Mono.Camera
+{
+    // VISION-005/006. Run once on gameplay opaques, before telegraphs, particles and UI.
+    internal sealed class HarvestPrint
+    {
+#if UNITY_EDITOR
+        internal static System.Func<bool> PreviewActive;
+#endif
+        private readonly UnityEngine.Camera view;
+        private readonly GauntletSequence sequence;
+        private Material print;
+        private HarvestPrintPass pass;
+
+        internal HarvestPrint(UnityEngine.Camera view, GauntletSequence sequence)
+        {
+            this.view = view;
+            this.sequence = sequence;
+        }
+
+        internal static bool IsVillage(CampaignCatalog campaign, int index) =>
+            campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 0;
+
+        internal void Enable()
+        {
+            var shader = Resources.Load<Shader>("Shaders/HarvestPrint");
+            if (shader == null || !shader.isSupported) return;
+            print = CoreUtils.CreateEngineMaterial(shader);
+            pass = new HarvestPrintPass(print);
+            print.SetVector("_Drawing", new Vector4(.5f, 0, 0, 0));
+            RenderPipelineManager.beginCameraRendering += BeforeCamera;
+        }
+
+        internal void Disable()
+        {
+            RenderPipelineManager.beginCameraRendering -= BeforeCamera;
+            CoreUtils.Destroy(print);
+            pass = null;
+        }
+
+        private void BeforeCamera(ScriptableRenderContext context, UnityEngine.Camera camera)
+        {
+            if (camera != view || camera.cameraType != CameraType.Game ||
+                !camera.TryGetComponent(out UniversalAdditionalCameraData data)) return;
+#if UNITY_EDITOR
+            if (PreviewActive?.Invoke() == true && camera == UnityEngine.Camera.main) return;
+#endif
+            HarvestCourt court = null;
+            if (sequence != null && sequence.HasCampaign && IsVillage(sequence.Campaign, sequence.CurrentLevelIndex)
+                && PlayerBridgeRegistry.TryGetBridge(out var bridge) && bridge.Court.Count > 0)
+                court = bridge.Court;
+
+            // Stencil bit 4 is also used by the dragon flame silhouette. Read it without consuming it.
+            pass.CharactersOnly = court == null;
+            print.SetInt("_CharacterMask", court == null ? 4 : 0);
+            if (court != null) court.Apply(print);
+            else print.SetVector("_Court", Vector4.zero);
+            float scenery = court == null ? 0f : 1f;
+            print.SetVector("_Layers", new Vector4(1, 2, scenery, scenery));
+            print.SetVector("_Fair", new Vector4(scenery, Time.timeSinceLevelLoad, 1, 0));
+            data.scriptableRenderer.EnqueuePass(pass);
+        }
+    }
+}

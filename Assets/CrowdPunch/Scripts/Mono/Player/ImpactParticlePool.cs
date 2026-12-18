@@ -11,12 +11,21 @@ namespace CrowdPunch.Mono.Player
         {
             public readonly ParticleSystem Root;
             public bool PreserveDuringClear;
+            public readonly ParticleSystemRenderer Streak;
+            public readonly float StreakLength;
+            public float Weight;
             private readonly (ParticleSystem System, float Speed)[] systems;
             private float playbackSpeed = 1f;
 
             public EffectSlot(ParticleSystem root)
             {
                 Root = root;
+                if (root.TryGetComponent<ParticleSystemRenderer>(out var streak)
+                    && streak.renderMode == ParticleSystemRenderMode.Stretch)
+                {
+                    Streak = streak;
+                    StreakLength = streak.lengthScale;
+                }
                 var hierarchy = root.GetComponentsInChildren<ParticleSystem>(true);
                 systems = new (ParticleSystem, float)[hierarchy.Length];
                 for (int i = 0; i < hierarchy.Length; i++)
@@ -40,10 +49,18 @@ namespace CrowdPunch.Mono.Player
             }
         }
 
+        internal static float MovementScale(float weight) => 1 + .68f * weight;
+        internal static float MovementLength(float weight) => 1 + .42f * weight;
+
         private readonly EffectSlot[,] particles;
         private readonly bool[] placeholders;
         private readonly CombatFeedbackSettings settings;
         private readonly int capacity;
+#if UNITY_EDITOR
+        internal float PreviewMovementWeight(int slot) => particles[(int)CombatImpactKind.DashMove, slot].Weight;
+        internal int PreviewCapacity => capacity;
+        internal ParticleSystem PreviewParticle(CombatImpactKind kind, int slot) => particles[(int)kind, slot].Root;
+#endif
         public ImpactParticlePool(Transform parent, CombatFeedbackSettings settings, Material material)
         {
             this.settings = settings;
@@ -113,6 +130,13 @@ namespace CrowdPunch.Mono.Player
                 instance.PreserveDuringClear = preserveDuringClear;
                 effect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
                 instance.SetPlaybackSpeed(playbackSpeed);
+                // PLAYER-005/012. The dash and punch approach share this path and keep their own timing.
+                if (kind == CombatImpactKind.DashMove && instance.Streak != null)
+                {
+                    instance.Weight = settings.CartoonWeight;
+                    scale *= MovementScale(instance.Weight);
+                    instance.Streak.lengthScale = instance.StreakLength * MovementLength(instance.Weight);
+                }
                 effect.transform.SetPositionAndRotation(position, Quaternion.LookRotation(
                     direction.sqrMagnitude > .001f ? direction : Vector3.up));
                 effect.transform.localScale = Vector3.one * (scale * Mathf.Lerp(settings.ParticleScale.x,

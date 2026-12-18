@@ -1,20 +1,165 @@
+using CrowdPunch.Editor.ArtLab;
+using CrowdPunch.Components;
+using CrowdPunch.Configuration;
+using CrowdPunch.Mono.Player;
+using CrowdPunch.Mono.Camera;
 using CrowdPunch.Systems.Presentation;
 using NUnit.Framework;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Rendering;
+using UnityEditor;
 using UnityEngine;
 
 namespace CrowdPunch.Tests
 {
     public sealed class ArtLabTests
     {
+        [TestCase(CombatImpactKind.Punch)]
+        [TestCase(CombatImpactKind.EnemyCollision)]
+        [TestCase(CombatImpactKind.Obstacle)]
+        public void Vision006_HarvestReshapesTheSameTrianglesThenRestores(CombatImpactKind kind)
+        {
+            var root = new GameObject("Contact preview");
+            var camera = root.AddComponent<UnityEngine.Camera>();
+            var settings = ScriptableObject.CreateInstance<CombatFeedbackSettings>();
+            settings.PunchFlashSize = 1f;
+            settings.PunchFlashPadding = 0f;
+            settings.CartoonExaggeration = 0;
+            var pool = new ComicImpactPool(root.transform, settings, null);
+            var preview = new HarvestImpacts();
+            try
+            {
+                preview.Bind(pool);
+                pool.Show(kind, Vector3.forward * 6, Vector3.right, 1, brightFlash: true);
+                pool.Tick(.02f, camera);
+                var mesh = pool.PreviewMesh;
+                var positions = mesh.vertices;
+                var colors = mesh.colors;
+                int triangles = mesh.triangles.Length;
+                Assert.That(triangles, Is.Positive);
+                preview.Apply(1);
+                Assert.That(mesh.vertices, Is.Not.EqualTo(positions));
+                Assert.That(mesh.triangles.Length, Is.EqualTo(triangles));
+                preview.Restore();
+                Assert.That(mesh.vertices, Is.EqualTo(positions));
+                Assert.That(mesh.colors, Is.EqualTo(colors));
+                if (kind == CombatImpactKind.Punch)
+                {
+                    var fist = new Vector3(.4f, .8f, 3f);
+                    preview.Apply(0f, camera, fist);
+                    Vector3 center = camera.WorldToViewportPoint(mesh.vertices[0]);
+                    Vector3 expected = camera.WorldToViewportPoint(fist);
+                    Assert.That(center.x, Is.EqualTo(expected.x).Within(.0001f));
+                    Assert.That(center.y, Is.EqualTo(expected.y).Within(.0001f));
+                    preview.Restore();
+                    Assert.That(mesh.vertices, Is.EqualTo(positions));
+                    float baselineRadius = Vector2.Distance(camera.WorldToViewportPoint(positions[1]),
+                        camera.WorldToViewportPoint(positions[0]));
+                    preview.Apply(0f, camera, punchPadding: .35f, playerCanObscure: true);
+                    var padded = mesh.vertices;
+                    Vector3 paddedCenter = camera.WorldToViewportPoint(padded[0]);
+                    Assert.That(paddedCenter.x, Is.EqualTo(camera.WorldToViewportPoint(positions[0]).x).Within(.0001f));
+                    Assert.That(paddedCenter.y, Is.EqualTo(camera.WorldToViewportPoint(positions[0]).y).Within(.0001f));
+                    Assert.That(paddedCenter.z, Is.EqualTo(6f).Within(.0001f));
+                    Assert.That(Vector2.Distance(camera.WorldToViewportPoint(padded[1]), paddedCenter),
+                        Is.GreaterThan(baselineRadius));
+                    preview.Restore();
+                    Assert.That(mesh.vertices, Is.EqualTo(positions));
+
+                    preview.Apply(0f, camera, punchSize: .5f);
+                    var scaled = mesh.vertices;
+                    Assert.That(scaled[0], Is.EqualTo(positions[0]));
+                    Assert.That(Vector3.Distance(scaled[0], scaled[1]),
+                        Is.EqualTo(Vector3.Distance(positions[0], positions[1]) * .5f).Within(.0001f));
+                    preview.Restore();
+                    Assert.That(mesh.vertices, Is.EqualTo(positions));
+                }
+                Assert.That(pool.ActiveCount, Is.EqualTo(1));
+                preview.Bind(null);
+                Assert.That(pool.PreviewRanges, Is.Null);
+            }
+            finally
+            {
+                preview.Bind(null);
+                pool.Dispose();
+                Object.DestroyImmediate(settings);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [TestCase(.25f)]
+        [TestCase(1f)]
+        public void Player005_Player012_HarvestPreservesApproachDistanceAndTiming(float scale)
+        {
+            var settings = Resources.Load<CombatFeedbackSettings>("CombatFeedbackSettings");
+            var root = new GameObject("Approach preview");
+            var effects = new HarvestEffects();
+            try
+            {
+                var pool = new ImpactParticlePool(root.transform, settings, null);
+                Vector3 midpoint = new Vector3(3, .5f, 4);
+                pool.Show(CombatImpactKind.DashMove, midpoint, Vector3.back, .55f, scale, .20f / .28f);
+                var trail = pool.PreviewParticle(CombatImpactKind.DashMove, 0);
+                var renderer = trail.GetComponent<ParticleSystemRenderer>();
+                var before = trail.transform.localScale;
+                float length = renderer.lengthScale;
+                float speed = trail.main.simulationSpeed;
+                effects.Stretch(trail, 0, pool.PreviewMovementWeight(0));
+                Assert.That(renderer.lengthScale, Is.LessThan(length));
+                Assert.That(trail.transform.localScale.x, Is.LessThan(before.x));
+                Assert.That(trail.transform.position, Is.EqualTo(midpoint));
+                Assert.That(trail.main.simulationSpeed, Is.EqualTo(speed));
+                Assert.That(Vector3.Dot(trail.transform.forward, Vector3.back), Is.GreaterThan(.99f));
+                effects.Release();
+                Assert.That(trail.transform.localScale, Is.EqualTo(before));
+                Assert.That(renderer.lengthScale, Is.EqualTo(length));
+            }
+            finally
+            {
+                effects.Release();
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void Player005PreviewStrikeHoldsAtContactThenSettles()
+        {
+            float Strike(float age) => HarvestPose.Accent(age, 0, .055f, .19f);
+            Assert.That(Strike(-.01f), Is.Zero);
+            Assert.That(Strike(0), Is.EqualTo(1));
+            Assert.That(Strike(.055f), Is.EqualTo(1));
+            Assert.That(Strike(.10f), Is.InRange(.01f, .99f));
+            Assert.That(Strike(.19f), Is.Zero);
+            Assert.That(Strike(1), Is.Zero);
+        }
+
+        [Test]
+        public void Vision006_HarvestPreviewMatchesTheCampaignCourt()
+        {
+            Assert.That(AssetDatabase.LoadAssetAtPath<SceneAsset>(HarvestPreviewWindow.ScenePath), Is.Not.Null);
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(HarvestPreviewWindow.ShaderPath);
+            Assert.That(shader, Is.Not.Null);
+            Assert.That(ShaderUtil.ShaderHasError(shader), Is.False);
+
+            Assert.That(Resources.Load<Shader>("Shaders/HarvestPrint"), Is.SameAs(shader));
+            var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");
+            for (int i = -1; i <= campaign.Count; i++)
+                Assert.That(HarvestPrint.IsVillage(campaign, i), Is.EqualTo(i >= 0 && i < 10), $"Level index {i}");
+            Assert.That(HarvestPrint.IsVillage(null, 0), Is.False);
+
+            // The preview reconstructs the paving and the far wall from this world-space footprint.
+            var floor = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/CrowdPunch/Data/Campaign/Layouts/Campaign_08_Floor.asset");
+            Assert.That(floor.bounds.min, Is.EqualTo(new Vector3(-44, -2, -44)));
+            Assert.That(floor.bounds.max, Is.EqualTo(new Vector3(44, -1, 44)));
+        }
+
         [Test]
         public void Vision005_CharacterAndEnvironmentChannelsSwitchIndependently()
         {
             var environment=new Material(Shader.Find("Universal Render Pipeline/Lit"));
             var enemy=new Material(Shader.Find("CrowdPunch/EnemySkinning"));
-            var player=new Material(Shader.Find("Shader Graphs/Sidekick_ShaderGraph"));
+            var player=new Material(Shader.Find("CrowdPunch/Cel/Player"));
             try
             {
                 ArtLabPreview.Enabled=true;
@@ -34,7 +179,7 @@ namespace CrowdPunch.Tests
                 ArtLabPreview.Enabled=false;
                 Assert.That(ArtLabPreview.Variant(environment),Is.SameAs(environment));
                 Assert.That(enemy.shader.name,Is.EqualTo("CrowdPunch/EnemySkinning"));
-                Assert.That(player.shader.name,Is.EqualTo("Shader Graphs/Sidekick_ShaderGraph"));
+                Assert.That(player.shader.name,Is.EqualTo("CrowdPunch/Cel/Player"));
             }
             finally
             {

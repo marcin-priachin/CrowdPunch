@@ -81,7 +81,17 @@ namespace CrowdPunch.Mono.Player
             ProjectileBurstReceived?.Invoke(kind, position, direction, scale, owner);
             if (playSound) ProjectileImpactSoundReceived?.Invoke(kind, position);
         }
+        internal readonly Camera.HarvestCourt Court = new();
         public CrowdPunch.Configuration.CombatFeedbackSettings FeedbackSettings { get; set; }
+        internal void ReceiveMushroomBeamEnemyHit(Vector3 point, Vector3 normal, EnemyLaunchOwner owner)
+        {
+            ReceiveImpact(new CombatFeedbackMessage
+            {
+                Kind = CombatImpactKind.MushroomBeamHit, Position = point, Direction = normal,
+                Intensity = 1f, PlayerOwned = owner == EnemyLaunchOwner.Player
+            });
+            ProjectileImpactSoundReceived?.Invoke(ProjectileVisualKind.MushroomBeam, point);
+        }
         public event Action<CombatFeedbackMessage> ImpactReceived;
         internal GameplaySfx GameplayAudio { get; set; }
         internal event Action FusesBegan, FusesEnded;

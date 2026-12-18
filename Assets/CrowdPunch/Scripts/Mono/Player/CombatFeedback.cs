@@ -2,6 +2,7 @@ using CrowdPunch.Components;
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Camera;
 using CrowdPunch.Mono.UI;
+using CrowdPunch.Systems.Presentation;
 using UnityEngine;
 
 namespace CrowdPunch.Mono.Player
@@ -22,7 +23,7 @@ namespace CrowdPunch.Mono.Player
         private PlayerController controller;
         private PlayerPunch punch;
         private PlayerPunchAnimation punchAnimation;
-        private Transform playerHead, playerHips;
+        private Transform playerHead, playerHips, punchKnuckle;
         private CombatFeedbackSettings settings;
         private CombatCameraFeedback cameraFeedback;
         private ImpactParticlePool particles;
@@ -45,13 +46,21 @@ namespace CrowdPunch.Mono.Player
         private float nextDinoDashEffect;
         private double nextCameraTime, nextExceptionalTime, nextExplosionCameraTime, nextDamageTime;
         private uint restart, observedPunch;
+        private uint? displayedPunch;
+        private CombatVfxLibrary vfxLibrary;
         private bool bound;
+
+#if UNITY_EDITOR
+        internal ComicImpactPool PreviewImpacts => comicImpacts;
+        internal ImpactParticlePool PreviewParticles => particles;
+#endif
 
         public void Configure(PlayerEcsBridge player, CombatFeedbackSettings configuration)
         {
             if (bound || player == null || configuration == null) return;
             bridge = player;
             settings = configuration;
+            vfxLibrary = Resources.Load<CombatVfxLibrary>("CombatVfxLibrary");
             bridge.FeedbackSettings = settings;
             health = player.GetComponent<PlayerHealth>();
             controller = player.GetComponent<PlayerController>();
@@ -62,6 +71,7 @@ namespace CrowdPunch.Mono.Player
             {
                 playerHead = animator.GetBoneTransform(HumanBodyBones.Head);
                 playerHips = animator.GetBoneTransform(HumanBodyBones.Hips);
+                punchKnuckle = PlayerPunchAnimation.ResolveStrikeAnchor(animator);
             }
             var camera = UnityEngine.Camera.main;
             feedbackCamera = camera;
@@ -76,7 +86,7 @@ namespace CrowdPunch.Mono.Player
             particleMaterial = new Material(Resources.Load<Shader>("Shaders/CombatFeedback"));
             flashMaterial = new Material(Resources.Load<Shader>("Shaders/ExplosionFeedback"));
             particles = new ImpactParticlePool(poolRoot, settings, particleMaterial);
-            comicImpacts = new ComicImpactPool(poolRoot, settings, particleMaterial);
+            comicImpacts = new ComicImpactPool(poolRoot, settings, particleMaterial, punchKnuckle);
             launchDepartures = new LaunchDeparturePool(poolRoot, settings, particleMaterial);
             pillarImpacts = new PillarImpactParticles(poolRoot, settings, particleMaterial);
             dasherTelegraphs = new DasherTelegraphParticlePool(poolRoot, settings, particleMaterial);
@@ -258,9 +268,28 @@ namespace CrowdPunch.Mono.Player
             bool objectImpact = message.Kind == CombatImpactKind.InteractiveObject;
             bool defeatDust = message.Kind == CombatImpactKind.DefeatDust;
             bool bossHit = message.Kind is CombatImpactKind.BossHit or CombatImpactKind.OrbReturnHit;
-            bool resolvingClear = (objectImpact || defeatDust || bossHit) && FeedbackTimeController.AllowsLaunchTrails;
+            bool beamHit = message.Kind == CombatImpactKind.MushroomBeamHit;
+            bool resolvingClear = (objectImpact || defeatDust || bossHit || beamHit) && FeedbackTimeController.AllowsLaunchTrails;
             if (!isActiveAndEnabled || (FeedbackTimeController.IsSuspended && !resolvingClear)
                 || !bridge.gameObject.activeInHierarchy) return;
+            if (message.Kind == CombatImpactKind.Punch)
+            {
+                if (displayedPunch == bridge.PunchSequence) return;
+                displayedPunch = bridge.PunchSequence;
+                // This contact is a fallback for models without an animated fist.
+                comicImpacts.Show(CombatImpactKind.Punch, message.Position + Vector3.up * .65f,
+                    message.Direction, message.Intensity,
+                    preserveDuringClear: Levels.GauntletCompletionRegistry.ReportFrame == Time.frameCount);
+                return;
+            }
+            if (beamHit)
+            {
+                Color tint = message.PlayerOwned ? CombatOwnershipTint.PlayerProjectileColor(vfxLibrary)
+                    : ProjectileVfxPresentation.NormalMushroomBeamColor;
+                comicImpacts.Show(message.Kind, message.Position, message.Direction, message.Intensity,
+                    preserveDuringClear: true, tint: tint);
+                return;
+            }
             if (message.Kind == CombatImpactKind.PunchBlocked)
             {
                 Vector3 contact = message.Position;
@@ -303,19 +332,13 @@ namespace CrowdPunch.Mono.Player
                 comicImpacts.Show(message.Kind, origin, Vector3.zero, 1f);
                 return;
             }
-            // Volume punches report the enemy's ground-plane origin, not a surface manifold.
-            bool directPunch = message.Kind == CombatImpactKind.Punch;
-            Vector3 accentPosition = message.Position + (directPunch ? Vector3.up * .65f : Vector3.zero);
-            Vector3 flashOffset = directPunch && !settings.UseReducedFlashes && feedbackCamera != null && playerHead != null && playerHips != null
-                ? ComicImpactPool.PunchFlashOffset(feedbackCamera, accentPosition, playerHead.position, playerHips.position)
-                : Vector3.zero;
             CombatImpactKind visualKind = objectImpact ? CombatImpactKind.EnemyCollision : message.Kind;
             bool finishingContact = Levels.GauntletCompletionRegistry.ReportFrame == Time.frameCount
-                && (directPunch || message.PlayerOwned && message.Kind == CombatImpactKind.EnemyCollision);
+                && message.PlayerOwned && message.Kind == CombatImpactKind.EnemyCollision;
             particles.Show(visualKind, message.Position, message.Direction, message.Intensity,
                 preserveDuringClear: objectImpact || finishingContact);
-            comicImpacts.Show(visualKind, accentPosition, message.Direction, message.Intensity,
-                brightFlash: true, flashOffset: flashOffset, playerChainDepth: message.PlayerOwned ? message.ChainDepth : 0,
+            comicImpacts.Show(visualKind, message.Position, message.Direction, message.Intensity,
+                brightFlash: true, playerChainDepth: message.PlayerOwned ? message.ChainDepth : 0,
                 preserveDuringClear: objectImpact || finishingContact);
             if (message.Kind != CombatImpactKind.EnemyCollision || cameraFeedback == null) return;
             float distance = Vector3.Distance(message.Position, bridge.transform.position);
@@ -495,7 +518,7 @@ namespace CrowdPunch.Mono.Player
             else if (bound && bridge != null)
             {
                 bridge.FeedbackSettings = settings;
-                if (comicImpacts == null) comicImpacts = new ComicImpactPool(poolRoot, settings, particleMaterial);
+                if (comicImpacts == null) comicImpacts = new ComicImpactPool(poolRoot, settings, particleMaterial, punchKnuckle);
                 if (launchDepartures == null) launchDepartures = new LaunchDeparturePool(poolRoot, settings, particleMaterial);
                 if (pillarImpacts == null) pillarImpacts = new PillarImpactParticles(poolRoot, settings, particleMaterial);
             }

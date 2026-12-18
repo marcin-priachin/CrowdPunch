@@ -15,11 +15,24 @@ namespace CrowdPunch.Systems.Presentation
     [BurstCompile, UpdateInGroup(typeof(GamePresentationGroup))]
     public partial struct EnemyAnimationSystem : ISystem
     {
+#if UNITY_EDITOR
+        // Per-world preview. The continuous cycle and the attack clock never step.
+        public float PreviewJogWeight;
+
+        public static float PreviewJogPhase(float phase, float weight)
+        {
+            const float posesPerStride = 10f;
+            return math.lerp(phase, math.floor(phase * posesPerStride) / posesPerStride, weight);
+        }
+#endif
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
             state.Dependency = new EnemyPosePlaybackJob
             {
+#if UNITY_EDITOR
+                PreviewJogWeight = PreviewJogWeight,
+#endif
                 Dragons = SystemAPI.GetComponentLookup<DragonFlameState>(true),
                 AlienSpikes = SystemAPI.GetComponentLookup<AlienSpikeVolley>(true),
                 Wizards = SystemAPI.GetComponentLookup<WizardCastState>(true),
@@ -75,6 +88,9 @@ namespace CrowdPunch.Systems.Presentation
         [BurstCompile]
         private partial struct EnemyPosePlaybackJob : IJobEntity
         {
+#if UNITY_EDITOR
+            public float PreviewJogWeight;
+#endif
             [ReadOnly] public ComponentLookup<DragonFlameState> Dragons;
             [ReadOnly] public ComponentLookup<AlienSpikeVolley> AlienSpikes;
             [ReadOnly] public ComponentLookup<WizardCastState> Wizards;
@@ -1368,7 +1384,11 @@ namespace CrowdPunch.Systems.Presentation
                 if (maxPlaybackSpeed > 0f) rate = math.min(rate, maxPlaybackSpeed / math.max(.01f, duration));
                 float advance = rate * DeltaTime;
                 playback.JogPhase = math.frac(playback.JogPhase + advance);
-                float frame = playback.JogPhase * samples.FrameCount;
+                float phase = playback.JogPhase;
+#if UNITY_EDITOR
+                if (PreviewJogWeight > 0) phase = PreviewJogPhase(phase, PreviewJogWeight);
+#endif
+                float frame = phase * samples.FrameCount;
                 int a = (int)frame, b = (a + 1) % samples.FrameCount;
                 float between = math.frac(frame);
                 var hip = ChickenSkinPose.JogHip(ref samples, ref skin, first, second, turn, a, b, between, amount);

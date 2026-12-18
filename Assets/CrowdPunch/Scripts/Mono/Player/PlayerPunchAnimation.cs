@@ -61,6 +61,14 @@ namespace CrowdPunch.Mono.Player
         private float ContactTime => Mathf.Clamp(contactFrame / punchClip.frameRate, ReadyTime, punchClip.length);
         private float PunchRotationEndTime => Mathf.Clamp(punchRotationEndFrame / punchClip.frameRate, ReadyTime, punchClip.length);
 
+        // The middle knuckle is inside the visible fist. The hand bone sits at the wrist.
+        internal static Transform ResolveStrikeAnchor(Animator animator)
+        {
+            if (animator == null || !animator.isHuman) return null;
+            var knuckle = animator.GetBoneTransform(HumanBodyBones.RightMiddleProximal);
+            return knuckle != null ? knuckle : animator.GetBoneTransform(HumanBodyBones.RightHand);
+        }
+
         private void Awake()
         {
             animator = GetComponent<Animator>();

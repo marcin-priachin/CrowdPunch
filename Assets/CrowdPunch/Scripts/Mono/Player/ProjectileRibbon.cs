@@ -14,6 +14,9 @@ namespace CrowdPunch.Mono.Player
         private static readonly int OrbCore = Shader.PropertyToID("_OrbCore");
 
         private readonly LineRenderer renderer;
+#if UNITY_EDITOR
+        internal LineRenderer PreviewLine => renderer;
+#endif
         private readonly float lifetime;
         private readonly MaterialPropertyBlock orbProperties;
         private readonly Vector3[] positions = new Vector3[MaxSamples];

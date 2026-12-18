@@ -25,7 +25,7 @@ namespace CrowdPunch.Systems.Presentation
         private uint collisionFrame, resetSequence;
         private double lastPreviewTime;
         private UnityEngine.EntityId bridgeInstance;
-        private Entity observedPlayer;
+        private Entity observedPlayer, observedCourt;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -114,6 +114,13 @@ namespace CrowdPunch.Systems.Presentation
             double now = SystemAPI.Time.ElapsedTime;
             float previewDelta = (float)math.max(0d, now - lastPreviewTime);
             var currentBridgeInstance = bridge.GetEntityId();
+            // Copy the authored floor outline only when the additive encounter changes.
+            SystemAPI.TryGetSingletonEntity<ArenaPerimeter>(out var court);
+            if (observedCourt != court || bridgeInstance != currentBridgeInstance)
+            {
+                observedCourt = court;
+                bridge.Court.Set(court == Entity.Null ? default : SystemAPI.GetComponent<ArenaPerimeter>(court));
+            }
             if (observedPlayer != playerEntity || bridgeInstance != currentBridgeInstance
                 || resetSequence != bridge.CollisionPreviewResetSequence || now < lastPreviewTime
                 || previewDelta > math.max(.25f, bridge.CollisionPreviewTuning.ConfirmationTime * 2f))

@@ -75,7 +75,8 @@ namespace CrowdPunch.Editor
                 {
                     if (GUILayout.Button("Refresh Levels")) RefreshLevels();
                     using (new EditorGUI.DisabledScope(sceneNames.Count == 0))
-                        if (GUILayout.Button("Play Selected Level")) StartSelectedLevel();
+                    if (GUILayout.Button("Play Selected Level"))
+                        error = Launch(sceneNames[selectedIndex], legacy, rememberSelection: true);
                 }
             }
             if (!string.IsNullOrEmpty(error)) EditorGUILayout.HelpBox(error, MessageType.Error);
@@ -130,25 +131,21 @@ namespace CrowdPunch.Editor
             }
         }
 
-        private void StartSelectedLevel()
+        internal static string Launch(string selectedName, bool legacy, bool rememberSelection = false)
         {
-            string selectedName = sceneNames[selectedIndex];
             bool available = File.Exists(legacy ? $"Assets/CrowdPunch/Scenes/Gauntlets/{selectedName}.unity" : selectedName);
             SceneAsset bootstrap = AssetDatabase.LoadAssetAtPath<SceneAsset>(BootstrapPath);
             if (!available || bootstrap == null)
-            {
-                error = bootstrap == null ? "Bootstrap scene is missing." : $"Scene '{selectedName}' is missing.";
-                return;
-            }
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            error = null;
-            EditorPrefs.SetString(SelectionKey, selectedName);
+                return bootstrap == null ? "Bootstrap scene is missing." : $"Scene '{selectedName}' is missing.";
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return null;
+            if (rememberSelection) EditorPrefs.SetString(SelectionKey, selectedName);
             SessionState.SetString(PreviousStartKey, AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene));
             SessionState.SetBool(ActiveKey, true);
             SessionState.SetString(GauntletSequence.EditorStartLevelKey, selectedName);
             SessionState.SetBool(GauntletSequence.EditorLegacyKey, legacy);
             EditorSceneManager.playModeStartScene = bootstrap;
             EditorApplication.isPlaying = true;
+            return null;
         }
 
         private static void OnPlayModeStateChanged(PlayModeStateChange state)

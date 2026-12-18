@@ -77,6 +77,13 @@ player and enemy shading, lighting, and post-processing throughout the campaign 
 prefabs. Preserve chapter-specific colours, readable effect ownership, existing animation
 and deformation, and the distinct visual cues of hazards and objectives. The default must
 work in player builds without the Editor's Art Lab preview.
+Apply Harvest Print at full blend to characters throughout the game, with Local Color
+edges at 0.5 strength. Use full cartoon exaggeration for existing combat effects,
+including the punch approach trail. Show one flash at the animated fist with 0.5x
+size and 0.5 m padding, allowing the player to obscure it. In Chapter One apply
+the Harvest Print sunlight and grade, painted paving and harvest motif, village
+haze, pennants, wind and cloud shadows across the chapter.
+
 Use hard cast shadows that complement the cartoony surfaces. Keep geometry at its
 highest level of detail and disable automatic LOD switching to avoid detail and shadow popping.
 Chapter One's fixed environment uses baked hard shadows and static geometry. Its runtime

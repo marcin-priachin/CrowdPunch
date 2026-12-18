@@ -46,15 +46,28 @@ namespace CrowdPunch.Mono.Player
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private static readonly int HighlightColor = Shader.PropertyToID("_HighlightColor");
         private static readonly int Glow = Shader.PropertyToID("_Glow");
-        private static readonly Color NormalMushroomBeamColor = new(.69838f, 0f, 1f);
+        internal static readonly Color NormalMushroomBeamColor = new(.69838f, 0f, 1f);
         private static readonly Color NormalSporellaSeedColor = new(.69838f, 0f, 1f);
         private const float LaunchAccentSeconds = .14f;
         private const float ReturnAccentSeconds = .18f;
         private uint restart;
         private bool reducedEffects;
+        private float rangedWidth = 1f;
+        internal static float RibbonWidth(float weight) => 1 + .56f * weight;
         private double trailTime;
         internal int ActiveFlightCount => assigned.Count;
         internal int FlightCapacity => slots?.Length ?? 0;
+
+#if UNITY_EDITOR
+        internal float PreviewRibbonWidth => rangedWidth;
+        internal void CollectPreviewRibbons(List<LineRenderer> ribbons)
+        {
+            if (slots == null) return;
+            foreach (var slot in slots)
+                if (slot.Kind == ProjectileVisualKind.Ranged && slot.Trail != null)
+                    ribbons.Add(slot.Trail.PreviewLine);
+        }
+#endif
 
         private void OnEnable()
         {
@@ -200,6 +213,7 @@ namespace CrowdPunch.Mono.Player
             waitingForSlot.Clear();
             trailTime = Time.timeAsDouble;
             reducedEffects = PlayerPreferences.Enabled(PlayerPreference.ReducedEffects);
+            rangedWidth = RibbonWidth(bridge.FeedbackSettings != null ? bridge.FeedbackSettings.CartoonWeight : 0f);
             projectileHalos?.Begin(reducedEffects ? null : UnityEngine.Camera.main?.transform);
             mushroomLanes?.Begin();
             if (slots != null) foreach (var slot in slots) slot.Seen = false;
@@ -324,7 +338,8 @@ namespace CrowdPunch.Mono.Player
             {
                 Color color = flightTint;
                 color.a = .94f;
-                slot.Trail.Show(sample.Position, trailTime, projectileDiameter, color, newLaunch);
+                float width = sample.Kind == ProjectileVisualKind.Ranged ? projectileDiameter * rangedWidth : projectileDiameter;
+                slot.Trail.Show(sample.Position, trailTime, width, color, newLaunch);
                 bool bossOrb = sample.Kind == ProjectileVisualKind.Boss;
                 if (!reducedEffects || bossOrb)
                 {

@@ -526,12 +526,16 @@ the committed heading, and the stopping puff matched the resolved player endpoin
 ## Comic Impact Accents (2026-10-26, VISION-004/005/006, PLAYER-004/005/009, COMBAT-001/003/012, INFO-004)
 
 `CombatFeedback` now layers `ComicImpactPool` over its existing confirmed-punch,
-accepted-player-damage and launched-body-contact events. Gold punch bursts, smaller cyan
-collision bursts and larger coral player-hit bursts combine an outlined starburst,
-expanding ring and tumbling stars. Their 320 ms envelopes overshoot and ease away on
-unscaled time. Volume-punch accents sit 0.65 m above the reported enemy ground origin;
-collision accents use the existing solver contact point. This does not change contact
-geometry, damage, launch momentum, authored character poses or model proportions.
+accepted-player-damage and launched-body-contact events. A direct punch draws one
+white-gold flash per punch sequence. The flash tracks the animated fist at the right
+middle knuckle, with fallbacks to the wrist and the contact for other rigs. It
+renders at the fist's depth by default so the player and scene geometry can obscure
+it. Combat Feedback Settings applies 0.5x size then adds 0.5 m padding. Disabling
+occlusion projects the flash onto the gameplay camera's near plane while preserving
+its screen position and apparent size. Reduced Flashes uses
+the same shape in saturated, low-luminance amber. Direct punch contacts still
+drive pose deformation and launch accents. Cyan collision bursts and coral player-hit
+bursts keep their own outlined shapes, rings and stars.
 
 The pool holds three times `ParticlePoolSizePerEffect` slots (24 with the saved defaults,
 clamped to 3-48), renders all live accents through one dynamic vertex-color mesh, and
@@ -3970,6 +3974,9 @@ Mushroom presentation mesh. It draws the warning as one translucent violet strip
 Active beams use the player projectile tint or the normal beam's authored violet, with a bright core and a feathered glow.
 Two depth-tested crossed quads per beam bound the glow to the resolved endpoint and radius.
 Reduced Effects dims the glow and keeps the beam readable (MUSHROOM-001..003, VISION-005/006).
+Each confirmed enemy damage contact sends a short ownership-tinted spark through
+the combat feedback pool and plays the existing beam impact sound. Cover and
+player contacts use the projectile burst pool.
 
 Lethal projectiles and launched bodies record a defeat animation request in `EnemyDamageState`.
 `DefeatedEnemyLifecycleSystem` reserves the baked clip even for victims with no launch history.
@@ -4888,6 +4895,43 @@ surface logic, replacing only forward lighting. All preview bridge/system code i
 by UNITY_EDITOR; presets, window and authoring live in Editor folders. See
 `Docs/Verification/ArtLab.md` for controls and limits.
 
+### Harvest Print in gameplay and the Campaign 08 comparison (VISION-005/006)
+
+`CameraFollow` owns the gameplay camera's `HarvestPrint` lifetime. The URP pass
+loads its shader from Resources and reads opaque color and depth before
+transparents. Characters use the full-strength grade and Local Color edges at
+0.5. Outside Chapter One the pass preserves scenery and reads character stencil
+bit 4 without consuming it, so the dragon flame silhouette can still use it.
+
+For the first chapter in `CampaignCatalog`, the pass also treats the environment,
+with painted paving, grain motif, sunlight, cloud shadows, haze and moving
+pennants. On encounter changes `PresentationBridgeSystem` copies the baked
+`ArenaPerimeter` edge planes into the player bridge's `HarvestCourt`. Chapter
+One uses four to eight sides and a floor surface at y = -1. The shader measures
+trim and shading from those edges and fits the pennants to the floor bounds.
+
+`CombatFeedbackSettings.CartoonExaggeration` defaults to 1. `ComicImpactPool`
+shapes the existing bursts and flashes at mesh generation and softens secondary
+stars. `ProjectileVfxPresentation` widens ranged shot ribbons. `ImpactParticlePool`
+stretches dash and punch approach streaks while preserving resolved displacement
+and playback speed (PLAYER-005/012). Reduced effects or reduced flashes disables
+the exaggeration.
+
+**Crowd Punch > Art Lab > Level 8 Cartoon Preview** uses the isolated Level Play
+launcher. Only in Campaign 08 the window replaces the runtime pass. F6 cycles
+Original, Harvest Print and Punch Pop. F4 cycles outlines and F3 toggles VFX.
+Punch Pop can request normals for directional cel bands. `HarvestImpacts` and
+`HarvestEffects` adjust the runtime proportions for the preview camera, then
+restore them. Freeze on pauses at the next selected cue. Punch flash size,
+padding and occlusion can be overridden even while paused.
+
+For PLAYER-005/008/009, `HarvestPose` listens to player events and samples the
+posed skeleton into a temporary player mesh, immediately restoring bone transforms.
+Only that camera substitutes the posed mesh. For INFO-004, the Editor-only
+`EnemyAnimationSystem.PreviewJogWeight` changes the sampled leg pose in the
+current world. Jog phase, upper-body attacks and simulation stay continuous.
+Closing the window, unloading the level or leaving Play mode releases these overrides.
+
 ## Production Full Cel Presentation (2026-10-16)
 
 VISION-006 resolves OQ-015. Game-owned surface materials now reference fixed
@@ -5262,7 +5306,7 @@ Alien Spike, Mushroom Shooter and Sporella publish contact position, normal and 
 through the same bridge (SPIKE-003/004, MUSHROOM-002/003, SPORELLA-003).
 Spike and Sporella use the layered splash prefab with separate pools and shared ownership
 tints. Spike can play two twelve-shot volleys of contact splashes together. Mushroom's held beam
-publishes one burst per player or enemy hit and one whenever contact with a new cover body begins.
+publishes a burst per player hit and whenever contact with a new cover body begins.
 Both Sporella ownership kinds share its splash budget. Burst prefab references live in
 `CombatVfxLibrary.asset`.
 Ranged comets, Alien Spike shots and Sporella seeds use painted ribbons with a bright inner
