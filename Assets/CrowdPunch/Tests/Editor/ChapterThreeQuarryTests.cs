@@ -1,5 +1,8 @@
 using System.Linq;
 using CrowdPunch.Authoring;
+using CrowdPunch.Bakers;
+using CrowdPunch.Components;
+using CrowdPunch.Mono.Camera;
 using CrowdPunch.Mono.Levels;
 using NUnit.Framework;
 using UnityEditor;
@@ -17,6 +20,61 @@ namespace CrowdPunch.Tests
         {
             if(setup.Any(s=>s.isLoaded && s.isActive && !string.IsNullOrEmpty(s.path)))EditorSceneManager.RestoreSceneManagerSetup(setup);
             else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        }
+
+        [TestCase(21)] [TestCase(22)] [TestCase(23)] [TestCase(24)] [TestCase(25)]
+        [TestCase(26)] [TestCase(27)] [TestCase(28)] [TestCase(29)] [TestCase(30)]
+        public void Vision005_JadeFallsTracksTheCourtAndReplacesEveryPine(int stage)
+        {
+            var main = EditorSceneManager.OpenScene($"Assets/CrowdPunch/Scenes/Campaign/Campaign_{stage:00}.unity");
+            var sub = EditorSceneManager.OpenScene($"Assets/CrowdPunch/Scenes/Campaign/Campaign_{stage:00}/Campaign_{stage:00} Sub Scene.unity", OpenSceneMode.Additive);
+            var floor = sub.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MeshCollider>())
+                .Single(c => c.name == "Continuous Convex Floor");
+            using var geometry = ArenaPerimeterBaker.CreateGeometry(ArenaPerimeterGeometry.FloorOutline(floor));
+            var court = new HarvestCourt();
+            court.Set(new ArenaPerimeter { Geometry = geometry });
+            var bounds = floor.GetComponent<MeshRenderer>().bounds;
+            Assert.That(court.Count, Is.InRange(4, 12));
+            Assert.That(Vector2.Distance(court.Center, new Vector2(bounds.center.x, bounds.center.z)), Is.LessThan(.001f));
+            var layout = QuarryBanks.Read(main, court.Center, court.HalfSize);
+            Assert.That(layout, Is.Not.Null);
+            Assert.That(layout.Grass.Count, Is.EqualTo(6));
+            Assert.That(main.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true))
+                .Any(t => t.name.StartsWith("tree_")), Is.False);
+            Assert.That(layout.Left.x, Is.LessThan(layout.Right.x));
+            Assert.That(layout.HasMiddle, Is.EqualTo(stage == 28));
+
+            foreach (bool water in new[] {true, false})
+            {
+                var mesh = QuarrySpillways.Build(layout, water);
+                try
+                {
+                    var data = new System.Collections.Generic.List<Vector4>();
+                    mesh.GetUVs(0, data);
+                    var points = mesh.vertices;
+                    var outlets = new System.Collections.Generic.HashSet<float>();
+                    var mouths = new System.Collections.Generic.HashSet<float>();
+                    float clearance = float.MaxValue;
+                    for (int i = 0; i < points.Length; i++)
+                    {
+                        var p = points[i];
+                        float dx = Mathf.Abs(p.x - bounds.center.x) - bounds.extents.x;
+                        float dz = Mathf.Abs(p.z - bounds.center.z) - bounds.extents.z;
+                        clearance = Mathf.Min(clearance, Mathf.Max(dx,dz));
+                        if (data[i].x != 2) continue;
+                        if (p.y > layout.Left.y + 5.75f && p.z > layout.Left.z - 1) outlets.Add(data[i].w);
+                        if (p.y < -.32f && p.z > bounds.max.z + 4.4f && p.z < bounds.max.z + 10.6f)
+                            mouths.Add(data[i].w);
+                    }
+                    Assert.That(clearance, Is.GreaterThan(1.73f), "Allow for animated leaf tips");
+                    Assert.That(outlets.Count, Is.EqualTo(water ? (layout.HasMiddle ? 3 : 2) : 0));
+                    Assert.That(mouths, Is.EquivalentTo(outlets));
+                    foreach (var plant in layout.Grass)
+                        Assert.That(points.Where((p,i) => data[i].x == 4 && data[i].y == 1 &&
+                            Vector3.Distance(p, plant) < 5f).Count(), Is.GreaterThanOrEqualTo(12));
+                }
+                finally { Object.DestroyImmediate(mesh); }
+            }
         }
 
         [TestCase(21)] [TestCase(22)] [TestCase(23)] [TestCase(24)] [TestCase(25)]

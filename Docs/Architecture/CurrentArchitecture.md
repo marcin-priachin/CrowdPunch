@@ -4901,9 +4901,9 @@ by UNITY_EDITOR; presets, window and authoring live in Editor folders. See
 loads its shader from Resources and reads opaque color and depth before
 transparents. Characters use the full-strength grade and Local Color edges at
 0.5. Outside Chapter One the character shader reads stencil bit 4 without
-consuming it, so the dragon flame silhouette can still use it. Chapter Two
-fills the complementary pixels with Emberworks. Later chapters retain their
-opaque scenery.
+consuming it, so the dragon flame silhouette can still use it. Chapters Two and Three
+fill the complementary pixels with Emberworks and Jade Falls respectively.
+Later chapters retain their opaque scenery.
 
 For the first chapter in `CampaignCatalog`, the pass also treats the environment,
 with painted paving, grain motif, sunlight, cloud shadows, haze and moving
@@ -5054,6 +5054,27 @@ Hand edits inside that root should be made after running the recipe. Generated a
 live in `Assets/CrowdPunch/Data/ChapterOneVillage`; imported models are not edited.
 
 ## Chapter Three quarry presentation (2026-10-19, VISION-004..006)
+
+For the third chapter in `CampaignCatalog`, the gameplay camera draws Jade Falls
+at full strength from Resources. `HarvestCourt` supplies the floor center, half
+size and individual edge planes for the limestone, mosaic, moving shadows and
+jade border. The same geometry handles Campaign 22's offset floor. The shader
+leaves character stencil bit 4 to the global character draw. Ground hazards,
+combat effects and UI render afterwards.
+
+`QuarryBanks` reads the north aqueduct and six `Quarry grass` transforms
+from the loaded campaign scene when building the scenery. These transforms
+replace the former pine locations in the main scenes. The shadow masks were
+rebaked without the pines. `QuarrySpillways` uses the same windblown mesh
+grass at those sites and along the walls. Water outlets align to intact arches
+at their authored heights. The camera caches one depth-tested mesh, applies
+the scenery cutaway and releases it on chapter exit or camera disable.
+Reduced effects keeps the grass still and omits the water.
+
+**Crowd Punch > Art Lab > Level 28 Cartoon Preview** launches Crowd Channels
+with isolated progress. The editor window overrides only Campaign 28. F6
+compares Original and Jade Falls. Closing restores the chapter settings
+and releases any pause owned by the window.
 
 Saved Campaign 21-30 main scenes own noncolliding quarry/aqueduct scenery through
 `ChapterThreeQuarryBuilder`, `ChapterThreeQuarryAssets` and

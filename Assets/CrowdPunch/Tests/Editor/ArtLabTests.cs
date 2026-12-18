@@ -205,6 +205,28 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Vision006_JadeFallsDefaultsMatchCampaign28AndCoverTheQuarryChapter()
+        {
+            var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");
+            Assert.That(campaign.Get(27).scenePath, Is.EqualTo(QuarryPreviewWindow.ScenePath));
+            for (int i = -1; i <= campaign.Count; i++)
+                Assert.That(HarvestPrint.IsQuarry(campaign, i), Is.EqualTo(i >= 20 && i < 30), $"Level index {i}");
+            Assert.That(HarvestPrint.IsQuarry(null, 20), Is.False);
+            var settings = JadeFalls.Settings.Default;
+            Assert.That(settings.Stone, Is.EqualTo(Vector4.one));
+            Assert.That(settings.Atmosphere && settings.Motion && settings.Banks, Is.True);
+            Assert.That(settings.Blend, Is.EqualTo(1f));
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(QuarryPreviewWindow.ShaderPath);
+            Assert.That(Resources.Load<Shader>("Shaders/JadeFalls"), Is.SameAs(shader));
+            Assert.That(shader, Is.Not.Null);
+            Assert.That(ShaderUtil.ShaderHasError(shader), Is.False);
+            Assert.That(shader.passCount, Is.EqualTo(2));
+            var floor = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/CrowdPunch/Data/Campaign/Layouts/Campaign_28_Floor.asset");
+            Assert.That(floor.bounds.min, Is.EqualTo(new Vector3(-50, -2, -50)));
+            Assert.That(floor.bounds.max, Is.EqualTo(new Vector3(50, -1, 50)));
+        }
+
+        [Test]
         public void Vision006_EmberworksPreviewMatchesTheFoundryCourt()
         {
             var scene = AssetDatabase.LoadAssetAtPath<SceneAsset>(EmberworksPreviewWindow.ScenePath);

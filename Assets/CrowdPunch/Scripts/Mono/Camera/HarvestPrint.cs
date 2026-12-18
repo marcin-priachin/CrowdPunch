@@ -18,6 +18,7 @@ namespace CrowdPunch.Mono.Camera
         private Material print;
         private readonly HarvestBunting bunting = new();
         private readonly Emberworks foundry = new();
+        private readonly JadeFalls quarry = new();
         private HarvestPrintPass pass;
 
         internal HarvestPrint(UnityEngine.Camera view, GauntletSequence sequence)
@@ -31,6 +32,9 @@ namespace CrowdPunch.Mono.Camera
 
         internal static bool IsFoundry(CampaignCatalog campaign, int index) =>
             campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 1;
+
+        internal static bool IsQuarry(CampaignCatalog campaign, int index) =>
+            campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 2;
 
         internal void Enable()
         {
@@ -48,6 +52,7 @@ namespace CrowdPunch.Mono.Camera
             CoreUtils.Destroy(print);
             bunting.Release();
             foundry.Release();
+            quarry.Release();
             pass = null;
         }
 
@@ -60,17 +65,20 @@ namespace CrowdPunch.Mono.Camera
 #endif
             HarvestCourt court = null;
             HarvestCourt yard = null;
+            HarvestCourt basin = null;
             if (sequence != null && sequence.HasCampaign &&
                 PlayerBridgeRegistry.TryGetBridge(out var bridge) && bridge.Court.Count > 0)
             {
                 if (IsVillage(sequence.Campaign, sequence.CurrentLevelIndex)) court = bridge.Court;
                 else if (IsFoundry(sequence.Campaign, sequence.CurrentLevelIndex)) yard = bridge.Court;
+                else if (IsQuarry(sequence.Campaign, sequence.CurrentLevelIndex)) basin = bridge.Court;
             }
 
             // Stencil bit 4 is also used by the dragon flame silhouette. Read it without consuming it.
             pass.UseStencil = court == null;
             if (court == null) bunting.Release();
             if (yard == null) foundry.Release();
+            if (basin == null) quarry.Release();
             pass.Background = null;
             pass.Scenery = court != null ? bunting.ForCourt(court.Extents) : null;
             if (yard != null)
@@ -81,6 +89,15 @@ namespace CrowdPunch.Mono.Camera
                     settings = preview;
 #endif
                 foundry.Apply(pass, yard, settings);
+            }
+            else if (basin != null)
+            {
+                var settings = JadeFalls.Settings.Default;
+#if UNITY_EDITOR
+                if (JadeFalls.Preview != null && camera == UnityEngine.Camera.main && JadeFalls.Preview() is { } preview)
+                    settings = preview;
+#endif
+                quarry.Apply(pass, basin, sequence.Campaign.Get(sequence.CurrentLevelIndex).scenePath, settings);
             }
             print.SetInt("_CharacterMask", court == null ? 4 : 0);
             if (court != null) court.Apply(print);
