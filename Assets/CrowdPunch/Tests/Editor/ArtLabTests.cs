@@ -135,6 +135,101 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Vision006_PennantsHaveFoldedClothAndReuseTheCourtMesh()
+        {
+            var bunting = new HarvestBunting();
+            try
+            {
+                var extent = new Vector2(44, 44);
+                var mesh = bunting.ForCourt(extent);
+                Assert.That(bunting.ForCourt(extent), Is.SameAs(mesh));
+                var motion = new System.Collections.Generic.List<Vector4>();
+                mesh.GetUVs(0, motion);
+                var points = mesh.vertices;
+                bool pinned = false, folded = false;
+                for (int i = 0; i < points.Length; i++)
+                {
+                    if (motion[i].z <= 0 || motion[i].w != 1) continue;
+                    float offset = Mathf.Abs(points[i].z - 46.5f);
+                    if (motion[i].x == 0)
+                    {
+                        Assert.That(offset, Is.LessThan(.001f));
+                        pinned = true;
+                    }
+                    else if (offset > .1f) folded = true;
+                }
+                Assert.That(pinned, Is.True);
+                Assert.That(folded, Is.True);
+                int meshVertexCount = mesh.vertexCount;
+                var small = bunting.ForCourt(new Vector2(12, 15));
+                Assert.That(small.vertexCount, Is.LessThan(meshVertexCount));
+                Assert.That(small.bounds.max.z, Is.LessThan(20));
+            }
+            finally { bunting.Release(); }
+        }
+
+        [Test]
+        public void Vision006_FoundryStacksAndSteamHaveVolume()
+        {
+            var mesh = EmberworksStacks.Build(new Vector2(47, 47));
+            try
+            {
+                var motion = new System.Collections.Generic.List<Vector4>();
+                mesh.GetUVs(0, motion);
+                var vertices = mesh.vertices;
+                var cloud = new Bounds();
+                var pipe = new Bounds();
+                bool hasCloud = false, hasPipe = false;
+                for (int i = 0; i < vertices.Length; i++)
+                {
+                    if (vertices[i].z < 48 || vertices[i].x < 0 || vertices[i].x > 25) continue;
+                    if (motion[i].w > 0)
+                    {
+                        if (!hasCloud) cloud.center = vertices[i];
+                        cloud.Encapsulate(vertices[i]);
+                        hasCloud = true;
+                    }
+                    else
+                    {
+                        if (!hasPipe) pipe.center = vertices[i];
+                        pipe.Encapsulate(vertices[i]);
+                        hasPipe = true;
+                    }
+                }
+                Assert.That(pipe.size.z, Is.GreaterThan(1));
+                Assert.That(pipe.size.x, Is.GreaterThan(1));
+                Assert.That(cloud.size.z, Is.GreaterThan(1));
+                Assert.That(cloud.size.x, Is.GreaterThan(1));
+            }
+            finally { Object.DestroyImmediate(mesh); }
+        }
+
+        [Test]
+        public void Vision006_EmberworksPreviewMatchesTheFoundryCourt()
+        {
+            var scene = AssetDatabase.LoadAssetAtPath<SceneAsset>(EmberworksPreviewWindow.ScenePath);
+            Assert.That(scene, Is.Not.Null);
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(EmberworksPreviewWindow.ShaderPath);
+            Assert.That(shader, Is.Not.Null);
+            Assert.That(ShaderUtil.ShaderHasError(shader), Is.False);
+            var floor = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/CrowdPunch/Data/Campaign/Layouts/Campaign_18_Floor.asset");
+            Assert.That(floor.bounds.min, Is.EqualTo(new Vector3(-47, -2, -47)));
+            Assert.That(floor.bounds.max, Is.EqualTo(new Vector3(47, -1, 47)));
+            var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");
+            Assert.That(campaign.Get(17).scenePath, Is.EqualTo(EmberworksPreviewWindow.ScenePath));
+            Assert.That(Resources.Load<Shader>("Shaders/Emberworks"), Is.SameAs(shader));
+            Assert.That(shader.passCount, Is.EqualTo(2));
+            for (int i = -1; i <= campaign.Count; i++)
+                Assert.That(HarvestPrint.IsFoundry(campaign, i), Is.EqualTo(i >= 10 && i < 20), $"Level index {i}");
+            Assert.That(HarvestPrint.IsFoundry(null, 10), Is.False);
+
+            var settings = Emberworks.Settings.Default;
+            Assert.That(settings.Yard, Is.EqualTo(Vector4.one));
+            Assert.That(settings.Atmosphere && settings.Motion && settings.Vents, Is.True);
+            Assert.That(settings.Blend, Is.EqualTo(1f));
+        }
+
+        [Test]
         public void Vision006_HarvestPreviewMatchesTheCampaignCourt()
         {
             Assert.That(AssetDatabase.LoadAssetAtPath<SceneAsset>(HarvestPreviewWindow.ScenePath), Is.Not.Null);

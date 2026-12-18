@@ -4,10 +4,10 @@ using UnityEngine;
 
 namespace CrowdPunch.Mono.Camera
 {
-    // Chapter One has four to eight counterclockwise edges, including tapered and bevelled courts.
+    // Chapters One and Two use convex floors, up to 12 edges for the oval in Campaign 11.
     internal sealed class HarvestCourt
     {
-        private readonly Vector4[] planes = new Vector4[8];
+        private readonly Vector4[] planes = new Vector4[12];
         internal int Count { get; private set; }
         internal Vector2 Extents { get; private set; }
 
@@ -22,7 +22,7 @@ namespace CrowdPunch.Mono.Camera
             {
                 var edge = edges[i];
                 float2 normal = new(edge.Tangent.y, -edge.Tangent.x);
-                planes[i] = new Vector4(normal.x, normal.y, math.dot(normal, edge.Start), 0);
+                planes[i] = new Vector4(normal.x, normal.y, math.dot(normal, edge.Start), math.dot(edge.Tangent, edge.Start));
                 extent = math.max(extent, math.abs(edge.Start));
             }
             Extents = extent;

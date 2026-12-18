@@ -4900,15 +4900,21 @@ by UNITY_EDITOR; presets, window and authoring live in Editor folders. See
 `CameraFollow` owns the gameplay camera's `HarvestPrint` lifetime. The URP pass
 loads its shader from Resources and reads opaque color and depth before
 transparents. Characters use the full-strength grade and Local Color edges at
-0.5. Outside Chapter One the pass preserves scenery and reads character stencil
-bit 4 without consuming it, so the dragon flame silhouette can still use it.
+0.5. Outside Chapter One the character shader reads stencil bit 4 without
+consuming it, so the dragon flame silhouette can still use it. Chapter Two
+fills the complementary pixels with Emberworks. Later chapters retain their
+opaque scenery.
 
 For the first chapter in `CampaignCatalog`, the pass also treats the environment,
 with painted paving, grain motif, sunlight, cloud shadows, haze and moving
 pennants. On encounter changes `PresentationBridgeSystem` copies the baked
 `ArenaPerimeter` edge planes into the player bridge's `HarvestCourt`. Chapter
 One uses four to eight sides and a floor surface at y = -1. The shader measures
-trim and shading from those edges and fits the pennants to the floor bounds.
+trim and shading from those edges. `HarvestBunting` caches a world-space mesh
+fitted to the floor extents. Posts, curved cords and two-sided folded cloth share
+one draw. Wind moves the free fabric while the top row stays pinned. Both
+gameplay and the Level 8 comparison use this mesh. The camera pass draws it
+against scene depth before transparents and applies the scenery cutaway.
 
 `CombatFeedbackSettings.CartoonExaggeration` defaults to 1. `ComicImpactPool`
 shapes the existing bursts and flashes at mesh generation and softens secondary
@@ -5085,6 +5091,24 @@ runtime zero-shadow-distance policy, probe lifetime and restoration. See
 own materials, exterior compositions and objective bindings respectively. The generated
 `Chapter Two - Emberworks Foundry` root is replaceable; keep hand-authored additions in
 separate roots. It does not run encounter builders or change gameplay authoring.
+
+For the second chapter in `CampaignCatalog` (Campaign 11-20), `HarvestPrint`
+also loads the Emberworks shader from Resources. The environment and character
+draws sample the same opaque source and use complementary stencil tests in one
+URP pass before transparents. `HarvestCourt` supplies up to twelve baked edge
+planes with tangent offsets. Their signed distances place the painted border,
+panel seams and cool perimeter shadows on each convex court. The shader adds
+riveted 6 x 4 m plates, an anvil stamp, warm light and furnace haze.
+`EmberworksStacks` fits a cached copper vent and steam mesh to the service
+lanes beyond each court. The vents use scene depth and the camera cutaway.
+Reduced effects disables vents and animation. Leaving the chapter or disabling
+the camera releases the material and mesh.
+
+**Crowd Punch > Art Lab > Level 18 Cartoon Preview** launches Campaign 18
+with isolated progress. The window overrides the gameplay settings only for
+that level. F6 compares Original and Emberworks, retaining the global character
+treatment. Closing the window restores chapter defaults and releases any pause
+it owns.
 
 The existing floor receives world-projected paving. Fixed noncolliding service yards,
 workshops, tanks and chimneys live in the main scene; objective skins remain in the

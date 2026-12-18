@@ -23,7 +23,7 @@ Shader "Hidden/CrowdPunch/HarvestPrint"
             float4 _Drawing; // edge strength, sculpted cel lighting
 
             float4 _Court; // xz half extents and plane count. Zero planes for characters alone.
-            float4 _CourtEdges[8];
+            float4 _CourtEdges[12];
             static const float FloorY = -1;
 
             float OutsideCourt(float2 p)
@@ -95,43 +95,6 @@ Shader "Hidden/CrowdPunch/HarvestPrint"
                 slab *= lerp(float3(.60,.72,.92),1,smoothstep(1.4,2,edge));
                 float paint = saturate(trim+Harvest(p,aa))*wear;
                 return lerp(slab,slab*float3(1.42,1.47,1.54),paint*.75);
-            }
-
-            // Intersect the view ray with the far side of the fairground. Keeping
-            // the four strings beyond the walls avoids foreground camera crossings.
-            float3 Bunting(float3 color, float3 p)
-            {
-                float3 ray = p - _WorldSpaceCameraPos;
-                float2 side = sign(ray.xz) * (_Court.xy + 2.5);
-                float2 t = (side - _WorldSpaceCameraPos.xz) / (ray.xz + .00001);
-                float hit = min(t.x,t.y);
-                float3 crossing = _WorldSpaceCameraPos + hit*ray;
-                float x = t.x < t.y ? crossing.z : crossing.x;
-                float halfSide = (t.x < t.y ? _Court.y : _Court.x) + 2.5;
-                float aa = max(.015,length(crossing-_WorldSpaceCameraPos)/_ScaledScreenParams.y*.7);
-                if (hit <= 0 || hit >= 1 || abs(x) > halfSide || crossing.y < -1.5 || crossing.y > 5.6) return color;
-
-                float spacing = halfSide * 2 / max(1, round(halfSide * 2 / 15.5));
-                float strand = (x + halfSide) / spacing;
-                float span = frac(strand);
-                float pole = spacing*min(span,1-span);
-                float drop = 4.9 - 5.6*span*(1-span) - crossing.y;
-                float3 wood = float3(.16,.074,.065);
-                color = lerp(color,wood,Band(pole,.129,aa)*step(crossing.y,5.25));
-                color = lerp(color,float3(1.1,.53,.12),Band(pole,.24,aa)*Band(crossing.y-5.23,.20,aa));
-                color = lerp(color,wood,Band(drop,.053,aa));
-
-                float flag = floor(strand*6);
-                float phase = flag*1.35+_Fair.y*2.8;
-                float v = drop/(1.77 + .12*sin(phase));
-                float u = frac(strand*6)-.5 - v*(.07*sin(phase+v*3)+.085);
-                float edge = min(min(v,1-v),.39-abs(u)-.36*v);
-                float index = fmod(flag,3);
-                float3 dye = index < 1 ? float3(.93,.098,.045) :
-                    index < 2 ? float3(1.38,.68,.06) : float3(.03,.46,.49);
-                dye *= u > 0 ? 1 : .77;
-                dye = lerp(dye,float3(1.3,1.07,.62),Band(v-.18,.043,aa*.34));
-                return lerp(color,dye,smoothstep(-aa*.45,aa*.45,edge));
             }
 
             float EyeDepth(float2 uv)
@@ -265,12 +228,73 @@ Shader "Hidden/CrowdPunch/HarvestPrint"
                     float3 village = color*float3(.77,.98,1.11);
                     color = lerp(color,lerp(village,float3(.36,.69,.92),.06+.41*air),smoothstep(1.5,6,outside));
                 }
-                if (_Fair.x > 0 && outside > 0)
-                {
-                    float farWall = smoothstep(35,75,depth);
-                    color = lerp(color,Bunting(color,p),1-.26*farWall);
-                }
                 return half4(lerp(source.rgb,color,_Fair.z),source.a);
+            }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "Pennants"
+            ZTest LEqual ZWrite On Cull Off
+            Blend SrcAlpha OneMinusSrcAlpha
+            ColorMask RGB
+            HLSLPROGRAM
+            #pragma vertex SceneryVertex
+            #pragma fragment SceneryFragment
+            #pragma target 4.5
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Assets/CrowdPunch/Shaders/Cel/SceneryCutaway.hlsl"
+
+            float4 _Fair;
+            struct Attributes { float3 position : POSITION; float4 motion : TEXCOORD0; half4 color : COLOR; };
+            struct Surface
+            {
+                float4 clipPos : SV_POSITION;
+                float3 world : TEXCOORD0;
+                float2 detail : TEXCOORD1;
+                half4 color : COLOR;
+            };
+
+            Surface SceneryVertex(Attributes input)
+            {
+                Surface output;
+                float3 p = input.position;
+                float4 m = input.motion;
+                output.color = input.color;
+                output.detail = m.xz;
+                if (m.z > 0)
+                {
+                    // The fabric lifts around its stitched top. A slower gust carries the tip.
+                    float t = _Fair.y;
+                    float wave = sin(t*3.1 + m.z + m.y*2.7 - m.x*3.5);
+                    float sway = .31 + .23*sin(t*1.77 + m.z) + .17*wave;
+                    float3 wind = abs(m.w) > .5 ? float3(.39,0,.92) : float3(.92,0,.39);
+                    p += wind*(sway*m.x);
+                    p.y += m.x*(.29*sway*sway + .052*wave);
+                }
+                output.world = p;
+                output.clipPos = TransformWorldToHClip(p);
+                return output;
+            }
+
+            half4 SceneryFragment(Surface input) : SV_Target
+            {
+                // Geometric normals follow the deformed triangles and the visible side of the cloth.
+                float3 n = normalize(cross(ddy(input.world),ddx(input.world)));
+                float3 view = _WorldSpaceCameraPos-input.world;
+                if (dot(n,view)<0) n = -n;
+                ClipCameraSideScenery(input.world,input.clipPos.xy,1);
+                float key = dot(n,float3(-.69,.706,-.16));
+                half3 pigment = input.color.rgb;
+                if (input.detail.y > 0)
+                {
+                    float aa = max(.004,fwidth(input.detail.x)*.5);
+                    float trim = 1-smoothstep(.043-aa,.043+aa,abs(input.detail.x-.18));
+                    pigment = lerp(pigment,half3(1.3,1.07,.62),trim);
+                }
+                pigment *= .74 + .28*smoothstep(-.21,.12,key) + .21*smoothstep(.58,.68,key);
+                pigment = lerp(pigment,half3(.42,.56,.63),.28*smoothstep(35,90,length(view)));
+                return half4(pigment,_Fair.z);
             }
             ENDHLSL
         }

@@ -9,11 +9,15 @@ namespace CrowdPunch.Mono.Camera
     internal sealed class HarvestPrintPass : ScriptableRenderPass
     {
         private readonly Material material;
-        internal bool CharactersOnly { get; set; }
+        private readonly string passName;
+        internal Material Background { get; set; }
+        internal Mesh Scenery { get; set; }
+        internal bool UseStencil { get; set; }
 
-        internal HarvestPrintPass(Material material)
+        internal HarvestPrintPass(Material material, string passName = "Harvest Print")
         {
             this.material = material;
+            this.passName = passName;
             renderPassEvent = RenderPassEvent.BeforeRenderingTransparents;
             requiresIntermediateTexture = true;
             SetNormals(false);
@@ -27,7 +31,9 @@ namespace CrowdPunch.Mono.Camera
         {
             public TextureHandle source;
             public Material material;
-            public bool charactersOnly;
+            public Material background;
+            public Mesh scenery;
+            public bool useStencil;
         }
 
         public override void RecordRenderGraph(RenderGraph graph, ContextContainer frameData)
@@ -37,16 +43,19 @@ namespace CrowdPunch.Mono.Camera
 
             var source = resources.activeColorTexture;
             var desc = graph.GetTextureDesc(source);
-            desc.name = "Harvest Print";
+            desc.name = passName;
             desc.clearBuffer = false;
             var output = graph.CreateTexture(desc);
-            using (var builder = graph.AddRasterRenderPass<PassData>("Harvest Print", out var data))
+            using (var builder = graph.AddRasterRenderPass<PassData>(passName, out var data))
             {
                 data.source = source;
                 data.material = material;
-                data.charactersOnly = CharactersOnly;
-                if (CharactersOnly)
-                    builder.SetRenderAttachmentDepth(resources.activeDepthTexture, AccessFlags.Read);
+                data.useStencil = UseStencil;
+                data.background = Background;
+                data.scenery = Scenery;
+                if (Scenery != null || UseStencil)
+                    builder.SetRenderAttachmentDepth(resources.activeDepthTexture,
+                        Scenery != null ? AccessFlags.ReadWrite : AccessFlags.Read);
                 builder.UseTexture(source);
                 builder.UseTexture(resources.cameraDepthTexture);
                 if ((input & ScriptableRenderPassInput.Normal) != 0)
@@ -55,9 +64,14 @@ namespace CrowdPunch.Mono.Camera
                 builder.SetRenderFunc(static (PassData d, RasterGraphContext ctx) =>
                 {
                     var scale = new Vector4(1, 1, 0, 0);
-                    // Preserve untouched scenery where the character stencil rejects the draw.
-                    if (d.charactersOnly) Blitter.BlitTexture(ctx.cmd, d.source, scale, 0, false);
+                    // The foundry and character stencils are complementary. Both sample the
+                    // same opaque source, so no extra full-screen copy or color target is needed.
+                    if (d.background != null)
+                        Blitter.BlitTexture(ctx.cmd, d.source, scale, d.background, 0);
+                    else if (d.useStencil) Blitter.BlitTexture(ctx.cmd, d.source, scale, 0, false);
                     Blitter.BlitTexture(ctx.cmd, d.source, scale, d.material, 0);
+                    if (d.scenery != null)
+                        ctx.cmd.DrawMesh(d.scenery, Matrix4x4.identity, d.background != null ? d.background : d.material, 0, 1);
                 });
             }
             resources.cameraColor = output;

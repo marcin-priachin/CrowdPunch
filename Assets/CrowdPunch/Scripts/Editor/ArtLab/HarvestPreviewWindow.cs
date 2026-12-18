@@ -47,6 +47,7 @@ namespace CrowdPunch.Editor.ArtLab
         }
         [SerializeField] private float amount = 1f;
         private Material print;
+        private readonly HarvestBunting bunting = new();
         private HarvestPrintPass pass;
         private bool ownsPause;
         private int lastSwitchFrame = -1;
@@ -97,6 +98,7 @@ namespace CrowdPunch.Editor.ArtLab
             ownsPause = false;
             lastSwitchFrame = -1;
             if (print != null) DestroyImmediate(print);
+            bunting.Release();
             pass = null;
         }
 
@@ -150,6 +152,7 @@ namespace CrowdPunch.Editor.ArtLab
 
             if (!PlayerBridgeRegistry.TryGetBridge(out var bridge) || bridge.Court.Count == 0) return;
             bridge.Court.Apply(print);
+            pass.Scenery = fair ? bunting.ForCourt(bridge.Court.Extents) : null;
             print.SetVector("_Layers", new Vector4(light ? 1 : 0, (int)CurrentOutline, paving ? 1 : 0, air ? 1 : 0));
             print.SetVector("_Fair", new Vector4(fair ? 1 : 0, wind ? Time.timeSinceLevelLoad : 0, amount, pop ? 1 : 0));
             print.SetVector("_Drawing", new Vector4(lineWeight, pop && relight ? 1 : 0, 0, 0));
