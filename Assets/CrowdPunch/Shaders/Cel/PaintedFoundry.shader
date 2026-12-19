@@ -81,6 +81,7 @@ Shader "CrowdPunch/Cel/Painted Foundry"
         float _CrowdPunchBakedShadowsOnly;
         float _CrowdPunchDisableCameraSceneryTint;
         #include "SceneryCutaway.hlsl"
+        #include "ObjectivePaint.hlsl"
         #include "ArenaSceneryHaze.hlsl"
         struct Attributes
         {
@@ -322,6 +323,11 @@ Shader "CrowdPunch/Cel/Painted Foundry"
                 half3 color=albedo*(pigment*1.25+SampleSH(n)*.12);
                 if (_CourtPaintBounds.z > 0 && _CourtPaintBounds.w > 0)
                     color *= CourtPaving(p.xz);
+                #ifdef UNITY_DOTS_INSTANCING_ENABLED
+                    float finish = ObjectiveFinish();
+                    UNITY_BRANCH if (finish > 0)
+                        color = PaintObjective(color,input.paintPosition/3,input.paintNormal,finish);
+                #endif
                 color=MixFog(color,input.fog);
                 if (input.depthRole > 1.5 && _CrowdPunchDisableCameraSceneryTint < .5)
                 {

@@ -37,7 +37,8 @@ Shader "CrowdPunch/WizardZone"
                 half ring = _RingThickness > 0 ? smoothstep(inner, inner + feather, radius) : 0;
                 float2 p=i.uv*2-1;
                 float drifting=sin(p.x*17+_Time.y*.8)*sin(p.y*14-_Time.y*.6);
-                half mottled=.65+.35*smoothstep(-.4,.7,drifting);
+                // Broad cel bands under the cloud sprites, with the original ownership colors.
+                half mottled=.68+.32*smoothstep(.02,.18,drifting);
                 half fillOpacity = _Color.a * mottled;
                 float band = max(feather, fwidth(radius));
                 float keyline = smoothstep(inner - 2 * band, inner - band, radius)
@@ -47,7 +48,8 @@ Shader "CrowdPunch/WizardZone"
                 half highlight = 0;
                 if (_Warning > .5 && ring > 0)
                     highlight = smoothstep(-.25, .6, sin(atan2(p.y, p.x) * 12 - _Time.y * 13));
-                half ringOpacity = ring * _Ring * (1.3 + highlight);
+                half lip = smoothstep(1 - .5 * _RingThickness, 1 - .5 * _RingThickness + band, radius);
+                half ringOpacity = ring * _Ring * (1.18 + .35 * lip + highlight);
                 half3 color = _Color.rgb * fillOpacity + _RingColor.rgb * ringOpacity;
                 return half4(color * (1 - ink) + half3(.028, .023, .04) * ink, ink);
             }

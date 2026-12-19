@@ -22,7 +22,21 @@
     #define InitializeStandardLitSurfaceData InitializePunchSurfaceData
 #endif
 
-#define UniversalFragmentPBR ArtLabFragment
+#include "Cel/ObjectivePaint.hlsl"
+#ifdef UNITY_DOTS_INSTANCING_ENABLED
+    half4 PaintedCelFragment(InputData inputData, SurfaceData surface)
+    {
+        half4 color = ArtLabFragment(inputData, surface);
+        float finish = ObjectiveFinish();
+        UNITY_BRANCH if (finish > 0)
+            color.rgb = PaintObjective(color.rgb, TransformWorldToObject(inputData.positionWS),
+                TransformWorldToObjectNormal(inputData.normalWS), finish);
+        return color;
+    }
+    #define UniversalFragmentPBR PaintedCelFragment
+#else
+    #define UniversalFragmentPBR ArtLabFragment
+#endif
 #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
 #undef UniversalFragmentPBR
 #if defined(_PLAYER_RIM)

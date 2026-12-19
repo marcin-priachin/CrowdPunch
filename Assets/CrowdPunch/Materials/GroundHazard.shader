@@ -40,11 +40,10 @@ Shader "CrowdPunch/GroundHazard"
             {
                 return frac(sin(float2(dot(p,float2(127.1,311.7)),dot(p,float2(269.5,183.3))))*43758.5453);
             }
-            half4 QuarrySurface(Varyings v,float edge)
+            float Fracture(float2 p, out float2 nearestCell)
             {
-                // Metre-based cells keep fissure scale consistent on circles and long strips.
-                float2 p=(v.uv*2-1)*_FootprintSize.xy*.95;
-                float2 cell=floor(p), local=frac(p), nearestCell=0;
+                float2 cell=floor(p), local=frac(p);
+                nearestCell=cell;
                 float first=100, second=100;
                 [unroll] for(int y=-1;y<=1;y++) [unroll] for(int x=-1;x<=1;x++)
                 {
@@ -53,65 +52,81 @@ Shader "CrowdPunch/GroundHazard"
                     float d=dot(delta,delta);
                     if(d<first){second=first;first=d;nearestCell=cell+neighbor;}else second=min(second,d);
                 }
-                float seam=sqrt(second)-sqrt(first);
-                if(_Observatory>.5)
-                {
-                    // Broken geometric ceramic tiles, with the same exact footprint and clock.
-                    float2 tile=abs(frac(p*.8)-.5);
-                    seam=min(.5-tile.x,.5-tile.y);
-                    nearestCell=floor(p*.8);
-                }
-                if(_Necropolis>.5 || _Vault>.5 || _Citadel>.5)
-                {
-                    // Staggered worn paving stays fixed to the actual metre-sized footprint.
-                    float2 paving=p*float2(.65,1.25);
-                    paving.x+=fmod(floor(paving.y),2)*.5;
-                    float2 tile=abs(frac(paving)-.5);
-                    seam=min(.5-tile.x,.5-tile.y);
-                    nearestCell=floor(paving);
-                }
-                float aa=max(fwidth(seam),.006);
-                float thickness=_Phase>1.5?.045:.024;
-                float fissure=1-smoothstep(thickness,thickness+aa,seam);
-                float variation=CellHash(nearestCell).x;
-                float shade=variation>.65?1.04:variation>.3?.93:.82;
-                float distanceInside=_Circle>.5?(1-edge)*_FootprintSize.x:min((1-abs(v.uv.x*2-1))*_FootprintSize.x,(1-abs(v.uv.y*2-1))*_FootprintSize.y);
-                float rim=1-smoothstep(.06,.13+fwidth(distanceInside),distanceInside);
-                half3 baseColor=half3(.15,.19,.18)*shade;
-                half3 crackColor=half3(.065,.085,.08);
-                if(_Observatory>.5)baseColor=half3(.21,.29,.25)*shade;
-                if(_Necropolis>.5)baseColor=half3(.19,.24,.25)*shade;
-                if(_Canyon>.5)baseColor=half3(.27,.22,.17)*shade;
-                if(_Vault>.5)baseColor=half3(.25,.33,.41)*shade;
-                if(_Citadel>.5)baseColor=half3(.28,.27,.25)*shade;
-                half3 rimColor=half3(.32,.36,.32);
-                if(_Phase>.5 && _Phase<1.5)
-                {
-                    float pulse=saturate((_Color.a-.35)/.25);
-                    // The whole true footprint pulses; cracks never imply a smaller danger area.
-                    baseColor=lerp(baseColor,half3(.56,.32,.065)*shade,.48+.22*pulse);
-                    crackColor=half3(.78,.43,.085)*(.85+.15*pulse);
-                    rimColor=half3(.9,.56,.12)*(.8+.2*pulse);
-                }
-                else if(_Phase>1.5)
-                {
-                    baseColor=half3(.64,.16,.045)*shade;
-                    crackColor=half3(1,.52,.09);
-                    rimColor=half3(.95,.30,.055);
-                }
-                half3 color=lerp(baseColor,crackColor,fissure);
-                color=lerp(color,rimColor,rim*.85);
-                return half4(MixFog(color,v.fog),.94);
+                return .5*(sqrt(second)-sqrt(first));
             }
+
             half4 Frag(Varyings v) : SV_Target
             {
-                float2 q=abs(v.uv*2-1);
-                float edge=lerp(max(q.x,q.y),length(q),_Circle);
-                clip(1-edge);
-                if(_Quarry>.5 || _Observatory>.5 || _Necropolis>.5 || _Canyon>.5 || _Vault>.5 || _Citadel>.5)return QuarrySurface(v,edge);
-                float border=smoothstep(.88,.94,edge);
-                float stripe=step(.65,frac((v.uv.x+v.uv.y)*12));
-                return half4(_Color.rgb*(.8+.2*stripe+.25*border),_Color.a);
+                // All ornament stays inside the combat footprint, including on narrow strips.
+                float2 q=v.uv*2-1;
+                float2 p=q*_FootprintSize.xy;
+                float2 clearance=_FootprintSize.xy-abs(p);
+                float inside=_Circle>.5 ? _FootprintSize.x-length(p) : min(clearance.x,clearance.y);
+                clip(inside);
+
+                float2 cell;
+                float seam;
+                half3 stone=half3(.115,.17,.19);
+                UNITY_BRANCH if (_Quarry>.5 || _Canyon>.5)
+                {
+                    seam=Fracture(p,cell);
+                    stone=_Quarry>.5 ? half3(.12,.21,.19) : half3(.29,.16,.09);
+                }
+                else
+                {
+                    float2 tile=float2(1.48,.84);
+                    if (_Observatory>.5)
+                    {
+                        tile=1.2;
+                        stone=half3(.085,.215,.21);
+                    }
+                    if (_Necropolis>.5) stone=half3(.16,.135,.23);
+                    if (_Citadel>.5) stone=half3(.21,.14,.155);
+                    if (_Vault>.5)
+                    {
+                        stone=half3(.14,.28,.40);
+                        p=float2(p.x+p.y,p.y-p.x)*.707107;
+                    }
+                    if (_Observatory<.5) p.x+=frac(floor(p.y/tile.y)*.5)*tile.x;
+                    cell=floor(p/tile);
+                    float2 inset=(.5-abs(frac(p/tile)-.5))*tile;
+                    // Cut corners leave small pockets of light at the tile junctions.
+                    seam=min(min(inset.x,inset.y),.707107*(inset.x+inset.y-.10));
+                }
+
+                bool active=_Phase>1.5;
+                bool warning=_Phase>.5 && !active;
+                half shade=lerp(.75,1.08,CellHash(cell).x);
+                half3 bed=stone*shade;
+                half3 joint=stone*.26;
+                half3 rim=stone*1.65;
+                if (warning)
+                {
+                    // GROUND-007: use the simulation's pulse across the entire patch.
+                    half pulse=saturate((_Color.a-.35)/.25);
+                    bed=lerp(stone,half3(.78,.32,.025),.38+.43*pulse)*shade;
+                    joint=half3(1,.54,.07)*(.64+.36*pulse);
+                    rim=half3(1,.73,.19)*(.76+.24*pulse);
+                }
+                else if (active)
+                {
+                    bed=half3(1,.145,.028)*shade;
+                    joint=half3(1,.70,.14);
+                    rim=half3(1,.86,.38);
+                }
+                float aa=max(.002,.58*fwidth(seam));
+                float width=active?.053:.026;
+                half cut=1-smoothstep(width-aa,width+aa,seam);
+                half bevel=1-smoothstep(width+.04-aa,width+.04+aa,seam);
+                half3 color=lerp(bed,bed*half3(.56,.42,.49),bevel);
+                color=lerp(color,joint,cut);
+
+                float edgeAA=max(.002,.58*fwidth(inside));
+                float border=min(.16,.28*min(_FootprintSize.x,_FootprintSize.y));
+                half key=1-smoothstep(border-edgeAA,border+edgeAA,inside);
+                half band=1-smoothstep(.22*border,.22*border+edgeAA,abs(inside-.5*border));
+                color=lerp(color,lerp(half3(.042,.026,.057),rim,band),key);
+                return half4(MixFog(color,v.fog),.94);
             }
             ENDHLSL
         }

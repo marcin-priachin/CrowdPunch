@@ -61,8 +61,9 @@ Shader "CrowdPunch/EnemyTrail"
                 float2 flow = float2(dot(i.world, float2(.8, .6)), dot(i.world, float2(-.6, .8)));
                 float swirl = sin(flow.x * 5.2 + sin(flow.y * 3.1 - time * 1.4) + time * .9);
                 float edgeDepth = 1.0 - distanceToSpine / radius;
-                half rim = 1.0 - smoothstep(.035, .11 + .035 * swirl, edgeDepth);
-                half wetEdge = smoothstep(.07, .14, edgeDepth) * (1.0 - smoothstep(.14, .25, edgeDepth));
+                float aa = max(.012, .6 * fwidth(edgeDepth));
+                half rim = 1.0 - smoothstep(.105-aa, .105+aa, edgeDepth);
+                half wetEdge = 1.0 - smoothstep(.028, .028+aa, abs(edgeDepth-.155-.025*swirl));
                 half sheen = smoothstep(.86, .98, swirl) *
                     smoothstep(.15, .65, sin(flow.y * 6.0 + flow.x * 1.5 - time * .75));
 
@@ -76,9 +77,9 @@ Shader "CrowdPunch/EnemyTrail"
                     smoothstep(bubbleRadius - .06, bubbleRadius - .02, bubbleDistance);
 
                 half3 tint = lerp(i.color.rgb, _PlayerProjectileTint.rgb, i.tintWeight);
-                half3 body = lerp(tint * .76, tint, smoothstep(-.45, -.2, swirl));
-                body = lerp(body, tint * .52, rim * .65);
-                half highlight = saturate(wetEdge * .22 + sheen * .48 + bubble * .64);
+                half3 body = lerp(tint * half3(.61,.65,.79), tint, smoothstep(-.40, -.25, swirl));
+                body = lerp(body, tint * .36, rim);
+                half highlight = saturate(wetEdge * .42 + sheen * .48 + bubble * .64);
                 body = lerp(body, lerp(tint, half3(1.0, .97, .84), .75), highlight);
                 return half4(body, i.color.a);
             }

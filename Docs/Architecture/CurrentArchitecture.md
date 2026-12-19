@@ -1,5 +1,20 @@
 # Crowd Punch â€” Current Architecture
 
+## Objective and hazard paint (VISION-006, BARRICADE-004, COVER-005, TRACK-005, SHELL-006, GROUND-007)
+
+`ObjectivePaintBaker` selects a fixed per-renderer finish for gate sections, moving
+shutters and targets, shell armour and cores, carts, sockets and falling pillars.
+Both Environment and Painted Foundry read the DOTS `ObjectivePaint` property in
+their forward pass. Moving parts use local coordinates. The two static gate walls
+use the campaign centreline for their inward markings. Keep the builder names for
+strike faces, armour plates and other specialised fittings in sync with the baker.
+Damage, fragment visibility, hit tint, socket state and transforms stay with their
+existing presentation systems.
+
+The ground shader uses the patch's actual half extents and the warning pulse from
+`GroundHazardPresentationSystem`. Its border, paving and lit joints are drawn
+inside that footprint. Trail and Wizard materials retain their own ownership tints.
+
 ## Campaign boss order (2026-11-30, LOOP-002)
 
 | Boss | Introduction | Rematch |
