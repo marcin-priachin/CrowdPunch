@@ -143,11 +143,11 @@ namespace CrowdPunch.Systems.Presentation
                         f.Intensity = intensity;
                         f.VisualDirection = f.Direction;
                         f.Squash = settings.SquashAmount;
-                        f.Flash = settings.UseReducedFlashes ? 0f : settings.EnemyFlashIntensity;
+                        f.Flash = punch || settings.UseReducedFlashes ? 0f : settings.EnemyFlashIntensity;
                         f.VisualDuration = settings.SquashDuration;
                         f.FlashDuration = settings.FlashDuration;
                         f.VisualRemaining = intensity >= settings.DeformationThreshold ? f.VisualDuration : 0f;
-                        f.FlashRemaining = intensity >= settings.DeformationThreshold ? f.FlashDuration : 0f;
+                        f.FlashRemaining = f.Flash > 0f && intensity >= settings.DeformationThreshold ? f.FlashDuration : 0f;
                         if (emitted < settings.MaximumImpactsPerFrame && (punch || backgroundImpacts.Length < settings.MaximumImpactsPerFrame))
                         {
                             var impact = new DeferredImpact

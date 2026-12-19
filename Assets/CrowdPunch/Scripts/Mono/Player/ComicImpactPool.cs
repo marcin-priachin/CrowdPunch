@@ -13,12 +13,15 @@ namespace CrowdPunch.Mono.Player
         {
             public bool Active, IsBlast, BrightFlash, HasDrawn, PreserveDuringClear;
             public CombatImpactKind Kind;
-            public Vector3 Position, Direction, FlashOffset;
+            public Vector3 Position, Direction;
+            public Color Tint;
             public float Age, Intensity, ChainAccent;
             public float SizeMultiplier;
             public float BlastRadius;
             public readonly bool IsOrbBlink => Kind is CombatImpactKind.OrbBlinkDeparture or CombatImpactKind.OrbBlinkArrival;
             public readonly float Lifetime => IsBlast ? BlastFlashDuration
+                : Kind == CombatImpactKind.Punch ? PunchFlashDuration
+                : Kind == CombatImpactKind.MushroomBeamHit ? .17f
                 : Kind == CombatImpactKind.PillarDust ? .57f
                 : Kind == CombatImpactKind.BossHit ? .44f
                 : Kind == CombatImpactKind.OrbReturnHit ? .42f
@@ -45,6 +48,7 @@ namespace CrowdPunch.Mono.Player
         private static readonly Vector2[] StarOutline = MakeOutline(4, .3f);
         private static readonly Vector2[] RingOutline = MakeOutline(12, 1f);
         private static readonly Vector2[] PunchFlashOutline = MakeOutline(8, .34f);
+        private static readonly Vector2[] BeamImpactOutline = MakeOutline(5, .31f);
         private static readonly Vector2[] BlastFlashOutline = MakeOutline(14, .82f, .10f);
         private static readonly Vector2[] SmokeOutline = MakeOutline(6, .84f, .08f);
         private static readonly Vector2[] DustOutline = MakeOutline(9, .97f, .025f);
@@ -68,6 +72,7 @@ namespace CrowdPunch.Mono.Player
         private readonly Mesh mesh;
         private readonly MeshRenderer renderer;
         private readonly Transform root;
+        private readonly Transform punchKnuckle;
         private readonly CombatFeedbackSettings settings;
         private int count;
         private Vector3 centre, right, up;
@@ -75,9 +80,64 @@ namespace CrowdPunch.Mono.Player
         internal int ActiveCount { get; private set; }
         internal int Capacity => impacts.Length;
 
-        public ComicImpactPool(Transform parent, CombatFeedbackSettings settings, Material material)
+        internal enum Part { Burst, Flash, Star }
+        private CombatImpactKind currentKind;
+        private float currentAge, cartoonWeight;
+
+        // VISION-005/006. Stretch along the billboard's impact axis, settling into the authored shape.
+        internal static Vector3 PartScale(CombatImpactKind kind, Part part, float age, float weight)
+        {
+            if (part == Part.Star) return new Vector3(1, 1, 1 - .76f * weight);
+            float strength = kind switch
+            {
+                CombatImpactKind.Punch => .48f,
+                CombatImpactKind.PlayerDamage => .11f,
+                _ => .30f
+            };
+            float snap = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.045f, .16f, age));
+            float stretch = strength * snap * weight;
+            return new Vector3(1 + stretch, 1 + .30f * stretch, part == Part.Flash ? 1 - .22f * weight : 1);
+        }
+
+        private Vector3 BeginPart(Part part, int vertexCount)
+        {
+            if (currentKind is not (CombatImpactKind.Punch or CombatImpactKind.EnemyCollision
+                or CombatImpactKind.Environment or CombatImpactKind.Obstacle or CombatImpactKind.PlayerDamage))
+                return Vector3.one;
+            Vector3 scale = PartScale(currentKind, part, currentAge, cartoonWeight);
+#if UNITY_EDITOR
+            PreviewRanges?.Add((count, count + vertexCount, centre, right.normalized, currentKind, part, currentAge, scale));
+#endif
+            return scale;
+        }
+
+#if UNITY_EDITOR
+        // The Art Lab can reshape a rendered frame without replaying or advancing the pool.
+        internal System.Collections.Generic.List<(int first, int end, Vector3 center, Vector3 axis,
+            CombatImpactKind kind, Part part, float age, Vector3 scale)> PreviewRanges;
+        internal float PreviewWeight => cartoonWeight;
+        internal Mesh PreviewMesh => mesh;
+        internal Vector3[] PreviewPositions => vertices;
+        internal Color[] PreviewColors => colors;
+        private (Vector3 anchor, float baseWidth, float drawnWidth) previewPunchFlash;
+
+        internal (Vector3 center, float scale) PreviewPunchFlash(UnityEngine.Camera camera, Vector3? posedFist,
+            float? padding, bool? playerCanObscure, float? size)
+        {
+            var flash = previewPunchFlash;
+            float width = PunchWidth(flash.baseWidth, size ?? settings.PunchFlashSize, padding ?? settings.PunchFlashPadding);
+            Vector3 center = ProjectPunchFlash(camera, posedFist ?? flash.anchor,
+                playerCanObscure ?? settings.PlayerCanObscurePunchFlash, ref width);
+            return (root.InverseTransformPoint(center), flash.drawnWidth > 0 ? width / flash.drawnWidth : 1f);
+        }
+
+#endif
+
+        public ComicImpactPool(Transform parent, CombatFeedbackSettings settings, Material material,
+            Transform punchKnuckle = null)
         {
             this.settings = settings;
+            this.punchKnuckle = punchKnuckle;
             impacts = new Impact[Mathf.Clamp(settings.ParticlePoolSizePerEffect * 3, 3, 48)];
             vertices = new Vector3[impacts.Length * VerticesPerImpact];
             colors = new Color[vertices.Length];
@@ -99,8 +159,8 @@ namespace CrowdPunch.Mono.Player
         }
 
         public void Show(CombatImpactKind kind, Vector3 position, Vector3 direction, float intensity,
-            bool brightFlash = false, Vector3 flashOffset = default, int playerChainDepth = 0,
-            bool preserveDuringClear = false, float sizeMultiplier = 1f)
+            bool brightFlash = false, int playerChainDepth = 0,
+            bool preserveDuringClear = false, float sizeMultiplier = 1f, Color tint = default)
         {
             if (settings.ComicImpactScale <= 0f ||
                 kind is not (CombatImpactKind.Punch or CombatImpactKind.EnemyCollision
@@ -109,7 +169,8 @@ namespace CrowdPunch.Mono.Player
                     or CombatImpactKind.BossHit or CombatImpactKind.PillarDust or CombatImpactKind.DefeatDust
                     or CombatImpactKind.OrbBlinkDeparture or CombatImpactKind.OrbBlinkArrival or CombatImpactKind.OrbReturnHit
                     or CombatImpactKind.GatekeeperSlam or CombatImpactKind.GatekeeperWake or CombatImpactKind.GatekeeperHandStun
-                    or CombatImpactKind.DinoDashStreaks or CombatImpactKind.PunchBlocked)) return;
+                    or CombatImpactKind.DinoDashStreaks or CombatImpactKind.PunchBlocked
+                    or CombatImpactKind.MushroomBeamHit)) return;
             if ((kind is CombatImpactKind.Environment or CombatImpactKind.Landing)
                 && PlayerPreferences.Enabled(PlayerPreference.ReducedEffects)) return;
             Queue(new Impact
@@ -117,7 +178,7 @@ namespace CrowdPunch.Mono.Player
                 Active = true, Kind = kind, Position = position, Direction = direction,
                 PreserveDuringClear = preserveDuringClear,
                 SizeMultiplier = sizeMultiplier,
-                Intensity = Mathf.Clamp01(intensity), BrightFlash = brightFlash, FlashOffset = flashOffset,
+                Intensity = Mathf.Clamp01(intensity), BrightFlash = brightFlash, Tint = tint,
                 ChainAccent = kind == CombatImpactKind.EnemyCollision ? Mathf.InverseLerp(1f, 4f, playerChainDepth) : 0f
             });
         }
@@ -134,7 +195,13 @@ namespace CrowdPunch.Mono.Player
             int slot = -1;
             for (int i = 0; i < impacts.Length; i++)
             {
-                if (!impacts[i].Active) { slot = i; break; }
+                // Replace a still-visible punch when the next punch lands.
+                if (IsDirectPunch(impact) && impacts[i].Active && IsDirectPunch(impacts[i]))
+                {
+                    slot = i;
+                    break;
+                }
+                if (slot < 0 && !impacts[i].Active) slot = i;
             }
             // Reserve the important impacts under saturation by replacing the oldest decoration.
             if (slot < 0 && IsPriority(impact))
@@ -153,8 +220,12 @@ namespace CrowdPunch.Mono.Player
 
         public void Tick(float unscaledDeltaTime, UnityEngine.Camera camera)
         {
+#if UNITY_EDITOR
+            PreviewRanges?.Clear();
+#endif
             count = 0;
             ActiveCount = 0;
+            cartoonWeight = settings.CartoonWeight;
             bool canDraw = camera != null && settings.ComicImpactScale > 0f;
             bool reducedEffects = PlayerPreferences.Enabled(PlayerPreference.ReducedEffects);
             float delta = Mathf.Max(0f, unscaledDeltaTime);
@@ -171,10 +242,16 @@ namespace CrowdPunch.Mono.Player
                 if (impact.Age >= impact.Lifetime) { impact.Active = false; continue; }
                 ActiveCount++;
                 if (!canDraw) continue;
+                currentKind = impact.Kind;
+                currentAge = impact.Age;
                 if (impact.IsBlast)
                 {
                     if (!reducedEffects && !settings.UseReducedFlashes) DrawBlast(impact, camera);
                 }
+                else if (IsDirectPunch(impact))
+                    DrawFlash(impact, camera, impact.Age, settings.UseReducedFlashes);
+                else if (impact.Kind == CombatImpactKind.MushroomBeamHit)
+                    DrawBeamHit(impact, camera);
                 else if (impact.Kind == CombatImpactKind.PunchBlocked)
                     DrawBlock(impact, camera);
                 else if (impact.Kind == CombatImpactKind.Obstacle)
@@ -203,7 +280,7 @@ namespace CrowdPunch.Mono.Player
                 }
                 else if (!reducedEffects || impact.Kind != CombatImpactKind.Environment)
                     Draw(impact, camera, reducedEffects);
-                if (impact.BrightFlash && !settings.UseReducedFlashes)
+                if (impact.BrightFlash && !IsDirectPunch(impact) && !settings.UseReducedFlashes)
                     DrawFlash(impact, camera, firstFrame ? 0f : impact.Age);
                 impact.HasDrawn = true;
             }
@@ -251,13 +328,9 @@ namespace CrowdPunch.Mono.Player
             else if (!reducedEffects && collisionRing)
                 Ring(ringRadius, ringWidth * (2.2f + impact.ChainAccent), WithAlpha(accent, fade * .95f), broken: true);
 
-            if (!reducedEffects && impact.Kind == CombatImpactKind.Punch)
-                PunchStrokes(radius, travel, fade, accent);
-
             if (reducedEffects) return;
             int stars = impact.Kind switch
             {
-                CombatImpactKind.Punch => 3,
                 CombatImpactKind.PlayerDamage => 2,
                 CombatImpactKind.EnemyCollision when collisionRing => impact.ChainAccent >= .5f ? 4 : 3,
                 _ => 0
@@ -274,21 +347,18 @@ namespace CrowdPunch.Mono.Player
             }
         }
 
-        private void PunchStrokes(float radius, float travel, float fade, Color accent)
+        private void DrawBeamHit(Impact impact, UnityEngine.Camera camera)
         {
-            for (int lane = -1; lane <= 1; lane++)
-            {
-                float length = radius * (lane == 0 ? 1.15f : .68f) * Mathf.Lerp(1f, .25f, travel);
-                float x = radius * Mathf.Lerp(.45f, 1.68f, travel);
-                float y = lane * radius * Mathf.Lerp(.22f, .46f, travel);
-                var start = new Vector2(x, y);
-                var end = new Vector2(x + length, y + lane * length * .22f);
-                var edge = new Vector2(0f, radius * .10f * fade);
-                Triangle(start - edge, start + edge, end, WithAlpha(Ink, fade));
-                edge *= .48f;
-                end = Vector2.Lerp(start, end, .82f);
-                Triangle(start - edge, start + edge, end, WithAlpha(accent, fade));
-            }
+            float t = impact.Age / impact.Lifetime;
+            float fade = 1 - Smooth(Mathf.InverseLerp(.28f, 1f, t));
+            float radius = settings.ComicImpactScale * Mathf.Lerp(.58f, .83f, MMTween.EaseOutCubic(t));
+            Vector3 position = impact.Position + impact.Direction * .12f + Vector3.up * .32f;
+            // Pull the spark in front of the glowing crossed quads without lifting it off the target.
+            SetBillboard(position, impact.Direction, camera.transform, .62f);
+            Burst(Vector2.zero, radius, WithAlpha(Ink, fade), BeamImpactOutline, 0f);
+            Burst(Vector2.zero, radius * .87f, WithAlpha(impact.Tint, fade), BeamImpactOutline, 0f);
+            Color center = Color.Lerp(impact.Tint, Color.white, .38f);
+            Burst(Vector2.zero, radius * .52f, WithAlpha(center, fade), BeamImpactOutline, 0f);
         }
 
         private void DrawDefeatDust(Impact impact, UnityEngine.Camera camera, bool reducedEffects)
@@ -642,7 +712,7 @@ namespace CrowdPunch.Mono.Player
             }
         }
 
-        private void DrawFlash(Impact impact, UnityEngine.Camera camera, float age)
+        private void DrawFlash(Impact impact, UnityEngine.Camera camera, float age, bool quietPunch = false)
         {
             bool collision = impact.Kind == CombatImpactKind.EnemyCollision;
             if (!impact.IsBlast && impact.Kind != CombatImpactKind.Punch && (!collision || impact.Intensity < .38f)) return;
@@ -657,14 +727,21 @@ namespace CrowdPunch.Mono.Player
                 : .76f * Mathf.Lerp(.8f, 1.12f, impact.Intensity);
             width *= (settings.ComicImpactScale / FlashReferenceScale) * Mathf.Lerp(.86f, 1.16f, age / duration);
             float gain = collision ? Mathf.Lerp(.38f, .56f, impact.Intensity) : 1f;
-            Vector3 position = impact.Position + impact.FlashOffset;
-            if (!impact.IsBlast) position += Vector3.up * (collision ? .18f : PunchFlashLift);
+            Vector3 position = directPunch && punchKnuckle != null ? punchKnuckle.position : impact.Position;
+            if (collision) position += Vector3.up * .18f;
+            else if (directPunch && punchKnuckle == null) position += Vector3.up * PunchFlashLift;
             if (directPunch)
             {
-                // Move along the viewing ray so the flash stays over the contact on screen.
-                Ray ray = camera.ViewportPointToRay(camera.WorldToViewportPoint(position));
-                float room = Vector3.Dot(position - ray.origin, ray.direction);
-                position -= ray.direction * Mathf.Clamp(room - .10f, 0f, .85f);
+                if (camera.WorldToViewportPoint(position).z <= 0f) return;
+#if UNITY_EDITOR
+                Vector3 anchor = position;
+                float baseWidth = width;
+#endif
+                width = PunchWidth(width, settings.PunchFlashSize, settings.PunchFlashPadding);
+                position = ProjectPunchFlash(camera, position, settings.PlayerCanObscurePunchFlash, ref width);
+#if UNITY_EDITOR
+                if (PreviewRanges != null) previewPunchFlash = (anchor, baseWidth, width);
+#endif
             }
             SetBillboard(position, impact.Direction, camera.transform, directPunch ? 0f : .18f,
                 impact.IsBlast ? 12f * Mathf.Deg2Rad : 0f);
@@ -672,9 +749,19 @@ namespace CrowdPunch.Mono.Player
             Color centerColor = WithAlpha((collision ? CollisionFlashCentre : FlashCentre) * gain, fade);
             Color inner = WithAlpha((collision ? CollisionFlashInner : FlashInner) * gain, fade);
             Color edge = WithAlpha((impact.IsBlast ? BlastFlashEdge : collision ? CollisionFlashEdge : PunchFlashEdge) * gain, fade);
+            if (quietPunch)
+            {
+                centerColor = WithAlpha(ObstacleGold, fade);
+                inner = WithAlpha(ObstacleGold, fade);
+                edge = WithAlpha(ObstacleAmber, fade);
+            }
             Color fringe = WithAlpha(edge, 0f);
             var outline = impact.IsBlast ? BlastFlashOutline : PunchFlashOutline;
-            Vector2 size = new Vector2(width, width * (impact.IsBlast ? .82f : .62f));
+            var scale = impact.IsBlast ? Vector3.one : BeginPart(Part.Flash, outline.Length * 15);
+            Vector2 size = new Vector2(width * scale.x, width * (impact.IsBlast ? .82f : .62f) * scale.y);
+            centerColor.a *= scale.z;
+            inner.a *= scale.z;
+            edge.a *= scale.z;
             for (int i = 0; i < outline.Length; i++)
             {
                 Vector2 a = Vector2.Scale(outline[i], size), b = Vector2.Scale(outline[(i + 1) % outline.Length], size);
@@ -687,7 +774,25 @@ namespace CrowdPunch.Mono.Player
         }
 
         private static bool IsDirectPunch(Impact impact) =>
-            impact.BrightFlash && !impact.IsBlast && impact.Kind == CombatImpactKind.Punch;
+            !impact.IsBlast && impact.Kind == CombatImpactKind.Punch;
+
+        internal static float PunchFlashDepth(UnityEngine.Camera camera) => camera.nearClipPlane + .005f;
+
+        private static float PunchWidth(float width, float size, float padding) =>
+            Mathf.Max(.08f, width * Mathf.Clamp(size, CombatFeedbackSettings.MinPunchFlashSize,
+                CombatFeedbackSettings.MaxPunchFlashSize) + padding);
+
+        private static Vector3 ProjectPunchFlash(UnityEngine.Camera camera, Vector3 position,
+            bool playerCanObscure, ref float width)
+        {
+            if (playerCanObscure) return position;
+            // Preserve the fist's screen position and the silhouette's apparent size.
+            Vector3 screen = camera.WorldToViewportPoint(position);
+            float depth = PunchFlashDepth(camera);
+            if (!camera.orthographic) width *= depth / Mathf.Max(depth, screen.z);
+            screen.z = depth;
+            return camera.ViewportToWorldPoint(screen);
+        }
 
         internal static Vector3 PunchFlashOffset(UnityEngine.Camera camera, Vector3 position, Vector3 head, Vector3 hips)
         {
@@ -728,6 +833,12 @@ namespace CrowdPunch.Mono.Player
 
         private void Burst(Vector2 origin, float radius, Color color, Vector2[] outline, float angle)
         {
+            Vector3 scale = outline == BurstOutline || outline == CoreOutline || outline == StarOutline
+                ? BeginPart(outline == StarOutline ? Part.Star : Part.Burst, outline.Length * 3) : Vector3.one;
+            color.a *= scale.z;
+            Vector3 originalRight = right, originalUp = up;
+            right *= scale.x;
+            up *= scale.y;
             int edges = outline.Length;
             float sine = Mathf.Sin(angle) * radius, cosine = Mathf.Cos(angle) * radius;
             for (int i = 0; i < edges; i++)
@@ -737,6 +848,8 @@ namespace CrowdPunch.Mono.Player
                 Vector2 b = new Vector2(w.x * cosine - w.y * sine, w.x * sine + w.y * cosine);
                 Triangle(origin, origin + a, origin + b, color);
             }
+            right = originalRight;
+            up = originalUp;
         }
 
         private static Vector2[] MakeOutline(int tips, float inset, float variation = 0f)

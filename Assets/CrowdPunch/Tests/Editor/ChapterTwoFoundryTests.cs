@@ -1,4 +1,8 @@
 using System.Linq;
+using CrowdPunch.Authoring;
+using CrowdPunch.Bakers;
+using CrowdPunch.Components;
+using CrowdPunch.Mono.Camera;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -16,6 +20,49 @@ namespace CrowdPunch.Tests
         {
             if(setup.Any(scene=>scene.isLoaded && scene.isActive)) EditorSceneManager.RestoreSceneManagerSetup(setup);
             else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+        }
+
+        [TestCase(11)] [TestCase(12)] [TestCase(13)] [TestCase(14)] [TestCase(15)]
+        [TestCase(16)] [TestCase(17)] [TestCase(18)] [TestCase(19)] [TestCase(20)]
+        public void Vision006_EmberworksFitsBakedPerimeterAndClearsServiceBuildings(int stage)
+        {
+            var main = EditorSceneManager.OpenScene($"Assets/CrowdPunch/Scenes/Campaign/Campaign_{stage:00}.unity");
+            var sub = EditorSceneManager.OpenScene($"Assets/CrowdPunch/Scenes/Campaign/Campaign_{stage:00}/Campaign_{stage:00} Sub Scene.unity", OpenSceneMode.Additive);
+            var floor = sub.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MeshCollider>())
+                .Single(c => c.name == "Continuous Convex Floor");
+            var outline = ArenaPerimeterGeometry.FloorOutline(floor);
+            using var geometry = ArenaPerimeterBaker.CreateGeometry(outline);
+            var court = new HarvestCourt();
+            court.Set(new ArenaPerimeter { Geometry = geometry });
+            var bounds = floor.GetComponent<MeshRenderer>().bounds;
+            Assert.That(bounds.max.y, Is.EqualTo(-1).Within(.001f));
+            Assert.That(court.Count, Is.EqualTo(outline.Length));
+            Assert.That(court.Extents.x, Is.EqualTo(bounds.extents.x).Within(.001f));
+            Assert.That(court.Extents.y, Is.EqualTo(bounds.extents.z).Within(.001f));
+
+            var scenery = main.GetRootGameObjects().Single(g => g.name == "Chapter Two - Emberworks Foundry");
+            var buildings = scenery.GetComponentsInChildren<MeshRenderer>()
+                .Where(r => r.name is "Tank plinth" or "Raised loading dock" or "Dock access step" or "Pump pipe saddle"
+                    or "Coal bunker slab" or "Coal bunker divider")
+                .ToArray();
+            var mesh = EmberworksStacks.Build(court.Extents);
+            try
+            {
+                // Check solid surfaces above the paving, excluding the moving steam.
+                var points = mesh.vertices;
+                var motion = new System.Collections.Generic.List<Vector4>();
+                mesh.GetUVs(0, motion);
+                var solid = points.Where((v, i) => motion[i].w == 0 && v.y > -1).ToArray();
+                Assert.That(solid.Length, Is.Positive);
+                Assert.That(solid.All(p => Mathf.Abs(p.x) > court.Extents.x + 1.5f ||
+                    Mathf.Abs(p.z) > court.Extents.y + 1.5f), Is.True, "Keep stacks beyond the wall.");
+                foreach (var building in buildings)
+                {
+                    var obstacle = building.bounds;
+                    Assert.That(solid.Any(obstacle.Contains), Is.False, $"{building.name} at {obstacle.center}");
+                }
+            }
+            finally { Object.DestroyImmediate(mesh); }
         }
 
         [TestCase(11)] [TestCase(12)] [TestCase(13)] [TestCase(14)] [TestCase(15)]

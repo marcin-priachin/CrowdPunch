@@ -21,6 +21,8 @@ namespace CrowdPunch.Mono.Levels
         public float hazeEnd = 290;
         [Tooltip("Keep gameplay clear and apply world-space haze only to opted-in scenery materials.")]
         public bool sceneryOnlyHaze;
+        [Tooltip("Skip the painted scenery tint based on camera distance when the chapter supplies its own depth styling.")]
+        public bool disableCameraSceneryTint;
         public Vector4 hazeArenaBounds;
         public const int MaxHazeEdges = 128;
         [Tooltip("Counterclockwise XZ floor edges, each stored as start XY and end ZW.")]
@@ -42,6 +44,7 @@ namespace CrowdPunch.Mono.Levels
         private static readonly int SceneryHazeEdges = Shader.PropertyToID("_CrowdPunchSceneryHazeEdges");
         private static readonly int SceneryHazeEdgeCount = Shader.PropertyToID("_CrowdPunchSceneryHazeEdgeCount");
         private static readonly int CharacterShadowFill = Shader.PropertyToID("_CrowdPunchCharacterShadowFill");
+        private static readonly int DisableCameraSceneryTint = Shader.PropertyToID("_CrowdPunchDisableCameraSceneryTint");
         private readonly Vector4[] edgeUpload = new Vector4[MaxHazeEdges];
         private Vector4[] previousHazeEdges;
         private int previousHazeEdgeCount;
@@ -55,6 +58,7 @@ namespace CrowdPunch.Mono.Levels
         private Color previousFogColor;
         private float previousFogStart, previousFogEnd;
         private float previousCharacterShadowFill;
+        private float previousDisableCameraSceneryTint;
         private Vector4 previousHazeBounds, previousHazeColor, previousHazeSettings;
 
         private void OnEnable()
@@ -71,6 +75,7 @@ namespace CrowdPunch.Mono.Levels
             previousFogStart = RenderSettings.fogStartDistance;
             previousFogEnd = RenderSettings.fogEndDistance;
             previousCharacterShadowFill = Shader.GetGlobalFloat(CharacterShadowFill);
+            previousDisableCameraSceneryTint = Shader.GetGlobalFloat(DisableCameraSceneryTint);
             previousHazeBounds = Shader.GetGlobalVector(SceneryHazeBounds);
             previousHazeColor = Shader.GetGlobalVector(SceneryHazeColor);
             previousHazeSettings = Shader.GetGlobalVector(SceneryHazeSettings);
@@ -85,7 +90,11 @@ namespace CrowdPunch.Mono.Levels
             RenderSettings.ambientSkyColor = sky * ambientMultiplier;
             RenderSettings.ambientEquatorColor = equator * ambientMultiplier;
             RenderSettings.ambientGroundColor = ground * ambientMultiplier;
-            if (Application.isPlaying) Shader.SetGlobalFloat(CharacterShadowFill, characterShadowFill);
+            if (Application.isPlaying)
+            {
+                Shader.SetGlobalFloat(CharacterShadowFill, characterShadowFill);
+                Shader.SetGlobalFloat(DisableCameraSceneryTint, disableCameraSceneryTint ? 1f : 0f);
+            }
             if (sun != null) RenderSettings.sun = sun;
             if (overrideAtmosphere)
             {
@@ -137,6 +146,7 @@ namespace CrowdPunch.Mono.Levels
             RenderSettings.ambientMode = previousMode;
             RenderSettings.sun = previousSun;
             Shader.SetGlobalFloat(CharacterShadowFill, previousCharacterShadowFill);
+            Shader.SetGlobalFloat(DisableCameraSceneryTint, previousDisableCameraSceneryTint);
             Shader.SetGlobalVector(SceneryHazeBounds, previousHazeBounds);
             Shader.SetGlobalVector(SceneryHazeColor, previousHazeColor);
             Shader.SetGlobalVector(SceneryHazeSettings, previousHazeSettings);

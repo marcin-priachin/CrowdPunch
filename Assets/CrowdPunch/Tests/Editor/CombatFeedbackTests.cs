@@ -748,9 +748,101 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Vision006_HarvestPunchUsesSavedSettingsAndHonorsBothComfortOptions()
+        {
+            var settings = Resources.Load<CombatFeedbackSettings>("CombatFeedbackSettings");
+            Assert.That(settings.CartoonExaggeration, Is.EqualTo(1));
+            Assert.That(settings.PunchFlashSize, Is.EqualTo(.5f));
+            Assert.That(settings.PunchFlashPadding, Is.EqualTo(.5f));
+            Assert.That(settings.PlayerCanObscurePunchFlash, Is.True);
+            var go = new GameObject("Harvest runtime punch");
+            var view = go.AddComponent<Camera>();
+            var pool = new ComicImpactPool(go.transform, settings, null);
+            const PlayerPreference effects = PlayerPreference.ReducedEffects;
+            const PlayerPreference flashes = PlayerPreference.ReducedFlashes;
+            bool hadEffects = PlayerPrefs.HasKey("CrowdPunch.Settings." + effects);
+            bool hadFlashes = PlayerPrefs.HasKey("CrowdPunch.Settings." + flashes);
+            int previousEffects = PlayerPreferences.Get(effects), previousFlashes = PlayerPreferences.Get(flashes);
+            try
+            {
+                PlayerPreferences.Set(effects, 0);
+                PlayerPreferences.Set(flashes, 0);
+                pool.Show(CombatImpactKind.Punch, Vector3.forward * 4f, Vector3.right, 1f);
+                pool.Tick(0, view);
+                var mesh = pool.PreviewMesh;
+                float width = mesh.bounds.size.x;
+                Assert.That(mesh.bounds.center.z, Is.EqualTo(4).Within(.0001f));
+                Assert.That(mesh.colors[0].a, Is.EqualTo(.78f).Within(.001f));
+                foreach (var option in new[] { effects, flashes })
+                {
+                    PlayerPreferences.Set(option, 1);
+                    pool.Tick(0, view);
+                    Assert.That(pool.PreviewWeight, Is.Zero);
+                    Assert.That(width, Is.EqualTo(mesh.bounds.size.x * 1.48f).Within(.0001f));
+                    PlayerPreferences.Set(option, 0);
+                }
+            }
+            finally
+            {
+                RestorePreference(effects, previousEffects, hadEffects);
+                RestorePreference(flashes, previousFlashes, hadFlashes);
+                pool.Dispose();
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Vision006_PunchFlashTracksKnuckleThroughFollowThrough(bool playerCanObscure)
+        {
+            var root = new GameObject("Punch flash rig");
+            var camera = root.AddComponent<UnityEngine.Camera>();
+            var knuckle = new GameObject("Strike anchor").transform;
+            knuckle.SetParent(root.transform, false);
+            knuckle.localPosition = new Vector3(.5f, .4f, 4f);
+            var settings = ScriptableObject.CreateInstance<CombatFeedbackSettings>();
+            settings.PunchFlashSize = 1f;
+            settings.PunchFlashPadding = 0f;
+            settings.PlayerCanObscurePunchFlash = playerCanObscure;
+            var pool = new ComicImpactPool(root.transform, settings, null, knuckle);
+            try
+            {
+                var mesh = root.GetComponentInChildren<MeshFilter>().sharedMesh;
+                pool.Show(CombatImpactKind.Punch, new Vector3(-2, 0, 5), Vector3.right, 1);
+                for (int frame = 0; frame < 2; frame++)
+                {
+                    pool.Tick(.024f, camera);
+                    Vector3 center = camera.WorldToViewportPoint(mesh.vertices[0]);
+                    Vector3 fist = camera.WorldToViewportPoint(knuckle.position);
+                    Assert.That(center.x, Is.EqualTo(fist.x).Within(.0001f));
+                    Assert.That(center.y, Is.EqualTo(fist.y).Within(.0001f));
+                    float depth = playerCanObscure ? fist.z : ComicImpactPool.PunchFlashDepth(camera);
+                    Assert.That(center.z, Is.EqualTo(depth).Within(.0001f));
+                    knuckle.localPosition += new Vector3(.3f, -.2f, .5f);
+                }
+                pool.Tick(0, camera);
+                var original = mesh.vertices;
+                settings.PunchFlashSize = .5f;
+                pool.Tick(0, camera);
+                var smaller = mesh.vertices;
+                Assert.That(smaller[0], Is.EqualTo(original[0]));
+                Assert.That(Vector3.Distance(smaller[0], smaller[1]),
+                    Is.EqualTo(Vector3.Distance(original[0], original[1]) * .5f).Within(.0001f));
+            }
+            finally
+            {
+                pool.Dispose();
+                Object.DestroyImmediate(settings);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void Vision006BrightImpactCoresAreBriefAndRespectReducedFlashes()
         {
             var settings = ScriptableObject.CreateInstance<CombatFeedbackSettings>();
+            settings.PlayerCanObscurePunchFlash = false;
+            settings.CartoonExaggeration = 0f;
             var go = new GameObject("impact flash test");
             var view = go.AddComponent<UnityEngine.Camera>();
             var material = new Material(Resources.Load<Shader>("Shaders/CombatFeedback"));
@@ -767,20 +859,19 @@ namespace CrowdPunch.Tests
                 Vector3 projectedContact = view.WorldToViewportPoint(contact + Vector3.up * .20f);
                 Assert.That(projectedCore.x, Is.EqualTo(projectedContact.x).Within(.001f));
                 Assert.That(projectedCore.y, Is.EqualTo(projectedContact.y).Within(.001f));
-                Assert.That(projectedCore.z, Is.LessThan(projectedContact.z - .5f));
-                Vector3 hips = new Vector3(0f, -.4f, 2f);
-                Vector3 head = new Vector3(0f, .4f, 2f);
-                Vector3 covered = new Vector3(0f, -.2f, 3f);
-                Vector3 offset = ComicImpactPool.PunchFlashOffset(view, covered, head, hips);
-                Assert.That(offset.sqrMagnitude, Is.GreaterThan(.01f), "A flash behind the player must move clear of the silhouette.");
-                Assert.That(view.WorldToViewportPoint(covered + offset).z, Is.EqualTo(3f).Within(.001f));
-                Assert.That(ComicImpactPool.PunchFlashOffset(view, covered + Vector3.right * 2f, head, hips), Is.EqualTo(Vector3.zero));
-                Assert.That(ComicImpactPool.PunchFlashOffset(view, covered - Vector3.forward * 2f, head, hips), Is.EqualTo(Vector3.zero));
+                foreach (Vector3 vertex in mesh.vertices)
+                    Assert.That(view.WorldToViewportPoint(vertex).z, Is.EqualTo(view.nearClipPlane + .005f).Within(.0001f),
+                        "A player between the camera and contact must not obscure any part of the punch flash.");
+                int flashVertices = mesh.vertexCount;
                 pool.Tick(.065f, view);
                 Assert.That(System.Array.Exists(mesh.colors, color => color.r > 4f && color.a > .9f), Is.True);
+                pool.Show(CombatImpactKind.Punch, contact + Vector3.right, Vector3.right, 1f);
+                pool.Tick(.065f, view);
+                Assert.That(pool.ActiveCount, Is.EqualTo(1));
+                Assert.That(mesh.vertexCount, Is.EqualTo(flashVertices));
+                pool.Tick(.065f, view);
                 pool.Tick(.09f, view);
-                Assert.That(System.Array.Exists(mesh.colors, color => color.r > 1f), Is.False);
-                Assert.That(pool.ActiveCount, Is.EqualTo(1), "The spark and ink accents outlast the bright core.");
+                Assert.That(pool.ActiveCount, Is.Zero);
 
                 pool.Clear();
                 pool.Show(CombatImpactKind.EnemyCollision, Vector3.forward, Vector3.right, .2f, brightFlash: true);
@@ -800,6 +891,15 @@ namespace CrowdPunch.Tests
                 pool.Tick(.04f, view);
                 Assert.That(pool.ActiveCount, Is.EqualTo(1));
                 Assert.That(System.Array.Exists(mesh.colors, color => color.r > 1f), Is.False);
+                Assert.That(mesh.vertexCount, Is.EqualTo(flashVertices));
+
+                pool.Clear();
+                Color beamTint = new Color(.8f, .2f, .65f);
+                pool.Show(CombatImpactKind.MushroomBeamHit, Vector3.forward * 4f, Vector3.left, 1f, tint: beamTint);
+                pool.Tick(.02f, view);
+                Assert.That(System.Array.Exists(mesh.colors, color => color == beamTint), Is.True);
+                pool.Tick(.2f, view);
+                Assert.That(pool.ActiveCount, Is.Zero);
             }
             finally
             {

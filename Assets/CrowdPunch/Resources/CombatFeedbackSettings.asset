@@ -42,6 +42,10 @@ MonoBehaviour:
   CameraMotionScale: 0.75
   ReduceFlashes: 0
   ComicImpactScale: 0.9
+  CartoonExaggeration: 1
+  PunchFlashSize: 0.5
+  PunchFlashPadding: 0.5
+  PlayerCanObscurePunchFlash: 1
   LaunchDeparturePuff: 1
   LaunchDepartureDuration: 0.18
   LaunchDepartureScale: 1

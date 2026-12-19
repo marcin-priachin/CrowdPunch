@@ -127,6 +127,7 @@ namespace CrowdPunch.Tests
             Assert.That(library, Is.Not.Null);
             var go = new GameObject("Projectile VFX lifecycle test");
             var bridge = go.AddComponent<PlayerEcsBridge>();
+            bridge.FeedbackSettings = Resources.Load<CombatFeedbackSettings>("CombatFeedbackSettings");
             var presentation = go.AddComponent<ProjectileVfxPresentation>();
             typeof(ProjectileVfxPresentation).GetMethod("OnEnable", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(presentation, null);
             try
@@ -143,8 +144,9 @@ namespace CrowdPunch.Tests
                     Kind = ProjectileVisualKind.Boss, Radius = .6f });
                 bridge.EndProjectileVisuals();
                 var cometTrail = root.Find("Arcane comet streak").GetComponent<LineRenderer>();
-                Assert.That(cometTrail.widthMultiplier * cometTrail.widthCurve.Evaluate(0), Is.EqualTo(.6f).Within(.0001f),
-                    "The comet trail head must match the projectile diameter on release.");
+                float ribbon = .6f * (1f + .56f * bridge.FeedbackSettings.CartoonWeight);
+                Assert.That(cometTrail.widthMultiplier * cometTrail.widthCurve.Evaluate(0), Is.EqualTo(ribbon).Within(.0001f),
+                    "Only the ranged ribbon scales with cartoon exaggeration.");
                 var expectedCometTint = new Vector4(cometTint.r, cometTint.g, cometTint.b, .94f);
                 Assert.That(Vector4.Distance(cometTrail.startColor, expectedCometTint), Is.LessThan(.008f));
                 Assert.That(presentation.ActiveFlightCount, Is.EqualTo(library.RangedCapacity + 1),

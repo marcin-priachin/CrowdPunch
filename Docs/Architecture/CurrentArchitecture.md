@@ -526,12 +526,16 @@ the committed heading, and the stopping puff matched the resolved player endpoin
 ## Comic Impact Accents (2026-10-26, VISION-004/005/006, PLAYER-004/005/009, COMBAT-001/003/012, INFO-004)
 
 `CombatFeedback` now layers `ComicImpactPool` over its existing confirmed-punch,
-accepted-player-damage and launched-body-contact events. Gold punch bursts, smaller cyan
-collision bursts and larger coral player-hit bursts combine an outlined starburst,
-expanding ring and tumbling stars. Their 320 ms envelopes overshoot and ease away on
-unscaled time. Volume-punch accents sit 0.65 m above the reported enemy ground origin;
-collision accents use the existing solver contact point. This does not change contact
-geometry, damage, launch momentum, authored character poses or model proportions.
+accepted-player-damage and launched-body-contact events. A direct punch draws one
+white-gold flash per punch sequence. The flash tracks the animated fist at the right
+middle knuckle, with fallbacks to the wrist and the contact for other rigs. It
+renders at the fist's depth by default so the player and scene geometry can obscure
+it. Combat Feedback Settings applies 0.5x size then adds 0.5 m padding. Disabling
+occlusion projects the flash onto the gameplay camera's near plane while preserving
+its screen position and apparent size. Reduced Flashes uses
+the same shape in saturated, low-luminance amber. Direct punch contacts still
+drive pose deformation and launch accents. Cyan collision bursts and coral player-hit
+bursts keep their own outlined shapes, rings and stars.
 
 The pool holds three times `ParticlePoolSizePerEffect` slots (24 with the saved defaults,
 clamped to 3-48), renders all live accents through one dynamic vertex-color mesh, and
@@ -919,11 +923,20 @@ the leg samples for future explicit rebuilds. Render bounds include the leg-moti
 `ChapterEightCitadelBuilder` dresses saved Campaign 71-80 scenes. Chapter-owned
 assets and scenery supply quiet ash paving, charcoal fortress galleries, muted red
 banners, brass seals, complete gatehouses and a continuous volcanic horizon. The
-seven existing level-74 sectors receive distinct roadside landmarks; stages 75/77,
-78, 79 and 80 retain their protected lanes, muster ground, terrace and Dino layout.
+seven existing level-74 sectors receive distinct roadside landmarks. Levels 75/77,
+78, 79 and 80 retain their protected lanes, muster ground, terrace and round
+Gatekeeper court.
 Exterior padding follows the full route haze range, including level 74.
 All decoration remains outside combat and has no colliders. Decorative materials
 use the existing scoped camera cutaway; gameplay floors and objectives do not.
+
+`HarvestPrint` applies Ember Crown at full strength on Campaign 71-80. The
+gameplay camera uses the live perimeter for paving and the saved fortress
+walls for scenery extents, keeping the long route and level 80's 19 m round
+court distinct from their surroundings. Art Lab tests check the rock masks
+against the baked encounter sources. The camera restores the original lighting
+and rigid banners after drawing. Reduced Effects freezes the added motion.
+The level 78 Art Lab window temporarily overrides these chapter defaults.
 
 `ChapterEightCitadelObjectives` uses existing barricade, exit-cue, rotating-cover
 and shell-fragment authoring. `ChapterEightReliquaryVisuals` owns level 76's royal
@@ -955,6 +968,16 @@ noncolliding vault galleries, complete arched entrances, frozen buttresses, impo
 castle towers and two continuous glacial skyline layers outside the combat envelope.
 The original collision-aligned floor remains the visible gameplay surface. Decorative
 materials opt into the existing camera cutaway; floors and objectives remain excluded.
+
+`HarvestPrint` applies Polar Light at full strength to Campaign 61-70. The gameplay
+camera scopes the dawn key and character fill to its render. The shared boundary
+pass supports Shell Island's 20 edges and uses the court center and half size to
+align the galleries on the long Side Door route. `VaultPrisms` builds one temporary
+mesh from the saved frost crowns and locates the vault doors, towers and exposed
+spires when the scene changes. The ice overlay uses rock footprints checked against
+the baked subscene sources by `ArtLabTests`. Fire, cargo and objective cues retain
+their own rendering. Reduced Effects holds the added motion still. The Level 68
+Art Lab window overrides only Shifting Front and closing it restores these defaults.
 
 `ChapterSevenVaultSnow` authors one native ParticleSystem in each main scene, covering
 the complete court/route and adjacent scenery. Its unlit faceted-flake shader uses
@@ -1002,6 +1025,14 @@ Each stage has its own landmark; stage 56 retains its five authored sectors.
 Decorative geometry is noncolliding and uses the production painted shader's
 scoped camera cutaway, continuous pigment and baked receiver contracts.
 The dry daylight profile uses distance haze sized from the entire arena bounds.
+`HarvestPrint` applies High Noon at full strength to Campaign 51-60. The camera
+uses the playable perimeter for the limestone paving and woven trim. It draws
+the mesas, sandstone and drifting dust before transparent hazard warnings.
+`CanyonWindworks` fits one temporary mesh to each scene's towers and canvas.
+The gameplay camera hides the static hubs and sails in 53, 56 and 60 while it
+draws the replacements, then restores them and the original lighting.
+Reduced Effects freezes the added motion. The Level 58 Art Lab window can
+override this look for Moving Batteries alone.
 `ChapterSixCanyonDust` authors four native ParticleSystems in a separate
 scene root around the combat bounds. A chapter-owned procedural unlit shader
 draws flattened, two-tone sand puffs. World-space tangential/outward drift and
@@ -1313,6 +1344,12 @@ it adds no encounter state or bridge queries. `ChapterNineCrownShadows` supplies
 box charts to the explicit-scene `CampaignShadowBake` path. Fixed scenery uses saved
 shadowmasks/probes and the existing scoped `BakedShadowLighting` lifetime; moving and
 state-dependent anchors retain local pigment, probes and no permanent caster shadows.
+
+`HarvestPrint` applies Suncrest at full strength on Campaign 81 (VISION-005/006).
+The opaque camera pass paints the court and skyline, adds arches and hanging
+pendants, and scopes the warm key and Wraith material to that camera. Reduced
+Effects freezes the added scenery motion. The Level 81 Art Lab window temporarily
+overrides the campaign settings for comparison.
 
 The chapter-owned floor and fixed building materials can opt into
 `PaintedMarble.hlsl` through the production painted shader. It adds filtered spatial
@@ -3970,6 +4007,9 @@ Mushroom presentation mesh. It draws the warning as one translucent violet strip
 Active beams use the player projectile tint or the normal beam's authored violet, with a bright core and a feathered glow.
 Two depth-tested crossed quads per beam bound the glow to the resolved endpoint and radius.
 Reduced Effects dims the glow and keeps the beam readable (MUSHROOM-001..003, VISION-005/006).
+Each confirmed enemy damage contact sends a short ownership-tinted spark through
+the combat feedback pool and plays the existing beam impact sound. Cover and
+player contacts use the projectile burst pool.
 
 Lethal projectiles and launched bodies record a defeat animation request in `EnemyDamageState`.
 `DefeatedEnemyLifecycleSystem` reserves the baked clip even for victims with no launch history.
@@ -4888,6 +4928,49 @@ surface logic, replacing only forward lighting. All preview bridge/system code i
 by UNITY_EDITOR; presets, window and authoring live in Editor folders. See
 `Docs/Verification/ArtLab.md` for controls and limits.
 
+### Harvest Print in gameplay and the Campaign 08 comparison (VISION-005/006)
+
+`CameraFollow` owns the gameplay camera's `HarvestPrint` lifetime. The URP pass
+loads its shader from Resources and reads opaque color and depth before
+transparents. Characters use the full-strength grade and Local Color edges at
+0.5. Outside Chapter One the character shader reads stencil bit 4 without
+consuming it, so the dragon flame silhouette can still use it. Chapters Two and Three
+fill the complementary pixels with Emberworks and Jade Falls respectively.
+Later chapters retain their opaque scenery.
+
+For the first chapter in `CampaignCatalog`, the pass also treats the environment,
+with painted paving, border, sunlight, cloud shadows, haze and moving
+pennants. On encounter changes `PresentationBridgeSystem` copies the baked
+`ArenaPerimeter` edge planes into the player bridge's `HarvestCourt`. Chapter
+One uses four to eight sides and a floor surface at y = -1. The shader measures
+trim and shading from those edges. `HarvestBunting` caches a world-space mesh
+fitted to the floor extents. Posts, curved cords and two-sided folded cloth share
+one draw. Wind moves the free fabric while the top row stays pinned. Both
+gameplay and the Level 8 comparison use this mesh. The camera pass draws it
+against scene depth before transparents and applies the scenery cutaway.
+
+`CombatFeedbackSettings.CartoonExaggeration` defaults to 1. `ComicImpactPool`
+shapes the existing bursts and flashes at mesh generation and softens secondary
+stars. `ProjectileVfxPresentation` widens ranged shot ribbons. `ImpactParticlePool`
+stretches dash and punch approach streaks while preserving resolved displacement
+and playback speed (PLAYER-005/012). Reduced effects or reduced flashes disables
+the exaggeration.
+
+**Crowd Punch > Art Lab > Level 8 Cartoon Preview** uses the isolated Level Play
+launcher. Only in Campaign 08 the window replaces the runtime pass. F6 cycles
+Original, Harvest Print and Punch Pop. F4 cycles outlines and F3 toggles VFX.
+Punch Pop can request normals for directional cel bands. `HarvestImpacts` and
+`HarvestEffects` adjust the runtime proportions for the preview camera, then
+restore them. Freeze on pauses at the next selected cue. Punch flash size,
+padding and occlusion can be overridden even while paused.
+
+For PLAYER-005/008/009, `HarvestPose` listens to player events and samples the
+posed skeleton into a temporary player mesh, immediately restoring bone transforms.
+Only that camera substitutes the posed mesh. For INFO-004, the Editor-only
+`EnemyAnimationSystem.PreviewJogWeight` changes the sampled leg pose in the
+current world. Jog phase, upper-body attacks and simulation stay continuous.
+Closing the window, unloading the level or leaving Play mode releases these overrides.
+
 ## Production Full Cel Presentation (2026-10-16)
 
 VISION-006 resolves OQ-015. Game-owned surface materials now reference fixed
@@ -5005,6 +5088,31 @@ live in `Assets/CrowdPunch/Data/ChapterOneVillage`; imported models are not edit
 
 ## Chapter Three quarry presentation (2026-10-19, VISION-004..006)
 
+For the third chapter in `CampaignCatalog`, the gameplay camera draws Jade Falls
+at full strength from Resources. `HarvestCourt` supplies the floor center, half
+size and individual edge planes for the limestone paving, moving shadows and
+jade border. The same geometry handles Campaign 22's offset floor. The shader
+leaves character stencil bit 4 to the global character draw. Ground hazards,
+combat effects and UI render afterwards.
+
+Chapter Three lighting disables the painted scenery tint based on camera distance.
+Jade Falls supplies its own haze based on distance from the arena.
+
+`QuarryBanks` reads the north aqueduct and six `Quarry grass` transforms
+from the loaded campaign scene when building the scenery. These transforms
+replace the former pine locations in the main scenes. The shadow masks were
+rebaked without the pines. `QuarrySpillways` uses the same windblown mesh
+grass at those sites and along the walls. Placement checks the full wind reach against nearby
+stone and props. Water outlets align to intact arches
+at their authored heights. The camera caches one depth-tested mesh, applies
+the scenery cutaway and releases it on chapter exit or camera disable.
+Reduced effects keeps the grass still and omits the water.
+
+**Crowd Punch > Art Lab > Level 28 Cartoon Preview** launches Crowd Channels
+with isolated progress. The editor window overrides only Campaign 28. F6
+compares Original and Jade Falls. Closing restores the chapter settings
+and releases any pause owned by the window.
+
 Saved Campaign 21-30 main scenes own noncolliding quarry/aqueduct scenery through
 `ChapterThreeQuarryBuilder`, `ChapterThreeQuarryAssets` and
 `ChapterThreeQuarryScenery`. The builder refuses to overwrite dressed scenery;
@@ -5041,6 +5149,24 @@ runtime zero-shadow-distance policy, probe lifetime and restoration. See
 own materials, exterior compositions and objective bindings respectively. The generated
 `Chapter Two - Emberworks Foundry` root is replaceable; keep hand-authored additions in
 separate roots. It does not run encounter builders or change gameplay authoring.
+
+For the second chapter in `CampaignCatalog` (Campaign 11-20), `HarvestPrint`
+also loads the Emberworks shader from Resources. The environment and character
+draws sample the same opaque source and use complementary stencil tests in one
+URP pass before transparents. `HarvestCourt` supplies up to twelve baked edge
+planes with tangent offsets. Their signed distances place the painted border,
+panel seams and cool perimeter shadows on each convex court. The shader adds
+riveted 6 x 4 m plates, warm light and furnace haze.
+`EmberworksStacks` fits a cached copper vent and steam mesh to the service
+lanes beyond each court. The vents use scene depth and the camera cutaway.
+Reduced effects disables vents and animation. Leaving the chapter or disabling
+the camera releases the material and mesh.
+
+**Crowd Punch > Art Lab > Level 18 Cartoon Preview** launches Campaign 18
+with isolated progress. The window overrides the gameplay settings only for
+that level. F6 compares Original and Emberworks, retaining the global character
+treatment. Closing the window restores chapter defaults and releases any pause
+it owns.
 
 The existing floor receives world-projected paving. Fixed noncolliding service yards,
 workshops, tanks and chimneys live in the main scene; objective skins remain in the
@@ -5262,7 +5388,7 @@ Alien Spike, Mushroom Shooter and Sporella publish contact position, normal and 
 through the same bridge (SPIKE-003/004, MUSHROOM-002/003, SPORELLA-003).
 Spike and Sporella use the layered splash prefab with separate pools and shared ownership
 tints. Spike can play two twelve-shot volleys of contact splashes together. Mushroom's held beam
-publishes one burst per player or enemy hit and one whenever contact with a new cover body begins.
+publishes a burst per player hit and whenever contact with a new cover body begins.
 Both Sporella ownership kinds share its splash budget. Burst prefab references live in
 `CombatVfxLibrary.asset`.
 Ranged comets, Alien Spike shots and Sporella seeds use painted ribbons with a bright inner

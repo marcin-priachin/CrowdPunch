@@ -79,6 +79,7 @@ Shader "CrowdPunch/Cel/Painted Foundry"
         TEXTURE2D(_DirtMap); SAMPLER(sampler_DirtMap);
         TEXTURE2D(_BakedShadowMask); SAMPLER(sampler_BakedShadowMask);
         float _CrowdPunchBakedShadowsOnly;
+        float _CrowdPunchDisableCameraSceneryTint;
         #include "SceneryCutaway.hlsl"
         #include "ArenaSceneryHaze.hlsl"
         struct Attributes
@@ -322,14 +323,14 @@ Shader "CrowdPunch/Cel/Painted Foundry"
                 if (_CourtPaintBounds.z > 0 && _CourtPaintBounds.w > 0)
                     color *= CourtPaving(p.xz);
                 color=MixFog(color,input.fog);
-                if (input.depthRole > 1.5)
+                if (input.depthRole > 1.5 && _CrowdPunchDisableCameraSceneryTint < .5)
                 {
                     half distanceFade = smoothstep(13,56,length(p.xz-_WorldSpaceCameraPos.xz));
                     half luminance = dot(color,half3(.213,.715,.072));
                     half3 distant = lerp(color,luminance.xxx,.12) * half3(.76,.82,.93);
                     color += (distant-color) * (2*distanceFade);
                 }
-                else if (input.depthRole > .5)
+                else if (input.depthRole > .5 && input.depthRole <= 1.5)
                     color *= lerp(half3(.28,.42,.60),half3(1.24,1.15,1.06),smoothstep(.18,.83,band*visibility));
                 // Fully fogged scenery must match the horizon after the depth tint.
                 return half4(ApplyArenaSceneryHaze(color,p,_SceneryHaze),1);

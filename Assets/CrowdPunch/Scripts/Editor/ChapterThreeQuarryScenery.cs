@@ -49,8 +49,15 @@ namespace CrowdPunch.Editor
                 float x=side<0?court.min.x-16:court.max.x+16;
                 float z=Mathf.Lerp(court.min.z-7,court.max.z+7,i/4f);
                 if(stage==21 && side<0 && i==3) z+=8; // Clear of the stepped extraction face.
-                Model(root,"kenney_nature-kit",i%2==0?"tree_pineSmallA":"plant_bushLarge",new Vector3(x,y,z),
-                    i%2==0?new Vector3(3,5,3):new Vector3(2.6f,1.5f,2.6f),Surface("Sage",true),stage*17+i*51);
+                if (i % 2 == 0)
+                {
+                    var grass = new GameObject(CrowdPunch.Mono.Camera.QuarryBanks.GrassMarker).transform;
+                    grass.SetParent(root, false);
+                    grass.localPosition = new Vector3(x, y, z);
+                }
+                else
+                    Model(root,"kenney_nature-kit","plant_bushLarge",new Vector3(x,y,z),
+                        new Vector3(2.6f,1.5f,2.6f),Surface("Sage",true),stage*17+i*51);
             }
             switch(stage)
             {
@@ -111,8 +118,6 @@ namespace CrowdPunch.Editor
                 layout.Place(new[] { t }, .25f, 24, t.position - court.ClosestPoint(t.position), reserve: false);
             foreach (var t in items.Where(t => t.name.StartsWith("rock_tall") || t.name.StartsWith("rock_large")))
                 layout.Reserve(SceneryFootprints.BoundsOf(t));
-            foreach (var tree in items.Where(t => t.name == "tree_pineSmallA"))
-                layout.Place(new[] { tree }, .3f, 16);
         }
 
         private static void Exterior(Transform root,Bounds court,float y)

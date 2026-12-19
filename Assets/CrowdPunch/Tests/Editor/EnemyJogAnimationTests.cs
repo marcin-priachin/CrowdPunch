@@ -169,6 +169,25 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Info004PreviewStepsOnlyTheSampledLegPose()
+        {
+            var em = world.EntityManager;
+            em.SetComponentData(owner, new DesiredMovement { Direction = math.forward(), Speed = 4 });
+            var handle = world.GetOrCreateSystem<EnemyAnimationSystem>();
+            world.Unmanaged.GetUnsafeSystemRef<EnemyAnimationSystem>(handle).PreviewJogWeight = 1;
+            Tick(.125f);
+            AssertOriginalUpperBody();
+            float LegOffset() => em.GetBuffer<SkinMatrix>(layered)[2].Value.c3.y
+                - em.GetBuffer<SkinMatrix>(layered)[0].Value.c3.y;
+            Assert.That(em.GetComponentData<EnemyAnimationPlayback>(layered).JogPhase, Is.EqualTo(.125f));
+            Assert.That(LegOffset(), Is.EqualTo(.2f).Within(.001f));
+            world.Unmanaged.GetUnsafeSystemRef<EnemyAnimationSystem>(handle).PreviewJogWeight = 0;
+            Tick(0);
+            Assert.That(LegOffset(), Is.EqualTo(.25f).Within(.001f));
+            AssertOriginalUpperBody();
+        }
+
+        [Test]
         public void Info004JogLegsUseFacingBlendOutAtIdleAndKeepUpperFiring()
         {
             var em = world.EntityManager;

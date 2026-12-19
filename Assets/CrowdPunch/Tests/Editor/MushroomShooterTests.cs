@@ -178,6 +178,13 @@ namespace CrowdPunch.Tests
             RebuildCollision();
             var hostile = HostileBeam(shooter, new float3(0, .95f, 2), -math.forward());
             int bursts = 0;
+            int sparks = 0;
+            bridge.ImpactReceived += message =>
+            {
+                if (message.Kind != CombatImpactKind.MushroomBeamHit) return;
+                sparks++;
+                Assert.That(message.PlayerOwned, Is.True);
+            };
             bridge.ProjectileBurstReceived += (kind, point, _, _, owner) =>
             {
                 bursts++;
@@ -220,7 +227,8 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<Health>(behindCover).Current, Is.EqualTo(5f));
 
             Beam(.05f);
-            Assert.That(bursts, Is.EqualTo(3), "MUSHROOM-003: two damaged enemies and one cover contact.");
+            Assert.That(sparks, Is.EqualTo(2), "MUSHROOM-003: one spark per damaged enemy.");
+            Assert.That(bursts, Is.EqualTo(1), "MUSHROOM-003: only cover emits a projectile burst.");
             Assert.That(em.GetComponentData<Health>(second).Current, Is.EqualTo(5f));
             Assert.That(em.GetComponentData<EnemyLaunchState>(second).Phase, Is.EqualTo(EnemyLaunchPhase.Active));
             Assert.That(playerHits, Is.Zero);
@@ -915,6 +923,8 @@ namespace CrowdPunch.Tests
         [Test]
         public void Mushroom003_BeamHistoryAppliesOnlyToTheCurrentLifetime()
         {
+            var sparks = new List<CombatFeedbackMessage>();
+            bridge.ImpactReceived += message => sparks.Add(message);
             var origin = new float3(0, .95f, 0);
             var target = Body(origin + math.forward() * 4, true);
             if (!em.HasComponent<EnemyLifetime>(target)) em.AddComponent<EnemyLifetime>(target);
@@ -929,10 +939,15 @@ namespace CrowdPunch.Tests
             Beam(.02f);
             Beam(.02f);
             Assert.That(em.GetComponentData<Health>(target).Current, Is.EqualTo(15));
+            Assert.That(sparks.Count, Is.EqualTo(1));
+            Assert.That(sparks[0].Kind, Is.EqualTo(CombatImpactKind.MushroomBeamHit));
+            Assert.That(sparks[0].PlayerOwned, Is.True);
+            Assert.That(sparks[0].Position.z, Is.InRange(3f, 4f));
             em.SetComponentData(target, new EnemyLifetime { Generation = 2 });
             Beam(.02f);
             Assert.That(em.GetComponentData<Health>(target).Current, Is.EqualTo(10));
             Assert.That(em.GetBuffer<BodyProjectileHit>(entity).Length, Is.EqualTo(2));
+            Assert.That(sparks.Count, Is.EqualTo(2));
         }
 
         [TestCase(5, true)]

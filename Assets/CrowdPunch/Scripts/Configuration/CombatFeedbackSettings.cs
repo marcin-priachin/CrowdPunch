@@ -44,6 +44,17 @@ namespace CrowdPunch.Configuration
         [Header("Comic impact accents")]
         [Tooltip("Contact starbursts, expanding rings and tumbling stars. Zero disables this layer.")]
         [Range(0f, 2f)] public float ComicImpactScale = .9f;
+        [Tooltip("Stretch contact shapes, movement streaks and ranged shot ribbons. Zero keeps their original proportions.")]
+        [Range(0, 1)] public float CartoonExaggeration = 1f;
+        internal float CartoonWeight => UseReducedFlashes || PlayerPreferences.Enabled(PlayerPreference.ReducedEffects)
+            ? 0f : Mathf.Clamp01(CartoonExaggeration);
+        internal const float MinPunchFlashSize = .25f, MaxPunchFlashSize = 2f;
+        [Tooltip("Scales the whole punch flash around the fist before adding padding.")]
+        [Range(MinPunchFlashSize, MaxPunchFlashSize)] public float PunchFlashSize = .5f;
+        [Tooltip("Adds or removes this many metres from the punch flash's spread around the fist. Zero uses the authored size.")]
+        [Range(-.5f, .5f)] public float PunchFlashPadding = .5f;
+        [Tooltip("Draws the punch flash at the fist's depth so the player and other scene geometry can obscure it.")]
+        public bool PlayerCanObscurePunchFlash = true;
         [Header("Launch accents")]
         [Tooltip("A cream-white departure puff and curved strokes at each new launch or re-punch.")]
         public bool LaunchDeparturePuff = true;

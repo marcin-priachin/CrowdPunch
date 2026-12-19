@@ -29,6 +29,7 @@ namespace CrowdPunch.Mono.Camera
         private InputAction lookAction;
         private PlayerEcsBridge aimBridge;
         private LevelClearCamera clearCamera;
+        private HarvestPrint printLook;
         private bool wasFramingClear;
         private float orbitAngle;
         private int lookFrame = -1;
@@ -41,7 +42,10 @@ namespace CrowdPunch.Mono.Camera
         private void Awake()
         {
             sceneryCutaway = GetComponent<CameraSceneryCutaway>();
-            clearCamera = new LevelClearCamera(GetComponent<UnityEngine.Camera>(), FindFirstObjectByType<GauntletSequence>());
+            var sequence = FindFirstObjectByType<GauntletSequence>();
+            var view = GetComponent<UnityEngine.Camera>();
+            clearCamera = new LevelClearCamera(view, sequence);
+            printLook = new HarvestPrint(view, sequence);
             orbitAngle = Mathf.Atan2(offset.x, -offset.z) * Mathf.Rad2Deg;
 
             if (movementSettings == null && target != null
@@ -60,6 +64,7 @@ namespace CrowdPunch.Mono.Camera
 
         private void OnEnable()
         {
+            printLook.Enable();
             lookAction?.Enable();
             observedRestart = GameRestartRegistry.Sequence;
             if (target != null && target.TryGetComponent(out aimBridge))
@@ -68,6 +73,7 @@ namespace CrowdPunch.Mono.Camera
 
         private void OnDisable()
         {
+            printLook.Disable();
             lookAction?.Disable();
             if (aimBridge != null)
                 aimBridge.PunchApproachApplied -= OnPunchApproach;

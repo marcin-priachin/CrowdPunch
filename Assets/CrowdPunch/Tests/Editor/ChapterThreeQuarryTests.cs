@@ -1,5 +1,8 @@
 using System.Linq;
 using CrowdPunch.Authoring;
+using CrowdPunch.Bakers;
+using CrowdPunch.Components;
+using CrowdPunch.Mono.Camera;
 using CrowdPunch.Mono.Levels;
 using NUnit.Framework;
 using UnityEditor;
@@ -17,6 +20,98 @@ namespace CrowdPunch.Tests
         {
             if(setup.Any(s=>s.isLoaded && s.isActive && !string.IsNullOrEmpty(s.path)))EditorSceneManager.RestoreSceneManagerSetup(setup);
             else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        }
+
+        [TestCase(21)] [TestCase(22)] [TestCase(23)] [TestCase(24)] [TestCase(25)]
+        [TestCase(26)] [TestCase(27)] [TestCase(28)] [TestCase(29)] [TestCase(30)]
+        public void Vision005_JadeFallsTracksTheCourtAndReplacesEveryPine(int stage)
+        {
+            var main = EditorSceneManager.OpenScene($"Assets/CrowdPunch/Scenes/Campaign/Campaign_{stage:00}.unity");
+            var lighting = main.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<CelLevelLighting>()).Single();
+            Assert.That(lighting.disableCameraSceneryTint, Is.True, "Camera movement must not recolor the quarry");
+            var sub = EditorSceneManager.OpenScene($"Assets/CrowdPunch/Scenes/Campaign/Campaign_{stage:00}/Campaign_{stage:00} Sub Scene.unity", OpenSceneMode.Additive);
+            var floor = sub.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MeshCollider>())
+                .Single(c => c.name == "Continuous Convex Floor");
+            using var geometry = ArenaPerimeterBaker.CreateGeometry(ArenaPerimeterGeometry.FloorOutline(floor));
+            var court = new HarvestCourt();
+            court.Set(new ArenaPerimeter { Geometry = geometry });
+            var bounds = floor.GetComponent<MeshRenderer>().bounds;
+            Assert.That(court.Count, Is.InRange(4, 12));
+            Assert.That(Vector2.Distance(court.Center, new Vector2(bounds.center.x, bounds.center.z)), Is.LessThan(.001f));
+            var layout = QuarryBanks.Read(main, court.Center, court.HalfSize);
+            Assert.That(layout, Is.Not.Null);
+            Assert.That(layout.Grass.Count, Is.EqualTo(6));
+            Assert.That(main.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true))
+                .Any(t => t.name.StartsWith("tree_")), Is.False);
+            Assert.That(layout.Left.x, Is.LessThan(layout.Right.x));
+            Assert.That(layout.HasMiddle, Is.EqualTo(stage == 28));
+            var scenery = main.GetRootGameObjects().Single(g => g.name == "Chapter Three - Highland Quarry and Aqueduct");
+            var stone = scenery.GetComponentsInChildren<MeshRenderer>()
+                .Where(r => r.enabled && r.name is not ("Continuous quarry gravel"
+                    or "Continuous quarry escarpment" or "Distant highland ridge"))
+                .Select(r => (r.name, r.bounds)).ToArray();
+            var cliff = scenery.transform.Find("Continuous quarry escarpment").GetComponent<MeshFilter>();
+            var cliffVertices = cliff.sharedMesh.vertices.Select(cliff.transform.TransformPoint).ToArray();
+            var indices = cliff.sharedMesh.triangles;
+            var innerFaces = Enumerable.Range(0, indices.Length / 3)
+                .Select(i => new Plane(cliffVertices[indices[3 * i]], cliffVertices[indices[3 * i + 1]],
+                    cliffVertices[indices[3 * i + 2]]))
+                .Where(face => Mathf.Abs(face.normal.y) < .001f && face.GetDistanceToPoint(bounds.center) > 0)
+                .ToArray();
+            Assert.That(innerFaces.Length, Is.GreaterThan(0));
+
+            foreach (bool water in new[] {true, false})
+            {
+                var mesh = QuarrySpillways.Build(layout, water);
+                try
+                {
+                    var data = new System.Collections.Generic.List<Vector4>();
+                    mesh.GetUVs(0, data);
+                    if (!water)
+                        Assert.That(data.All(vertex => vertex.x == 4), Is.True, "Grass-only scenery must contain only blades");
+                    var points = mesh.vertices;
+                    var outlets = new System.Collections.Generic.HashSet<float>();
+                    var mouths = new System.Collections.Generic.HashSet<float>();
+                    float clearance = float.MaxValue;
+                    for (int i = 0; i < points.Length; i++)
+                    {
+                        var p = points[i];
+                        float dx = Mathf.Abs(p.x - bounds.center.x) - bounds.extents.x;
+                        float dz = Mathf.Abs(p.z - bounds.center.z) - bounds.extents.z;
+                        clearance = Mathf.Min(clearance, Mathf.Max(dx,dz));
+                        if (data[i].x != 2) continue;
+                        if (p.y > layout.Left.y + 5.75f && p.z > layout.Left.z - 1) outlets.Add(data[i].w);
+                        if (p.y < -.32f && p.z > bounds.max.z + 4.4f && p.z < bounds.max.z + 10.6f)
+                            mouths.Add(data[i].w);
+                    }
+                    Assert.That(clearance, Is.GreaterThan(1.73f), "Allow for animated leaf tips");
+                    Assert.That(outlets.Count, Is.EqualTo(water ? (layout.HasMiddle ? 3 : 2) : 0));
+                    Assert.That(mouths, Is.EquivalentTo(outlets));
+                    var blades = points.Where((_, i) => data[i].x == 4).ToArray();
+                    const int verticesPerTuft = 12 * 5;
+                    Assert.That(blades.Length % verticesPerTuft, Is.Zero);
+                    Assert.That(blades.Length / verticesPerTuft, Is.GreaterThanOrEqualTo(12));
+                    for (int first = 0; first < blades.Length; first += verticesPerTuft)
+                    {
+                        var swept = new Bounds(blades[first], Vector3.zero);
+                        for (int i = first + 1; i < first + verticesPerTuft; i++)
+                            swept.Encapsulate(blades[i]);
+                        swept.Expand(new Vector3(.44f, 0, .188f));
+                        foreach (var obstacle in stone)
+                            Assert.That(swept.Intersects(obstacle.bounds), Is.False,
+                                $"Level {stage} grass at {swept.center} clips into {obstacle.name}");
+                        foreach (var face in innerFaces)
+                        {
+                            var nearestCorner = swept.center;
+                            nearestCorner.x -= Mathf.Sign(face.normal.x) * swept.extents.x;
+                            nearestCorner.z -= Mathf.Sign(face.normal.z) * swept.extents.z;
+                            if (face.GetDistanceToPoint(nearestCorner) <= 0)
+                                Assert.Fail($"Level {stage} grass at {swept.center} reaches the cliff");
+                        }
+                    }
+                }
+                finally { Object.DestroyImmediate(mesh); }
+            }
         }
 
         [TestCase(21)] [TestCase(22)] [TestCase(23)] [TestCase(24)] [TestCase(25)]

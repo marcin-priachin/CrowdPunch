@@ -189,8 +189,7 @@ namespace CrowdPunch.Systems.Combat
                     damaged.Add(hit.Entity);
                     if (++beam.EnemiesHit == 3)
                         AchievementRecording.Unlock(em, CampaignAchievement.LaserShow);
-                    bridge?.ReceiveProjectileBurst(ProjectileVisualKind.MushroomBeam, hit.Position, hit.SurfaceNormal,
-                        .9f, beam.Owner);
+                    bridge?.ReceiveMushroomBeamEnemyHit(hit.Position, hit.SurfaceNormal, beam.Owner);
                 }
             }
         }
