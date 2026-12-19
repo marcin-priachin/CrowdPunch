@@ -205,6 +205,90 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Vision006_GhostlightDefaultsMatchFirebreakAndCoverOnlyTheNecropolis()
+        {
+            var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");
+            Assert.That(campaign.Get(47).scenePath, Is.EqualTo(NecropolisPreviewWindow.ScenePath));
+            for (int i = -1; i <= campaign.Count; i++)
+                Assert.That(HarvestPrint.IsNecropolis(campaign, i), Is.EqualTo(i >= 40 && i < 50), $"Level index {i}");
+            var settings = Ghostlight.Settings.Default;
+            Assert.That(settings.Stone, Is.EqualTo(Vector4.one));
+            Assert.That(settings.Sky && settings.Motion && settings.Lanterns, Is.True);
+            Assert.That(settings.Blend, Is.EqualTo(1f));
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(NecropolisPreviewWindow.ShaderPath);
+            Assert.That(shader, Is.Not.Null);
+            Assert.That(Resources.Load<Shader>("Shaders/Ghostlight"), Is.SameAs(shader));
+            Assert.That(ShaderUtil.ShaderHasError(shader), Is.False);
+            Assert.That(shader.passCount, Is.EqualTo(2));
+            var floor = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/CrowdPunch/Data/Campaign/Layouts/Campaign_48_Floor.asset");
+            Assert.That(floor.bounds.max, Is.EqualTo(new Vector3(50, -1, 50)));
+        }
+
+        [Test]
+        public void Vision006_GhostlightFitsTheEnclosureAndKeepsFlamesOutsideTheArena([NUnit.Framework.Range(41, 50)] int level)
+        {
+            var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(campaign.Get(level - 1).scenePath);
+            Mesh mesh = null;
+            var paint = new Material(Resources.Load<Shader>("Shaders/Ghostlight"));
+            try
+            {
+                mesh = MemorialLights.Build(scene, paint);
+                Assert.That(mesh, Is.Not.Null);
+                Vector4 court = default;
+                int crypts = 0, towers = 0;
+                foreach (var root in scene.GetRootGameObjects())
+                {
+                    if (root.GetComponentInChildren<Mono.Levels.CelLevelLighting>() is { } lighting)
+                        court = lighting.hazeArenaBounds;
+                    foreach (var part in root.GetComponentsInChildren<Transform>())
+                    {
+                        if (part.name == "Weathered stone chamber") crypts++;
+                        if (part.name == "Bell tower masonry") towers++;
+                    }
+                }
+                Assert.That(court.z, Is.Positive);
+                Assert.That(paint.GetVector("_Buildings"), Is.EqualTo(new Vector4(crypts, towers, 6, 0)));
+                var motion = new System.Collections.Generic.List<Vector4>();
+                mesh.GetUVs(0, motion);
+                var tips = new System.Collections.Generic.HashSet<Vector3>();
+                var points = mesh.vertices;
+                float clearance = float.PositiveInfinity;
+                for (int i = 0; i < points.Length; i++)
+                {
+                    if (motion[i].x == 1) tips.Add(points[i]);
+                    var p = points[i];
+                    float sway = .49f * motion[i].x * motion[i].x;
+                    float outside = Mathf.Max(Mathf.Abs(p.x - court.x) - court.z, Mathf.Abs(p.z - court.y) - court.w);
+                    clearance = Mathf.Min(clearance, outside - sway);
+                }
+                Assert.That(clearance, Is.GreaterThan(1.5f));
+                var caps = paint.GetVectorArray("_Caps");
+                int count = 0;
+                foreach (var cap in caps)
+                {
+                    Assert.That(cap.w, Is.Positive);
+                    for (int i = 0; i < cap.w; i++)
+                    {
+                        float offset = (i + .5f - .5f * cap.w) * Mathf.Abs(cap.z);
+                        var center = new Vector3(cap.x + .22f, 4.45f, cap.y);
+                        center += (cap.z < 0 ? Vector3.forward : Vector3.right) * offset;
+                        Assert.That(tips.RemoveWhere(t => Vector3.Distance(t, center) < .01f), Is.EqualTo(1));
+                        count++;
+                    }
+                }
+                Assert.That(tips, Is.Empty);
+                if (level == 48) Assert.That(count, Is.EqualTo(26));
+            }
+            finally
+            {
+                if (mesh != null) Object.DestroyImmediate(mesh);
+                Object.DestroyImmediate(paint);
+                UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene);
+            }
+        }
+
+        [Test]
         public void Vision006_StarbloomDefaultsMatchCampaign38AndCoverOnlyTheObservatory()
         {
             var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");

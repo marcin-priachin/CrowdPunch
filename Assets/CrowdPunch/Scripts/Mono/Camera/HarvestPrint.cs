@@ -20,6 +20,7 @@ namespace CrowdPunch.Mono.Camera
         private readonly Emberworks foundry = new();
         private readonly JadeFalls quarry = new();
         private readonly Starbloom observatory = new();
+        private readonly Ghostlight necropolis = new();
         private HarvestPrintPass pass;
 
         internal HarvestPrint(UnityEngine.Camera view, GauntletSequence sequence)
@@ -39,6 +40,9 @@ namespace CrowdPunch.Mono.Camera
 
         internal static bool IsObservatory(CampaignCatalog campaign, int index) =>
             campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 3;
+
+        internal static bool IsNecropolis(CampaignCatalog campaign, int index) =>
+            campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 4;
 
         internal void Enable()
         {
@@ -60,12 +64,15 @@ namespace CrowdPunch.Mono.Camera
             foundry.Release();
             quarry.Release();
             observatory.Release();
+            necropolis.Release();
             pass = null;
         }
 
         private void AfterCamera(ScriptableRenderContext context, UnityEngine.Camera camera)
         {
-            if (camera == view) observatory.RestoreFog();
+            if (camera != view) return;
+            observatory.RestoreFog();
+            necropolis.RestoreLighting();
         }
 
         private void BeforeCamera(ScriptableRenderContext context, UnityEngine.Camera camera)
@@ -79,6 +86,7 @@ namespace CrowdPunch.Mono.Camera
             HarvestCourt yard = null;
             HarvestCourt basin = null;
             HarvestCourt garden = null;
+            HarvestCourt cemetery = null;
             if (sequence != null && sequence.HasCampaign &&
                 PlayerBridgeRegistry.TryGetBridge(out var bridge))
             {
@@ -87,6 +95,7 @@ namespace CrowdPunch.Mono.Camera
                     if (IsVillage(sequence.Campaign, sequence.CurrentLevelIndex)) court = bridge.Court;
                     else if (IsFoundry(sequence.Campaign, sequence.CurrentLevelIndex)) yard = bridge.Court;
                     else if (IsQuarry(sequence.Campaign, sequence.CurrentLevelIndex)) basin = bridge.Court;
+                    else if (IsNecropolis(sequence.Campaign, sequence.CurrentLevelIndex)) cemetery = bridge.Court;
                 }
                 if ((bridge.Court.Count > 0 || bridge.Court.RoundRadius > 0) &&
                     IsObservatory(sequence.Campaign, sequence.CurrentLevelIndex)) garden = bridge.Court;
@@ -98,6 +107,7 @@ namespace CrowdPunch.Mono.Camera
             if (yard == null) foundry.Release();
             if (basin == null) quarry.Release();
             if (garden == null) observatory.Release();
+            if (cemetery == null) necropolis.Release();
             pass.Background = null;
             pass.Scenery = court != null ? bunting.ForCourt(court.Extents) : null;
             if (yard != null)
@@ -126,6 +136,15 @@ namespace CrowdPunch.Mono.Camera
                     settings = preview;
 #endif
                 observatory.Apply(pass, garden, sequence.Campaign.Get(sequence.CurrentLevelIndex).scenePath, settings);
+            }
+            else if (cemetery != null)
+            {
+                var settings = Ghostlight.Settings.Default;
+#if UNITY_EDITOR
+                if (Ghostlight.Preview != null && camera == UnityEngine.Camera.main && Ghostlight.Preview() is { } preview)
+                    settings = preview;
+#endif
+                necropolis.Apply(pass, cemetery, sequence.Campaign.Get(sequence.CurrentLevelIndex).scenePath, settings);
             }
             print.SetInt("_CharacterMask", court == null ? 4 : 0);
             if (court != null) court.Apply(print);
