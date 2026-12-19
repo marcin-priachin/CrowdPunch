@@ -19,6 +19,7 @@ namespace CrowdPunch.Mono.Camera
         private readonly HarvestBunting bunting = new();
         private readonly Emberworks foundry = new();
         private readonly JadeFalls quarry = new();
+        private readonly Starbloom observatory = new();
         private HarvestPrintPass pass;
 
         internal HarvestPrint(UnityEngine.Camera view, GauntletSequence sequence)
@@ -36,6 +37,9 @@ namespace CrowdPunch.Mono.Camera
         internal static bool IsQuarry(CampaignCatalog campaign, int index) =>
             campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 2;
 
+        internal static bool IsObservatory(CampaignCatalog campaign, int index) =>
+            campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 3;
+
         internal void Enable()
         {
             var shader = Resources.Load<Shader>("Shaders/HarvestPrint");
@@ -44,16 +48,24 @@ namespace CrowdPunch.Mono.Camera
             pass = new HarvestPrintPass(print);
             print.SetVector("_Drawing", new Vector4(.5f, 0, 0, 0));
             RenderPipelineManager.beginCameraRendering += BeforeCamera;
+            RenderPipelineManager.endCameraRendering += AfterCamera;
         }
 
         internal void Disable()
         {
             RenderPipelineManager.beginCameraRendering -= BeforeCamera;
+            RenderPipelineManager.endCameraRendering -= AfterCamera;
             CoreUtils.Destroy(print);
             bunting.Release();
             foundry.Release();
             quarry.Release();
+            observatory.Release();
             pass = null;
+        }
+
+        private void AfterCamera(ScriptableRenderContext context, UnityEngine.Camera camera)
+        {
+            if (camera == view) observatory.RestoreFog();
         }
 
         private void BeforeCamera(ScriptableRenderContext context, UnityEngine.Camera camera)
@@ -66,12 +78,18 @@ namespace CrowdPunch.Mono.Camera
             HarvestCourt court = null;
             HarvestCourt yard = null;
             HarvestCourt basin = null;
+            HarvestCourt garden = null;
             if (sequence != null && sequence.HasCampaign &&
-                PlayerBridgeRegistry.TryGetBridge(out var bridge) && bridge.Court.Count > 0)
+                PlayerBridgeRegistry.TryGetBridge(out var bridge))
             {
-                if (IsVillage(sequence.Campaign, sequence.CurrentLevelIndex)) court = bridge.Court;
-                else if (IsFoundry(sequence.Campaign, sequence.CurrentLevelIndex)) yard = bridge.Court;
-                else if (IsQuarry(sequence.Campaign, sequence.CurrentLevelIndex)) basin = bridge.Court;
+                if (bridge.Court.Count > 0)
+                {
+                    if (IsVillage(sequence.Campaign, sequence.CurrentLevelIndex)) court = bridge.Court;
+                    else if (IsFoundry(sequence.Campaign, sequence.CurrentLevelIndex)) yard = bridge.Court;
+                    else if (IsQuarry(sequence.Campaign, sequence.CurrentLevelIndex)) basin = bridge.Court;
+                }
+                if ((bridge.Court.Count > 0 || bridge.Court.RoundRadius > 0) &&
+                    IsObservatory(sequence.Campaign, sequence.CurrentLevelIndex)) garden = bridge.Court;
             }
 
             // Stencil bit 4 is also used by the dragon flame silhouette. Read it without consuming it.
@@ -79,6 +97,7 @@ namespace CrowdPunch.Mono.Camera
             if (court == null) bunting.Release();
             if (yard == null) foundry.Release();
             if (basin == null) quarry.Release();
+            if (garden == null) observatory.Release();
             pass.Background = null;
             pass.Scenery = court != null ? bunting.ForCourt(court.Extents) : null;
             if (yard != null)
@@ -98,6 +117,15 @@ namespace CrowdPunch.Mono.Camera
                     settings = preview;
 #endif
                 quarry.Apply(pass, basin, sequence.Campaign.Get(sequence.CurrentLevelIndex).scenePath, settings);
+            }
+            else if (garden != null)
+            {
+                var settings = Starbloom.Settings.Default;
+#if UNITY_EDITOR
+                if (Starbloom.Preview != null && camera == UnityEngine.Camera.main && Starbloom.Preview() is { } preview)
+                    settings = preview;
+#endif
+                observatory.Apply(pass, garden, sequence.Campaign.Get(sequence.CurrentLevelIndex).scenePath, settings);
             }
             print.SetInt("_CharacterMask", court == null ? 4 : 0);
             if (court != null) court.Apply(print);

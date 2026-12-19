@@ -205,6 +205,77 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Vision006_StarbloomDefaultsMatchCampaign38AndCoverOnlyTheObservatory()
+        {
+            var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");
+            Assert.That(campaign.Get(37).scenePath, Is.EqualTo(ObservatoryPreviewWindow.ScenePath));
+            for (int i = -1; i <= campaign.Count; i++)
+                Assert.That(HarvestPrint.IsObservatory(campaign, i), Is.EqualTo(i >= 30 && i < 40), $"Level index {i}");
+            var settings = Starbloom.Settings.Default;
+            Assert.That(settings.Stone, Is.EqualTo(Vector4.one));
+            Assert.That(settings.Sky && settings.Motion && settings.Instruments, Is.True);
+            Assert.That(settings.Blend, Is.EqualTo(1f));
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(ObservatoryPreviewWindow.ShaderPath);
+            Assert.That(shader, Is.Not.Null);
+            Assert.That(Resources.Load<Shader>("Shaders/Starbloom"), Is.SameAs(shader));
+            Assert.That(ShaderUtil.ShaderHasError(shader), Is.False);
+            Assert.That(shader.passCount, Is.EqualTo(2));
+            var floor = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/CrowdPunch/Data/Campaign/Layouts/Campaign_38_Floor.asset");
+            Assert.That(floor.bounds.min, Is.EqualTo(new Vector3(-50, -2, -50)));
+            Assert.That(floor.bounds.max, Is.EqualTo(new Vector3(50, -1, 50)));
+        }
+
+        [Test]
+        public void Vision006_StarbloomFitsTheSavedSkylineAndKeepsOrbitsOutsideTheCourt([NUnit.Framework.Range(31, 40)] int level)
+        {
+            var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(campaign.Get(level - 1).scenePath);
+            Mesh mesh = null;
+            var paint = new Material(Resources.Load<Shader>("Shaders/Starbloom"));
+            try
+            {
+                mesh = ObservatoryOrreries.Build(scene, paint);
+                Assert.That(mesh, Is.Not.Null);
+                Vector4 court = default;
+                int domes = 0, galleries = 0;
+                foreach (var root in scene.GetRootGameObjects())
+                {
+                    if (root.GetComponentInChildren<Mono.Levels.CelLevelLighting>() is { } lighting)
+                        court = lighting.hazeArenaBounds;
+                    foreach (var part in root.GetComponentsInChildren<Transform>())
+                    {
+                        if (part.name == "Gallery capping course") galleries++;
+                        if (part.name == "Patinated closed observatory dome") domes++;
+                    }
+                }
+                Assert.That(court.z, Is.Positive);
+                Assert.That(paint.GetVector("_Landmarks"), Is.EqualTo(new Vector4(domes, galleries, 0, 0)));
+                var motion = new System.Collections.Generic.List<Vector4>();
+                mesh.GetUVs(0, motion);
+                var pivots = new System.Collections.Generic.HashSet<Vector3>();
+                var points = mesh.vertices;
+                float clearance = float.PositiveInfinity;
+                for (int i = 0; i < points.Length; i++)
+                {
+                    Vector3 center = motion[i].w == 0 ? points[i] : (Vector3)motion[i];
+                    float radius = Vector3.Distance(center, points[i]);
+                    float outside = Mathf.Max(Mathf.Abs(center.x - court.x) - court.z, Mathf.Abs(center.z - court.y) - court.w);
+                    clearance = Mathf.Min(clearance, outside - radius);
+                    if (motion[i].w != 0) pivots.Add(center);
+                }
+                Assert.That(clearance, Is.GreaterThan(1.5f));
+                Assert.That(pivots.Count, Is.GreaterThanOrEqualTo(galleries));
+                if (level == 38) Assert.That(pivots.Count, Is.EqualTo(8));
+            }
+            finally
+            {
+                if (mesh != null) Object.DestroyImmediate(mesh);
+                Object.DestroyImmediate(paint);
+                UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene);
+            }
+        }
+
+        [Test]
         public void Vision006_JadeFallsDefaultsMatchCampaign28AndCoverTheQuarryChapter()
         {
             var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");
