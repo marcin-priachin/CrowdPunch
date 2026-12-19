@@ -59,6 +59,17 @@ half4 ArtLabFragment(InputData inputData, SurfaceData surface)
         // Use the body paint and keep the lift out of the lit band and emission.
         result += sqrt(saturate(surface.albedo)) * (_CrowdPunchCharacterShadowFill * (1-litBand));
     #endif
+    #if defined(_BOSS_CEL)
+        // VISION-006. Broad, hue-preserving facets on the bosses' larger silhouettes.
+        // Keep the glint on lit planes and under the existing emission and local rim.
+        half3 pigment = sqrt(saturate(surface.albedo));
+        half shade = 1 - smoothstep(.34,.58,band);
+        result *= lerp(half3(1.055,1.04,1.02),half3(.81,.85,.96),shade);
+        half highlight = dot(n, SafeNormalize(key.direction + v));
+        half aa = max(.022h, fwidth(highlight));
+        half glint = smoothstep(.90h-aa,.90h+aa,highlight) * smoothstep(.61h,.85h,band);
+        result += pigment * (glint * half3(.28,.23,.17) + .075h * shade);
+    #endif
     result += surface.emission;
     #if defined(_PLAYER_RIM) || (defined(CROWD_PUNCH_ENEMY_BANDS) && !defined(_PLAIN_ENEMY))
         // Keep the rim on the mesh contour so normal map detail cannot create bright flecks.

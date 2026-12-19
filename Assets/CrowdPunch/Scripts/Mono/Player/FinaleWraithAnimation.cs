@@ -51,10 +51,13 @@ namespace CrowdPunch.Mono.Player
                 // Readable early gathering pose, held anticipation, then a sharp final commitment.
                 // Each clip has its own contact frame rather than sharing an arbitrary 65% sample.
                 float p = Mathf.Clamp01(progress);
-                float heldPose = attack == 2 || attack == 3 ? .49f : .56f;
-                float windup = p < .45f ? Mathf.SmoothStep(0, heldPose, p / .45f)
-                    : p < .73f ? Mathf.Lerp(heldPose, heldPose + .035f, (p - .45f) / .28f)
-                    : MMTween.Tween(p, .73f, 1, heldPose + .035f, 1, MMTween.MMTweenCurve.EaseInCubic);
+                bool wing = attack == 2 || attack == 3;
+                float heldPose = wing ? .49f : .56f;
+                float gather = wing ? .36f : .50f;
+                float commit = wing ? .68f : .79f;
+                float windup = p < gather ? Mathf.SmoothStep(0, heldPose, p / gather)
+                    : p < commit ? Mathf.Lerp(heldPose, heldPose + .035f, (p - gather) / (commit - gather))
+                    : MMTween.Tween(p, commit, 1, heldPose + .035f, 1, MMTween.MMTweenCurve.EaseInCubic);
                 animator.Play(clip, 0, windup * Contact(attack));
             }
             else if (resolved && resolvedAttack >= 1 && resolvedAttack <= 4)

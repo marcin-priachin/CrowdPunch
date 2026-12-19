@@ -129,8 +129,9 @@ namespace CrowdPunch.Mono.Player
             direction = direction.sqrMagnitude > .001f ? direction.normalized : Vector3.forward;
             Vector3 side = Vector3.Cross(Vector3.up, direction);
             progress = Mathf.Clamp01(progress);
-            Color warm = Color.Lerp(new Color(1, .72f, .12f), new Color(1, .26f, .09f), progress);
-            Color fill = warm; fill.a = Mathf.Lerp(.16f, .32f, progress);
+            float commit = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.55f, .96f, progress));
+            Color warm = Color.Lerp(new Color(1, .68f, .08f), new Color(1, .18f, .045f), commit);
+            Color fill = warm; fill.a = Mathf.Lerp(.18f, .35f, progress);
             int count = attack == BossAttack.Slam ? 48 : outline.Length;
             Vector3 arrowDirection = attack == BossAttack.Sweep ? side : direction;
             Vector3 marker = center;
@@ -170,12 +171,13 @@ namespace CrowdPunch.Mono.Player
                 Vector3 inward = Vector3.Cross(Vector3.up, b - a).normalized;
                 if (winding > 0) inward = -inward;
                 Quad(a, b, b + inward * .28f, a + inward * .28f, ink, .004f);
-                Quad(a + inward * .075f, b + inward * .075f, b + inward * .21f, a + inward * .21f, warm, .008f);
+                float stripe = .20f + commit * .045f;
+                Quad(a + inward * .065f, b + inward * .065f, b + inward * stripe, a + inward * stripe, warm, .008f);
             }
             // Filled cream chevrons share the chunky initial-trajectory arrow language.
             Vector3 arrowSide = Vector3.Cross(Vector3.up, arrowDirection);
             float size = Mathf.Min(.85f, width * .32f);
-            Color cream = new Color(1, .95f, .72f, .9f);
+            Color cream = new Color(1, .95f, .72f, .76f + .24f * commit);
             if (attack == BossAttack.Slam)
             {
                 for (int i = 0; i < 4; i++)

@@ -121,6 +121,7 @@ namespace CrowdPunch.Editor
                 AssetDatabase.CreateAsset(material, path);
             }
             material.shader = Shader.Find("CrowdPunch/Cel/Environment");
+            material.EnableKeyword("_BOSS_CEL");
             material.SetTexture("_BaseMap", source.mainTexture);
             material.SetColor("_BaseColor", source.GetColor("_BaseColor"));
             material.SetFloat("_Smoothness", .12f);

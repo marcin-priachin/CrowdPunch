@@ -67,10 +67,12 @@ Shader "CrowdPunch/VFX/Projectile Glow"
                     float radial = length(toCore - view * dot(toCore, view)) / _OrbCore.w;
                     half emerge = smoothstep(.99, 1.57, radial);
                     half highlight = smoothstep(1.27, 2.45, radial);
-                    half plume = saturate(1 - crossTrail * crossTrail);
-                    half spine = exp2(-9 * crossTrail * crossTrail);
-                    half alpha = plume * plume * emerge * fade * input.color.a * lerp(.62, .83, highlight);
-                    half3 paint = lerp(hue * 1.35, light * 1.48, spine * lerp(.31, .70, highlight));
+                    // The boss ribbon keeps a broad painted body and a narrow, offset crest.
+                    float featherWidth = clamp(fwidth(crossTrail) * .65, .025, .24);
+                    half plume = 1 - smoothstep(.62-featherWidth,.62+featherWidth,abs(crossTrail));
+                    half spine = 1 - smoothstep(.15-featherWidth,.15+featherWidth,abs(crossTrail+.09));
+                    half alpha = plume * emerge * fade * input.color.a * lerp(.66, .90, highlight);
+                    half3 paint = lerp(hue * 1.35, light * 1.48, spine * lerp(.31, .75, highlight));
                     return half4(paint * alpha, alpha);
                 }
 

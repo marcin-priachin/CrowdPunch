@@ -130,7 +130,13 @@ namespace CrowdPunch.Systems.Presentation
                         // Head/hand equipment follows the same Idle upper-body clock as the body.
                         ChickenSkinPose.Sample(ref samples,ref skin,0,idlePhase,true,blend);
                 }
-                else ChickenSkinPose.Sample(ref samples, ref skin, motion, phase, loop, blend);
+                else
+                {
+                    float pose = motion == 2 ? BossPoseTiming.Cast(phase, tuning.ShotReleasePhase)
+                        : motion == 5 ? BossPoseTiming.Cast(phase, 1f)
+                        : motion == 3 ? BossPoseTiming.Recoil(phase) : phase;
+                    ChickenSkinPose.Sample(ref samples, ref skin, motion, pose, loop, blend);
+                }
                 playback.Phase = phase; playback.Initialized = (byte)(motion + 1);
                 playback.ProjectileSequence = boss.ShotSequence;
                 if (animation.JogSamples.IsCreated && boss.Phase != ChickenPhase.Defeated && boss.Phase != ChickenPhase.Stagger

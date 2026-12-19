@@ -47,7 +47,8 @@ namespace CrowdPunch.Systems.Presentation
                 float duration = motion == 2 ? tuning.TransitionDuration : samples.Durations[motion];
                 playback.Phase = loop ? math.frac(playback.Phase + Delta / math.max(.01f, duration)) : math.saturate(playback.Phase + Delta / math.max(.01f, duration));
                 if (motion == 3 && playback.Phase >= 1) playback.HitActive = 0;
-                BossSkinPose.Sample(ref samples, ref skin, motion, playback.Phase, loop, anchor.Floor,
+                float pose = motion == 3 ? BossPoseTiming.Recoil(playback.Phase) : playback.Phase;
+                BossSkinPose.Sample(ref samples, ref skin, motion, pose, loop, anchor.Floor,
                     new float3(1), quaternion.identity,
                     initialized ? 1 - math.exp(-18 * Delta) : 1);
             }

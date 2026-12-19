@@ -455,14 +455,14 @@ namespace CrowdPunch.Mono.Player
         {
             bool arrival = impact.Kind == CombatImpactKind.OrbBlinkArrival;
             float t = impact.Age / impact.Lifetime;
-            float travel = MMTween.EaseOutCubic(t);
+            float travel = arrival ? MMTween.EaseOutCubic(t) : t * t;
             float fade = 1f - Smooth(Mathf.InverseLerp(.30f, 1f, t));
             float size = settings.ComicImpactScale * impact.SizeMultiplier;
             Vector3 surface = arrival ? InFrontOfModel(camera, impact.Position, 2.1f) : impact.Position;
             SetBillboard(surface, impact.Direction, camera.transform, .04f);
 
             float radius = size * (arrival ? Mathf.Lerp(.38f, 1.43f, travel) : Mathf.Lerp(1.34f, .28f, travel));
-            float thickness = Mathf.Min(radius * .40f, size * .15f) * Mathf.Lerp(1f, .42f, t);
+            float thickness = Mathf.Min(radius * .40f, size * .21f) * Mathf.Lerp(1f, .42f, t);
             Ring(radius, thickness, WithAlpha(ArcaneViolet, fade * .93f), broken: true);
             Ring(radius * .97f, thickness * .41f, WithAlpha(ArcaneLight, fade), broken: true);
             float blink = 1f - Smooth(Mathf.InverseLerp(.07f, .60f, t));
@@ -517,8 +517,8 @@ namespace CrowdPunch.Mono.Player
             float spread = MMTween.EaseOutCubic(t);
             float fade = 1f - Smooth(Mathf.InverseLerp(.16f, 1f, t));
             float size = settings.ComicImpactScale * impact.SizeMultiplier;
-            float radius = size * Mathf.Lerp(.25f, 1.08f, spread);
-            float width = size * Mathf.Lerp(.11f, .035f, t);
+            float width = size * Mathf.Lerp(.14f, .035f, t);
+            float radius = (size - width * .5f) * Mathf.Lerp(.25f, 1f, spread);
             centre = root.InverseTransformPoint(impact.Position);
             right = root.InverseTransformVector(Vector3.right);
             up = root.InverseTransformVector(Vector3.forward);
@@ -526,7 +526,7 @@ namespace CrowdPunch.Mono.Player
             Ring(radius, width, WithAlpha(Ink, fade * .88f), broken: true);
             Ring(radius - width * .15f, width * .58f, WithAlpha(ObstacleGold, fade), broken: true);
             if (reducedEffects) return;
-            Ring(radius * .77f, width * .38f, WithAlpha(ObstacleAmber, fade * .54f), broken: true);
+            Ring(radius * .77f, width * .48f, WithAlpha(ObstacleAmber, fade * .70f), broken: true);
             for (int i = 0; i < 8; i++)
             {
                 float angle = (i + .4f) * Mathf.PI * .25f;
@@ -545,22 +545,24 @@ namespace CrowdPunch.Mono.Player
             float fade = 1f - Smooth(t);
             float size = settings.ComicImpactScale * impact.SizeMultiplier;
             float bow = Mathf.Lerp(.55f, 0f, impact.Intensity) * size;
+            bool dash = impact.Kind == CombatImpactKind.DinoDashStreaks;
+            float extension = MMTween.EaseOutCubic(t);
             SetBillboard(impact.Position, impact.Direction, camera.transform, .18f);
             int sides = reducedEffects ? 0 : 1;
             for (int side = -sides; side <= sides; side++)
             {
                 float y = side * size * .29f;
-                float length = size * (side == 0 ? 1.98f : 1.46f) * Mathf.Lerp(.70f, 1f, t);
+                float length = size * (side == 0 ? 2.15f : 1.38f) * Mathf.Lerp(.68f, dash ? 1.16f : 1f, extension);
                 var leading = new Vector2(length * .39f, y);
                 var elbow = new Vector2(-length * .24f, y + bow * .29f);
                 var trailing = new Vector2(-length, y + bow);
-                Vector2 half = Vector2.up * size * (side == 0 ? .088f : .052f) * fade;
-                Color ink = WithAlpha(Ink, fade * .72f);
+                Vector2 half = Vector2.up * size * (side == 0 ? .125f : .058f) * fade;
+                Color ink = WithAlpha(Ink, fade * .88f);
                 Triangle(leading, elbow + half, elbow - half, ink);
                 Triangle(elbow + half, trailing, elbow - half, ink);
-                Color streak = impact.Kind == CombatImpactKind.DinoDashStreaks
-                    ? (side == 0 ? new Color(.93f, .99f, 1f) : new Color(.62f, .86f, .93f))
-                    : side == 0 ? new Color(1f, .95f, .72f) : ObstacleGold;
+                Color streak = dash
+                    ? (side == 0 ? new Color(.93f, .99f, 1f) : new Color(.52f, .81f, 1f))
+                    : side == 0 ? new Color(1f, .92f, .54f) : ObstacleAmber;
                 streak = WithAlpha(streak, fade * .93f);
                 half *= .58f;
                 Triangle(leading, elbow + half, elbow - half, streak);

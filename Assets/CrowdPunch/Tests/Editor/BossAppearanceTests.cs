@@ -22,8 +22,10 @@ namespace CrowdPunch.Tests
     public sealed class BossAppearanceTests
     {
         [TestCase(10)] [TestCase(20)] [TestCase(30)] [TestCase(40)]
+        [TestCase(50)] [TestCase(60)] [TestCase(70)] [TestCase(80)]
         public void Combat008BossSamplesMatchSourcesAndClearTheFloor(int level)
         {
+            int encounter = level > 40 ? level - 40 : level;
             var scene = EditorSceneManager.OpenPreviewScene($"Assets/CrowdPunch/Scenes/Campaign/Campaign_{level:00}/Campaign_{level:00} Sub Scene.unity");
             try
             {
@@ -39,11 +41,11 @@ namespace CrowdPunch.Tests
                         + AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(renderer.sharedMesh))
                         + AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(animator.avatar));
                     Assert.That(reader.ReadString(), Is.EqualTo(hash), renderer.name);
-                    if (level == 30 || level == 20 || level == 10)
+                    if (encounter != 40)
                     {
                         Assert.That(renderer.sharedMaterial.shader.name, Is.EqualTo("CrowdPunch/Cel/Enemy"));
                         Assert.That(renderer.sharedMaterial.GetTexture("_ColorMap"), Is.Not.Null);
-                        Assert.That(AssetDatabase.GetAssetPath(renderer.sharedMaterial), Does.StartWith((level == 30 ? ChickenModelBuilder.MaterialFolder : level == 20 ? RollingSpikeBuilder.MaterialFolder : DinoModelBuilder.MaterialFolder) + "/"));
+                        Assert.That(AssetDatabase.GetAssetPath(renderer.sharedMaterial), Does.StartWith((encounter == 30 ? ChickenModelBuilder.MaterialFolder : encounter == 20 ? RollingSpikeBuilder.MaterialFolder : DinoModelBuilder.MaterialFolder) + "/"));
                     }
                     else Assert.That(renderer.sharedMaterial.GetTexture("_ColorMap"), Is.EqualTo(AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(GatekeeperMagmaBuilder.Art + "Gatekeeper Magma Cel.mat").GetTexture("_ColorMap")));
                 }
@@ -55,12 +57,14 @@ namespace CrowdPunch.Tests
                     minimum = Mathf.Min(minimum, ownerPoint.y);
                     radius = Mathf.Max(radius, ownerPoint.magnitude);
                 });
-                float height = level == 40 ? model.GetComponentInParent<BossPartAuthoring>().height
-                    : level == 30 ? model.GetComponentInParent<ChickenBossAuthoring>().settings.bodyHeight
-                    : level == 20 ? model.GetComponentInParent<RollingBossAuthoring>().settings.bodyHeight
+                // GatekeeperHandFitTests checks the independently positioned hands.
+                Assert.That(float.IsFinite(minimum), Is.True);
+                float height = encounter == 40 ? model.GetComponentInParent<BossPartAuthoring>().height
+                    : encounter == 30 ? model.GetComponentInParent<ChickenBossAuthoring>().settings.bodyHeight
+                    : encounter == 20 ? model.GetComponentInParent<RollingBossAuthoring>().settings.bodyHeight
                     : model.GetComponentInParent<DinoBossAuthoring>().settings.bodyHeight;
                 Assert.That(minimum, Is.GreaterThanOrEqualTo(-height * .5f + .075f));
-                if (level == 20)
+                if (encounter == 20)
                 {
                     var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(RollingSpikeBuilder.ModelPath);
                     Vector3 ratio = new Vector3(model.transform.localScale.x / prefab.transform.localScale.x,

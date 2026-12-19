@@ -13,7 +13,8 @@ namespace CrowdPunch.Mono.Player
         private const int VerticesPerSlice = 5;
         private const int IndicesPerArc = Segments * (VerticesPerSlice - 1) * 6;
         private static readonly float[] CrossSection = { -1f, -.72f, 0f, .72f, 1f };
-        private static readonly Color Ink = new Color(.15f, .37f, .47f, .74f);
+        private static readonly Color Ink = new Color(.055f, .19f, .33f, .92f);
+        private static readonly Color Crest = new Color(.34f, .82f, .95f, .95f);
         private static readonly Color Wind = new Color(.87f, .99f, 1f, .94f);
 
         private readonly Transform root, windTransform;
@@ -71,9 +72,11 @@ namespace CrowdPunch.Mono.Player
             angle = Mathf.Repeat(angle + deltaTime * (reduced ? 7f : 11f), 2f * Mathf.PI);
             age += deltaTime;
             float opacity = Mathf.Lerp(.48f, 1f, MMTween.EaseOutCubic(Mathf.Clamp01(age / .16f)));
-            WriteArc(0, angle, 2.44f, 1.24f, .62f, .099f, opacity * (reduced ? .78f : 1f));
+            float kick = reduced ? 0f : 1f - Mathf.SmoothStep(0f, 1f, age / .30f);
+            WriteArc(0, angle, 2.44f + kick * .55f, 1.24f, .62f, reduced ? .099f : .133f + kick * .035f,
+                opacity * (reduced ? .78f : 1f));
             if (!reduced)
-                WriteArc(1, angle + Mathf.PI, 1.88f, 1.15f, .94f, .071f, opacity * .83f);
+                WriteArc(1, angle + Mathf.PI, 1.88f, 1.15f, .94f, .083f, opacity * .83f);
 
             mesh.SetVertices(vertices);
             mesh.SetColors(colors);
@@ -105,13 +108,13 @@ namespace CrowdPunch.Mono.Player
                 float t = (float)segment / Segments;
                 float heading = start - t * sweep;
                 Vector3 outward = new Vector3(Mathf.Cos(heading), 0f, Mathf.Sin(heading));
-                float taper = Mathf.Sin(t * Mathf.PI) * Mathf.Lerp(.66f, 1.25f, t);
+                float taper = Mathf.Sin(t * Mathf.PI) * Mathf.Lerp(.52f, 1.40f, t);
                 Vector3 center = outward * (radius + t * .075f) + Vector3.up * (height + t * .14f);
                 Vector3 cross = (outward + Vector3.up * .75f) * (width * taper);
                 for (int across = 0; across < VerticesPerSlice; across++, vertex++)
                 {
                     vertices[vertex] = center + cross * CrossSection[across];
-                    Color color = across == 0 || across == VerticesPerSlice - 1 ? Ink : Wind;
+                    Color color = across == 0 || across == VerticesPerSlice - 1 ? Ink : across == 1 ? Crest : Wind;
                     color.a *= opacity;
                     colors[vertex] = color;
                 }

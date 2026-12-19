@@ -5,6 +5,7 @@ using CrowdPunch.Authoring;
 using CrowdPunch.Components;
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Player;
+using CrowdPunch.Utilities;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
@@ -94,6 +95,10 @@ namespace CrowdPunch.Editor
                 for (int i = 0; i < EnemyAnimationSamples.MotionCount; i++) reader.ReadSingle();
                 var matrices = new Matrix4x4[bones];
                 var vertices = renderer.sharedMesh.vertices; var weights = renderer.sharedMesh.boneWeights;
+                // BOSS-008 fits detached hands independently. Their source poses cannot ground the head.
+                var sides = renderer.TryGetComponent<GatekeeperRigAuthoring>(out _)
+                    ? GatekeeperHandGeometry.VertexSides(weights, GatekeeperHandGeometry.BoneSides(renderer.bones))
+                    : null;
                 for (int frame = 0; frame < frames * motions; frame++)
                 {
                     for (int bone = 0; bone < bones; bone++)
@@ -104,6 +109,7 @@ namespace CrowdPunch.Editor
                     }
                     for (int i = 0; i < vertices.Length; i++)
                     {
+                        if (sides != null && sides[i] != 0) continue;
                         var w = weights[i]; var v = vertices[i];
                         visit(matrices[w.boneIndex0].MultiplyPoint3x4(v) * w.weight0 + matrices[w.boneIndex1].MultiplyPoint3x4(v) * w.weight1
                             + matrices[w.boneIndex2].MultiplyPoint3x4(v) * w.weight2 + matrices[w.boneIndex3].MultiplyPoint3x4(v) * w.weight3);

@@ -123,6 +123,7 @@ Shader "CrowdPunch/Cel/Environment"
             #pragma vertex LitPassVertex
             #pragma fragment LitPassFragment
             #pragma shader_feature_local_fragment _PLAYER_RIM
+            #pragma shader_feature_local_fragment _BOSS_CEL
 
             // -------------------------------------
             // Material Keywords

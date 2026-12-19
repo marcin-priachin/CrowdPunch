@@ -11,6 +11,7 @@ namespace CrowdPunch.Systems.Presentation
     public partial struct ChickenPresentationSystem : ISystem
     {
         public const float ProjectileEmission = 1.3f;
+        internal static readonly float4 OrbColor = new float4(.48f, .12f, 1f, 1f);
         private UnityObjectRef<CombatVfxLibrary> library;
 
         public void OnCreate(ref SystemState state)
@@ -30,7 +31,7 @@ namespace CrowdPunch.Systems.Presentation
             foreach (var (shot, color, emission) in SystemAPI.Query<RefRO<ChickenProjectile>,
                          RefRW<URPMaterialPropertyBaseColor>, RefRW<URPMaterialPropertyEmissionColor>>())
             {
-                float3 tint = shot.ValueRO.Redirected != 0 ? returnedTint : new float3(.7f,.22f,1f);
+                float3 tint = shot.ValueRO.Redirected != 0 ? returnedTint : OrbColor.xyz;
                 color.ValueRW.Value = new float4(tint, 1);
                 emission.ValueRW.Value = new float4(tint * ProjectileEmission, 1);
             }

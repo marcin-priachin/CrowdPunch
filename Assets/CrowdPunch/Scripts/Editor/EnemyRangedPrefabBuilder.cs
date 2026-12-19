@@ -201,6 +201,9 @@ namespace CrowdPunch.Editor
                     AssetDatabase.CreateAsset(material, path);
                 }
                 material.shader = template.shader;
+                if (folder == ChickenModelBuilder.MaterialFolder || folder == DinoModelBuilder.MaterialFolder
+                    || folder == RollingSpikeBuilder.MaterialFolder)
+                    material.EnableKeyword("_BOSS_CEL");
                 EnemyAppearanceMaterials.SetPlainEnemy(material, name.StartsWith("Weapon", StringComparison.Ordinal));
                 Texture texture = source != null ? source.mainTexture : null;
                 Color color = source != null && source.HasProperty("_BaseColor")

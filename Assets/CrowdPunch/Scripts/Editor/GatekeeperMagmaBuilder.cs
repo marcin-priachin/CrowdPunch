@@ -86,8 +86,8 @@ namespace CrowdPunch.Editor
             GauntletProgressionBuilder.WriteBossSamples(animator, renderer, clips, samples, controllerPath);
             var animation = renderer.gameObject.AddComponent<EnemyAnimationAuthoring>();
             animation.Samples = AssetDatabase.LoadAssetAtPath<TextAsset>(samples);
-            BossAppearanceBuilder.GroundModel(visual, root.GetComponent<BossPartAuthoring>().height);
             renderer.gameObject.AddComponent<GatekeeperRigAuthoring>();
+            BossAppearanceBuilder.GroundModel(visual, root.GetComponent<BossPartAuthoring>().height);
             FitHands(encounter);
             // The ECS hands can travel throughout the encounter. Culling bounds must include that entire envelope.
             var tuning = encounter.settings.Bake();
@@ -141,6 +141,7 @@ namespace CrowdPunch.Editor
                 AssetDatabase.CreateAsset(material, path);
             }
             material.shader = Shader.Find("CrowdPunch/Cel/Enemy");
+            material.EnableKeyword("_BOSS_CEL");
             material.SetTexture("_ColorMap", source.mainTexture);
             material.SetColor("_BaseColor", new Color(3, 3, 3, 1));
             foreach (string property in new[] { "_SkinColorAmount", "_DarkAmount", "_DirtAmount", "_EyelinerAmount" })

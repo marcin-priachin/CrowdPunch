@@ -48,7 +48,10 @@ namespace CrowdPunch.Systems.Presentation
                 Entity support = Equipment.TryGetComponent(entity, out var equipment) ? equipment.Body : entity;
                 if (blend < 1f && Grounding.TryGetComponent(support, out var grounding))
                     EnemyAnimationGroundingSystem.Translate(ref skin, -grounding.Offset);
-                ChickenSkinPose.Sample(ref data,ref skin,motion,playback.Phase,loop,blend);
+                // PILLAR-006: set the shield early and hold Block through the last part of the tell.
+                float pose = motion == 2 ? BossPoseTiming.Brace(playback.Phase)
+                    : motion == 3 ? BossPoseTiming.Recoil(playback.Phase) : playback.Phase;
+                ChickenSkinPose.Sample(ref data,ref skin,motion,pose,loop,blend);
                 if(motion<3 && animation.JogSamples.IsCreated && Velocities.HasComponent(animation.Owner) && Transforms.HasComponent(animation.Owner))
                 {
                     // Physics owns movement. Compose directional jogs below the authored upper-body pose.

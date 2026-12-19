@@ -85,6 +85,7 @@ HLSLPROGRAM
 #pragma vertex vert
 #pragma fragment frag
 #pragma shader_feature_local_fragment _PLAIN_ENEMY
+#pragma shader_feature_local_fragment _BOSS_CEL
 
 // Keywords
 #pragma multi_compile_fragment _ _SCREEN_SPACE_IRRADIANCE

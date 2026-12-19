@@ -27,7 +27,11 @@ namespace CrowdPunch.Systems.Presentation
         {
             float t = math.saturate(progress);
             if (phase == BossHandPhase.Anticipation)
-                return .45f * math.smoothstep(0f, .86f, t);
+            {
+                // Heavy slams hold overhead. The sweeping hand keeps winding until release.
+                float set = attack == BossAttack.Slam ? .78f : attack == BossAttack.Lunge ? .84f : .94f;
+                return .45f * math.smoothstep(.06f, set, t);
+            }
             if (phase == BossHandPhase.Recovery)
             {
                 float remaining = 1f - t;
@@ -72,7 +76,7 @@ namespace CrowdPunch.Systems.Presentation
                 float progress = 1 - math.saturate(hand.Remaining / math.max(.01f, hand.Duration));
                 int motion = 0;
                 float phase = bodyPhase;
-                if (hand.Phase == BossHandPhase.Staggered) { motion = 3; phase = progress; }
+                if (hand.Phase == BossHandPhase.Staggered) { motion = 3; phase = BossPoseTiming.Recoil(progress); }
                 else if (hand.Phase == BossHandPhase.Shielding) { motion = 8; phase = 1; }
                 else if (hand.Phase == BossHandPhase.Anticipation || hand.Phase == BossHandPhase.Active || hand.Phase == BossHandPhase.Recovery)
                 {

@@ -203,7 +203,7 @@ namespace CrowdPunch.Mono.Player
             ProjectileVisualKind.AlienSpike when sample.SpikeColorGradient.IsCreated
                 => UnpackSpikeColor(sample.SpikeColorGradient.Value.Colors[0]),
             ProjectileVisualKind.SporellaEnemy => NormalSporellaSeedColor,
-            ProjectileVisualKind.Boss => new Color(.7f, .22f, 1f),
+            ProjectileVisualKind.Boss => (Color)(Vector4)ChickenPresentationSystem.OrbColor,
             ProjectileVisualKind.Ranged => new Color(.3f, .92f, 1f),
             _ => Color.white
         };
@@ -343,7 +343,7 @@ namespace CrowdPunch.Mono.Player
                 bool bossOrb = sample.Kind == ProjectileVisualKind.Boss;
                 if (!reducedEffects || bossOrb)
                 {
-                    color.a = bossOrb ? (reducedEffects ? .32f : .52f) : .43f;
+                    color.a = bossOrb ? (reducedEffects ? .22f : .34f) : .43f;
                     float haloRadius = slot.Core != null ? sample.Radius * 1.18f : diameter * (spike ? 1.26f : 1.12f);
                     projectileHalos?.Add(sample.Position, haloRadius * (1f + .4f * accent), color);
                 }

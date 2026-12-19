@@ -76,7 +76,10 @@ namespace CrowdPunch.Systems.Presentation
                     if (motion != 2) playback.HitActive = 0;
                 }
                 if (motion == 5 && playback.Phase >= 1) visual.Returning = 0;
-                Sample(ref data, ref skin, motion, playback.Phase, loop);
+                // ROLL-007: close the shell before launch and spring back out after the roll.
+                float pose = motion == 2 ? BossPoseTiming.Brace(playback.Phase)
+                    : motion == 3 || motion == 5 ? BossPoseTiming.Recoil(playback.Phase) : playback.Phase;
+                Sample(ref data, ref skin, motion, pose, loop);
             }
 
             private static void Sample(ref EnemyAnimationSamples data, ref DynamicBuffer<SkinMatrix> skin, int motion, float phase, bool loop)
