@@ -923,11 +923,20 @@ the leg samples for future explicit rebuilds. Render bounds include the leg-moti
 `ChapterEightCitadelBuilder` dresses saved Campaign 71-80 scenes. Chapter-owned
 assets and scenery supply quiet ash paving, charcoal fortress galleries, muted red
 banners, brass seals, complete gatehouses and a continuous volcanic horizon. The
-seven existing level-74 sectors receive distinct roadside landmarks; stages 75/77,
-78, 79 and 80 retain their protected lanes, muster ground, terrace and Dino layout.
+seven existing level-74 sectors receive distinct roadside landmarks. Levels 75/77,
+78, 79 and 80 retain their protected lanes, muster ground, terrace and round
+Gatekeeper court.
 Exterior padding follows the full route haze range, including level 74.
 All decoration remains outside combat and has no colliders. Decorative materials
 use the existing scoped camera cutaway; gameplay floors and objectives do not.
+
+`HarvestPrint` applies Ember Crown at full strength on Campaign 71-80. The
+gameplay camera uses the live perimeter for paving and the saved fortress
+walls for scenery extents, keeping the long route and level 80's 19 m round
+court distinct from their surroundings. Art Lab tests check the rock masks
+against the baked encounter sources. The camera restores the original lighting
+and rigid banners after drawing. Reduced Effects freezes the added motion.
+The level 78 Art Lab window temporarily overrides these chapter defaults.
 
 `ChapterEightCitadelObjectives` uses existing barricade, exit-cue, rotating-cover
 and shell-fragment authoring. `ChapterEightReliquaryVisuals` owns level 76's royal

@@ -205,6 +205,125 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Vision006_EmberCrownMatchesClaimTheGroundAndOnlyAppliesToTheCitadel()
+        {
+            var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");
+            Assert.That(campaign.Get(77).scenePath, Is.EqualTo(CitadelPreviewWindow.ScenePath));
+            for (int i = -1; i <= campaign.Count; i++)
+                Assert.That(HarvestPrint.IsCitadel(campaign, i), Is.EqualTo(i >= 70 && i < 80), $"Level index {i}");
+            var settings = EmberCrown.Settings.Default;
+            Assert.That(settings.CourtPaint, Is.EqualTo(Vector4.one));
+            Assert.That(settings.Sky && settings.Standards && settings.Motion, Is.True);
+            Assert.That(settings.Blend, Is.EqualTo(1f));
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(CitadelPreviewWindow.ShaderPath);
+            Assert.That(Resources.Load<Shader>("Shaders/EmberCrown"), Is.SameAs(shader));
+            Assert.That(shader, Is.Not.Null);
+            Assert.That(ShaderUtil.ShaderHasError(shader), Is.False);
+            Assert.That(shader.passCount, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Vision006_EmberCrownFitsTheCitadel([NUnit.Framework.Range(71, 80)] int level)
+        {
+            var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(campaign.Get(level - 1).scenePath);
+            var paint = new Material(Resources.Load<Shader>("Shaders/EmberCrown"));
+            Mesh mesh = null;
+            try
+            {
+                var parts = new System.Collections.Generic.List<Renderer>();
+                mesh = CitadelStandards.Build(scene, paint, parts);
+                Assert.That(mesh, Is.Not.Null);
+                int gates = 0, towers = 0, fires = 0, banners = 0;
+                foreach (var root in scene.GetRootGameObjects())
+                    foreach (var part in root.GetComponentsInChildren<Transform>())
+                    {
+                        if (part.name == "Recessed iron doors") gates++;
+                        if (part.name == "tower-square") towers++;
+                        if (part.name == "Brass pier cornice" && part.GetComponent<MeshRenderer>().bounds.max.y >= 5) fires++;
+                        if (part.name == "Banner field") banners++;
+                    }
+                Assert.That(paint.GetVector("_Sites"), Is.EqualTo(new Vector4(gates, towers, fires, banners)));
+                Assert.That(parts.Count, Is.EqualTo(banners * 2));
+                Assert.That(paint.GetVector("_Throne").z, Is.EqualTo(level >= 79 ? 1f : 0f));
+                EmberCrown.ApplyRockFootprints(paint, scene.name);
+                var bounds = VerifyCitadelFloor(level, paint);
+                var fort = paint.GetVector("_Fortress");
+                Assert.That(fort.x, Is.EqualTo(bounds.extents.x).Within(.01f));
+                Assert.That(fort.y, Is.EqualTo(bounds.extents.z).Within(.01f));
+                var motion = new System.Collections.Generic.List<Vector4>();
+                mesh.GetUVs(0, motion);
+                var points = mesh.vertices;
+                var tops = new System.Collections.Generic.List<Vector3>();
+                float nearest = float.PositiveInfinity;
+                for (int i = 0; i < points.Length; i++)
+                {
+                    var p = points[i];
+                    var m = motion[i];
+                    if (m.w > 0 && m.x == .5f && m.y == 0) tops.Add(p);
+                    p.y = bounds.center.y;
+                    nearest = Mathf.Min(nearest, Mathf.Sqrt(bounds.SqrDistance(p)) - Mathf.Max(1f, m.w * .34f));
+                }
+                Assert.That(nearest, Is.GreaterThan(6f));
+                foreach (var part in parts)
+                {
+                    Assert.That(part.forceRenderingOff, Is.False);
+                    if (part.name != "Banner field") continue;
+                    var top = part.bounds.center + Vector3.up * part.bounds.extents.y;
+                    // One fixed vertex on either side of the cloth at each original hanger.
+                    Assert.That(tops.RemoveAll(p => Vector3.Distance(top, p) < .04f), Is.EqualTo(2));
+                }
+                Assert.That(tops, Is.Empty);
+            }
+            finally
+            {
+                Object.DestroyImmediate(mesh);
+                Object.DestroyImmediate(paint);
+                UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene);
+            }
+        }
+
+        private static Bounds VerifyCitadelFloor(int level, Material paint)
+        {
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(
+                $"Assets/CrowdPunch/Scenes/Campaign/Campaign_{level}/Campaign_{level} Sub Scene.unity");
+            try
+            {
+                MeshCollider floor = null;
+                var rocks = new System.Collections.Generic.List<Vector4>(paint.GetVectorArray("_Rocks"));
+                var turn = paint.GetVector("_RockTurn");
+                int count = 0;
+                foreach (var root in scene.GetRootGameObjects())
+                    foreach (var part in root.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        if (part.name is "Continuous Convex Floor" or "Continuous Round Floor")
+                            floor = part.GetComponent<MeshCollider>();
+                        if (part.name != "Nature rock") continue;
+                        var center = part.bounds.center;
+                        var half = Vector3.Scale(part.localBounds.extents, part.transform.lossyScale);
+                        var footprint = new Vector4(center.x, center.z, half.x, half.z);
+                        int match = rocks.FindIndex(r => (r - footprint).sqrMagnitude < .0001f);
+                        Assert.That(match, Is.Not.Negative, footprint.ToString());
+                        rocks.RemoveAt(match);
+                        var forward = new Vector3(-Mathf.Sign(center.x) * turn.y, 0, turn.x);
+                        Assert.That(Vector3.Distance(part.transform.forward, forward), Is.LessThan(.001f));
+                        count++;
+                    }
+                Assert.That(count, Is.EqualTo(paint.GetInt("_RockCount")));
+                Assert.That(floor, Is.Not.Null);
+                var outline = level == 80 ? CrowdPunch.Authoring.ArenaPerimeterGeometry.RoundCourtOutline(floor)
+                    : CrowdPunch.Authoring.ArenaPerimeterGeometry.FloorOutline(floor);
+                using var geometry = CrowdPunch.Bakers.ArenaPerimeterBaker.CreateGeometry(outline);
+                var court = new HarvestCourt();
+                court.Set(new ArenaPerimeter { Geometry = geometry });
+                if (level == 80) Assert.That(court.RoundRadius, Is.EqualTo(19f));
+                else Assert.That(court.Count, Is.EqualTo(outline.Length));
+                return floor.GetComponent<MeshRenderer>().bounds;
+            }
+            finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
+        }
+
+        [Test]
         public void Vision006_PolarLightMatchesShiftingFrontAndOnlyAppliesToTheVault()
         {
             var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");

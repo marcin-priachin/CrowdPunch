@@ -23,6 +23,7 @@ namespace CrowdPunch.Mono.Camera
         private readonly Ghostlight necropolis = new();
         private readonly HighNoon canyon = new();
         private readonly PolarLight vault = new();
+        private readonly EmberCrown citadel = new();
         private HarvestPrintPass pass;
 
         internal HarvestPrint(UnityEngine.Camera view, GauntletSequence sequence)
@@ -52,6 +53,9 @@ namespace CrowdPunch.Mono.Camera
         internal static bool IsVault(CampaignCatalog campaign, int index) =>
             campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 6;
 
+        internal static bool IsCitadel(CampaignCatalog campaign, int index) =>
+            campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 7;
+
         internal void Enable()
         {
             var shader = Resources.Load<Shader>("Shaders/HarvestPrint");
@@ -75,6 +79,7 @@ namespace CrowdPunch.Mono.Camera
             necropolis.Release();
             canyon.Release();
             vault.Release();
+            citadel.Release();
             pass = null;
         }
 
@@ -85,6 +90,7 @@ namespace CrowdPunch.Mono.Camera
             necropolis.RestoreLighting();
             canyon.RestoreLighting();
             vault.RestoreLighting();
+            citadel.RestoreLighting();
         }
 
         private void BeforeCamera(ScriptableRenderContext context, UnityEngine.Camera camera)
@@ -101,6 +107,7 @@ namespace CrowdPunch.Mono.Camera
             HarvestCourt cemetery = null;
             HarvestCourt outpost = null;
             HarvestCourt glacier = null;
+            HarvestCourt fortress = null;
             if (sequence != null && sequence.HasCampaign &&
                 PlayerBridgeRegistry.TryGetBridge(out var bridge))
             {
@@ -113,8 +120,11 @@ namespace CrowdPunch.Mono.Camera
                     else if (IsCanyon(sequence.Campaign, sequence.CurrentLevelIndex)) outpost = bridge.Court;
                     else if (IsVault(sequence.Campaign, sequence.CurrentLevelIndex)) glacier = bridge.Court;
                 }
-                if ((bridge.Court.Count > 0 || bridge.Court.RoundRadius > 0) &&
-                    IsObservatory(sequence.Campaign, sequence.CurrentLevelIndex)) garden = bridge.Court;
+                if (bridge.Court.Count > 0 || bridge.Court.RoundRadius > 0)
+                {
+                    if (IsObservatory(sequence.Campaign, sequence.CurrentLevelIndex)) garden = bridge.Court;
+                    else if (IsCitadel(sequence.Campaign, sequence.CurrentLevelIndex)) fortress = bridge.Court;
+                }
             }
 
             // Stencil bit 4 is also used by the dragon flame silhouette. Read it without consuming it.
@@ -126,6 +136,7 @@ namespace CrowdPunch.Mono.Camera
             if (cemetery == null) necropolis.Release();
             if (outpost == null) canyon.Release();
             if (glacier == null) vault.Release();
+            if (fortress == null) citadel.Release();
             pass.Background = null;
             pass.Scenery = court != null ? bunting.ForCourt(court.Extents) : null;
             if (yard != null)
@@ -181,6 +192,15 @@ namespace CrowdPunch.Mono.Camera
                     settings = preview;
 #endif
                 vault.Apply(pass, glacier, sequence.Campaign.Get(sequence.CurrentLevelIndex).scenePath, settings);
+            }
+            else if (fortress != null)
+            {
+                var settings = EmberCrown.Settings.Default;
+#if UNITY_EDITOR
+                if (EmberCrown.Preview != null && camera == UnityEngine.Camera.main && EmberCrown.Preview() is { } preview)
+                    settings = preview;
+#endif
+                citadel.Apply(pass, fortress, sequence.Campaign.Get(sequence.CurrentLevelIndex).scenePath, settings);
             }
             print.SetInt("_CharacterMask", court == null ? 4 : 0);
             if (court != null) court.Apply(print);
