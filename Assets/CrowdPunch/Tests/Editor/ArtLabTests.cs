@@ -1,3 +1,4 @@
+using System.Linq;
 using CrowdPunch.Editor.ArtLab;
 using CrowdPunch.Components;
 using CrowdPunch.Configuration;
@@ -202,6 +203,66 @@ namespace CrowdPunch.Tests
                 Assert.That(cloud.size.x, Is.GreaterThan(1));
             }
             finally { Object.DestroyImmediate(mesh); }
+        }
+
+        [Test]
+        public void Vision006_SuncrestFramesTheFinaleAndLeavesAllAnchorsClear()
+        {
+            var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");
+            Assert.That(campaign.Get(80).scenePath, Is.EqualTo(FinalePreviewWindow.ScenePath));
+            for (int i = -1; i <= campaign.Count; i++)
+                Assert.That(HarvestPrint.IsFinale(campaign, i), Is.EqualTo(i == 80), $"Level index {i}");
+            var settings = Suncrest.Settings.Default;
+            Assert.That(settings.CourtPaint, Is.EqualTo(Vector4.one));
+            Assert.That(settings.Blend, Is.EqualTo(1f));
+            Assert.That(settings.Sky && settings.Arches && settings.Motion, Is.True);
+            var shader = Resources.Load<Shader>(Suncrest.ShaderResource);
+            Assert.That(shader, Is.Not.Null);
+            Assert.That(ShaderUtil.ShaderHasError(shader), Is.False);
+            Assert.That(shader.passCount, Is.EqualTo(2));
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(FinalePreviewWindow.ScenePath);
+            var paint = new Material(shader);
+            Mesh gallery = null;
+            try
+            {
+                gallery = SuncrestGallery.Build(scene, paint);
+                Assert.That(gallery, Is.Not.Null);
+                var wraith = scene.GetRootGameObjects()
+                    .SelectMany(root => root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    .Single(skin => skin.name == "Wraith").sharedMaterial;
+                var rim = Resources.Load<Material>(Suncrest.WraithResource);
+                Assert.That(rim, Is.Not.Null);
+                Assert.That(rim.shader, Is.SameAs(wraith.shader));
+                Assert.That(rim.GetTexture("_BaseMap"), Is.SameAs(wraith.GetTexture("_BaseMap")));
+                Assert.That(rim.IsKeywordEnabled("_PLAYER_RIM"), Is.True);
+                Assert.That(rim.GetInt("_CharacterMask"), Is.EqualTo(4));
+                Assert.That(paint.GetInt("_SpireCount"), Is.EqualTo(12));
+                var pivots = new System.Collections.Generic.HashSet<Vector3>();
+                var motion = new System.Collections.Generic.List<Vector4>();
+                gallery.GetUVs(0, motion);
+                var vertices = gallery.vertices;
+                float closest = float.MaxValue;
+                for (int i = 0; i < vertices.Length; i++)
+                {
+                    Vector3 p = vertices[i];
+                    Vector3 pivot = motion[i];
+                    if (motion[i].w > 0)
+                    {
+                        pivots.Add(pivot);
+                        Assert.That(p.y, Is.LessThanOrEqualTo(pivot.y));
+                    }
+                    // FINALE-001. Include full swing clearance beyond the square court.
+                    closest = Mathf.Min(closest, Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) - .65f);
+                }
+                Assert.That(pivots.Count, Is.EqualTo(20));
+                Assert.That(closest, Is.GreaterThan(58f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(gallery);
+                Object.DestroyImmediate(paint);
+                UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene);
+            }
         }
 
         [Test]

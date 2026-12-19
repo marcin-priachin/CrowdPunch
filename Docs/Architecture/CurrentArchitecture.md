@@ -1345,6 +1345,12 @@ box charts to the explicit-scene `CampaignShadowBake` path. Fixed scenery uses s
 shadowmasks/probes and the existing scoped `BakedShadowLighting` lifetime; moving and
 state-dependent anchors retain local pigment, probes and no permanent caster shadows.
 
+`HarvestPrint` applies Suncrest at full strength on Campaign 81 (VISION-005/006).
+The opaque camera pass paints the court and skyline, adds arches and hanging
+pendants, and scopes the warm key and Wraith material to that camera. Reduced
+Effects freezes the added scenery motion. The Level 81 Art Lab window temporarily
+overrides the campaign settings for comparison.
+
 The chapter-owned floor and fixed building materials can opt into
 `PaintedMarble.hlsl` through the production painted shader. It adds filtered spatial
 veining and optional metre-scaled paving joints to albedo only. Its default strength

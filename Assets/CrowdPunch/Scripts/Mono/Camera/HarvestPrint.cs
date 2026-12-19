@@ -24,6 +24,7 @@ namespace CrowdPunch.Mono.Camera
         private readonly HighNoon canyon = new();
         private readonly PolarLight vault = new();
         private readonly EmberCrown citadel = new();
+        private readonly Suncrest finale = new();
         private HarvestPrintPass pass;
 
         internal HarvestPrint(UnityEngine.Camera view, GauntletSequence sequence)
@@ -56,6 +57,9 @@ namespace CrowdPunch.Mono.Camera
         internal static bool IsCitadel(CampaignCatalog campaign, int index) =>
             campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 7;
 
+        internal static bool IsFinale(CampaignCatalog campaign, int index) =>
+            campaign != null && campaign.Get(index)?.scenePath == Suncrest.ScenePath;
+
         internal void Enable()
         {
             var shader = Resources.Load<Shader>("Shaders/HarvestPrint");
@@ -80,6 +84,7 @@ namespace CrowdPunch.Mono.Camera
             canyon.Release();
             vault.Release();
             citadel.Release();
+            finale.Release();
             pass = null;
         }
 
@@ -91,6 +96,7 @@ namespace CrowdPunch.Mono.Camera
             canyon.RestoreLighting();
             vault.RestoreLighting();
             citadel.RestoreLighting();
+            finale.RestoreLighting();
         }
 
         private void BeforeCamera(ScriptableRenderContext context, UnityEngine.Camera camera)
@@ -108,6 +114,7 @@ namespace CrowdPunch.Mono.Camera
             HarvestCourt outpost = null;
             HarvestCourt glacier = null;
             HarvestCourt fortress = null;
+            HarvestCourt skyCourt = null;
             if (sequence != null && sequence.HasCampaign &&
                 PlayerBridgeRegistry.TryGetBridge(out var bridge))
             {
@@ -119,6 +126,7 @@ namespace CrowdPunch.Mono.Camera
                     else if (IsNecropolis(sequence.Campaign, sequence.CurrentLevelIndex)) cemetery = bridge.Court;
                     else if (IsCanyon(sequence.Campaign, sequence.CurrentLevelIndex)) outpost = bridge.Court;
                     else if (IsVault(sequence.Campaign, sequence.CurrentLevelIndex)) glacier = bridge.Court;
+                    else if (IsFinale(sequence.Campaign, sequence.CurrentLevelIndex)) skyCourt = bridge.Court;
                 }
                 if (bridge.Court.Count > 0 || bridge.Court.RoundRadius > 0)
                 {
@@ -137,6 +145,7 @@ namespace CrowdPunch.Mono.Camera
             if (outpost == null) canyon.Release();
             if (glacier == null) vault.Release();
             if (fortress == null) citadel.Release();
+            if (skyCourt == null) finale.Release();
             pass.Background = null;
             pass.Scenery = court != null ? bunting.ForCourt(court.Extents) : null;
             if (yard != null)
@@ -201,6 +210,15 @@ namespace CrowdPunch.Mono.Camera
                     settings = preview;
 #endif
                 citadel.Apply(pass, fortress, sequence.Campaign.Get(sequence.CurrentLevelIndex).scenePath, settings);
+            }
+            else if (skyCourt != null)
+            {
+                var settings = Suncrest.Settings.Default;
+#if UNITY_EDITOR
+                if (Suncrest.Preview != null && camera == UnityEngine.Camera.main && Suncrest.Preview() is { } preview)
+                    settings = preview;
+#endif
+                finale.Apply(pass, skyCourt, settings);
             }
             print.SetInt("_CharacterMask", court == null ? 4 : 0);
             if (court != null) court.Apply(print);
