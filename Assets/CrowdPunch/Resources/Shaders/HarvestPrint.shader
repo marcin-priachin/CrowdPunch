@@ -53,26 +53,6 @@ Shader "Hidden/CrowdPunch/HarvestPrint"
                 return 1 - smoothstep(width-aa, width+aa, abs(distance));
             }
 
-            // A worn sun and paired ears of grain, painted into the central stones.
-            float Harvest(float2 p, float aa)
-            {
-                float r = length(p);
-                float2 q = float2(abs(p.x),p.y);
-                float angle = atan2(q.x, q.y+.0001);
-                float rays = smoothstep(.5,.93,cos(angle*16));
-                float paint = Band(r-6.1,.12,aa) + Band(r-6.55,.05,aa);
-                paint += rays * Band(r-5.25,.48,aa);
-                q.x -= 1.4 + q.y*.22;
-                paint += Band(q.x,.075,aa)*Band(q.y+.3,2.95,aa);
-                q.y -= .35*abs(q.x);
-                q.x = abs(q.x)-.48;
-                float row = floor(q.y);
-                q.y = frac(q.y)-.5-q.x*.42;
-                float leaf = length(q*float2(1.9,3.8));
-                paint += (1-smoothstep(1-aa*3,1+aa*3,leaf))*step(abs(row),2);
-                return saturate(paint);
-            }
-
             float3 Paving(float3 color, float2 p, float aa, float edge)
             {
                 // Match the actual stagger and phase of CourtPaving. Chip the corners,
@@ -93,7 +73,7 @@ Shader "Hidden/CrowdPunch/HarvestPrint"
                 float wear = Noise(p*float2(.7,2.5))*.4+.6;
                 float trim = Band(edge-1.6,.15,aa) + Band(edge-2.1,.055,aa);
                 slab *= lerp(float3(.60,.72,.92),1,smoothstep(1.4,2,edge));
-                float paint = saturate(trim+Harvest(p,aa))*wear;
+                float paint = saturate(trim)*wear;
                 return lerp(slab,slab*float3(1.42,1.47,1.54),paint*.75);
             }
 

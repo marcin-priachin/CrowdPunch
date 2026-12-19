@@ -22,10 +22,9 @@ namespace CrowdPunch.Mono.Camera
                 if (layout.HasMiddle) Outlet(mesh, layout.Middle, 2.45f);
             }
 
-            // Reuse the planted banks for the six former pine footprints, including
-            // the offsets around stone stock and the second aqueduct in Campaign 23.
+            // Use the same grass around the court and at the former pine sites.
             for (int i = 0; i < layout.Grass.Count; i++)
-                Grove(mesh, layout.Grass[i], i + 36, Vector2.one);
+                Grove(mesh, layout, layout.Grass[i], i + 36, Vector2.one);
 
             var c = layout.Center;
             var h = layout.HalfSize;
@@ -34,16 +33,16 @@ namespace CrowdPunch.Mono.Camera
             for (int i = 0; i < across; i++)
             {
                 float x = c.x + Mathf.Lerp(-h.x + 6, h.x - 6, i / (across - 1f));
-                Grove(mesh, new(x, -1.12f, c.y - h.y - 3.28f), i, new(1, .61f));
+                Grove(mesh, layout, new(x, -1.12f, c.y - h.y - 3.28f), i, new(1, .61f));
             }
             for (int i = 0; i < down; i++)
             {
                 float z = c.y + Mathf.Lerp(-h.y + 6, h.y - 6, i / (down - 1f));
-                Grove(mesh, new(c.x + h.x + 3.3f, -1.12f, z), i + 9, new(.62f, 1));
-                Grove(mesh, new(c.x - h.x - 3, -1.12f, z), i + 18, new(.62f, 1));
+                Grove(mesh, layout, new(c.x + h.x + 3.3f, -1.12f, z), i + 9, new(.62f, 1));
+                Grove(mesh, layout, new(c.x - h.x - 3, -1.12f, z), i + 18, new(.62f, 1));
             }
             foreach (int x in new[] {-46, -23, -11, 12, 24, 46})
-                Grove(mesh, new(c.x + x * h.x / 50, -1.12f, c.y + h.y + 2.88f), x, new(1, .40f));
+                Grove(mesh, layout, new(c.x + x * h.x / 50, -1.12f, c.y + h.y + 2.88f), x, new(1, .40f));
             return mesh.Finish("Jade Falls - channel and banks", Vector3.one);
         }
 
@@ -133,10 +132,12 @@ namespace CrowdPunch.Mono.Camera
             }
         }
 
-        private static void Grove(PerimeterMesh mesh, Vector3 p, int seed, Vector2 spread)
+        private static void Grove(PerimeterMesh mesh, QuarryBanks layout, Vector3 anchor, int seed, Vector2 spread)
         {
             float scale = 1.15f + .37f * Mathf.Sin(seed * 71);
-            mesh.Lathe(p, Slate, 6, new(.96f, -.15f), new(.84f, scale), new(0, scale + .28f));
+            // Full blade reach plus the maximum wind displacement and a small gap.
+            var radius = new Vector3(1.7f * spread.x + .32f, 1.3f * scale, 1.7f * spread.y + .194f);
+            if (!layout.TryPlaceGrass(anchor, radius, out var p)) return;
             for (int i = 0; i < 12; i++)
             {
                 float a = i * 2.4f + seed;

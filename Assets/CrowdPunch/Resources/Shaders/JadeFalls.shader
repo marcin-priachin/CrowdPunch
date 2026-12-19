@@ -42,7 +42,7 @@ Shader "Hidden/CrowdPunch/ArtLab/JadeFalls"
             float4 _Arcade; // depth, spring line, outer arch offset, center x
             float4 _Court;
             float4 _CourtEdges[12];
-            float4 _Stone; // lighting, slabs, inlay, carved walls
+            float4 _Stone; // lighting, slabs, border, carved walls
 
             // Signed distance to the clipped court, plus the nearest wall tangent.
             float EdgeDistance(float2 p, out float along)
@@ -60,38 +60,12 @@ Shader "Hidden/CrowdPunch/ArtLab/JadeFalls"
                 return distance;
             }
 
-            // A sunrise between two peaks over three lines of running water.
-            float3 Inlay(float3 color, float2 p, float aa, float edge, float along)
+            float3 Border(float3 color, float2 p, float aa, float edge, float along)
             {
-                float scale = max(1,21/min(_Basin.z,_Basin.w));
-                float radius = length(p)*scale;
-                float pigment = 0, ochre = 0;
-                if (radius < 8.6)
-                {
-                    p *= scale;
-                    aa *= scale;
-                    float angle = atan2(p.y,p.x+.0001);
-                    float ray = abs(frac(angle*3.81972+.5)-.5);
-                    float west = 1.95-1.11*abs(p.x+1.79);
-                    float east = .76-1.05*abs(p.x-1.48);
-                    float ridge = max(west,east);
-                    float peak = smoothstep(-aa,aa,ridge-p.y)*smoothstep(-2.01-aa,-2.01+aa,p.y);
-                    peak *= .52+.48*step(p.x,west>east ? -1.79 : 1.48);
-                    float waves = p.y+.21*cos(p.x*1.95)+2.82;
-                    float lines = Band(waves,.16,aa)+Band(waves+.92,.16,aa)+Band(waves+1.84,.16,aa);
-                    pigment = (peak + lines)*smoothstep(0,.35,5.63-radius);
-                    pigment += Band(radius-6.28,.19,aa)+Band(radius-8.06,.08,aa);
-                    pigment += Band(radius-7.18,.38,aa)*smoothstep(.21,.32,ray);
-                    float sun = length(p-float2(.77,2.38));
-                    ochre = (1-smoothstep(1.76-aa,1.76+aa,sun))*smoothstep(.12,.22,p.y-ridge);
-                    ochre += Band(radius-7.18,.35,aa)*(1-smoothstep(.04,.18,ray));
-                }
-                if (edge < 3.2)
-                {
-                    float diamond = abs(frac(along*.2+.5)-.5)*5 + abs(edge-1.48)*1.48;
-                    pigment += Band(edge-1.48,.89,aa)*.72 + Band(edge-2.85,.075,aa);
-                    ochre += Band(diamond-1.04,.12,aa)+Band(diamond,.31,aa);
-                }
+                if (edge >= 3.2) return color;
+                float diamond = abs(frac(along*.2+.5)-.5)*5 + abs(edge-1.48)*1.48;
+                float pigment = Band(edge-1.48,.89,aa)*.72 + Band(edge-2.85,.075,aa);
+                float ochre = Band(diamond-1.04,.12,aa)+Band(diamond,.31,aa);
                 float worn = .63+.25*Noise(p*float2(1.5,2.1));
                 color = lerp(color,color*float3(.22,.74,.91)+float3(.007,.046,.048),saturate(pigment)*worn);
                 return lerp(color,color*float3(1.44,.78,.34)+float3(.11,.062,.015),saturate(ochre)*worn);
@@ -121,7 +95,7 @@ Shader "Hidden/CrowdPunch/ArtLab/JadeFalls"
                     color *= 1 + .055*(tooth-.5) + (.24*lip*Band(seam-.16,.062,aa)
                         - .32*Band(seam,.055,aa))*(1-smoothstep(.08,.26,aa));
                 }
-                if (_Stone.z > 0) color = Inlay(color,p-_Basin.xy,aa,edge,along);
+                if (_Stone.z > 0) color = Border(color,p-_Basin.xy,aa,edge,along);
                 return color;
             }
 
@@ -234,7 +208,8 @@ Shader "Hidden/CrowdPunch/ArtLab/JadeFalls"
             {
                 float4 clipPos : SV_POSITION;
                 float3 world : TEXCOORD0;
-                float4 data : TEXCOORD1;
+                float3 motion : TEXCOORD1;
+                nointerpolation float surfaceType : TEXCOORD2;
                 half4 color : COLOR;
             };
 
@@ -256,7 +231,9 @@ Shader "Hidden/CrowdPunch/ArtLab/JadeFalls"
                 output.world = p;
                 output.clipPos = TransformWorldToHClip(p);
                 output.color = input.color;
-                output.data = m;
+                output.motion = m.yzw;
+                // Surface type is a per-triangle ID. Interpolation can perturb an exact comparison.
+                output.surfaceType = m.x;
                 return output;
             }
 
@@ -264,10 +241,12 @@ Shader "Hidden/CrowdPunch/ArtLab/JadeFalls"
             {
                 float3 p = input.world;
                 float3 n = normalize(cross(ddy(p),ddx(p)));
-                if (dot(n,_WorldSpaceCameraPos-p)<0) n = -n;
                 ClipCameraSideScenery(p,input.clipPos.xy,1);
+                float4 m = float4(input.surfaceType,input.motion);
                 float key = dot(n,float3(-.66,.72,-.21));
-                float4 m = input.data;
+                // Light both sides of each blade equally as the camera moves around it.
+                if (m.x == 4) key = abs(key);
+                else if (dot(n,_WorldSpaceCameraPos-p)<0) key = -key;
                 half3 paint = input.color.rgb*(.62+.36*smoothstep(-.16,.06,key)+.24*smoothstep(.56,.64,key));
                 float t = _Gorge.z;
                 if (m.x > .5 && m.x < 1.5)

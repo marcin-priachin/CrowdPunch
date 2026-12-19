@@ -17,7 +17,7 @@ Shader "Hidden/CrowdPunch/Emberworks"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
 
-            float4 _Yard;  // sun, plates, stamp, steel
+            float4 _Yard;  // sun, plates, border, steel
             float4 _Works; // atmosphere, vents, clock, blend
             float4 _Court; // Half extents and edge count from the baked floor.
             float4 _CourtEdges[12];
@@ -55,28 +55,6 @@ Shader "Hidden/CrowdPunch/Emberworks"
 
             float Fill(float d, float aa) { return 1-smoothstep(-aa,aa,d); }
             float Line(float d, float width, float aa) { return Fill(abs(d)-width,aa); }
-
-            // Worn brass paint. A toothed die encloses a horned anvil and three flying chips.
-            float MakerMark(float2 p, float aa)
-            {
-                float radius = length(p);
-                if (radius > 8.6) return 0;
-                float angle = atan2(p.y,p.x+.0001);
-                float tooth = abs(frac(angle*(12/6.2831853)+.5)-.5);
-                float rim = min(radius-6.55,max(radius-7.45,(tooth-.265+.075*(radius-6.55))*3.6));
-                float cog = Fill(max(rim,5.75-radius),aa);
-                float rings = Line(radius-8.06,.095,aa) + Line(radius-5.22,.075,aa);
-                float2 q = p+float2(.18,.22);
-                float face = max(abs(q.y-.77)-.44,max(q.x-3.1,-q.x-3.72));
-                float horn = max(abs(q.y-.14)-.47,max(-q.x-2.15-1.42*q.y,q.x-2.04-.73*q.y));
-                float waist = max(abs(q.y+1.04)-.85,abs(q.x-.34)-1.12-.63*(q.y+1.1)*(q.y+1.1));
-                float foot = max(abs(q.y+2.10)-.35,abs(q.x-.34)-2.10);
-                float iron = Fill(min(min(face,horn),min(waist,foot)),aa);
-                float2 spark = float2(abs(q.x),q.y-1.55);
-                float gleam = min(max(abs(spark.y-1.13)-.84,spark.x-.08-.14*spark.y),
-                    max(abs(spark.y-.79)-.59,abs(spark.x-.56-.94*spark.y)-.10-.22*spark.y));
-                return saturate(cog+rings+iron+Fill(gleam,aa));
-            }
 
             float3 Plates(float3 c, float2 p, float aa)
             {
@@ -118,9 +96,6 @@ Shader "Hidden/CrowdPunch/Emberworks"
                 if (_Yard.z > 0)
                 {
                     float wear = .48+.52*Noise(p*float2(1.8,3.8));
-                    float scale = max(1,21/min(_Court.x,_Court.y));
-                    float mark = MakerMark(p*scale,aa*scale);
-                    c = lerp(c,c*float3(1.55,1.27,.83)+float3(.075,.035,.01),mark*wear);
                     float stripe = frac((along-edge*1.08)*.44);
                     float paint = Line(edge-1.28,.53,aa)*Line(stripe-.5,.24,aa*.44);
                     paint += Line(edge-2.21,.084,aa);

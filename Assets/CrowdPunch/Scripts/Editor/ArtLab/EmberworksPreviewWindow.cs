@@ -103,7 +103,7 @@ namespace CrowdPunch.Editor.ArtLab
                 EditorGUILayout.LabelField("Casting yard", EditorStyles.boldLabel);
                 lighting = EditorGUILayout.ToggleLeft("Warm light and drifting shadows", lighting);
                 plates = EditorGUILayout.ToggleLeft("Riveted floor plates", plates);
-                stamp = EditorGUILayout.ToggleLeft("Foundry stamp and painted border", stamp);
+                stamp = EditorGUILayout.ToggleLeft("Painted border", stamp);
                 steel = EditorGUILayout.ToggleLeft("Steel cover and perimeter walls", steel);
                 EditorGUILayout.Space();
                 EditorGUILayout.LabelField("Factory", EditorStyles.boldLabel);

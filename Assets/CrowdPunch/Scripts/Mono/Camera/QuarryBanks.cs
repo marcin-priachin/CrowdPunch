@@ -14,6 +14,8 @@ namespace CrowdPunch.Mono.Camera
         internal readonly Vector3 Left, Right, Middle;
         internal readonly bool HasMiddle;
         private readonly Vector4 arcade;
+        private readonly List<Bounds> grassObstacles = new();
+        private readonly List<Plane> cliffFaces = new();
 
         internal static QuarryBanks Read(Scene scene, Vector2 center, Vector2 halfSize)
         {
@@ -52,6 +54,84 @@ namespace CrowdPunch.Mono.Camera
             }
             HasMiddle = middle < .1f && halfSize.x >= 24;
             arcade = new Vector4(north.position.z, Left.y, end, north.position.x);
+
+            foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>())
+            {
+                // The near cliff curves inward at the corners. The bounds of its
+                // entire ring would also block the open gravel it surrounds.
+                if (renderer.enabled && renderer.name == "Continuous quarry escarpment")
+                    ReadCliffFaces(renderer.GetComponent<MeshFilter>());
+                if (!renderer.enabled || renderer.name is "Continuous quarry gravel"
+                    or "Continuous quarry escarpment" or "Distant highland ridge") continue;
+                grassObstacles.Add(renderer.bounds);
+            }
+
+            // Reserve the spillway even with Reduced Effects so grass doesn't move
+            // when the quality setting changes.
+            grassObstacles.Add(new Bounds(new Vector3(center.x, -.58f, Left.z - 5.5f),
+                new Vector3(halfSize.x * 2 + 5.1f, 1.7f, 7.5f)));
+        }
+
+        private void ReadCliffFaces(MeshFilter cliff)
+        {
+            if (cliff == null || cliff.sharedMesh == null || !cliff.sharedMesh.isReadable) return;
+            var vertices = cliff.sharedMesh.vertices;
+            var triangles = cliff.sharedMesh.triangles;
+            var localToWorld = cliff.transform.localToWorldMatrix;
+            var court = new Vector3(Center.x, 0, Center.y);
+            for (int i = 0; i < triangles.Length; i += 3)
+            {
+                var a = localToWorld.MultiplyPoint3x4(vertices[triangles[i]]);
+                var b = localToWorld.MultiplyPoint3x4(vertices[triangles[i + 1]]);
+                var c = localToWorld.MultiplyPoint3x4(vertices[triangles[i + 2]]);
+                var normal = Vector3.Cross(b - a, c - a).normalized;
+                // The convex cliff's vertical interior faces bound the planting area.
+                if (Mathf.Abs(normal.y) < .001f && Vector3.Dot(normal, court - a) > 0)
+                    cliffFaces.Add(new Plane(normal, a));
+            }
+        }
+
+        internal bool TryPlaceGrass(Vector3 anchor, Vector3 radius, out Vector3 position)
+        {
+            if (GrassFits(anchor, radius))
+            {
+                position = anchor;
+                return true;
+            }
+
+            // Search nearby gravel before dropping a tuft. Leave space behind
+            // the perimeter and keep all bases at the authored ground height.
+            for (float distance = .5f; distance <= 4.5f; distance += .5f)
+            {
+                for (int step = 0; step < 8; step++)
+                {
+                    float angle = step * Mathf.PI / 4;
+                    var offset = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * distance;
+                    position = anchor + offset;
+                    if (GrassFits(position, radius)) return true;
+                }
+            }
+            position = default;
+            return false;
+        }
+
+        private bool GrassFits(Vector3 position, Vector3 radius)
+        {
+            var outside = new Vector2(Mathf.Abs(position.x - Center.x), Mathf.Abs(position.z - Center.y))
+                - HalfSize - new Vector2(radius.x, radius.z);
+            if (Mathf.Max(outside.x, outside.y) < 1.51f) return false;
+            if (Mathf.Max(outside.x + 2 * radius.x, outside.y + 2 * radius.z) > 20f) return false;
+            foreach (var face in cliffFaces)
+            {
+                var normal = face.normal;
+                float reach = Mathf.Abs(normal.x) * radius.x + Mathf.Abs(normal.z) * radius.z;
+                if (face.GetDistanceToPoint(position) < reach) return false;
+            }
+
+            var volume = new Bounds(position + Vector3.up * radius.y, radius * 2);
+            foreach (var obstacle in grassObstacles)
+                if (volume.Intersects(obstacle)) return false;
+            return true;
         }
 
         internal void Apply(Material material)

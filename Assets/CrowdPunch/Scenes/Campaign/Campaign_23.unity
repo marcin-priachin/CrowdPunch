@@ -2180,6 +2180,7 @@ MonoBehaviour:
   hazeStart: 68.90051
   hazeEnd: 171.90051
   sceneryOnlyHaze: 0
+  disableCameraSceneryTint: 1
   hazeArenaBounds: {x: 0, y: 0, z: 0, w: 0}
   hazeArenaEdges: []
   hazeGroundHeight: 0

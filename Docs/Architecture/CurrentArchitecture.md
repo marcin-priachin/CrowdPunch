@@ -4906,7 +4906,7 @@ fill the complementary pixels with Emberworks and Jade Falls respectively.
 Later chapters retain their opaque scenery.
 
 For the first chapter in `CampaignCatalog`, the pass also treats the environment,
-with painted paving, grain motif, sunlight, cloud shadows, haze and moving
+with painted paving, border, sunlight, cloud shadows, haze and moving
 pennants. On encounter changes `PresentationBridgeSystem` copies the baked
 `ArenaPerimeter` edge planes into the player bridge's `HarvestCourt`. Chapter
 One uses four to eight sides and a floor surface at y = -1. The shader measures
@@ -5057,16 +5057,20 @@ live in `Assets/CrowdPunch/Data/ChapterOneVillage`; imported models are not edit
 
 For the third chapter in `CampaignCatalog`, the gameplay camera draws Jade Falls
 at full strength from Resources. `HarvestCourt` supplies the floor center, half
-size and individual edge planes for the limestone, mosaic, moving shadows and
+size and individual edge planes for the limestone paving, moving shadows and
 jade border. The same geometry handles Campaign 22's offset floor. The shader
 leaves character stencil bit 4 to the global character draw. Ground hazards,
 combat effects and UI render afterwards.
+
+Chapter Three lighting disables the painted scenery tint based on camera distance.
+Jade Falls supplies its own haze based on distance from the arena.
 
 `QuarryBanks` reads the north aqueduct and six `Quarry grass` transforms
 from the loaded campaign scene when building the scenery. These transforms
 replace the former pine locations in the main scenes. The shadow masks were
 rebaked without the pines. `QuarrySpillways` uses the same windblown mesh
-grass at those sites and along the walls. Water outlets align to intact arches
+grass at those sites and along the walls. Placement checks the full wind reach against nearby
+stone and props. Water outlets align to intact arches
 at their authored heights. The camera caches one depth-tested mesh, applies
 the scenery cutaway and releases it on chapter exit or camera disable.
 Reduced effects keeps the grass still and omits the water.
@@ -5119,7 +5123,7 @@ draws sample the same opaque source and use complementary stencil tests in one
 URP pass before transparents. `HarvestCourt` supplies up to twelve baked edge
 planes with tangent offsets. Their signed distances place the painted border,
 panel seams and cool perimeter shadows on each convex court. The shader adds
-riveted 6 x 4 m plates, an anvil stamp, warm light and furnace haze.
+riveted 6 x 4 m plates, warm light and furnace haze.
 `EmberworksStacks` fits a cached copper vent and steam mesh to the service
 lanes beyond each court. The vents use scene depth and the camera cutaway.
 Reduced effects disables vents and animation. Leaving the chapter or disabling

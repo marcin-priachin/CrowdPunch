@@ -136,6 +136,7 @@ namespace CrowdPunch.Editor
         private static void ApplyAtmosphere(Scene scene, Bounds court)
         {
             var lighting=scene.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<CelLevelLighting>()).Single();
+            lighting.disableCameraSceneryTint = true;
             lighting.haze=new Color(.63f,.70f,.72f); lighting.hazeStart=Mathf.Max(52,court.extents.magnitude+30); lighting.hazeEnd=lighting.hazeStart+103;
             string skyPath=Output+"/HighlandSky.mat"; var sky=AssetDatabase.LoadAssetAtPath<Material>(skyPath);
             if(sky==null){sky=new Material(Shader.Find("Skybox/Procedural"));AssetDatabase.CreateAsset(sky,skyPath);}

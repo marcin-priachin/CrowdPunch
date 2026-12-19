@@ -103,7 +103,7 @@ namespace CrowdPunch.Editor.ArtLab
                 EditorGUILayout.LabelField("Quarry basin", EditorStyles.boldLabel);
                 lighting = EditorGUILayout.ToggleLeft("Highland sunlight and cloud shadows", lighting);
                 slabs = EditorGUILayout.ToggleLeft("Hand-cut limestone paving", slabs);
-                mosaic = EditorGUILayout.ToggleLeft("Mountain mosaic and jade border", mosaic);
+                mosaic = EditorGUILayout.ToggleLeft("Jade border", mosaic);
                 rock = EditorGUILayout.ToggleLeft("Layered rock and carved walls", rock);
                 EditorGUILayout.Space();
                 EditorGUILayout.LabelField("Aqueduct and cliffs", EditorStyles.boldLabel);

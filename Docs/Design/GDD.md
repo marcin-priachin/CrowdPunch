@@ -81,7 +81,7 @@ Apply Harvest Print at full blend to characters throughout the game, with Local 
 edges at 0.5 strength. Use full cartoon exaggeration for existing combat effects,
 including the punch approach trail. Show one flash at the animated fist with 0.5x
 size and 0.5 m padding, allowing the player to obscure it. In Chapter One apply
-the Harvest Print sunlight and grade, painted paving and harvest motif, village
+the Harvest Print sunlight and grade, painted paving and border, village
 haze, pennants, wind and cloud shadows across the chapter.
 
 Use hard cast shadows that complement the cartoony surfaces. Keep geometry at its

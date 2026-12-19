@@ -219,7 +219,7 @@ namespace CrowdPunch.Editor.ArtLab
                 EditorGUILayout.Space();
                 EditorGUILayout.LabelField("Shared settings", EditorStyles.boldLabel);
                 light = EditorGUILayout.ToggleLeft("Sunlight and color grade", light);
-                paving = EditorGUILayout.ToggleLeft("Painted paving and harvest motif", paving);
+                paving = EditorGUILayout.ToggleLeft("Painted paving and border", paving);
                 air = EditorGUILayout.ToggleLeft("Village haze", air);
                 fair = EditorGUILayout.ToggleLeft("Fairground pennants", fair);
                 wind = EditorGUILayout.ToggleLeft("Wind in flags and cloud shadows", wind);
