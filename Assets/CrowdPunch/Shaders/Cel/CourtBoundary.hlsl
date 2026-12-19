@@ -1,7 +1,7 @@
 #ifndef CROWD_PUNCH_COURT_BOUNDARY_INCLUDED
 #define CROWD_PUNCH_COURT_BOUNDARY_INCLUDED
 float4 _Court; // center xz, segment count, round wall radius
-float4 _Segments[12]; // start and delta in world XZ
+float4 _Segments[20]; // start and delta in world XZ
 
 // Signed metres inside the playable wall and the nearest panel's tangent coordinate.
 float Boundary(float2 p, out float along)
@@ -25,7 +25,10 @@ float Boundary(float2 p, out float along)
         float2 rel = p-edge.xy;
         float invLength = rsqrt(dot(edge.zw,edge.zw));
         float2 tangent = edge.zw*invLength;
-        float2 delta = rel-edge.zw*saturate(dot(rel,tangent)*invLength);
+        // Subtract the closest world point once. Both walls at a recessed corner
+        // must agree on distance or their trim coordinates alternate per pixel.
+        float2 closest = edge.xy+edge.zw*saturate(dot(rel,tangent)*invLength);
+        float2 delta = p-closest;
         float dist = dot(delta,delta);
         if (dist<nearest)
         {

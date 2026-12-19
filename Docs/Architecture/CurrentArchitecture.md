@@ -960,6 +960,16 @@ castle towers and two continuous glacial skyline layers outside the combat envel
 The original collision-aligned floor remains the visible gameplay surface. Decorative
 materials opt into the existing camera cutaway; floors and objectives remain excluded.
 
+`HarvestPrint` applies Polar Light at full strength to Campaign 61-70. The gameplay
+camera scopes the dawn key and character fill to its render. The shared boundary
+pass supports Shell Island's 20 edges and uses the court center and half size to
+align the galleries on the long Side Door route. `VaultPrisms` builds one temporary
+mesh from the saved frost crowns and locates the vault doors, towers and exposed
+spires when the scene changes. The ice overlay uses rock footprints checked against
+the baked subscene sources by `ArtLabTests`. Fire, cargo and objective cues retain
+their own rendering. Reduced Effects holds the added motion still. The Level 68
+Art Lab window overrides only Shifting Front and closing it restores these defaults.
+
 `ChapterSevenVaultSnow` authors one native ParticleSystem in each main scene, covering
 the complete court/route and adjacent scenery. Its unlit faceted-flake shader uses
 ice-blue bevels, antialiased edges, fog and near-camera fading. The emitter prewarms,

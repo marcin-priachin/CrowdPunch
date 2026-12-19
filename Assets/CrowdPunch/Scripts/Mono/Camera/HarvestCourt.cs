@@ -9,7 +9,8 @@ namespace CrowdPunch.Mono.Camera
     internal sealed class HarvestCourt
     {
         private readonly Vector4[] planes = new Vector4[12];
-        private readonly Vector4[] segments = new Vector4[12];
+        // Shell Island has four recessed bays, for a total of twenty wall segments.
+        private readonly Vector4[] segments = new Vector4[20];
         internal float RoundRadius { get; private set; }
         internal int Count { get; private set; }
         internal Vector2 Extents { get; private set; }
@@ -28,16 +29,17 @@ namespace CrowdPunch.Mono.Camera
                 RoundRadius = ArenaPerimeterGeometry.RoundCourtRadius;
                 return;
             }
-            if (edges.Length < 3 || edges.Length > planes.Length) return;
+            if (edges.Length < 3 || edges.Length > segments.Length) return;
             float2 minimum = float.PositiveInfinity, maximum = float.NegativeInfinity;
             for (int i = 0; i < edges.Length; i++)
             {
                 var edge = edges[i];
                 segments[i] = new Vector4(edge.Start.x, edge.Start.y, edge.Tangent.x * edge.Length, edge.Tangent.y * edge.Length);
-                float2 normal = new(edge.Tangent.y, -edge.Tangent.x);
-                planes[i] = new Vector4(normal.x, normal.y, math.dot(normal, edge.Start), math.dot(edge.Tangent, edge.Start));
                 minimum = math.min(minimum, edge.Start);
                 maximum = math.max(maximum, edge.Start);
+                if (i >= planes.Length) continue;
+                float2 normal = new(edge.Tangent.y, -edge.Tangent.x);
+                planes[i] = new Vector4(normal.x, normal.y, math.dot(normal, edge.Start), math.dot(edge.Tangent, edge.Start));
             }
             // Preserve origin-relative extents for the village and foundry.
             Extents = math.max(math.abs(minimum), math.abs(maximum));
@@ -54,7 +56,7 @@ namespace CrowdPunch.Mono.Camera
 
         internal void Apply(Material print)
         {
-            print.SetVector("_Court", new Vector4(Extents.x, Extents.y, Count, 0));
+            print.SetVector("_Court", new Vector4(Extents.x, Extents.y, math.min(Count, planes.Length), 0));
             print.SetVectorArray("_CourtEdges", planes);
         }
     }

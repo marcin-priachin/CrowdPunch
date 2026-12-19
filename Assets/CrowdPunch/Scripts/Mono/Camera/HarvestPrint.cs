@@ -22,6 +22,7 @@ namespace CrowdPunch.Mono.Camera
         private readonly Starbloom observatory = new();
         private readonly Ghostlight necropolis = new();
         private readonly HighNoon canyon = new();
+        private readonly PolarLight vault = new();
         private HarvestPrintPass pass;
 
         internal HarvestPrint(UnityEngine.Camera view, GauntletSequence sequence)
@@ -48,6 +49,9 @@ namespace CrowdPunch.Mono.Camera
         internal static bool IsCanyon(CampaignCatalog campaign, int index) =>
             campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 5;
 
+        internal static bool IsVault(CampaignCatalog campaign, int index) =>
+            campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 6;
+
         internal void Enable()
         {
             var shader = Resources.Load<Shader>("Shaders/HarvestPrint");
@@ -70,6 +74,7 @@ namespace CrowdPunch.Mono.Camera
             observatory.Release();
             necropolis.Release();
             canyon.Release();
+            vault.Release();
             pass = null;
         }
 
@@ -79,6 +84,7 @@ namespace CrowdPunch.Mono.Camera
             observatory.RestoreFog();
             necropolis.RestoreLighting();
             canyon.RestoreLighting();
+            vault.RestoreLighting();
         }
 
         private void BeforeCamera(ScriptableRenderContext context, UnityEngine.Camera camera)
@@ -94,6 +100,7 @@ namespace CrowdPunch.Mono.Camera
             HarvestCourt garden = null;
             HarvestCourt cemetery = null;
             HarvestCourt outpost = null;
+            HarvestCourt glacier = null;
             if (sequence != null && sequence.HasCampaign &&
                 PlayerBridgeRegistry.TryGetBridge(out var bridge))
             {
@@ -104,6 +111,7 @@ namespace CrowdPunch.Mono.Camera
                     else if (IsQuarry(sequence.Campaign, sequence.CurrentLevelIndex)) basin = bridge.Court;
                     else if (IsNecropolis(sequence.Campaign, sequence.CurrentLevelIndex)) cemetery = bridge.Court;
                     else if (IsCanyon(sequence.Campaign, sequence.CurrentLevelIndex)) outpost = bridge.Court;
+                    else if (IsVault(sequence.Campaign, sequence.CurrentLevelIndex)) glacier = bridge.Court;
                 }
                 if ((bridge.Court.Count > 0 || bridge.Court.RoundRadius > 0) &&
                     IsObservatory(sequence.Campaign, sequence.CurrentLevelIndex)) garden = bridge.Court;
@@ -117,6 +125,7 @@ namespace CrowdPunch.Mono.Camera
             if (garden == null) observatory.Release();
             if (cemetery == null) necropolis.Release();
             if (outpost == null) canyon.Release();
+            if (glacier == null) vault.Release();
             pass.Background = null;
             pass.Scenery = court != null ? bunting.ForCourt(court.Extents) : null;
             if (yard != null)
@@ -163,6 +172,15 @@ namespace CrowdPunch.Mono.Camera
                     settings = preview;
 #endif
                 canyon.Apply(pass, outpost, sequence.Campaign.Get(sequence.CurrentLevelIndex).scenePath, settings);
+            }
+            else if (glacier != null)
+            {
+                var settings = PolarLight.Settings.Default;
+#if UNITY_EDITOR
+                if (PolarLight.Preview != null && camera == UnityEngine.Camera.main && PolarLight.Preview() is { } preview)
+                    settings = preview;
+#endif
+                vault.Apply(pass, glacier, sequence.Campaign.Get(sequence.CurrentLevelIndex).scenePath, settings);
             }
             print.SetInt("_CharacterMask", court == null ? 4 : 0);
             if (court != null) court.Apply(print);

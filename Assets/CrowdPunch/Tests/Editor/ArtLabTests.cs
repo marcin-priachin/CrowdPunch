@@ -205,6 +205,106 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Vision006_PolarLightMatchesShiftingFrontAndOnlyAppliesToTheVault()
+        {
+            var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");
+            Assert.That(campaign.Get(67).scenePath, Is.EqualTo(VaultPreviewWindow.ScenePath));
+            for (int i = -1; i <= campaign.Count; i++)
+                Assert.That(HarvestPrint.IsVault(campaign, i), Is.EqualTo(i >= 60 && i < 70), $"Level index {i}");
+            var settings = PolarLight.Settings.Default;
+            Assert.That(settings.CourtPaint, Is.EqualTo(Vector4.one));
+            Assert.That(settings.Sky && settings.Prisms && settings.Motion, Is.True);
+            Assert.That(settings.Blend, Is.EqualTo(1f));
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(VaultPreviewWindow.ShaderPath);
+            Assert.That(Resources.Load<Shader>("Shaders/PolarLight"), Is.SameAs(shader));
+            Assert.That(shader, Is.Not.Null);
+            Assert.That(ShaderUtil.ShaderHasError(shader), Is.False);
+            Assert.That(shader.passCount, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Vision006_PolarLightFitsTheVault([NUnit.Framework.Range(61, 70)] int level)
+        {
+            var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");
+            var path = campaign.Get(level - 1).scenePath;
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(path);
+            var paint = new Material(Resources.Load<Shader>("Shaders/PolarLight"));
+            Mesh mesh = null;
+            try
+            {
+                mesh = VaultPrisms.Build(scene, paint);
+                Assert.That(mesh, Is.Not.Null);
+                int gates = 0, towers = 0;
+                foreach (var root in scene.GetRootGameObjects())
+                    foreach (var part in root.GetComponentsInChildren<Transform>())
+                    {
+                        if (part.name == "Dark inset vault doors") gates++;
+                        if (part.name == "tower-square") towers++;
+                    }
+                Assert.That(paint.GetVector("_Sites"), Is.EqualTo(new Vector4(gates, towers, level == 68 ? 2 : 0, 0)));
+                PolarLight.ApplyRockFootprints(paint, scene.name);
+                var bounds = VerifyVaultFloor(level, paint);
+                var motion = new System.Collections.Generic.List<Vector4>();
+                mesh.GetUVs(0, motion);
+                var anchors = new System.Collections.Generic.HashSet<Vector2>();
+                var points = mesh.vertices;
+                for (int i = 0; i < points.Length; i++)
+                {
+                    var m = motion[i];
+                    var p = points[i];
+                    if (m.w > 0 && m.x == 0 && m.y == 0) anchors.Add(new Vector2(p.x, p.z));
+                    p.y = bounds.center.y;
+                    Assert.That(bounds.SqrDistance(p), Is.GreaterThan(1f));
+                }
+                Assert.That(anchors.Count, Is.GreaterThanOrEqualTo(12));
+                foreach (var root in scene.GetRootGameObjects())
+                    foreach (var part in root.GetComponentsInChildren<MeshRenderer>())
+                        if (part.name == "Buttress frost crown")
+                            Assert.That(anchors.Remove(new Vector2(part.bounds.center.x, part.bounds.center.z)), Is.True);
+                Assert.That(anchors, Is.Empty);
+            }
+            finally
+            {
+                Object.DestroyImmediate(mesh);
+                Object.DestroyImmediate(paint);
+                UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene);
+            }
+        }
+
+        private static Bounds VerifyVaultFloor(int level, Material paint)
+        {
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(
+                $"Assets/CrowdPunch/Scenes/Campaign/Campaign_{level}/Campaign_{level} Sub Scene.unity");
+            try
+            {
+                MeshCollider floor = null;
+                var rocks = new System.Collections.Generic.List<Vector4>(paint.GetVectorArray("_Rocks"));
+                int count = 0;
+                foreach (var root in scene.GetRootGameObjects())
+                    foreach (var part in root.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        if (part.name == "Continuous Convex Floor") floor = part.GetComponent<MeshCollider>();
+                        if (part.name != "Nature rock") continue;
+                        var b = part.bounds;
+                        var footprint = new Vector4(b.center.x, b.center.z, b.extents.x, b.extents.z);
+                        int match = rocks.FindIndex(r => (r - footprint).sqrMagnitude < .0001f);
+                        Assert.That(match, Is.Not.Negative, footprint.ToString());
+                        rocks.RemoveAt(match);
+                        count++;
+                    }
+                Assert.That(count, Is.EqualTo(paint.GetInt("_RockCount")));
+                Assert.That(floor, Is.Not.Null);
+                var outline = CrowdPunch.Authoring.ArenaPerimeterGeometry.FloorOutline(floor);
+                using var geometry = CrowdPunch.Bakers.ArenaPerimeterBaker.CreateGeometry(outline);
+                var court = new HarvestCourt();
+                court.Set(new ArenaPerimeter { Geometry = geometry });
+                Assert.That(court.Count, Is.EqualTo(outline.Length));
+                return floor.GetComponent<MeshRenderer>().bounds;
+            }
+            finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
+        }
+
+        [Test]
         public void Vision006_HighNoonMatchesMovingBatteriesAndOnlyAppliesToTheCanyon()
         {
             var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");
