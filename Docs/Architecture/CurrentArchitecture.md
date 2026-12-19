@@ -1006,6 +1006,14 @@ Each stage has its own landmark; stage 56 retains its five authored sectors.
 Decorative geometry is noncolliding and uses the production painted shader's
 scoped camera cutaway, continuous pigment and baked receiver contracts.
 The dry daylight profile uses distance haze sized from the entire arena bounds.
+`HarvestPrint` applies High Noon at full strength to Campaign 51-60. The camera
+uses the playable perimeter for the limestone paving and woven trim. It draws
+the mesas, sandstone and drifting dust before transparent hazard warnings.
+`CanyonWindworks` fits one temporary mesh to each scene's towers and canvas.
+The gameplay camera hides the static hubs and sails in 53, 56 and 60 while it
+draws the replacements, then restores them and the original lighting.
+Reduced Effects freezes the added motion. The Level 58 Art Lab window can
+override this look for Moving Batteries alone.
 `ChapterSixCanyonDust` authors four native ParticleSystems in a separate
 scene root around the combat bounds. A chapter-owned procedural unlit shader
 draws flattened, two-tone sand puffs. World-space tangential/outward drift and

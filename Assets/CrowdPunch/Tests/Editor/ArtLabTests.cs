@@ -205,6 +205,85 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Vision006_HighNoonMatchesMovingBatteriesAndOnlyAppliesToTheCanyon()
+        {
+            var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");
+            Assert.That(campaign.Get(57).scenePath, Is.EqualTo(CanyonPreviewWindow.ScenePath));
+            for (int i = -1; i <= campaign.Count; i++)
+                Assert.That(HarvestPrint.IsCanyon(campaign, i), Is.EqualTo(i >= 50 && i < 60), $"Level index {i}");
+            var settings = HighNoon.Settings.Default;
+            Assert.That(settings.CourtPaint, Is.EqualTo(Vector4.one));
+            Assert.That(settings.Sky && settings.Windworks && settings.Motion, Is.True);
+            Assert.That(settings.Blend, Is.EqualTo(1f));
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(CanyonPreviewWindow.ShaderPath);
+            Assert.That(shader, Is.Not.Null);
+            Assert.That(Resources.Load<Shader>("Shaders/HighNoon"), Is.SameAs(shader));
+            Assert.That(ShaderUtil.ShaderHasError(shader), Is.False);
+            Assert.That(shader.passCount, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Vision006_HighNoonFitsAllWindworksOutsideThePlayableCourt([NUnit.Framework.Range(51, 60)] int level)
+        {
+            var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");
+            var floor = AssetDatabase.LoadAssetAtPath<Mesh>(level == 60
+                ? "Assets/CrowdPunch/Data/GauntletLayouts/Gauntlet_21_Floor.asset"
+                : $"Assets/CrowdPunch/Data/Campaign/Layouts/Campaign_{level}_Floor.asset");
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(campaign.Get(level - 1).scenePath);
+            var paint = new Material(Resources.Load<Shader>("Shaders/HighNoon"));
+            Mesh mesh = null;
+            try
+            {
+                int towers = 0, stores = 0;
+                foreach (var root in scene.GetRootGameObjects())
+                    foreach (var part in root.GetComponentsInChildren<Transform>())
+                    {
+                        if (part.name == "Signal tower masonry") towers++;
+                        if (part.name == "Faded blue canvas awning") stores++;
+                    }
+                var stationary = new System.Collections.Generic.List<Renderer>();
+                mesh = CanyonWindworks.Build(scene, paint, stationary);
+                Assert.That(mesh, Is.Not.Null);
+                Assert.That(paint.GetVector("_Sites"), Is.EqualTo(new Vector4(towers, stores, 0, 0)));
+                Assert.That(stationary.Count, Is.EqualTo(level is 53 or 56 or 60 ? 7 : 0));
+                var motion = new System.Collections.Generic.List<Vector4>();
+                mesh.GetUVs(0, motion);
+                var points = mesh.vertices;
+                var bounds = floor.bounds;
+                var rotors = new System.Collections.Generic.List<Vector2>();
+                bool cloth = false;
+                float clearance = float.PositiveInfinity;
+                for (int i = 0; i < points.Length; i++)
+                {
+                    var m = motion[i];
+                    var p = points[i];
+                    float reach = .25f;
+                    if (m.w > 0)
+                    {
+                        p -= new Vector3(m.x * Mathf.Cos(m.z), m.y, -m.x * Mathf.Sin(m.z));
+                        reach = new Vector2(m.x, m.y).magnitude;
+                        // The sail pitch puts vertices on either side of the hub plane.
+                        var hub = new Vector2(p.x, p.z);
+                        if (!rotors.Exists(center => (center - hub).sqrMagnitude < 1)) rotors.Add(hub);
+                        clearance = Mathf.Min(clearance, p.y - reach - bounds.max.y);
+                    }
+                    if (m.w < 0) cloth = true;
+                    p.y = bounds.center.y;
+                    clearance = Mathf.Min(clearance, Mathf.Sqrt(bounds.SqrDistance(p)) - reach);
+                }
+                Assert.That(clearance, Is.Positive);
+                Assert.That(cloth, Is.True);
+                Assert.That(rotors.Count, Is.EqualTo(towers));
+            }
+            finally
+            {
+                Object.DestroyImmediate(mesh);
+                Object.DestroyImmediate(paint);
+                UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene);
+            }
+        }
+
+        [Test]
         public void Vision006_GhostlightDefaultsMatchFirebreakAndCoverOnlyTheNecropolis()
         {
             var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>("Assets/CrowdPunch/Data/Campaign/Campaign.asset");
