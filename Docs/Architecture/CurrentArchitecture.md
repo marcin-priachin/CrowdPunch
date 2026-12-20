@@ -2569,18 +2569,27 @@ before restoring the menu and accepting another entry request (LC-08, LOOP-005/0
 For LOOP-010, Bootstrap's `CampaignMusicPlayer` owns two scheduled 2D music sources
 and a victory sting source routed to the campaign music mixer. The settings asset
 assigns the menu and chapter intro/loop pairs in catalog order and sets the base
-volume. The player schedules the loop immediately after the intro's last sample frame using the
+volume. Edit `Data/Settings/CampaignMusicSettings.asset` to replace the menu,
+chapter or victory clips. The Inspector labels chapters from the campaign catalog.
+Assign a repeating Loop and clear Intro for standalone tracks. Trim (dB) controls
+both clips. In Play Mode changing the active pair fades to the new clips, while
+adjusting trim preserves playback position. Victory volume is relative to music volume.
+The player schedules the loop immediately after the intro's last sample frame using the
 DSP clock. Imported PCM preserves the baked handoff. A loop can also play on its
-own, and empty chapter slots are silent.
+own, and empty chapter slots are silent. The Tomality production clips in
+`Music/Tomality Campaign` use stereo 48 kHz streaming PCM with a preloaded
+victory one-shot. The custom menu, Chapter 7 and finale pairs have their
+loop boundaries baked into the WAVs. The asset stores the full gain adjustments.
 
 For LOOP-004/005/006, the music player reads the campaign screen, destination level
 and reveal phase from `GauntletSequence`, the explicit pause flag from
 `FeedbackTimeController`, and the level browser state from `CampaignMenu`. Pause,
 results, failure and same-chapter loads duck the
 music in real time while retaining the current playhead. Chapter or menu changes
-fade out during the blackout and start the new cue during the reveal. Chapter and
-campaign completion play one sting over a deeper duck while leaving the results
-controls available.
+fade out during the blackout and start the new cue during the reveal. The accepted
+campaign clear plays the victory sting once, including replays and chapter or
+campaign completion. It starts before any result-screen delay and replaces the
+generic clear sound in `GameplaySfx`. Music ducks further while the sting plays.
 
 `GauntletCompletionSystem` runs in `GamePresentationGroup` and reports through the narrow `GauntletCompletionRegistry`. Ordinary gauntlets require every loaded wave sequence to complete; an empty loading interval cannot advance. When a boss is loaded, its defeat state is authoritative and supporting-wave completion cannot win early. The Bootstrap flow consumes one completion signal and loads the next scene (LOOP-002/006). Gauntlet 10 advances to The Gatekeeper; its defeat advances to Gauntlet_12 (Crack the Shell). Chicken defeat advances to Gauntlet_21 (Rolling Blob), and its defeat advances to Gauntlet_22 (Dino Pillars). Only the final authored gauntlet sets `GauntletSequence.RunComplete`. The existing pause menu presents Run Complete, Play Again, and twenty-two selectable levels (BOSS-007, CHICKEN-006, ROLL-006, PILLAR-006).
 

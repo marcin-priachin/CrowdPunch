@@ -10,9 +10,12 @@ namespace CrowdPunch.Configuration
         [Serializable]
         public struct Cue
         {
+            [Tooltip("Optional one-shot opening. Clear this for a standalone loop.")]
             [SerializeField] private AudioClip intro;
+            [Tooltip("Repeats after the opening, or starts immediately if Intro is empty.")]
             [SerializeField] private AudioClip loop;
-            [SerializeField, Range(-6f, 0f)] private float trimDb;
+            [Tooltip("Gain applied to both clips before the music volume control.")]
+            [SerializeField, Range(-18f, 0f)] private float trimDb;
 
             public readonly AudioClip Intro => intro;
             public readonly AudioClip Loop => loop;
@@ -30,6 +33,7 @@ namespace CrowdPunch.Configuration
         [Tooltip("Assign cues in campaign order. Element 0 is Chapter 1. An empty slot is silent.")]
         [SerializeField] private Cue[] chapterCues = Array.Empty<Cue>();
         [SerializeField] private AudioClip victorySting;
+        [SerializeField, Range(0f, 1f)] private float victoryVolume = .8f;
         [SerializeField] private AudioMixerGroup musicOutput;
         [SerializeField, Range(0f, 1f)] private float volume = .35f;
 
@@ -39,6 +43,7 @@ namespace CrowdPunch.Configuration
         public Cue MainMenuCue => mainMenuCue.Intro != null || mainMenuCue.Loop != null
             ? mainMenuCue : new Cue(mainMenuTrack);
         public AudioClip VictorySting => victorySting;
+        public float VictoryVolume => victoryVolume;
         public AudioMixerGroup MusicOutput => musicOutput;
         public float Volume => volume;
 

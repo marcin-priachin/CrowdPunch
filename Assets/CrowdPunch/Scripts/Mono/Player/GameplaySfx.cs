@@ -272,7 +272,8 @@ namespace CrowdPunch.Mono.Player
             if (accepted)
             {
                 observedClear = levelSequence.AcceptedClearSequence;
-                if (!FeedbackTimeController.IsMenuPreview)
+                // CampaignMusicPlayer owns the victory cue for campaign clears.
+                if (!levelSequence.HasCampaign && !FeedbackTimeController.IsMenuPreview)
                     PlayResults(profile.LevelClear, .62f);
             }
         }

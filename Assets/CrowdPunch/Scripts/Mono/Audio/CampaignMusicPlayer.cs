@@ -35,8 +35,8 @@ namespace CrowdPunch.Mono.Audio
         private float fadeFrom;
         private float targetVolume;
         private float volume, stingVolume;
-        private float mixDb, trackTrimDb;
-        private bool wasMilestone;
+        private float mixDb;
+        private uint observedClear;
 
         private void Awake()
         {
@@ -46,6 +46,8 @@ namespace CrowdPunch.Mono.Audio
             sting = CreateSource();
             loop.loop = true;
         }
+
+        private void OnEnable() => observedClear = sequence.AcceptedClearSequence;
 
         private void Start() => menu = FindFirstObjectByType<CampaignMenu>(FindObjectsInactive.Include);
 
@@ -65,6 +67,7 @@ namespace CrowdPunch.Mono.Audio
         {
             if (settings == null || !sequence.HasCampaign)
             {
+                observedClear = sequence.AcceptedClearSequence;
                 if (activeCue != NoCue) StopPlayback();
                 return;
             }
@@ -73,21 +76,27 @@ namespace CrowdPunch.Mono.Audio
             volume = Mathf.SmoothStep(fadeFrom, targetVolume, (float)((now - fadeStart) / fadeDuration));
             int requestedCue = GetRequestedCue();
             bool loading = sequence.TransitionInProgress && !sequence.IsRevealingLevel;
-            bool milestone = !sequence.TransitionInProgress &&
-                sequence.Screen is CampaignScreen.ChapterComplete or CampaignScreen.CampaignComplete;
-            UpdateSting(milestone);
+            bool showingClear = sequence.ShowingClear;
+            bool clearing = showingClear || (sequence.WaitingForEndScreen && !sequence.TransitionInProgress);
+            UpdateSting(clearing);
 
-            if (requestedCue != activeCue)
+            var clips = requestedCue == MenuCue ? settings.MainMenuCue : settings.GetChapterCue(requestedCue);
+            // Inspector clip swaps fade like chapter changes. Trim edits retain the playhead.
+            bool changing = requestedCue != activeCue || clips.Intro != intro.clip || clips.Loop != loop.clip;
+            if (changing)
             {
                 FadeTo(0f, now, FadeOutSeconds);
                 bool startMenuDuringBoot = activeCue == NoCue && requestedCue == MenuCue;
                 if (volume == 0f && (!loading || startMenuDuringBoot))
-                    StartCue(requestedCue, now);
+                {
+                    StartCue(requestedCue, clips, now);
+                    changing = false;
+                }
             }
-            if (requestedCue == activeCue && (intro.clip != null || loop.clip != null))
+            if (!changing && (clips.Intro != null || clips.Loop != null))
             {
-                mixDb = GetMixDb(loading, milestone);
-                FadeTo(settings.Volume * Mathf.Pow(10f, (mixDb + trackTrimDb) / 20f), Math.Max(now, cueStart), MixSeconds);
+                mixDb = GetMixDb(loading, clearing, showingClear);
+                FadeTo(settings.Volume * Mathf.Pow(10f, (mixDb + clips.TrimDb) / 20f), Math.Max(now, cueStart), MixSeconds);
             }
             intro.volume = loop.volume = volume * PlayerPreferences.Gain(PlayerPreference.Music);
         }
@@ -99,33 +108,35 @@ namespace CrowdPunch.Mono.Audio
             return level >= 0 ? sequence.Campaign.ChapterFor(level) : NoCue;
         }
 
-        private float GetMixDb(bool loading, bool milestone)
+        private float GetMixDb(bool loading, bool clearing, bool showingClear)
         {
             if (loading && activeCue != MenuCue) return Mathf.Min(mixDb, PausedDb);
             if (sequence.ShowingFailure) return FailureDb;
-            if (milestone && sting.isPlaying) return StingDuckDb;
+            if (clearing && sting.isPlaying) return StingDuckDb;
             if (menu != null && menu.IsBrowsingLevels) return PausedDb;
             if (activeCue == MenuCue) return 0f;
-            if (sequence.ShowingClear) return ClearDb;
+            if (showingClear) return ClearDb;
             return FeedbackTimeController.IsPaused ? PausedDb : 0f;
         }
 
-        private void UpdateSting(bool milestone)
+        private void UpdateSting(bool clearing)
         {
-            if (milestone && !wasMilestone && settings.VictorySting != null)
+            uint clear = sequence.AcceptedClearSequence;
+            float gain = settings.Volume * settings.VictoryVolume * PlayerPreferences.Gain(PlayerPreference.Music);
+            if (clearing && clear != observedClear && settings.VictorySting != null)
             {
                 sting.clip = settings.VictorySting;
-                stingVolume = settings.Volume * .8f;
-                sting.volume = stingVolume * PlayerPreferences.Gain(PlayerPreference.Music);
+                stingVolume = 1f;
+                sting.volume = gain;
                 sting.Play();
             }
-            else if (!milestone && sting.isPlaying)
+            else if (!clearing && sting.isPlaying)
             {
-                stingVolume = Mathf.MoveTowards(stingVolume, 0f, Time.unscaledDeltaTime * .8f * settings.Volume / FadeOutSeconds);
+                stingVolume = Mathf.MoveTowards(stingVolume, 0f, Time.unscaledDeltaTime / FadeOutSeconds);
                 if (stingVolume == 0f) sting.Stop();
             }
-            sting.volume = stingVolume * PlayerPreferences.Gain(PlayerPreference.Music);
-            wasMilestone = milestone;
+            sting.volume = stingVolume * gain;
+            observedClear = clear;
         }
 
         private void FadeTo(float target, double start, float duration)
@@ -137,13 +148,11 @@ namespace CrowdPunch.Mono.Audio
             fadeDuration = duration;
         }
 
-        private void StartCue(int cue, double now)
+        private void StartCue(int cue, CampaignMusicSettings.Cue clips, double now)
         {
             intro.Stop();
             loop.Stop();
-            var clips = cue == MenuCue ? settings.MainMenuCue : settings.GetChapterCue(cue);
             activeCue = cue;
-            trackTrimDb = clips.TrimDb;
             intro.clip = clips.Intro;
             loop.clip = clips.Loop;
             cueStart = now + ScheduleLead;
@@ -172,7 +181,6 @@ namespace CrowdPunch.Mono.Audio
             intro.volume = loop.volume = 0f;
             volume = fadeFrom = targetVolume = mixDb = 0f;
             activeCue = NoCue;
-            wasMilestone = false;
         }
     }
 }

@@ -13,38 +13,39 @@ MonoBehaviour:
   m_Name: CampaignMusicSettings
   m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Configuration.CampaignMusicSettings
   mainMenuCue:
-    intro: {fileID: 8300000, guid: d64f8b7b02dac6b48a2b6cac727e0b48, type: 3}
-    loop: {fileID: 8300000, guid: c9fcd94df7f21e64d9f39b6df067ae8c, type: 3}
-    trimDb: 0
+    intro: {fileID: 0}
+    loop: {fileID: 8300000, guid: e29eb82235284997a0913f7c3425e140, type: 3}
+    trimDb: -8.1
   chapterCues:
-  - intro: {fileID: 8300000, guid: caf1bec09363a7043acb522434fa36ce, type: 3}
-    loop: {fileID: 8300000, guid: bf09079d6dd9d3948b69965097d02990, type: 3}
-    trimDb: -1.6
-  - intro: {fileID: 8300000, guid: f68af9da7af1c5c4987911fb907f0741, type: 3}
-    loop: {fileID: 8300000, guid: 5fb46f247c442604ea477bb6ecd4bbfd, type: 3}
-    trimDb: -1.2
-  - intro: {fileID: 8300000, guid: ff46767b8446a6541b52563e48a8588b, type: 3}
-    loop: {fileID: 8300000, guid: 147a21c359b119f449c1bba9926b78d7, type: 3}
-    trimDb: -2
-  - intro: {fileID: 8300000, guid: 7799e0d61a9575846b054eeb0eae89c2, type: 3}
-    loop: {fileID: 8300000, guid: fea3d5425deeee543a6af805bc6e977c, type: 3}
-    trimDb: -1.2
-  - intro: {fileID: 8300000, guid: e7ed1b6df659abd4f8d77eb6a48c2d96, type: 3}
-    loop: {fileID: 8300000, guid: a949afc92852f9c41b34e1b9428b91bb, type: 3}
-    trimDb: 0
-  - intro: {fileID: 8300000, guid: 91a05d5b656c9954aa5f29bd502b055d, type: 3}
-    loop: {fileID: 8300000, guid: e2520c2cb768c384495d4a89cdd44fc9, type: 3}
-    trimDb: -0.8
-  - intro: {fileID: 8300000, guid: d186cd872902eeb469827ac1b7da413e, type: 3}
-    loop: {fileID: 8300000, guid: 90d566b4ace34164683996afcab662b4, type: 3}
-    trimDb: -1.6
-  - intro: {fileID: 8300000, guid: 4dab57fdea0b5e64cb304894b4df186e, type: 3}
-    loop: {fileID: 8300000, guid: f6106e88fff3db24a8509986cca66a4f, type: 3}
-    trimDb: -1.1
-  - intro: {fileID: 8300000, guid: 66edf6c6f987fe84d9dd573ce91e00d7, type: 3}
-    loop: {fileID: 8300000, guid: 27858dcfb68b23542bf560ed52c5be0a, type: 3}
-    trimDb: -2.5
+  - intro: {fileID: 8300000, guid: 1f86c989e1af4dcf833c1777d73b7c58, type: 3}
+    loop: {fileID: 8300000, guid: 6ec295eb84cd4544a9597a7bdec631dc, type: 3}
+    trimDb: -4.1
+  - intro: {fileID: 0}
+    loop: {fileID: 8300000, guid: 16ebed65ec3640d1b1e973878cbe1b9e, type: 3}
+    trimDb: -3
+  - intro: {fileID: 0}
+    loop: {fileID: 8300000, guid: 937f9d55a21f44d2a38658e1e41774a3, type: 3}
+    trimDb: -5.7
+  - intro: {fileID: 0}
+    loop: {fileID: 8300000, guid: 39b608cfe54142beac3eaea7fdc80e35, type: 3}
+    trimDb: -4.3
+  - intro: {fileID: 0}
+    loop: {fileID: 8300000, guid: c0a8146c068449fe84aed082cae41fcd, type: 3}
+    trimDb: -4.1
+  - intro: {fileID: 0}
+    loop: {fileID: 8300000, guid: 9f99ba912eb64a38986b88cba6c6c10e, type: 3}
+    trimDb: -4.1
+  - intro: {fileID: 8300000, guid: a6d5166efa5f4cc5b879364ba642c3db, type: 3}
+    loop: {fileID: 8300000, guid: e469509005af48e8adabff69083d9a21, type: 3}
+    trimDb: -4.9
+  - intro: {fileID: 0}
+    loop: {fileID: 8300000, guid: 1836949600974fa7be1848202dbd0d77, type: 3}
+    trimDb: -4.1
+  - intro: {fileID: 8300000, guid: c3e42dfad0c2474287f8720306b8c6f8, type: 3}
+    loop: {fileID: 8300000, guid: 44e8104e9e9d4793a2088ebdf65df2cf, type: 3}
+    trimDb: -7.2
   victorySting: {fileID: 8300000, guid: a9f9015863d19bf4dbc41ae8a56df470, type: 3}
+  victoryVolume: 0.8
   musicOutput: {fileID: 24300002, guid: d4e871d3ab0ed8142aa0b267418ede8b, type: 2}
   volume: 0.25
   mainMenuTrack: {fileID: 0}
