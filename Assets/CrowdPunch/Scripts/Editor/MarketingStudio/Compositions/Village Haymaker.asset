@@ -1,0 +1,1252 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1840895499188034982c7cd8856fa588, type: 3}
+  m_Name: Village Haymaker
+  m_EditorClassIdentifier: CrowdPunch.Marketing.Editor::CrowdPunch.Editor.Marketing.MarketingComposition
+  preset: 0
+  core: {r: 0.11764706, g: 0.20392157, b: 0.4117647, a: 1}
+  edge: {r: 0.11764706, g: 0.20392157, b: 0.4117647, a: 1}
+  focus: {x: 0.6, y: 0.55}
+  rays: 0
+  dots: 0
+  lightAngle: {x: 36, y: -36}
+  keyColor: {r: 1, g: 0.96862745, b: 0.9137255, a: 1}
+  rimColor: {r: 1, g: 0.9098039, b: 0.7058824, a: 1}
+  power: 0.9
+  fill: 0.378
+  rim: 0.29
+  crispLighting: 1
+  shadowStrength: 0.56
+  textureDetail: 0.68
+  cameraFrame:
+    format: 0
+    pan: {x: 0, y: 0}
+    angle: {x: 0, y: 0}
+    zoom: 1
+    fieldOfView: 18
+    wash: {r: 0, g: 0, b: 0, a: 0}
+  frames:
+  - format: 4
+    pan: {x: 0, y: 0}
+    angle: {x: 0, y: 0}
+    zoom: 1
+    fieldOfView: 18
+    wash: {r: 0.09411765, g: 0.14117648, b: 0.23921569, a: 0.61}
+  layers:
+  - label: Campaign 01
+    kind: 1
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    bones: []
+    image: {fileID: 2800000, guid: 0be75a9fadb7b75418971f8467ebdb44, type: 3}
+    defocus: 1.46
+    font: {fileID: 0}
+    text: CROWD PUNCH
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.77254903, g: 0.8627451, b: 0.972549, a: 0.79}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0, g: 0, b: 0, a: 0}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 2
+      visible: 1
+      center: {x: 0.5, y: 0.5}
+      height: 1.014
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides:
+    - format: 0
+      visible: 1
+      center: {x: 0.5, y: 0.5}
+      height: 1.2203373
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 1
+      visible: 1
+      center: {x: 0.5, y: 0.5}
+      height: 1.514444
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 3
+      visible: 1
+      center: {x: 0.5, y: 0.5}
+      height: 1.014
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 4
+      visible: 1
+      center: {x: 0.5, y: 0.5}
+      height: 1.014
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 5
+      visible: 1
+      center: {x: 1.18, y: 0.5}
+      height: 1.014
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 6
+      visible: 1
+      center: {x: -0.18, y: 0.5}
+      height: 1.014
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 7
+      visible: 1
+      center: {x: 0.5, y: 0.5}
+      height: 1.7111251
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 8
+      visible: 1
+      center: {x: 0.5, y: 0.5}
+      height: 1.014
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 9
+      visible: 1
+      center: {x: 0.5, y: 0.5}
+      height: 1.014
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 10
+      visible: 1
+      center: {x: 0.5, y: 0.5}
+      height: 1.0864286
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 11
+      visible: 1
+      center: {x: 0.5, y: 0.5}
+      height: 1.014
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 12
+      visible: 1
+      center: {x: 0.5, y: 0.5}
+      height: 1.014
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+  - label: Golden haze
+    kind: 1
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    bones: []
+    image: {fileID: 2800000, guid: 36b509c40a06f694eb13ad7b07291740, type: 3}
+    defocus: 0
+    font: {fileID: 0}
+    text: CROWD PUNCH
+    spacing: 0
+    stretch: 1
+    tint: {r: 1, g: 0.84313726, b: 0.19215687, a: 0.78}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0, g: 0, b: 0, a: 0}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 2
+      visible: 1
+      center: {x: 0.4184279, y: 0.40988582}
+      height: 0.35970002
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides:
+    - format: 0
+      visible: 1
+      center: {x: 0.47820756, y: 0.42178687}
+      height: 0.36795002
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 1
+      visible: 1
+      center: {x: 0.5600621, y: 0.42806813}
+      height: 0.37785
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 3
+      visible: 1
+      center: {x: 0.28593493, y: 0.6258705}
+      height: 0.20799576
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 4
+      visible: 1
+      center: {x: 0.42385906, y: 0.40988582}
+      height: 0.35970002
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 5
+      visible: 1
+      center: {x: 0.7683874, y: 0.5001441}
+      height: 0.3465
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 6
+      visible: 0
+      center: {x: -0.9754697, y: 0.2673338}
+      height: 0.4224
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 7
+      visible: 1
+      center: {x: 0.5353424, y: 0.42806813}
+      height: 0.37785
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 8
+      visible: 1
+      center: {x: 0.28593493, y: 0.62041175}
+      height: 0.24915001
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 9
+      visible: 1
+      center: {x: 0.28491488, y: 0.53721714}
+      height: 0.14051813
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 10
+      visible: 1
+      center: {x: 0.44514105, y: 0.40988582}
+      height: 0.35970002
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 11
+      visible: 1
+      center: {x: 0.424294, y: 0.40988582}
+      height: 0.35970002
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 12
+      visible: 1
+      center: {x: 0.28555626, y: 0.37604204}
+      height: 0.33
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+  - label: Spark
+    kind: 1
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    bones: []
+    image: {fileID: 2800000, guid: 4abda274d9730524a980c4c9420a8f56, type: 3}
+    defocus: 0
+    font: {fileID: 0}
+    text: CROWD PUNCH
+    spacing: 0
+    stretch: 1
+    tint: {r: 1, g: 0.84313726, b: 0.19215687, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0, g: 0, b: 0, a: 0}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 2
+      visible: 1
+      center: {x: 0.4184279, y: 0.40988582}
+      height: 0.28449002
+      tilt: 18
+      rotation: {x: 0, y: 0, z: 0}
+    overrides:
+    - format: 0
+      visible: 1
+      center: {x: 0.47820756, y: 0.42178687}
+      height: 0.291015
+      tilt: 18
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 1
+      visible: 1
+      center: {x: 0.5600621, y: 0.42806813}
+      height: 0.298845
+      tilt: 18
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 3
+      visible: 1
+      center: {x: 0.28593493, y: 0.6258705}
+      height: 0.16450574
+      tilt: 18
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 4
+      visible: 1
+      center: {x: 0.42385906, y: 0.40988582}
+      height: 0.28449002
+      tilt: 18
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 5
+      visible: 1
+      center: {x: 0.7683874, y: 0.5001441}
+      height: 0.27405
+      tilt: 18
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 6
+      visible: 0
+      center: {x: -0.9754697, y: 0.2673338}
+      height: 0.33408
+      tilt: 18
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 7
+      visible: 1
+      center: {x: 0.5353424, y: 0.42806813}
+      height: 0.298845
+      tilt: 18
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 8
+      visible: 1
+      center: {x: 0.28593493, y: 0.62041175}
+      height: 0.197055
+      tilt: 18
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 9
+      visible: 1
+      center: {x: 0.28491488, y: 0.53721714}
+      height: 0.11113707
+      tilt: 18
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 10
+      visible: 1
+      center: {x: 0.44514105, y: 0.40988582}
+      height: 0.28449002
+      tilt: 18
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 11
+      visible: 1
+      center: {x: 0.424294, y: 0.40988582}
+      height: 0.28449002
+      tilt: 18
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 12
+      visible: 1
+      center: {x: 0.28555626, y: 0.37604204}
+      height: 0.261
+      tilt: 18
+      rotation: {x: 0, y: 0, z: 0}
+  - label: Burst
+    kind: 1
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    bones: []
+    image: {fileID: 2800000, guid: f50a24f9a1c5079418b51c2872f71e2a, type: 3}
+    defocus: 0
+    font: {fileID: 0}
+    text: CROWD PUNCH
+    spacing: 0
+    stretch: 0.56
+    tint: {r: 1, g: 0.84313726, b: 0.19215687, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0, g: 0, b: 0, a: 0}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 2
+      visible: 1
+      center: {x: 0.44361287, y: 0.36083585}
+      height: 0.18530001
+      tilt: -42
+      rotation: {x: 0, y: 0, z: 0}
+    overrides:
+    - format: 0
+      visible: 1
+      center: {x: 0.49921995, y: 0.3716119}
+      height: 0.18955
+      tilt: -42
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 1
+      visible: 1
+      center: {x: 0.5774495, y: 0.37654313}
+      height: 0.19465
+      tilt: -42
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 3
+      visible: 1
+      center: {x: 0.31637654, y: 0.5975075}
+      height: 0.107149325
+      tilt: -42
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 4
+      visible: 1
+      center: {x: 0.44861466, y: 0.36083585}
+      height: 0.18530001
+      tilt: -42
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 5
+      visible: 1
+      center: {x: 0.8605054, y: 0.45289415}
+      height: 0.1785
+      tilt: -42
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 6
+      visible: 0
+      center: {x: -0.8631734, y: 0.20973383}
+      height: 0.2176
+      tilt: -42
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 7
+      visible: 1
+      center: {x: 0.5507312, y: 0.37654313}
+      height: 0.19465
+      tilt: -42
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 8
+      visible: 1
+      center: {x: 0.31637654, y: 0.58643675}
+      height: 0.12835
+      tilt: -42
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 9
+      visible: 1
+      center: {x: 0.3154371, y: 0.51805556}
+      height: 0.07238813
+      tilt: -42
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 10
+      visible: 1
+      center: {x: 0.46821418, y: 0.36083585}
+      height: 0.18530001
+      tilt: -42
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 11
+      visible: 1
+      center: {x: 0.4490152, y: 0.36083585}
+      height: 0.18530001
+      tilt: -42
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 12
+      visible: 1
+      center: {x: 0.31673932, y: 0.33104205}
+      height: 0.17
+      tilt: -42
+      rotation: {x: 0, y: 0, z: 0}
+  - label: Speed
+    kind: 1
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    bones: []
+    image: {fileID: 2800000, guid: 8826f292c7a1e0d4493746a5c87a6182, type: 3}
+    defocus: 0
+    font: {fileID: 0}
+    text: CROWD PUNCH
+    spacing: 0
+    stretch: 1
+    tint: {r: 1, g: 1, b: 0.8, a: 0.8}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0, g: 0, b: 0, a: 0}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 2
+      visible: 1
+      center: {x: 0.39481702, y: 0.34557584}
+      height: 0.23326
+      tilt: 80
+      rotation: {x: 0, y: 0, z: 0}
+    overrides:
+    - format: 0
+      visible: 1
+      center: {x: 0.4585084, y: 0.35600188}
+      height: 0.23861
+      tilt: 80
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 1
+      visible: 1
+      center: {x: 0.5437615, y: 0.36051315}
+      height: 0.24503
+      tilt: 80
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 3
+      visible: 1
+      center: {x: 0.25739592, y: 0.5886834}
+      height: 0.13488209
+      tilt: 80
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 4
+      visible: 1
+      center: {x: 0.40065068, y: 0.34557584}
+      height: 0.23326
+      tilt: 80
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 5
+      visible: 1
+      center: {x: 0.68202674, y: 0.43819416}
+      height: 0.22469999
+      tilt: 80
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 6
+      visible: 0
+      center: {x: -1.0807475, y: 0.19181383}
+      height: 0.27392
+      tilt: 80
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 7
+      visible: 1
+      center: {x: 0.5209154, y: 0.36051315}
+      height: 0.24503
+      tilt: 80
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 8
+      visible: 1
+      center: {x: 0.25739592, y: 0.57586676}
+      height: 0.16157
+      tilt: 80
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 9
+      visible: 1
+      center: {x: 0.25630027, y: 0.5120942}
+      height: 0.09112388
+      tilt: 80
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 10
+      visible: 1
+      center: {x: 0.42351, y: 0.34557584}
+      height: 0.23326
+      tilt: 80
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 11
+      visible: 1
+      center: {x: 0.40111786, y: 0.34557584}
+      height: 0.23326
+      tilt: 80
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 12
+      visible: 1
+      center: {x: 0.25632218, y: 0.31704205}
+      height: 0.214
+      tilt: 80
+      rotation: {x: 0, y: 0, z: 0}
+  - label: Fighter - guard
+    kind: 0
+    model: {fileID: 5074557555704684006, guid: 5f869f93c7ac1d54a8d6169c9641e366, type: 3}
+    clip: {fileID: 7400000, guid: 7ebc5c42844119d4ba4104f97f883656, type: 2}
+    time: 0.342
+    bones:
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:RightShoulder/mixamorig:RightArm
+      offset: {x: 343.44107, y: 357.20023, z: 21.544193}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:RightShoulder/mixamorig:RightArm/mixamorig:RightForeArm
+      offset: {x: 346.20056, y: 358.97534, z: 11.685088}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:LeftShoulder/mixamorig:LeftArm
+      offset: {x: 38.38184, y: 345.59213, z: 319.15433}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:LeftShoulder/mixamorig:LeftArm/mixamorig:LeftForeArm
+      offset: {x: 317.20633, y: 20.951603, z: 308.48068}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:RightShoulder/mixamorig:RightArm/mixamorig:RightForeArm/mixamorig:RightHand
+      offset: {x: 357.12247, y: 35.871742, z: 0.5241324}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:RightShoulder/mixamorig:RightArm/mixamorig:RightForeArm/mixamorig:RightHand/mixamorig:RightHandIndex1
+      offset: {x: 18.997381, y: 359.67844, z: 359.92728}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:RightShoulder/mixamorig:RightArm/mixamorig:RightForeArm/mixamorig:RightHand/mixamorig:RightHandIndex1/mixamorig:RightHandIndex2/mixamorig:RightHandIndex3
+      offset: {x: 18.998192, y: 0.26115125, z: 0.09468208}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:RightShoulder/mixamorig:RightArm/mixamorig:RightForeArm/mixamorig:RightHand/mixamorig:RightHandMiddle1
+      offset: {x: 18.996506, y: 359.63263, z: 359.89056}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:RightShoulder/mixamorig:RightArm/mixamorig:RightForeArm/mixamorig:RightHand/mixamorig:RightHandMiddle1/mixamorig:RightHandMiddle2/mixamorig:RightHandMiddle3
+      offset: {x: 18.997622, y: 0.279754, z: 0.16980115}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:RightShoulder/mixamorig:RightArm/mixamorig:RightForeArm/mixamorig:RightHand/mixamorig:RightHandRing1
+      offset: {x: 18.996391, y: 359.62918, z: 359.87344}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:RightShoulder/mixamorig:RightArm/mixamorig:RightForeArm/mixamorig:RightHand/mixamorig:RightHandRing1/mixamorig:RightHandRing2/mixamorig:RightHandRing3
+      offset: {x: 18.995556, y: 0.41447496, z: 0.005816204}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:RightShoulder/mixamorig:RightArm/mixamorig:RightForeArm/mixamorig:RightHand/mixamorig:RightHandPinky1
+      offset: {x: 18.99685, y: 359.6481, z: 359.91455}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:RightShoulder/mixamorig:RightArm/mixamorig:RightForeArm/mixamorig:RightHand/mixamorig:RightHandPinky1/mixamorig:RightHandPinky2/mixamorig:RightHandPinky3
+      offset: {x: 18.995754, y: 0.36917907, z: 359.88675}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:LeftShoulder/mixamorig:LeftArm/mixamorig:LeftForeArm/mixamorig:LeftHand/mixamorig:LeftHandIndex1
+      offset: {x: 12.99891, y: 359.89352, z: 359.8564}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:LeftShoulder/mixamorig:LeftArm/mixamorig:LeftForeArm/mixamorig:LeftHand/mixamorig:LeftHandIndex1/mixamorig:LeftHandIndex2/mixamorig:LeftHandIndex3
+      offset: {x: 18.99855, y: 0.08728795, z: 0.23533623}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:LeftShoulder/mixamorig:LeftArm/mixamorig:LeftForeArm/mixamorig:LeftHand/mixamorig:LeftHandMiddle1
+      offset: {x: 12.997908, y: 359.88425, z: 359.78403}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:LeftShoulder/mixamorig:LeftArm/mixamorig:LeftForeArm/mixamorig:LeftHand/mixamorig:LeftHandMiddle1/mixamorig:LeftHandMiddle2/mixamorig:LeftHandMiddle3
+      offset: {x: 18.996212, y: 359.96536, z: 0.37370855}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:LeftShoulder/mixamorig:LeftArm/mixamorig:LeftForeArm/mixamorig:LeftHand/mixamorig:LeftHandRing1
+      offset: {x: 12.998906, y: 359.8318, z: 359.94846}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:LeftShoulder/mixamorig:LeftArm/mixamorig:LeftForeArm/mixamorig:LeftHand/mixamorig:LeftHandRing1/mixamorig:LeftHandRing2/mixamorig:LeftHandRing3
+      offset: {x: 18.98636, y: 0.34249228, z: 0.6962616}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:LeftShoulder/mixamorig:LeftArm/mixamorig:LeftForeArm/mixamorig:LeftHand/mixamorig:LeftHandPinky1
+      offset: {x: 12.997266, y: 359.807, z: 359.79208}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:LeftShoulder/mixamorig:LeftArm/mixamorig:LeftForeArm/mixamorig:LeftHand/mixamorig:LeftHandPinky1/mixamorig:LeftHandPinky2/mixamorig:LeftHandPinky3
+      offset: {x: 18.991678, y: 0.2633405, z: 0.5458563}
+    - path: mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:Neck/mixamorig:Head
+      offset: {x: 328.28705, y: 356.92722, z: 0.8729713}
+    image: {fileID: 0}
+    defocus: 0
+    font: {fileID: 0}
+    text: CROWD PUNCH
+    spacing: 0
+    stretch: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 2
+      visible: 1
+      center: {x: 0.79846746, y: 0.98328644}
+      height: 1.1541349
+      tilt: 0
+      rotation: {x: -5, y: 243, z: 0}
+    overrides:
+    - format: 0
+      visible: 1
+      center: {x: 0.7952838, y: 1.0083389}
+      height: 1.1806059
+      tilt: 0
+      rotation: {x: -5, y: 243, z: 0}
+    - format: 1
+      visible: 1
+      center: {x: 0.8224363, y: 1.0304018}
+      height: 1.212371
+      tilt: 0
+      rotation: {x: -5, y: 243, z: 0}
+    - format: 3
+      visible: 1
+      center: {x: 0.7452971, y: 0.9574382}
+      height: 0.667376
+      tilt: 0
+      rotation: {x: -5, y: 243, z: 0}
+    - format: 4
+      visible: 1
+      center: {x: 0.79741955, y: 0.98328644}
+      height: 1.1541349
+      tilt: 0
+      rotation: {x: -5, y: 243, z: 0}
+    - format: 5
+      visible: 1
+      center: {x: 2.1584437, y: 1.0525025}
+      height: 1.1117812
+      tilt: 0
+      rotation: {x: -5, y: 243, z: 0}
+    - format: 6
+      visible: 1
+      center: {x: 0.719075, y: 0.940685}
+      height: 1.3553143
+      tilt: 0
+      rotation: {x: -5, y: 243, z: 0}
+    - format: 7
+      visible: 1
+      center: {x: 0.7675586, y: 1.0304018}
+      height: 1.212371
+      tilt: 0
+      rotation: {x: -5, y: 243, z: 0}
+    - format: 8
+      visible: 1
+      center: {x: 0.7452971, y: 1.0175837}
+      height: 0.7994237
+      tilt: 0
+      rotation: {x: -5, y: 243, z: 0}
+    - format: 9
+      visible: 1
+      center: {x: 0.7454939, y: 0.7612182}
+      height: 0.45086703
+      tilt: 0
+      rotation: {x: -5, y: 243, z: 0}
+    - format: 10
+      visible: 1
+      center: {x: 0.7933132, y: 0.98328644}
+      height: 1.1541349
+      tilt: 0
+      rotation: {x: -5, y: 243, z: 0}
+    - format: 11
+      visible: 1
+      center: {x: 0.7973356, y: 0.98328644}
+      height: 1.1541349
+      tilt: 0
+      rotation: {x: -5, y: 243, z: 0}
+    - format: 12
+      visible: 1
+      center: {x: 0.7561067, y: 0.90209764}
+      height: 1.0588393
+      tilt: 0
+      rotation: {x: -5, y: 243, z: 0}
+  - label: Baseline - launch
+    kind: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 14cacb126c78fc1408756cc6d8668b96, type: 3}
+    time: 0.24
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    font: {fileID: 0}
+    text: CROWD PUNCH
+    spacing: 0
+    stretch: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 2
+      visible: 1
+      center: {x: 0.338763, y: 0.26926}
+      height: 0.3229888
+      tilt: 46
+      rotation: {x: 18, y: 190, z: 0}
+    overrides:
+    - format: 0
+      visible: 1
+      center: {x: 0.41174117, y: 0.27710998}
+      height: 0.3303968
+      tilt: 46
+      rotation: {x: 18, y: 190, z: 0}
+    - format: 1
+      visible: 1
+      center: {x: 0.5050626, y: 0.27853}
+      height: 0.3392864
+      tilt: 46
+      rotation: {x: 18, y: 190, z: 0}
+    - format: 3
+      visible: 1
+      center: {x: 0.1896422, y: 0.523737}
+      height: 0.20169285
+      tilt: 46
+      rotation: {x: 18, y: 190, z: 0}
+    - format: 4
+      visible: 1
+      center: {x: 0.34555233, y: 0.26926}
+      height: 0.3229888
+      tilt: 46
+      rotation: {x: 18, y: 190, z: 0}
+    - format: 5
+      visible: 1
+      center: {x: 0.4770001, y: 0.33}
+      height: 0.33599997
+      tilt: 46
+      rotation: {x: 18, y: 190, z: 0}
+    - format: 6
+      visible: 0
+      center: {x: -1.3306847, y: 0.05992001}
+      height: 0.4096
+      tilt: 46
+      rotation: {x: 18, y: 190, z: 0}
+    - format: 7
+      visible: 1
+      center: {x: 0.48666462, y: 0.27853}
+      height: 0.3392864
+      tilt: 46
+      rotation: {x: 18, y: 190, z: 0}
+    - format: 8
+      visible: 1
+      center: {x: 0.1896422, y: 0.49807}
+      height: 0.24159999
+      tilt: 46
+      rotation: {x: 18, y: 190, z: 0}
+    - format: 9
+      visible: 1
+      center: {x: 0.18836707, y: 0.46821758}
+      height: 0.13626
+      tilt: 46
+      rotation: {x: 18, y: 190, z: 0}
+    - format: 10
+      visible: 1
+      center: {x: 0.37215626, y: 0.26926}
+      height: 0.3229888
+      tilt: 46
+      rotation: {x: 18, y: 190, z: 0}
+    - format: 11
+      visible: 1
+      center: {x: 0.346096, y: 0.26926}
+      height: 0.3229888
+      tilt: 46
+      rotation: {x: 18, y: 190, z: 0}
+    - format: 12
+      visible: 1
+      center: {x: 0.18691824, y: 0.214}
+      height: 0.32
+      tilt: 46
+      rotation: {x: 18, y: 190, z: 0}
+  - label: Impact
+    kind: 1
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    bones: []
+    image: {fileID: 2800000, guid: f59c8639cef7dd84ca24e7e09bb4de18, type: 3}
+    defocus: 0
+    font: {fileID: 0}
+    text: CROWD PUNCH
+    spacing: 0
+    stretch: 1
+    tint: {r: 1, g: 0.96862745, b: 0.6901961, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0, g: 0, b: 0, a: 0}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 2
+      visible: 1
+      center: {x: 0.4184279, y: 0.40988582}
+      height: 0.25397
+      tilt: -23
+      rotation: {x: 0, y: 0, z: 0}
+    overrides:
+    - format: 0
+      visible: 1
+      center: {x: 0.47820756, y: 0.42178687}
+      height: 0.259795
+      tilt: -23
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 1
+      visible: 1
+      center: {x: 0.5600621, y: 0.42806813}
+      height: 0.266785
+      tilt: -23
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 3
+      visible: 1
+      center: {x: 0.28593493, y: 0.6258705}
+      height: 0.1468576
+      tilt: -23
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 4
+      visible: 1
+      center: {x: 0.42385906, y: 0.40988582}
+      height: 0.25397
+      tilt: -23
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 5
+      visible: 1
+      center: {x: 0.7683874, y: 0.5001441}
+      height: 0.24464999
+      tilt: -23
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 6
+      visible: 0
+      center: {x: -0.9754697, y: 0.2673338}
+      height: 0.29823998
+      tilt: -23
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 7
+      visible: 1
+      center: {x: 0.5353424, y: 0.42806813}
+      height: 0.266785
+      tilt: -23
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 8
+      visible: 1
+      center: {x: 0.28593493, y: 0.62041175}
+      height: 0.175915
+      tilt: -23
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 9
+      visible: 1
+      center: {x: 0.28491488, y: 0.53721714}
+      height: 0.099214315
+      tilt: -23
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 10
+      visible: 1
+      center: {x: 0.44514105, y: 0.40988582}
+      height: 0.25397
+      tilt: -23
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 11
+      visible: 1
+      center: {x: 0.424294, y: 0.40988582}
+      height: 0.25397
+      tilt: -23
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 12
+      visible: 1
+      center: {x: 0.28555626, y: 0.37604204}
+      height: 0.233
+      tilt: -23
+      rotation: {x: 0, y: 0, z: 0}
+  - label: Glint
+    kind: 1
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    bones: []
+    image: {fileID: 2800000, guid: 36b509c40a06f694eb13ad7b07291740, type: 3}
+    defocus: 0
+    font: {fileID: 0}
+    text: CROWD PUNCH
+    spacing: 0
+    stretch: 1
+    tint: {r: 1, g: 0.9843137, b: 0.8235294, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0, g: 0, b: 0, a: 0}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 2
+      visible: 1
+      center: {x: 0.4184279, y: 0.40988582}
+      height: 0.12099001
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides:
+    - format: 0
+      visible: 1
+      center: {x: 0.47820756, y: 0.42178687}
+      height: 0.123765
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 1
+      visible: 1
+      center: {x: 0.5600621, y: 0.42806813}
+      height: 0.127095
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 3
+      visible: 1
+      center: {x: 0.28593493, y: 0.6258705}
+      height: 0.06996221
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 4
+      visible: 1
+      center: {x: 0.42385906, y: 0.40988582}
+      height: 0.12099001
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 5
+      visible: 1
+      center: {x: 0.7683874, y: 0.5001441}
+      height: 0.11655
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 6
+      visible: 0
+      center: {x: -0.9754697, y: 0.2673338}
+      height: 0.14208
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 7
+      visible: 1
+      center: {x: 0.5353424, y: 0.42806813}
+      height: 0.127095
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 8
+      visible: 1
+      center: {x: 0.28593493, y: 0.62041175}
+      height: 0.083805
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 9
+      visible: 1
+      center: {x: 0.28491488, y: 0.53721714}
+      height: 0.04726519
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 10
+      visible: 1
+      center: {x: 0.44514105, y: 0.40988582}
+      height: 0.12099001
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 11
+      visible: 1
+      center: {x: 0.424294, y: 0.40988582}
+      height: 0.12099001
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 12
+      visible: 1
+      center: {x: 0.28555626, y: 0.37604204}
+      height: 0.111
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+  - label: CROWD
+    kind: 2
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    font: {fileID: 12800000, guid: c23b1946f34f2f34b9dbff80a3d10727, type: 3}
+    text: CROWD
+    spacing: 0.012
+    stretch: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    bottom: {r: 1, g: 0.85490197, b: 0.6901961, a: 1}
+    ink: {r: 0.08235294, g: 0.050980393, b: 0.16078432, a: 1}
+    outline: 0.066
+    shadow: 0.07
+    layout:
+      format: 2
+      visible: 1
+      center: {x: 0.192, y: 0.67181003}
+      height: 0.169
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    overrides:
+    - format: 0
+      visible: 1
+      center: {x: 0.192, y: 0.59596}
+      height: 0.204
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 1
+      visible: 1
+      center: {x: 0.22299999, y: 0.34431002}
+      height: 0.319
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 3
+      visible: 1
+      center: {x: 0.541, y: 0.13121492}
+      height: 0.14859821
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 4
+      visible: 0
+      center: {x: 0.192, y: 0.67181003}
+      height: 0.169
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 5
+      visible: 0
+      center: {x: 0.192, y: 0.67181003}
+      height: 0.169
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 6
+      visible: 0
+      center: {x: 0.192, y: 0.67181003}
+      height: 0.169
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 7
+      visible: 1
+      center: {x: 0.203, y: 0.34380004}
+      height: 0.32
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 8
+      visible: 1
+      center: {x: 0.626, y: 0.13092999}
+      height: 0.157
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 9
+      visible: 1
+      center: {x: 0.491, y: 0.14933}
+      height: 0.117
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 10
+      visible: 1
+      center: {x: 0.192, y: 0.67181003}
+      height: 0.169
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 11
+      visible: 1
+      center: {x: 0.192, y: 0.59599}
+      height: 0.151
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 12
+      visible: 0
+      center: {x: 0.192, y: 0.67181003}
+      height: 0.169
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+  - label: PUNCH
+    kind: 2
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    font: {fileID: 12800000, guid: c23b1946f34f2f34b9dbff80a3d10727, type: 3}
+    text: PUNCH
+    spacing: 0.012
+    stretch: 1
+    tint: {r: 1, g: 0.98039216, b: 0.4117647, a: 1}
+    bottom: {r: 1, g: 0.4862745, b: 0.09803922, a: 1}
+    ink: {r: 0.08235294, g: 0.050980393, b: 0.16078432, a: 1}
+    outline: 0.066
+    shadow: 0.07
+    layout:
+      format: 2
+      visible: 1
+      center: {x: 0.205, y: 0.83574003}
+      height: 0.1859
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    overrides:
+    - format: 0
+      visible: 1
+      center: {x: 0.205, y: 0.79384}
+      height: 0.2244
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 1
+      visible: 1
+      center: {x: 0.23599999, y: 0.65374005}
+      height: 0.35090002
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 3
+      visible: 1
+      center: {x: 0.554, y: 0.2753552}
+      height: 0.16345803
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 4
+      visible: 0
+      center: {x: 0.205, y: 0.83574003}
+      height: 0.1859
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 5
+      visible: 0
+      center: {x: 0.205, y: 0.83574003}
+      height: 0.1859
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 6
+      visible: 0
+      center: {x: 0.205, y: 0.83574003}
+      height: 0.1859
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 7
+      visible: 1
+      center: {x: 0.21599999, y: 0.6542}
+      height: 0.352
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 8
+      visible: 1
+      center: {x: 0.639, y: 0.28322}
+      height: 0.1727
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 9
+      visible: 1
+      center: {x: 0.504, y: 0.26282}
+      height: 0.1287
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 10
+      visible: 1
+      center: {x: 0.205, y: 0.83574003}
+      height: 0.1859
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 11
+      visible: 1
+      center: {x: 0.205, y: 0.74245995}
+      height: 0.1661
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 12
+      visible: 0
+      center: {x: 0.205, y: 0.83574003}
+      height: 0.1859
+      tilt: 5
+      rotation: {x: 0, y: 0, z: 0}
+  - label: WISHLIST ON STEAM
+    kind: 2
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    font: {fileID: 12800000, guid: 30bef5ff66ff3a447968d3451b6b0b75, type: 3}
+    text: WISHLIST ON STEAM
+    spacing: 0.012
+    stretch: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.08235294, g: 0.050980393, b: 0.16078432, a: 1}
+    outline: 0.066
+    shadow: 0.07
+    layout:
+      format: 2
+      visible: 0
+      center: {x: 0.201, y: 0.925}
+      height: 0.032
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides:
+    - format: 0
+      visible: 0
+      center: {x: 0.201, y: 0.925}
+      height: 0.032
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 1
+      visible: 0
+      center: {x: 0.232, y: 0.925}
+      height: 0.032
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 3
+      visible: 0
+      center: {x: 0.55, y: 0.925}
+      height: 0.032
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 4
+      visible: 0
+      center: {x: 0.201, y: 0.925}
+      height: 0.032
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 5
+      visible: 0
+      center: {x: 0.201, y: 0.925}
+      height: 0.032
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 6
+      visible: 0
+      center: {x: 0.201, y: 0.925}
+      height: 0.032
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 7
+      visible: 0
+      center: {x: 0.212, y: 0.925}
+      height: 0.032
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 8
+      visible: 0
+      center: {x: 0.635, y: 0.925}
+      height: 0.032
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 9
+      visible: 0
+      center: {x: 0.5, y: 0.925}
+      height: 0.032
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 10
+      visible: 0
+      center: {x: 0.201, y: 0.925}
+      height: 0.032
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 11
+      visible: 1
+      center: {x: 0.201, y: 0.925}
+      height: 0.032
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    - format: 12
+      visible: 0
+      center: {x: 0.201, y: 0.925}
+      height: 0.032
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}

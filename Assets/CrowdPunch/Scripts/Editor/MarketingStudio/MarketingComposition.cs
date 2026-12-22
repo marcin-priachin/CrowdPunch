@@ -1,0 +1,136 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CrowdPunch.Editor.Marketing
+{
+    // Serialized keys. Append new formats so existing art direction stays attached.
+    public enum Format
+    {
+        Header, Small, Main, Vertical, Page, BroadcastLeft, BroadcastRight,
+        Banner, Square, Story, Social, EndCard, Closeup
+    }
+
+    public readonly struct Output
+    {
+        public readonly Format Key;
+        public readonly string Name, Guide;
+        public readonly int Width, Height;
+        public string Label => $"{Name}    {Width} x {Height}";
+
+        private Output(Format key, string name, int width, int height, string guide)
+        {
+            Key = key;
+            Name = name;
+            Width = width;
+            Height = height;
+            Guide = guide;
+        }
+
+        const string Capsule = "Use key art and a legible logo. Leave out reviews, scores and awards.";
+        public static readonly Output Closeup = new(Format.Closeup, "Close-up", 1443, 1116,
+            "Use this crop for character art. Export separately with Export current.");
+        public static readonly Output[] All =
+        {
+            new(Format.Header, "Steam Header", 920, 430, "Lead with the brand. Check the wordmark against the key art."),
+            new(Format.Small, "Steam Small", 462, 174, "Let the logo fill the capsule. Check readability in the thumbnail."),
+            new(Format.Main, "Steam Main", 1232, 706, Capsule),
+            new(Format.Vertical, "Steam Vertical", 748, 896, Capsule),
+            new(Format.Page, "Steam Page Background", 1438, 810, "Keep contrast low and the centre quiet. Steam adds a blue tint and fades the edges."),
+            new(Format.BroadcastLeft, "Broadcast Left", 199, 433, "Video on the right. Pair with Broadcast Right."),
+            new(Format.BroadcastRight, "Broadcast Right", 199, 433, "Video on the left. Pair with Broadcast Left."),
+            new(Format.Banner, "Wide Banner", 1500, 500, "Check the edges for cropping."),
+            new(Format.Square, "Social Square", 1080, 1080, "Keep the main subject readable at phone size."),
+            new(Format.Story, "Social Story", 1080, 1920, "Leave room at the top and bottom for app controls."),
+            new(Format.Social, "Social Landscape", 1200, 630, "Keep the title clear at thumbnail size."),
+            new(Format.EndCard, "Trailer End Card", 1920, 1080, "Keep the title and call to action inside the guides.")
+        };
+    }
+
+    public enum LayerKind { Model, Image, Text }
+
+    [Serializable]
+    public sealed class Placement
+    {
+        public Format format;
+        public bool visible = true;
+        public Vector2 center = new(.5f, .5f);
+        public float height = .5f;
+        public float tilt;
+        public Vector3 rotation;
+        public Placement Copy(Format key) => new()
+        {
+            format = key, visible = visible, center = center, height = height, tilt = tilt, rotation = rotation
+        };
+    }
+
+    [Serializable]
+    public sealed class Framing
+    {
+        public Format format;
+        public Vector2 pan, angle;
+        public float zoom = 1, fieldOfView;
+        public Color wash = Color.clear;
+        public Framing Copy(Format key) => new()
+        {
+            format = key, pan = pan, angle = angle, zoom = zoom, fieldOfView = fieldOfView, wash = wash
+        };
+    }
+
+    [Serializable]
+    public sealed class BonePose
+    {
+        public string path;
+        public Vector3 offset;
+    }
+
+    [Serializable]
+    public sealed class ArtLayer
+    {
+        public string label;
+        public LayerKind kind;
+        public GameObject model;
+        public AnimationClip clip;
+        public float time;
+        public float smoothNormals;
+        public bool correctPose, subdivide, fighterFinish;
+        public float volume = .55f, relax = .55f, eyeLight = .8f, foldRepair;
+        public Vector2 gaze;
+        public List<BonePose> bones = new();
+        public Texture2D image;
+        public float defocus;
+        public bool redAsAlpha;
+        public Font font;
+        public string text = "CROWD PUNCH";
+        public float spacing, stretch = 1;
+        public Color tint = Color.white, bottom = Color.white;
+        public Color ink = new(.07f, .03f, .15f);
+        public float outline, shadow;
+        public Placement layout = new();
+        public List<Placement> overrides = new();
+        public Placement At(Format key) => overrides.Find(p => p.format == key) ?? layout;
+    }
+
+    public sealed class MarketingComposition : ScriptableObject
+    {
+        public const string Folder = "Assets/CrowdPunch/Scripts/Editor/MarketingStudio";
+        public const string Typeface = "Assets/CrowdPunch/UI/Bangers/Bangers-Regular.ttf";
+        public bool preset;
+        public Color core = new(1, .53f, .13f), edge = new(.58f, .04f, .2f);
+        public Vector2 focus = new(.6f, .55f);
+        public float rays = .25f, dots = .18f;
+        public Vector2 lightAngle = new(35, -35);
+        public Color keyColor = Color.white, rimColor = new(1, .75f, .32f);
+        public float power = 1, fill = .42f, rim = .6f;
+        public bool crispLighting;
+        public bool portraitLighting, supersample, matteCartoon;
+        public Vector2 fillAngle = new(12, 48), rimAngle = new(22, 130);
+        public Color fillColor = new(.95f, .97f, 1);
+        public float softness = .12f, highlights = .6f;
+        public float shadowStrength = .65f, textureDetail = .65f;
+        public Framing cameraFrame = new();
+        public List<Framing> frames = new();
+        public List<ArtLayer> layers = new();
+        public Framing Frame(Format key) => frames.Find(p => p.format == key) ?? cameraFrame;
+    }
+}

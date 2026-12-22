@@ -1,0 +1,49 @@
+# Marketing Studio
+
+Open **Crowd Punch > Marketing Studio** in the Unity Editor. All artwork comes from project assets. Work in a wider dock or maximise the window for a larger preview.
+
+## Starting points
+
+| From preset | Saved compositions | Direction |
+| --- | --- | --- |
+| Impact | Aftershock, Dragon Rush | A warm punch close-up with the wordmark on the left |
+| Face Off | Midnight Mob, Cold Snap | Cool colours with the wordmark between two opponents |
+
+Use **Open** to edit a saved composition. **Save** updates that composition. Type a different name before saving or choose **Save copy** for a separate file. **Save preset** stores a new template with all layers, camera frames and overrides. **From preset** loads an independent draft. Presets can be renamed in the Project window.
+
+## Campaign close-ups
+
+Choose **Open > Village Haymaker** and select **Close-up** in the format menu for the text-free punch composition. The other five are Emberworks Hook, Aqueduct Launch, Twilight Knockout, Canyon Cross and Frostbound Fist. The background layers use stills from campaign scenes 01, 13, 26, 41, 53 and 64 respectively. The fighter and baseline goblin are independently posed models. The impact is made from separate image layers.
+
+Under **Camera, lights & backdrop**, **Crisp lighting** adds sharper shading, texture detail and self-shadows within each model layer. The other compositions keep their original lighting by default. Select the campaign image layer and reduce **Defocus** to bring the scenery into focus. This setting uses the texture's mipmaps.
+
+**Village Haymaker - Follow Through** adds a gold impact and a tapered trail. Adjust the opacity of Wake, Drift, Slipstream and Wind for a more subtle or pronounced trail. **Red as alpha** lets single-channel effect textures use the layer tint. On the fighter, **Smooth normals** reduces jagged lighting on folds in the posed mesh. It affects only the temporary skinned mesh used for preview and export.
+
+## Character portraits
+
+For a flat cartoon look, choose **Village Haymaker - Cartoon**. Under **Camera, lights & backdrop**, **Matte cartoon** uses three colour bands with no glossy highlights or rim reflections. It requires **Crisp lighting** and **Portrait lighting**. Adjust **Texture detail** to sharpen the paint. With **Fighter finish** on, the editor reads the original player atlas into a temporary texture to avoid game texture compression. The saved artwork uses zero **Catchlight** to keep the eye corner dark.
+
+On the fighter layer, **Pose correction > Fold repair** uses the unposed mesh and bone weights to reduce creases at the shoulders, torso and arms. Lower the slider to retain more of the pose's original folds. It leaves the imported mesh, rig and animation clip untouched.
+
+Open **Village Haymaker - Portrait** and select **Close-up**. Compare it with **Village Haymaker - Follow Through** for the same camera and layer placements. The new settings start disabled on other compositions.
+
+- Select **Fighter - guard**. **Pose correction** blends joint rotations to restore arm volume, relaxes pinched areas, and blends angle-weighted normals. **Subdivide** rounds the silhouette with one subdivision pass. The arm controls use the fighter's Mixamo bone naming. Pose changes are saved in **Joint offsets**. All geometry edits apply to a temporary mesh.
+- Under **Camera, lights & backdrop**, enable **Crisp lighting** and **Portrait lighting**. The key, fill and rim directions use pitch and yaw in degrees. Use **Band softness** to adjust transitions between tones and **Highlights** to adjust reflections.
+- **Fighter finish** adds separate shading responses for skin, hair, cloth and leather under portrait lighting. The gaze and catchlight controls use the eye regions of the existing PlayerModel atlas. The corneal highlight is simulated in the shader. If the atlas layout changes, recalibrate the eye coordinates in StudioPortrait.cginc.
+- **Supersample** renders four subpixel samples per model at the selected resolution. It increases preview and export time. Disable it for quicker pose adjustments and enable it before final export.
+
+## Layout
+
+- Select a format at the top right. The preview renders at the listed pixel dimensions and scales to fit. The small capsule also shows a half-size proof. The 5% safe area is a visual aid only.
+- Layers are listed front to back. Select one to drag it over the preview or scroll to scale. A centre of (0.5, 0.5) is the middle. Height 1 means one canvas height. Place an image or environment behind the characters with **Back**.
+- Turn on **Override layout** before moving a layer for one format. The asterisk indicates a local layout, including visibility. Turning it off discards the override and restores the shared layout. The examples use Steam Main as their shared layout. Camera framing and colour wash have a separate override.
+- Use **+ Model** for mesh prefabs or imported models. Select a compatible animation clip, scrub its normalised time, then add local joint rotations. Each model is a separate 3D layer with internal depth. Camera controls affect the 3D layers together. Use model rotation for individual angles.
+- Use **+ Image** for a project texture, including a transparent logo. **+ Text** takes a dynamic project font. Use separate layers to position words independently. Ink, tracking, colours, poses, assets and lights are shared across sizes.
+
+## Export
+
+Choose 1x for exact platform dimensions. Higher multipliers up to 4x produce larger masters. **Transparent backdrop** removes the generated backdrop. Hide image or scenery layers as well to isolate a subject. **Export 12 formats** makes the platform PNGs including separate left and right broadcast panels. The trailer card contains editable sample call-to-action text. Review it before publication.
+
+For a 2886 x 2232 master choose **Close-up**, **2x** and **Export current**. For 3840 x 2160 artwork choose **Trailer End Card**, hide the three text layers and use **Export current** at **2x**.
+
+Exports go to a new timestamped folder in `MarketingExports` beside `Assets`. A cancelled batch keeps completed files. Templates and compositions live under this editor-only directory. The tool uses a preview scene and an isolated mesh shader for base textures, colour, key light, fill and rim. It does not reproduce gameplay effects, particles, procedural scenery scripts, full custom material shaders or post-processing. It never needs a level open or Play mode.
