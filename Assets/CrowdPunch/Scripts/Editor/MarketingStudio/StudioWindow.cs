@@ -7,16 +7,20 @@ namespace CrowdPunch.Editor.Marketing
 {
     public sealed class StudioWindow : EditorWindow
     {
-        static readonly Output[] Sizes = Output.All.Append(Output.Closeup).ToArray();
-        static readonly string[] Formats = Sizes.Select(o => o.Label).ToArray();
+        enum LogoPosition { Off, BottomLeft, TopCenter, MiddleCenter, BottomCenter }
+        static readonly Output[] Sizes = Output.Standard.Append(Output.Closeup).Concat(Output.Library).ToArray();
+        static readonly int LogoIndex = Array.FindIndex(Sizes, o => o.Key == Format.LibraryLogo);
+        readonly string[] formats = Sizes.Select(o => o.Label).ToArray();
         [SerializeField] MarketingComposition draft, source;
         [SerializeField] int selected = -1, formatIndex = 2, scale = 1;
         [SerializeField] bool transparent, guides;
         Vector2 inspectorScroll, layerScroll;
-        Texture2D preview;
+        [SerializeField] LogoPosition logoPosition;
+        [SerializeField] bool heroGuide = true, halfSize;
+        Texture2D preview, logoPreview;
         bool previewPending;
         string error;
-        Output Current => Sizes[formatIndex];
+        Output Current => Sizes[formatIndex].Resolve(draft);
         ArtLayer Selection => selected >= 0 && selected < draft.layers.Count ? draft.layers[selected] : null;
 
         [MenuItem("Crowd Punch/Marketing Studio")]
@@ -35,6 +39,7 @@ namespace CrowdPunch.Editor.Marketing
         {
             Undo.undoRedoEvent -= OnUndo;
             if (preview) DestroyImmediate(preview);
+            if (logoPreview) DestroyImmediate(logoPreview);
         }
 
         void OnDestroy()
@@ -69,9 +74,12 @@ namespace CrowdPunch.Editor.Marketing
             previewPending = false;
             if (!this || !draft) return;
             if (preview) DestroyImmediate(preview);
+            if (logoPreview) DestroyImmediate(logoPreview);
             try
             {
                 preview = StudioRenderer.Render(draft, Current, 1, transparent);
+                if (Current.Key == Format.LibraryHero && logoPosition != LogoPosition.Off)
+                    logoPreview = StudioRenderer.Render(draft, Output.Logo);
                 error = null;
             }
             catch (Exception ex) { error = ex.Message; }
@@ -141,7 +149,8 @@ namespace CrowdPunch.Editor.Marketing
             if (GUILayout.Button("Save preset", EditorStyles.toolbarButton)) Save(true, null);
             GUILayout.FlexibleSpace();
             EditorGUI.BeginChangeCheck();
-            formatIndex = EditorGUILayout.Popup(formatIndex, Formats, EditorStyles.toolbarPopup, GUILayout.Width(250));
+            formats[LogoIndex] = Output.Logo.Resolve(draft).Label;
+            formatIndex = EditorGUILayout.Popup(formatIndex, formats, EditorStyles.toolbarPopup, GUILayout.Width(250));
             if (EditorGUI.EndChangeCheck())
             {
                 QueuePreview();
@@ -175,27 +184,43 @@ namespace CrowdPunch.Editor.Marketing
             }
             using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
             {
-                EditorGUI.BeginChangeCheck();
-                transparent = GUILayout.Toggle(transparent, "Transparent backdrop", EditorStyles.toolbarButton);
-                if (EditorGUI.EndChangeCheck()) QueuePreview();
-                guides = GUILayout.Toggle(guides, "Safe area", EditorStyles.toolbarButton);
+                bool library = Current.IsLibrary;
+                using (new EditorGUI.DisabledScope(library))
+                {
+                    EditorGUI.BeginChangeCheck();
+                    bool alpha = GUILayout.Toggle(library ? Current.Key == Format.LibraryLogo : transparent,
+                        "Transparent backdrop", EditorStyles.toolbarButton);
+                    if (EditorGUI.EndChangeCheck()) { transparent = alpha; QueuePreview(); }
+                }
+                if (Current.Key == Format.LibraryHero)
+                    heroGuide = GUILayout.Toggle(heroGuide, "860 x 380 safe area", EditorStyles.toolbarButton);
+                else guides = GUILayout.Toggle(guides, "Safe area", EditorStyles.toolbarButton);
                 if (GUILayout.Button("Refresh", EditorStyles.toolbarButton)) QueuePreview();
                 GUILayout.FlexibleSpace();
-                scale = EditorGUILayout.Popup(scale - 1, new[] { "1x", "2x", "3x", "4x" }, EditorStyles.toolbarPopup, GUILayout.Width(46)) + 1;
-                GUILayout.Label($"PNG   {Current.Width * scale} x {Current.Height * scale}", EditorStyles.miniLabel);
+                if (!library)
+                    scale = EditorGUILayout.Popup(scale - 1, new[] { "1x", "2x", "3x", "4x" }, EditorStyles.toolbarPopup, GUILayout.Width(46)) + 1;
+                int factor = library ? 1 : scale;
+                GUILayout.Label($"PNG   {Current.Width * factor} x {Current.Height * factor}", EditorStyles.miniLabel);
                 using (new EditorGUI.DisabledScope(!preview || previewPending))
                 {
-                    if (GUILayout.Button("Export current", EditorStyles.toolbarButton)) Export(false);
-                    if (GUILayout.Button(new GUIContent("Export 12 formats", "All platform sizes, excluding the separate close-up crop"), EditorStyles.toolbarButton)) Export(true);
+                    if (GUILayout.Button("Export current", EditorStyles.toolbarButton)) Export(new[] { Current });
+                    if (GUILayout.Button("Export Library", EditorStyles.toolbarButton)) Export(Output.Library);
+                    if (GUILayout.Button("Batch export", EditorStyles.toolbarDropDown))
+                    {
+                        var menu = new GenericMenu();
+                        menu.AddItem(new GUIContent($"All 16 formats (Library fixed at 1x, others {scale}x)"), false, () => Export(Output.All));
+                        menu.AddItem(new GUIContent($"Original 12 formats ({scale}x)"), false, () => Export(Output.Standard));
+                        menu.ShowAsContext();
+                    }
                 }
             }
         }
 
-        void Export(bool all)
+        void Export(Output[] outputs)
         {
             try
             {
-                var folder = StudioExport.Write(draft, all ? Output.All : new[] { Current }, scale, transparent, all);
+                var folder = StudioExport.Write(draft, outputs, scale, transparent, outputs.Length > 1);
                 if (folder != null) EditorUtility.RevealInFinder(folder);
             }
             catch (Exception ex) { EditorUtility.DisplayDialog("Export stopped", ex.Message, "OK"); }
@@ -230,10 +255,14 @@ namespace CrowdPunch.Editor.Marketing
                 {
                     var item = draft.layers[i];
                     using var line = new EditorGUILayout.HorizontalScope();
-                    var p = item.At(Current.Key);
-                    bool visible = GUILayout.Toggle(p.visible, GUIContent.none, GUILayout.Width(16));
-                    if (visible != p.visible) { p.visible = visible; Changed(); }
-                    string label = (p == item.layout ? "" : "* ") + item.label;
+                    var p = item.At(Current);
+                    bool included = SteamLibrary.Includes(item, Current);
+                    using (new EditorGUI.DisabledScope(!included))
+                    {
+                        bool visible = GUILayout.Toggle(included && p.visible, GUIContent.none, GUILayout.Width(16));
+                        if (included && visible != p.visible) { item.Editable(Current).visible = visible; Changed(); }
+                    }
+                    string label = (item.overrides.Contains(p) ? "* " : "") + item.label;
                     if (GUILayout.Toggle(i == selected, new GUIContent(label, item.kind.ToString()), "Button",
                         GUILayout.Height(23), GUILayout.Width(150)) && i != selected) Select(i);
                 }
@@ -291,17 +320,45 @@ namespace CrowdPunch.Editor.Marketing
             GUILayout.Space(10);
             GUILayout.Label(Current.Label, EditorStyles.boldLabel);
             GUILayout.Label(Current.Guide, EditorStyles.wordWrappedMiniLabel);
+            bool hero = Current.Key == Format.LibraryHero;
+            if (hero)
+            {
+                var next = (LogoPosition)EditorGUILayout.EnumPopup("Preview logo", logoPosition);
+                if (next != logoPosition)
+                {
+                    logoPosition = next;
+                    if (!logoPreview && next != LogoPosition.Off) QueuePreview();
+                }
+            }
+            if (Current.Key == Format.LibraryCapsule)
+                halfSize = EditorGUILayout.ToggleLeft("Half-size proof (300 x 450, fit to window)", halfSize);
+            if (Current.IsLibrary && (!hero || logoPosition != LogoPosition.Off)
+                && !SteamLibrary.HasTitle(draft, hero ? Output.Logo.Resolve(draft) : Current))
+                EditorGUILayout.HelpBox("Select a visible text or image layer and set its Library role to Title.", MessageType.Warning);
             if (error != null) EditorGUILayout.HelpBox(error, MessageType.Warning);
             Rect area = GUILayoutUtility.GetRect(100, 100000, 80, 100000, GUILayout.ExpandHeight(true));
             EditorGUI.DrawRect(area, new Color(.105f, .105f, .115f));
             float ratio = Mathf.Min((area.width - 24) / Current.Width, (area.height - 24) / Current.Height);
+            if (Current.Key == Format.LibraryCapsule && halfSize)
+                ratio = Mathf.Min(ratio, .5f / EditorGUIUtility.pixelsPerPoint);
             var rect = new Rect(0, 0, Current.Width * ratio, Current.Height * ratio) { center = area.center };
             if (preview && ratio > 0)
             {
                 EditorGUI.DrawTextureTransparent(rect, preview);
-                if (guides)
+                if (hero && logoPreview && logoPosition != LogoPosition.Off)
                 {
-                    var safe = new Rect(rect.x + rect.width * .05f, rect.y + rect.height * .05f, rect.width * .9f, rect.height * .9f);
+                    float fit = Mathf.Min(rect.height * .38f / logoPreview.height, rect.width * .35f / logoPreview.width);
+                    var logo = new Rect(0, 0, logoPreview.width * fit, logoPreview.height * fit) { center = rect.center };
+                    if (logoPosition == LogoPosition.BottomLeft) logo.x = rect.x + rect.width * .04f;
+                    if (logoPosition == LogoPosition.TopCenter) logo.y = rect.y + rect.height * .05f;
+                    if (logoPosition is LogoPosition.BottomLeft or LogoPosition.BottomCenter)
+                        logo.y = rect.yMax - logo.height - rect.height * .05f;
+                    GUI.DrawTexture(logo, logoPreview);
+                }
+                if (hero ? heroGuide : guides)
+                {
+                    var safe = hero ? new Rect(0, 0, 860 * ratio, 380 * ratio) { center = rect.center }
+                        : new Rect(0, 0, rect.width * .9f, rect.height * .9f) { center = rect.center };
                     Handles.DrawSolidRectangleWithOutline(safe, Color.clear, new Color(1, 1, 1, .7f));
                 }
                 Drag(rect);
@@ -316,8 +373,7 @@ namespace CrowdPunch.Editor.Marketing
         {
             int id = GUIUtility.GetControlID(FocusType.Passive);
             var e = Event.current;
-            if (Selection == null) return;
-            var p = Selection.At(Current.Key);
+            if (Selection == null || !SteamLibrary.Includes(Selection, Current)) return;
             if (e.type == EventType.MouseDown && e.button == 0 && rect.Contains(e.mousePosition))
             {
                 GUIUtility.hotControl = id;
@@ -326,7 +382,7 @@ namespace CrowdPunch.Editor.Marketing
             if (e.type == EventType.MouseDrag && GUIUtility.hotControl == id)
             {
                 float zoom = Selection.kind == LayerKind.Model ? draft.Frame(Current.Key).zoom : 1;
-                p.center += new Vector2(e.delta.x / rect.width, e.delta.y / rect.height) / zoom;
+                Selection.Editable(Current).center += new Vector2(e.delta.x / rect.width, e.delta.y / rect.height) / zoom;
                 Changed();
                 e.Use();
             }
@@ -337,6 +393,7 @@ namespace CrowdPunch.Editor.Marketing
             }
             if (e.type == EventType.ScrollWheel && rect.Contains(e.mousePosition))
             {
+                var p = Selection.Editable(Current);
                 p.height = Mathf.Clamp(p.height * Mathf.Exp(-e.delta.y * .04f), .005f, 5);
                 Changed();
                 e.Use();

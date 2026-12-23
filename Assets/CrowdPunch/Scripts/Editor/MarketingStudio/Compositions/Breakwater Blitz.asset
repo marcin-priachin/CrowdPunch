@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Breakwater Blitz
   m_EditorClassIdentifier: CrowdPunch.Marketing.Editor::CrowdPunch.Editor.Marketing.MarketingComposition
   preset: 0
+  heroOffset: {x: 0.018, y: 0.115}
   core: {r: 0.7647059, g: 1, b: 0.9529412, a: 1}
   edge: {r: 0, g: 0.5529412, b: 0.8039216, a: 1}
   focus: {x: 0.75, y: 0.245}

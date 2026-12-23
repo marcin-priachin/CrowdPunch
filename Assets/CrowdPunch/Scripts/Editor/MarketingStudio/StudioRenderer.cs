@@ -10,6 +10,9 @@ namespace CrowdPunch.Editor.Marketing
         public static Texture2D Render(MarketingComposition art, Output output, int scale = 1, bool transparent = false,
             bool uploadForPreview = true)
         {
+            output = output.Resolve(art);
+            bool logo = output.Key == Format.LibraryLogo;
+            if (output.IsLibrary) transparent = logo;
             int width = output.Width * scale, height = output.Height * scale;
             if (scale < 1 || scale > 4 || Mathf.Max(width, height) > SystemInfo.maxTextureSize)
                 throw new ArgumentOutOfRangeException(nameof(scale), "Unsupported output resolution.");
@@ -29,7 +32,7 @@ namespace CrowdPunch.Editor.Marketing
                 int samples = (long)width * height > 9000000 ? 1 : 4;
                 layer = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear, samples);
                 resolved = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
-                if (art.supersample)
+                if (!logo && art.supersample)
                 {
                     accumulated = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear);
                     accumulated.wrapMode = TextureWrapMode.Clamp;
@@ -59,7 +62,7 @@ namespace CrowdPunch.Editor.Marketing
                 material.SetVector("_RimDir", Quaternion.Euler(art.rimAngle.x, -art.rimAngle.y, 0) * Vector3.back);
                 material.SetFloat("_Softness", art.softness);
                 material.SetFloat("_Highlights", art.highlights);
-                if (art.crispLighting && art.shadowStrength > 0)
+                if (!logo && art.crispLighting && art.shadowStrength > 0)
                 {
                     int side = portrait ? Mathf.Min(4096, SystemInfo.maxTextureSize) : 2048;
                     shadowMap = RenderTexture.GetTemporary(side, side, 0, RenderTextureFormat.RFloat, RenderTextureReadWrite.Linear);
@@ -72,10 +75,12 @@ namespace CrowdPunch.Editor.Marketing
                 material.SetVector("_Rim", art.rimColor * art.rim);
                 foreach (var item in art.layers)
                 {
-                    var p = item.At(output.Key);
+                    if (!SteamLibrary.Includes(item, output)) continue;
+                    var p = item.At(output);
                     if (!p.visible || item.tint.a <= 0) continue;
                     bool model = item.kind == LayerKind.Model;
                     var center = model ? (p.center - Vector2.one * .5f) * frame.zoom + Vector2.one * .5f + frame.pan : p.center;
+                    if (output.Key == Format.LibraryHero) center += art.heroOffset;
                     float size = height * p.height * (model ? frame.zoom : 1);
                     RenderTexture.active = layer;
                     GL.Clear(true, true, Color.clear);
@@ -149,7 +154,7 @@ namespace CrowdPunch.Editor.Marketing
                     }
                     Graphics.Blit(layer, canvas, material, 3);
                 }
-                material.SetVector("_Wash", frame.wash);
+                material.SetVector("_Wash", logo ? Color.clear : frame.wash);
                 Graphics.Blit(canvas, resolved, material, 4);
                 RenderTexture.active = resolved;
                 image = new Texture2D(width, height, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Twilight Knockout
   m_EditorClassIdentifier: CrowdPunch.Marketing.Editor::CrowdPunch.Editor.Marketing.MarketingComposition
   preset: 0
+  heroOffset: {x: 0, y: -0.022}
   core: {r: 0.23921569, g: 0.13725491, b: 0.3529412, a: 1}
   edge: {r: 0.23921569, g: 0.13725491, b: 0.3529412, a: 1}
   focus: {x: 0.6, y: 0.55}

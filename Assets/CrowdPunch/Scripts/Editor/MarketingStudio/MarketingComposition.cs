@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace CrowdPunch.Editor.Marketing
@@ -8,7 +9,8 @@ namespace CrowdPunch.Editor.Marketing
     public enum Format
     {
         Header, Small, Main, Vertical, Page, BroadcastLeft, BroadcastRight,
-        Banner, Square, Story, Social, EndCard, Closeup
+        Banner, Square, Story, Social, EndCard, Closeup,
+        LibraryCapsule, LibraryHeader, LibraryHero, LibraryLogo
     }
 
     public readonly struct Output
@@ -30,7 +32,17 @@ namespace CrowdPunch.Editor.Marketing
         const string Capsule = "Use key art and a legible logo. Leave out reviews, scores and awards.";
         public static readonly Output Closeup = new(Format.Closeup, "Close-up", 1443, 1116,
             "Use this crop for character art. Export separately with Export current.");
-        public static readonly Output[] All =
+        public static readonly Output Hero = new(Format.LibraryHero, "Library Hero", 3840, 1240,
+            "Keep faces inside the centred 860 x 380 guide. The logo preview is never exported with the artwork.");
+        public static readonly Output Logo = new(Format.LibraryLogo, "Library Logo", 1280, 720,
+            "Only title layers render on this transparent canvas. Adjust the aspect ratio under Camera, lights & backdrop.");
+        public static readonly Output[] Library =
+        {
+            new(Format.LibraryCapsule, "Library Capsule", 600, 900, "Show key art and the game title only. Check the title at half size."),
+            new(Format.LibraryHeader, "Library Header", 920, 430, "Match the Library Capsule and keep the title legible."),
+            Hero, Logo
+        };
+        public static readonly Output[] Standard =
         {
             new(Format.Header, "Steam Header", 920, 430, "Lead with the brand. Check the wordmark against the key art."),
             new(Format.Small, "Steam Small", 462, 174, "Let the logo fill the capsule. Check readability in the thumbnail."),
@@ -45,9 +57,21 @@ namespace CrowdPunch.Editor.Marketing
             new(Format.Social, "Social Landscape", 1200, 630, "Keep the title clear at thumbnail size."),
             new(Format.EndCard, "Trailer End Card", 1920, 1080, "Keep the title and call to action inside the guides.")
         };
+        public static readonly Output[] All = Standard.Concat(Library).ToArray();
+
+        public bool IsLibrary => Key is Format.LibraryCapsule or Format.LibraryHeader or Format.LibraryHero or Format.LibraryLogo;
+
+        public Output Resolve(MarketingComposition art)
+        {
+            if (Key != Format.LibraryLogo) return this;
+            float ratio = Mathf.Clamp(art.logoAspect, .25f, 8f);
+            return new Output(Key, Name, Mathf.Min(Logo.Width, Mathf.RoundToInt(Logo.Height * ratio)),
+                Mathf.Min(Logo.Height, Mathf.RoundToInt(Logo.Width / ratio)), Guide);
+        }
     }
 
     public enum LayerKind { Model, Image, Text }
+    public enum LibraryRole { Automatic, Title, Exclude }
 
     [Serializable]
     public sealed class Placement
@@ -89,6 +113,7 @@ namespace CrowdPunch.Editor.Marketing
     {
         public string label;
         public LayerKind kind;
+        public LibraryRole libraryRole;
         public GameObject model;
         public AnimationClip clip;
         public float time;
@@ -108,7 +133,17 @@ namespace CrowdPunch.Editor.Marketing
         public float outline, shadow;
         public Placement layout = new();
         public List<Placement> overrides = new();
-        public Placement At(Format key) => overrides.Find(p => p.format == key) ?? layout;
+        public Placement At(Format key, float aspect = 1280f / 720) => overrides.Find(p => p.format == key)
+            ?? SteamLibrary.StartingLayout(this, key, aspect) ?? layout;
+
+        public Placement At(Output output) => At(output.Key, (float)output.Width / output.Height);
+
+        public Placement Editable(Output output)
+        {
+            var p = At(output);
+            if (p != layout && !overrides.Contains(p)) overrides.Add(p);
+            return p;
+        }
     }
 
     public sealed class MarketingComposition : ScriptableObject
@@ -116,6 +151,8 @@ namespace CrowdPunch.Editor.Marketing
         public const string Folder = "Assets/CrowdPunch/Scripts/Editor/MarketingStudio";
         public const string Typeface = "Assets/CrowdPunch/UI/Bangers/Bangers-Regular.ttf";
         public bool preset;
+        public float logoAspect = 1280f / 720;
+        public Vector2 heroOffset;
         public Color core = new(1, .53f, .13f), edge = new(.58f, .04f, .2f);
         public Vector2 focus = new(.6f, .55f);
         public float rays = .25f, dots = .18f;

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Midnight Detonation
   m_EditorClassIdentifier: CrowdPunch.Marketing.Editor::CrowdPunch.Editor.Marketing.MarketingComposition
   preset: 0
+  heroOffset: {x: -0.02, y: 0.295}
   core: {r: 0.21568628, g: 0.64705884, b: 0.827451, a: 1}
   edge: {r: 0.0627451, g: 0.047058824, b: 0.25882354, a: 1}
   focus: {x: 0.62, y: 0.24}

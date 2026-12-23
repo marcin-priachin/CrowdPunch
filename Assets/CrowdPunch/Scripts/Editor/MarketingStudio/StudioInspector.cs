@@ -24,6 +24,20 @@ namespace CrowdPunch.Editor.Marketing
 
         public static void Scene(MarketingComposition art, Output output)
         {
+            if (output.Key == Format.LibraryLogo)
+            {
+                Heading("Transparent Library Logo");
+                art.logoAspect = EditorGUILayout.Slider("Width / height", art.logoAspect, .25f, 8);
+                if (GUILayout.Button("Reset to 1280 x 720")) { art.logoAspect = 1280f / 720; GUI.changed = true; }
+                EditorGUILayout.HelpBox("The PNG will be 1280 px wide or 720 px tall. Check custom placements after changing the ratio.", MessageType.Info);
+                return;
+            }
+            if (output.Key == Format.LibraryHero)
+            {
+                Heading("Hero framing");
+                art.heroOffset = EditorGUILayout.Vector2Field("Shift all X / Y", art.heroOffset);
+                EditorGUILayout.HelpBox("Shift the entire shot, including image layers. Check the edges for gaps.", MessageType.None);
+            }
             Heading("Camera");
             var frame = art.Frame(output.Key);
             bool local = frame != art.cameraFrame;
@@ -84,21 +98,36 @@ namespace CrowdPunch.Editor.Marketing
         {
             Heading(item.kind + " layer");
             item.label = EditorGUILayout.TextField("Name", item.label);
-            var position = item.At(output.Key);
-            bool local = position != item.layout;
+            if (item.kind == LayerKind.Model)
+                item.libraryRole = EditorGUILayout.ToggleLeft("Exclude from Steam Library", item.libraryRole == LibraryRole.Exclude)
+                    ? LibraryRole.Exclude : LibraryRole.Automatic;
+            else item.libraryRole = (LibraryRole)EditorGUILayout.EnumPopup("Library role", item.libraryRole);
+            if (output.IsLibrary)
+            {
+                if (item.kind != LayerKind.Model)
+                    EditorGUILayout.HelpBox("Automatic recognises CROWD, PUNCH and CROWD PUNCH text. Mark custom wordmarks as Title. Other text stays out of Library exports.", MessageType.None);
+                if (!SteamLibrary.Includes(item, output))
+                    EditorGUILayout.HelpBox("Excluded from " + output.Name, MessageType.Info);
+            }
+            var position = item.At(output);
+            bool local = item.overrides.Contains(position);
             if (EditorGUILayout.ToggleLeft("Override layout for " + output.Name, local) != local)
             {
                 if (local) item.overrides.Remove(position);
                 else item.overrides.Add(position.Copy(output.Key));
-                position = item.At(output.Key);
+                position = item.At(output);
+                local = !local;
             }
+            EditorGUI.BeginChangeCheck();
             position.visible = EditorGUILayout.Toggle("Visible", position.visible);
             position.center = EditorGUILayout.Vector2Field("Centre X / Y", position.center);
             position.height = EditorGUILayout.Slider("Height", position.height, .005f, 5);
             position.tilt = EditorGUILayout.Slider("Tilt", position.tilt, -180, 180);
             if (item.kind == LayerKind.Model)
                 position.rotation = EditorGUILayout.Vector3Field("Model rotation", position.rotation);
+            if (EditorGUI.EndChangeCheck() && output.IsLibrary && !local) item.overrides.Add(position);
             EditorGUILayout.HelpBox(local ? "Layout changes apply only to this size. Turn off to reset."
+                : output.IsLibrary ? "Editing this automatic layout creates an override for this size."
                 : "Shared layout. Centre and height are fractions of the frame, measured from the top left.", MessageType.None);
 
             Heading("Source and style  /  all sizes");

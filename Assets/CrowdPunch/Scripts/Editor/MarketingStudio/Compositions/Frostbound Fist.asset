@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Frostbound Fist
   m_EditorClassIdentifier: CrowdPunch.Marketing.Editor::CrowdPunch.Editor.Marketing.MarketingComposition
   preset: 0
+  heroOffset: {x: 0, y: -0.053}
   core: {r: 0.09019608, g: 0.21176471, b: 0.4392157, a: 1}
   edge: {r: 0.09019608, g: 0.21176471, b: 0.4392157, a: 1}
   focus: {x: 0.6, y: 0.55}

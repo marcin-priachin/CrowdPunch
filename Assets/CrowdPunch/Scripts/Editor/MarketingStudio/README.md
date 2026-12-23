@@ -34,15 +34,30 @@ Open **Village Haymaker - Portrait** and select **Close-up**. Compare it with **
 
 ## Layout
 
-- Select a format at the top right. The preview renders at the listed pixel dimensions and scales to fit. The small capsule also shows a half-size proof. The 5% safe area is a visual aid only.
+- Select a format at the top right. The preview renders at the listed pixel dimensions and scales to fit. The small capsule also shows a half-size proof. Guides are preview-only.
 - Layers are listed front to back. Select one to drag it over the preview or scroll to scale. A centre of (0.5, 0.5) is the middle. Height 1 means one canvas height. Place an image or environment behind the characters with **Back**.
 - Turn on **Override layout** before moving a layer for one format. The asterisk indicates a local layout, including visibility. Turning it off discards the override and restores the shared layout. The examples use Steam Main as their shared layout. Camera framing and colour wash have a separate override.
 - Use **+ Model** for mesh prefabs or imported models. Select a compatible animation clip, scrub its normalised time, then add local joint rotations. Each model is a separate 3D layer with internal depth. Camera controls affect the 3D layers together. Use model rotation for individual angles.
 - Use **+ Image** for a project texture, including a transparent logo. **+ Text** takes a dynamic project font. Use separate layers to position words independently. Ink, tracking, colours, poses, assets and lights are shared across sizes.
 
+## Steam Library
+
+Choose **Export Library** to write all four PNGs for the open draft at Steam's upload dimensions. Individual Library formats also work with **Export current**. Steam creates the smaller versions automatically.
+
+| Format | Upload size | Preview and layout |
+| --- | --- | --- |
+| Library Capsule | 600 x 900 | Starts from Steam Vertical. Use the 300 x 450 proof to check readability. |
+| Library Header | 920 x 430 | Starts from Steam Header and can be adjusted independently. |
+| Library Hero | 3840 x 1240 | Starts from Close-up or Wide Banner. Keep the face inside the centred 860 x 380 guide. Use **Shift all X / Y** to move the shot together. |
+| Library Logo | 1280 wide or 720 tall | Only title layers, with transparency. Set **Width / height** under **Camera, lights & backdrop**. |
+
+**Library role** controls which layers appear. Automatic recognises the existing CROWD and PUNCH words and the combined CROWD PUNCH title. Set a custom title image or text to **Title**. Exclude any additional branding baked into separate images with **Exclude**. Only title text appears in the Capsule or Header. The Hero omits all text and designated title images. Check background images for embedded lettering.
+
+Moving, scaling or hiding a layer in a Library format creates a local override automatically. Turn off **Override layout** to restore its starting placement. Save changes to the composition or a preset to reuse them. In the Hero preview, try the logo at bottom left, top centre, middle centre or bottom centre. Placement is approximate and preview-only. Upload the Hero and Logo separately and set the final position in Steam.
+
 ## Export
 
-Choose 1x for exact platform dimensions. Higher multipliers up to 4x produce larger masters. **Transparent backdrop** removes the generated backdrop. Hide image or scenery layers as well to isolate a subject. **Export 12 formats** makes the platform PNGs including separate left and right broadcast panels. The trailer card contains editable sample call-to-action text. Review it before publication.
+Choose **Batch export** for all 16 formats or the original 12, including separate left and right broadcast panels. Choose 1x for exact platform dimensions. Higher multipliers up to 4x produce larger masters. **Transparent backdrop** removes the generated backdrop. Hide image or scenery layers as well to isolate a subject. Library outputs always use their specified dimensions and transparency. The trailer card contains editable sample call-to-action text. Review it before publication.
 
 For a 2886 x 2232 master choose **Close-up**, **2x** and **Export current**. For 3840 x 2160 artwork choose **Trailer End Card**, hide the three text layers and use **Export current** at **2x**.
 

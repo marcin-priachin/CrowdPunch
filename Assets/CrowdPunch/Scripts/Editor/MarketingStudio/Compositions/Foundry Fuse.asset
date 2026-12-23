@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Foundry Fuse
   m_EditorClassIdentifier: CrowdPunch.Marketing.Editor::CrowdPunch.Editor.Marketing.MarketingComposition
   preset: 0
+  heroOffset: {x: -0.019, y: 0.308}
   core: {r: 1, g: 0.6117647, b: 0.1764706, a: 1}
   edge: {r: 0.2784314, g: 0.06666667, b: 0.14117648, a: 1}
   focus: {x: 0.36, y: 0.39}
