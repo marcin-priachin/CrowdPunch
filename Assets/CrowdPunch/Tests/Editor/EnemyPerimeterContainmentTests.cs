@@ -14,6 +14,44 @@ namespace CrowdPunch.Tests
 {
     public sealed class EnemyPerimeterContainmentTests
     {
+        [TestCase(2f, true)]
+        [TestCase(0f, false)]
+        public void Combat010DefeatSlideStopsAtGateWallButCanCrossOpenGap(float x, bool blocked)
+        {
+            using var geometry = ArenaPerimeterBaker.CreateGeometry(new Vector2[]
+            {
+                new(-10, -10), new(10, -10), new(10, 10), new(-10, 10)
+            });
+            using var body = Unity.Physics.SphereCollider.Create(new SphereGeometry { Radius = .5f });
+            using var wall = Unity.Physics.BoxCollider.Create(new BoxGeometry
+            {
+                Orientation = quaternion.identity, Size = new float3(8, 2, 1.5f)
+            });
+            using var owner = new PhysicsWorld(1, 0, 0);
+            var physics = owner;
+            using var world = new World("Gate slide");
+            var em = world.EntityManager;
+            var bodies = physics.StaticBodies;
+            bodies[0] = new RigidBody
+            {
+                Entity = em.CreateEntity(), Collider = wall, Scale = 1,
+                WorldFromBody = new RigidTransform(quaternion.identity, new float3(5, 1, 0))
+            };
+            physics.CollisionWorld.BuildBroadphase(ref physics, .02f, float3.zero, true);
+            em.CreateSingleton(new PhysicsWorldSingleton { PhysicsWorld = physics });
+            em.CreateSingleton(new ArenaPerimeter { Geometry = geometry });
+            var enemy = em.CreateEntity(typeof(EnemyPerimeterStep), typeof(LocalTransform),
+                typeof(PhysicsVelocity), typeof(NavigationAgent), typeof(RespawnRequest));
+            em.SetComponentData(enemy, new RespawnRequest { SuspendedCollider = new PhysicsCollider { Value = body } });
+            em.SetComponentData(enemy, new EnemyPerimeterStep { Start = new float2(x, -3) });
+            em.SetComponentData(enemy, LocalTransform.FromPosition(new float3(x, 1, 3)));
+            em.SetComponentData(enemy, new PhysicsVelocity { Linear = new float3(0, 0, 30) });
+            world.GetOrCreateSystem<EnemyPerimeterContainmentSystem>().Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<LocalTransform>(enemy).Position.z,
+                Is.EqualTo(blocked ? -1.25f : 3f).Within(.005f));
+            Assert.That(em.GetComponentData<PhysicsVelocity>(enemy).Linear.z, Is.EqualTo(blocked ? 0f : 30f));
+        }
+
         [TestCase(EnemyLaunchPhase.Active, false, false)]
         [TestCase(EnemyLaunchPhase.Launched, false, false)]
         [TestCase(EnemyLaunchPhase.Recovering, false, false)]

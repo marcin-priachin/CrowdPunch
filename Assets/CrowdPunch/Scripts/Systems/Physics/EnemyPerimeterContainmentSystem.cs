@@ -1,6 +1,7 @@
 using CrowdPunch.Components;
 using CrowdPunch.Systems.Groups;
 using Unity.Burst;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -18,8 +19,58 @@ namespace CrowdPunch.Systems.Physics
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            if (SystemAPI.TryGetSingleton<ArenaPerimeter>(out var perimeter))
-                new ContainJob { Geometry = perimeter.Geometry }.ScheduleParallel();
+            if (!SystemAPI.TryGetSingleton<ArenaPerimeter>(out var perimeter)) return;
+            if (SystemAPI.TryGetSingleton<PhysicsWorldSingleton>(out var physics))
+                new DefeatSlideJob { World = physics.CollisionWorld }.ScheduleParallel();
+            new ContainJob { Geometry = perimeter.Geometry }.ScheduleParallel();
+        }
+
+        [BurstCompile, WithOptions(EntityQueryOptions.IgnoreComponentEnabledState)]
+        private partial struct DefeatSlideJob : IJobEntity
+        {
+            [ReadOnly] public CollisionWorld World;
+
+            private void Execute(ref LocalTransform pose, ref PhysicsVelocity velocity,
+                in EnemyPerimeterStep step, in RespawnRequest respawn)
+            {
+                if (respawn.IsPooled != 0 || !respawn.SuspendedCollider.IsValid) return;
+
+                // COMBAT-010: sweep the suspended shape without restoring crowd contacts.
+                float3 start = pose.Position;
+                start.xz = step.Start;
+                float3 travel = pose.Position - start;
+                float distance = math.length(travel);
+                if (distance < 1e-5f) return;
+                var walls = new WallCollector { DynamicCount = World.NumDynamicBodies, Travel = travel };
+                var cast = new ColliderCastInput(respawn.SuspendedCollider.Value, start, pose.Position,
+                    pose.Rotation, pose.Scale);
+                if (!World.CastCollider(cast, ref walls)) return;
+                pose.Position.xz = step.Start + travel.xz * math.max(0f, walls.MaxFraction - .001f / distance);
+                velocity.Linear.xz -= walls.Normal * math.min(0f, math.dot(velocity.Linear.xz, walls.Normal));
+            }
+        }
+
+        private struct WallCollector : ICollector<ColliderCastHit>
+        {
+            public int DynamicCount;
+            public float3 Travel;
+            public float2 Normal;
+            public bool EarlyOutOnFirstHit => false;
+            public float MaxFraction => NumHits == 0 ? 1f : fraction;
+            public int NumHits { get; private set; }
+            private float fraction;
+
+            public bool AddHit(ColliderCastHit hit)
+            {
+                if (hit.RigidBodyIndex < DynamicCount || hit.Fraction > MaxFraction
+                    || hit.Material.CollisionResponse == CollisionResponsePolicy.RaiseTriggerEvents
+                    || hit.Material.CollisionResponse == CollisionResponsePolicy.None
+                    || math.dot(Travel, hit.SurfaceNormal) >= -1e-6f) return false;
+                fraction = hit.Fraction;
+                Normal = math.normalizesafe(hit.SurfaceNormal.xz);
+                NumHits++;
+                return true;
+            }
         }
 
         [BurstCompile, WithOptions(EntityQueryOptions.IgnoreComponentEnabledState)]
