@@ -47,9 +47,11 @@ namespace CrowdPunch.Mono.UI
 
         internal Button Play => play.Button;
         internal Button Back => back.Button;
+        internal Button Rankings { get; }
+        internal Text Rank { get; }
 
         internal VersusSelectLayout(RectTransform viewport, int levelCount, int chapterCount, bool replay,
-            UnityAction launch, UnityAction goBack)
+            UnityAction launch, UnityAction goBack, UnityAction rankings = null)
         {
             this.viewport = viewport;
             canvas = viewport.GetComponentInParent<Canvas>();
@@ -69,6 +71,18 @@ namespace CrowdPunch.Mono.UI
                 Slash(marquee, x, 2, new Color32(255, 255, 255, 44));
             Label(marquee, "CROWD", 20, 12, 63, 24, 23, Paper, true, localized: false);
             Label(marquee, "PUNCH", 83, 12, 82, 24, 23, Gold, true, localized: false);
+            if (rankings != null)
+            {
+                var tab = Action(marquee, "Leaderboards", 265, 6, 285, 43, rankings);
+                Rankings = tab.Button;
+                tab.Number.resizeTextForBestFit = true;
+                tab.Number.resizeTextMinSize = 13;
+                tab.Number.resizeTextMaxSize = 22;
+                Rank = Label(marquee, "", 558, 6, 205, 43, 18, Paper);
+                Rank.resizeTextForBestFit = true;
+                Rank.resizeTextMinSize = 12;
+                Rank.resizeTextMaxSize = 18;
+            }
             const float titleTop = 57;
             var title = Label(marquee, "LEVEL SELECT", 20, titleTop, 730, 65, 57, Paper, true);
             float titleHeight = FitLabel(title, 65);

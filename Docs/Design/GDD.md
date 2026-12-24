@@ -420,6 +420,21 @@ punches, including misses and blocked punches. Results retain defeats and punche
 On the final defeat-gated wave, include credited lethal hits as soon as all remaining
 enemies reach zero health. Preserve pooling, completion and replay flow (LOOP-006/007).
 
+### RANK-001 - Steam leaderboards
+
+Status: Must
+
+Offer a separate Steam leaderboard for each of the 81 campaign levels, one
+Campaign Score board and one Biggest Punch board. Start online competition
+with newly played eligible attempts. Keep existing campaign progress and
+local bests, never backfill them into rankings, and allow a fresh replay to
+set the first online result even if the older local best was higher.
+
+Rank level clears using SCORE-001. Campaign Score adds each level's best
+eligible points once. Biggest Punch measures credited KOs originating from
+one punch. Include global, nearby and friends comparisons. Preserve the
+LOOP-006/007 flow and minimal combat HUD.
+
 ### ACH-001 - Steam achievements
 
 Status: Must

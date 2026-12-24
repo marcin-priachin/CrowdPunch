@@ -812,6 +812,54 @@ MonoBehaviour:
     m_Localized: "Speciale dank"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409601
+    m_Localized: "Ranglijsten"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409602
+    m_Localized: "Beste stoot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409603
+    m_Localized: "Wereldwijd"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409604
+    m_Localized: "Rond mij"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409605
+    m_Localized: "Vrienden"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409606
+    m_Localized: "Offline"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409607
+    m_Localized: "In afwachting"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409608
+    m_Localized: "Geen rang"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409609
+    m_Localized: "Geen resultaten"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409610
+    m_Localized: "Buiten het ranglijstbereik"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409611
+    m_Localized: "Je Steam-posities blijven behouden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409612
+    m_Localized: "Geen vrienden op de ranglijst"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

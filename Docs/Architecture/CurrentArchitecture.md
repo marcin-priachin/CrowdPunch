@@ -5620,6 +5620,34 @@ eligible clear by stable level ID in the existing version-1 save, comparing tota
 punches. Earlier saves acquire a best when the level is cleared again. Campaign editor preview
 uses the existing save isolation.
 
+## Steam leaderboards (RANK-001, SCORE-001, LOOP-006/007)
+
+The [V1 checklist](../../Steam/5756220-leaderboards.csv) maps the 81 stable
+catalog IDs to numeric descending Steam boards, plus Campaign Score and Biggest
+Punch. Level keys sort points before fewer punches. The game displays decoded
+values. Campaign Score sums points from confirmed individual records. Each
+Steam account starts V1 empty and can improve records across campaign resets.
+Neither loading a profile nor reconciling campaign files submits a score.
+
+`GauntletSequence` opens a `RankedAttempt` on playable campaign entry and
+cancels on transition or abandonment. `LevelScoreBridgeSystem` runs before
+`GauntletCompletionSystem` and passes cumulative credited chain counts from
+the default world, keyed by restart sequence. Wave completion freezes the
+maximum. After any objective delay and successful local result persistence,
+including retry, the sequence finalizes once. Ordinary wave losses can
+contribute to Biggest Punch without a winning clear. This handoff uses no
+additional enemy queries and changes neither achievement timing nor save format.
+
+`PlatformSession` owns the Windows release `SteamLeaderboardStore` and pumps
+`CampaignLeaderboards` after Steam callbacks. The editor mock is memory-only.
+`LeaderboardOutbox` retains pending bests, confirmed contributions and rate
+history in a per-account V1 file outside campaign saves. Background personal
+reads merge other-device results by board. Lookup uses preconfigured names,
+and mismatched boards stop for that session. The UI requests pages only for
+the active selection. Results, Level Select and the dedicated leaderboard
+panel consume cached values without blocking input or advancing progression.
+See [Steam setup and validation](../../Steam/Leaderboards.md).
+
 ## Steam achievements (ACH-001, SCORE-001, LOOP-007)
 
 The boss titles above apply to achievements and editor settings. Serialized paths, level

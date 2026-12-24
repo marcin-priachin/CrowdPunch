@@ -812,6 +812,54 @@ MonoBehaviour:
     m_Localized: "Remerciements spéciaux"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409601
+    m_Localized: "Classements"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409602
+    m_Localized: "Meilleur coup"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409603
+    m_Localized: "Monde"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409604
+    m_Localized: "Autour de moi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409605
+    m_Localized: "Amis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409606
+    m_Localized: "Hors ligne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409607
+    m_Localized: "En attente"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409608
+    m_Localized: "Non classé"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409609
+    m_Localized: "Aucun résultat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409610
+    m_Localized: "Hors des limites du classement"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409611
+    m_Localized: "Les classements Steam sont conservés."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409612
+    m_Localized: "Aucun ami classé"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

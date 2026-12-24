@@ -810,6 +810,54 @@ MonoBehaviour:
     m_Localized: "Særlig tak"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409601
+    m_Localized: "Ranglister"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409602
+    m_Localized: "Største slag"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409603
+    m_Localized: "Global"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409604
+    m_Localized: "Omkring mig"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409605
+    m_Localized: "Venner"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409606
+    m_Localized: "Offline"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409607
+    m_Localized: "Afventer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409608
+    m_Localized: "Ikke placeret"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409609
+    m_Localized: "Ingen resultater"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409610
+    m_Localized: "Uden for ranglistens grænser"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409611
+    m_Localized: "Placeringer på Steam bevares."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409612
+    m_Localized: "Ingen venner på ranglisten"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

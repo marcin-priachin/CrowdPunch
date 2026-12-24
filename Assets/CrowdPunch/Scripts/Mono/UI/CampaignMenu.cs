@@ -14,8 +14,8 @@ namespace CrowdPunch.Mono.UI
     /// <summary>Campaign menu routing and pause ownership (LOOP-005/006/007).</summary>
     public sealed class CampaignMenu : MonoBehaviour
     {
-        private enum Page { Main, Browser, Pause, Settings, Milestone, Failure, LevelClear, Conflict, Credits }
-        private enum Launcher { None, LevelSelect, ReplayCampaign, Settings, Credits }
+        private enum Page { Main, Browser, Pause, Settings, Milestone, Failure, LevelClear, Conflict, Credits, Rankings }
+        private enum Launcher { None, LevelSelect, ReplayCampaign, Settings, Credits, Rankings }
         internal const string GraphicsError = "Cannot display the crowd. Update your graphics driver or switch to a GPU that supports compute shaders, then restart.";
 
         private GauntletSequence sequence;
@@ -27,6 +27,12 @@ namespace CrowdPunch.Mono.UI
         private Button first;
         private Button resultRetry, resultNext, resultMainMenu;
         private ArenaBrowser browser;
+        private LeaderboardPanel rankings;
+        private BoardView? preferredView;
+        private int rankingOrigin;
+        private Text rankSummary;
+        private int rankBoard;
+        private double updateRankAt;
         private RingsideMenuLayout ringside;
         private RingsideSettings settings;
         private RingsideCredits credits;
@@ -179,6 +185,13 @@ namespace CrowdPunch.Mono.UI
                 controls.interactable = !sequence.LoadingMenuPreview;
                 browser?.Fit();
                 ringside?.Fit();
+                rankings?.Tick();
+                if (rankSummary != null && Time.unscaledTimeAsDouble >= updateRankAt)
+                {
+                    updateRankAt = Time.unscaledTimeAsDouble + .25;
+                    var service = PlatformSession.Current?.Leaderboards;
+                    rankSummary.text = LeaderboardPanel.ResultText(service, rankBoard);
+                }
                 if (!controls.interactable) return;
                 if (browser != null || settings != null || credits != null)
                 {
@@ -243,17 +256,29 @@ namespace CrowdPunch.Mono.UI
             }
             credits = null;
             browser = null;
+            if (rankings != null) preferredView = rankings.Preference;
+            rankings = null;
+            rankSummary = null;
             ringside = null;
             first = null;
             resultRetry = resultNext = resultMainMenu = null;
 
-            shade.color = page == Page.Browser ? new Color32(17, 18, 55, 255) : Color.clear;
-            if (page == Page.Browser)
+            shade.color = page is Page.Browser or Page.Rankings ? RingsideUi.Ink : Color.clear;
+            if (page == Page.Rankings)
+            {
+                var viewport = (RectTransform)PauseMenu.CreateUiObject("Leaderboards", root.transform).transform;
+                panel = viewport;
+                CelComicUi.Stretch(viewport);
+                rankings = new LeaderboardPanel(viewport, sequence, rankingOrigin, GoBack, ConfirmSound, preferredView);
+                first = rankings.First;
+            }
+            else if (page == Page.Browser)
             {
                 var viewport = (RectTransform)PauseMenu.CreateUiObject("Level Select", root.transform).transform;
                 panel = viewport;
                 CelComicUi.Stretch(viewport);
-                browser = new ArenaBrowser(viewport, sequence, encounter, GoBack, ConfirmSound);
+                browser = new ArenaBrowser(viewport, sequence, encounter, GoBack, ConfirmSound,
+                    () => OpenRankings(browser.SelectedIndex));
                 browser.SetPrompts(ControllerGlyphs.ForDevice(lastPromptDevice));
                 first = browser.InitialFocus(replayAction);
             }
@@ -338,6 +363,7 @@ namespace CrowdPunch.Mono.UI
                         Button(available ? startLabel : "Next Chapter Not Yet Available",
                             sequence.ContinueCampaign, available, primary: true);
                     LevelSelect();
+                    AddLauncher(Launcher.Rankings, "Leaderboards", () => OpenRankings(-1));
                     Settings();
                     AddLauncher(Launcher.Credits, "Credits", () => Show(Page.Credits));
                     Button("Exit Game", PauseMenu.ExitGame);
@@ -409,6 +435,7 @@ namespace CrowdPunch.Mono.UI
                 case Page.Failure:
                     ringside.Heading("LEVEL FAILED", LevelTag(), result: true);
                     ShowCampaignStatus("Previously saved progress is kept.");
+                    ShowRank(true);
                     Button("Retry Level", sequence.RestartCurrentLevel, primary: true);
                     LevelSelect();
                     Button("Main Menu", ReturnToMain);
@@ -433,6 +460,12 @@ namespace CrowdPunch.Mono.UI
             Show(Page.Browser, Mathf.Clamp(preferred, 0, sequence.LevelCount - 1), replayAction);
         }
 
+        private void OpenRankings(int level)
+        {
+            rankingOrigin = level;
+            Show(Page.Rankings);
+        }
+
         private void GoBack()
         {
             switch (page)
@@ -441,6 +474,10 @@ namespace CrowdPunch.Mono.UI
                 case Page.Pause: Resume(); break;
                 case Page.Settings: settings.Back(); break;
                 case Page.Credits: credits.Back(); break;
+                case Page.Rankings:
+                    if (rankingOrigin < 0) Show(Page.Main, focus: Launcher.Rankings);
+                    else Show(Page.Browser, rankingOrigin);
+                    break;
                 case Page.Browser:
                     if (sequence.Screen == CampaignScreen.ReplayComplete) ReturnToMain(Launcher.LevelSelect);
                     else Show(origin.page, focus: origin.action);
@@ -525,6 +562,25 @@ namespace CrowdPunch.Mono.UI
             RingsideUi.ScoreColumns(ringside.Content, sequence.LastClearScore, size);
             if (sequence.LastClearIsBest)
                 RingsideUi.LetLabelGrow(RingsideUi.Label(ringside.Content, "NEW BEST", 24, 36, RingsideUi.Gold), 36);
+            if (!sequence.PendingResult) ShowRank(false);
+        }
+
+        private void ShowRank(bool lost)
+        {
+            var session = PlatformSession.Current;
+            if (session?.Ranked == null || sequence.EditorPreview || sequence.DebugCampaign || sequence.UsesGuestCampaign) return;
+            if (session.Ranked.NewPunch)
+                Description(GameText.Get("Biggest Punch") + "   " + session.Ranked.Maximum, 40);
+            if (lost && !session.Ranked.NewPunch) return;
+            if (session.Ranked.OutsideRange) { Description(GameText.Get("Outside ranked range"), 40); return; }
+            rankBoard = lost ? LeaderboardCatalog.Biggest
+                : LeaderboardCatalog.Number(sequence.Campaign.Get(sequence.CurrentLevelIndex).id);
+            if (rankBoard < 0) return;
+            updateRankAt = 0;
+            rankSummary = RingsideUi.Label(ringside.Content, "", 25, 38, RingsideUi.ScoreCyan);
+            rankSummary.resizeTextForBestFit = true;
+            rankSummary.resizeTextMinSize = 15;
+            rankSummary.resizeTextMaxSize = 25;
         }
 
         private Button Button(string text, UnityAction action, bool enabled = true, bool primary = false)

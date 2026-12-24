@@ -20,6 +20,8 @@ namespace CrowdPunch.Mono.Platform
         private SteamSession steam;
         private SteamAchievementStore achievementStore;
         internal CampaignAchievements Achievements { get; private set; }
+        internal CampaignLeaderboards Leaderboards { get; private set; }
+        internal RankedAttempt Ranked { get; private set; }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private MockSteamSession mock;
         private bool showPanel;
@@ -92,6 +94,8 @@ namespace CrowdPunch.Mono.Platform
                 GameLanguage = mock.Language;
                 AccountId = mock.AccountId;
                 AccountName = mock.AccountName;
+                Leaderboards = new CampaignLeaderboards(new MockLeaderboardTransport(), new LeaderboardOutbox(AccountId, null));
+                Ranked = new RankedAttempt(Leaderboards);
                 return;
             }
 #endif
@@ -114,6 +118,22 @@ namespace CrowdPunch.Mono.Platform
                 CampaignCloud = new SteamCampaignCloud(AccountId);
                 achievementStore = new SteamAchievementStore(AccountId);
                 Achievements = new CampaignAchievements(achievementStore.Unlock);
+                if (!Debug.isDebugBuild)
+                {
+                    Leaderboards = new CampaignLeaderboards(new SteamLeaderboardStore(AccountId),
+                        new LeaderboardOutbox(AccountId, Application.persistentDataPath));
+                    var args = Environment.GetCommandLineArgs();
+                    if (Array.IndexOf(args, "-leaderboards-read-only") >= 0)
+                        Leaderboards.PauseUploads();
+                    else
+                    {
+                        const string pause = "-leaderboards-pause=";
+                        foreach (string arg in args)
+                            if (arg.StartsWith(pause, StringComparison.Ordinal))
+                                Leaderboards.PauseUploads(arg.Substring(pause.Length));
+                        Ranked = new RankedAttempt(Leaderboards);
+                    }
+                }
             }
 #endif
         }
@@ -131,6 +151,7 @@ namespace CrowdPunch.Mono.Platform
 #endif
             steam?.PumpCallbacks();
             achievementStore?.Pump(Time.unscaledTimeAsDouble);
+            Leaderboards?.Pump(Time.unscaledTimeAsDouble);
             if (steam != null && Time.unscaledTimeAsDouble >= nextControllerScan)
             {
                 nextControllerScan = Time.unscaledTimeAsDouble + .5d;
@@ -195,6 +216,7 @@ namespace CrowdPunch.Mono.Platform
             if (overlayActive) RestoreCursor();
             RestoreMenuInput();
             achievementStore?.Dispose();
+            Leaderboards?.Dispose();
             steam?.Dispose();
             Current = null;
         }

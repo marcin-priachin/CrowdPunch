@@ -9,6 +9,7 @@ using Unity.Entities;
 namespace CrowdPunch.Systems.Presentation
 {
     [UpdateInGroup(typeof(GamePresentationGroup))]
+    [UpdateBefore(typeof(GauntletCompletionSystem))]
     public partial class LevelScoreBridgeSystem : SystemBase
     {
         private readonly Dictionary<uint, int> defeatsByPunch = new();
@@ -26,8 +27,8 @@ namespace CrowdPunch.Systems.Presentation
                 defeatsByPunch.Clear();
             }
 
-            var achievements = World == World.DefaultGameObjectInjectionWorld
-                ? PlatformSession.Current?.Achievements : null;
+            var session = World == World.DefaultGameObjectInjectionWorld ? PlatformSession.Current : null;
+            var achievements = session?.Achievements;
             EntityManager.CompleteDependencyBeforeRW<AchievementSignal>();
             if (SystemAPI.TryGetSingletonBuffer<AchievementSignal>(out var signals))
             {
@@ -63,6 +64,7 @@ namespace CrowdPunch.Systems.Presentation
             foreach (uint punch in updateOrder)
             {
                 achievements?.Chain(defeatsByPunch[punch]);
+                session?.Ranked?.Observe(restartSequence, defeatsByPunch[punch]);
                 if (bridge != null) bridge.ReceivePunchChainScore(punch, defeatsByPunch[punch]);
             }
 

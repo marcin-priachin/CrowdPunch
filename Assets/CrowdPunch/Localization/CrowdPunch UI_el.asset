@@ -810,6 +810,54 @@ MonoBehaviour:
     m_Localized: "Ειδικές ευχαριστίες"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409601
+    m_Localized: "Κατατάξεις"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409602
+    m_Localized: "Καλύτερη γροθιά"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409603
+    m_Localized: "Παγκόσμια"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409604
+    m_Localized: "Κοντά μου"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409605
+    m_Localized: "Φίλοι"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409606
+    m_Localized: "Εκτός σύνδεσης"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409607
+    m_Localized: "Σε αναμονή"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409608
+    m_Localized: "Χωρίς κατάταξη"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409609
+    m_Localized: "Καμία εγγραφή"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409610
+    m_Localized: "Εκτός ορίων κατάταξης"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409611
+    m_Localized: "Η κατάταξη στο Steam διατηρείται."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409612
+    m_Localized: "Κανένας φίλος στην κατάταξη"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
