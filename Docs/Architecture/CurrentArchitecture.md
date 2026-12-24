@@ -1992,7 +1992,7 @@ changes are needed. `CampaignChapterSixBuilder` owns the recipes and the in-plac
 using an isolated save and controlled completion injections.
 
 Chapter 7 covers levels 61-70 using existing runtime ownership and system order.
-Level 62 ends its six-room chain at the northeast gate and exit. Level 64 takes
+Level 62 ends its six-room chain at the centered gate and exit. Level 64 takes
 four shell explosions, 66 pauses its 90-degree cover for one second on each hit
 (otherwise 25 degrees/s), and 69 uses the eight-leg track. LOOP-011 adds timed
 shooter combinations and three periodic warning strips each to 63/65/67.
@@ -4446,7 +4446,7 @@ segments. Level 13 retains one original gate. Each repeated segment keeps its or
 40/44/44/42/44/46m length and width. BARRICADE-009 now varies earlier sectors while
 preserving each final sector's original rocks, hazards and gate difficulty.
 A continuous convex floor and enclosing perimeter span each complete chain; side terrain
-seals every 2m gate behind its exposed front. Level 62 keeps x=8 northeast openings.
+seals every 2m gate behind its exposed front. Level 62 centers all six openings at x=0.
 There is one final exit and every gate must break before reaching it can complete the level.
 
 `CampaignBarricadeRoomBuilder` upgrades saved scenes in place and is also used by chapter

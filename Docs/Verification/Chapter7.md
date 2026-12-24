@@ -47,7 +47,7 @@ Shared enemy profiles, runtime mechanics and earlier chapters retain their tunin
 | Level | Encounter | Initial population / objective |
 |---|---|---|
 | 61 | Stable Footing | 12B+1A > 16B+2R |
-| 62 | Side Door | Hold 14B+2X; four-hit 2m northeast gate with sealed, recessed sides; two periodic strips |
+| 62 | Side Door | Hold 14B+2X; four-hit 2m centered gate with sealed, recessed sides; two periodic strips |
 | 63 | Draw a Line | 16B+2T+1W > 20B+2D+2T |
 | 64 | Shell Island | Hold 14B plus specialized pair of 2X; four shell explosions; two permanent pockets |
 | 65 | Three Approaches | 18B+2A+1E > 20B+2R+2W > 22B+2D+2T; one periodic side strip |

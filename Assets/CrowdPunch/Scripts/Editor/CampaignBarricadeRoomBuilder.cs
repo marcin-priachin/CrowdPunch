@@ -56,7 +56,7 @@ namespace CrowdPunch.Editor
             var gate=encounter.barricade;
             gate.completeOnDestruction=false;
             gate.exit=scene.GetRootGameObjects().Single(g=>g.name=="Exit").transform;
-            gate.exit.position=new Vector3(number==62?8:0,.5f,number==62?18:16);
+            gate.exit.position=new Vector3(0,.5f,number==62?18:16);
             var exit=gate.exit;
             var originalWave=encounter.Waves.Single();
             var solids=arena.GetComponentsInChildren<SolidObstacleAuthoring>();

@@ -206,7 +206,7 @@ namespace CrowdPunch.Editor
                 EditorUtility.SetDirty(catalog); AssetDatabase.SaveAssets(); CampaignBuildRegistration.Apply();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("Chapter Seven authored: levels 61-70, offset gate, four-explosion shell, hit-pause cover, 328-enemy arena and movement-leading Chicken rematch.");
+            Debug.Log("Chapter Seven authored: levels 61-70, centered gate, four-explosion shell, hit-pause cover, 328-enemy arena and movement-leading Chicken rematch.");
         }
 
         private static void AuthorChapterSevenInterior(int number)
@@ -225,7 +225,7 @@ namespace CrowdPunch.Editor
             {
                 case 62:
                     CampaignBarricade(number,encounter);
-                    OffsetChapterSevenGate(arena,encounter.barricade);
+                    CenterChapterSevenGate(arena,encounter.barricade);
                     CampaignRock(arena,new Vector2(-6,-5),new Vector2Int(3,7));
                     CampaignGround(encounter,number,"West central crossing",new Vector2(-1,1),true);
                     CampaignGround(encounter,number,"East central crossing",new Vector2(5,-6),true,4); break;
@@ -268,16 +268,16 @@ namespace CrowdPunch.Editor
             EditorSceneManager.MarkSceneDirty(sub); EditorSceneManager.SaveScene(sub); AssetDatabase.SaveAssets();
         }
 
-        private static void OffsetChapterSevenGate(ArenaAuthoring arena,BarricadeAuthoring gate)
+        private static void CenterChapterSevenGate(ArenaAuthoring arena,BarricadeAuthoring gate)
         {
             gate.settings.requiredHits=4; EditorUtility.SetDirty(gate.settings);
-            var offset=new Vector3(8,0,2); gate.transform.position+=offset; gate.exit.position+=offset;
-            // BARRICADE-006: the offset opening needs unequal spans, both extending past the perimeter.
+            var offset=new Vector3(0,0,2); gate.transform.position+=offset; gate.exit.position+=offset;
+            // BARRICADE-006: extend both sides of the centered opening past the perimeter.
             foreach(var side in arena.GetComponentsInChildren<SolidObstacleAuthoring>().Where(o=>o.name.StartsWith("Gate terrain")))
             {
-                bool left=side.name.EndsWith("left"); int span=left?26:10;
+                bool left=side.name.EndsWith("left"); const int span=18;
                 side.footprint=new Vector2Int(span,3);
-                side.transform.position=new Vector3(8+(left?-1:1)*(1+span*.5f),side.transform.position.y,gate.transform.position.z+1.2f);
+                side.transform.position=new Vector3((left?-1:1)*(1+span*.5f),side.transform.position.y,gate.transform.position.z+1.2f);
                 side.transform.GetChild(0).localScale=new Vector3(span,gate.size.y,3);
             }
         }

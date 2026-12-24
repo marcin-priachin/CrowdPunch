@@ -44,11 +44,12 @@ namespace CrowdPunch.Tests
             for(int i=0;i<count;i++)
             {
                 Assert.That(gates[i].completeOnDestruction,Is.EqualTo(i<count-1));
+                if(level==62) Assert.That(gates[i].transform.position.x,Is.EqualTo(0));
                 if(i>0)Assert.That(gates[i].transform.position.z-gates[i-1].transform.position.z,Is.EqualTo(Lengths[index]).Within(.001f));
                 if(i<count-1)Assert.That(gates[i].exit,Is.Null);
             }
             Assert.That(gates.Last().exit.position.z-gates.Last().transform.position.z,Is.EqualTo(4.55f).Within(.001f));
-            Assert.That(gates.Last().exit.position.x,Is.EqualTo(level==62?8:0));
+            Assert.That(gates.Last().exit.position.x,Is.EqualTo(0));
         }
 
         [Test] public void Barricade007_CampaignChainsHaveSealedRoomsLocalCrowdsAndConnectedSpawnRegions()
