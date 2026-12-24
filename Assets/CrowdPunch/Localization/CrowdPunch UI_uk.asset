@@ -758,6 +758,54 @@ MonoBehaviour:
     m_Localized: "Пройдено рівнів: {0} / {1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409601
+    m_Localized: "Таблиці лідерів"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409602
+    m_Localized: "Найкращий удар"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409603
+    m_Localized: "Світ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409604
+    m_Localized: "Поруч зі мною"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409605
+    m_Localized: "Друзі"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409606
+    m_Localized: "Поза мережею"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409607
+    m_Localized: "Очікування"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409608
+    m_Localized: "Без місця"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409609
+    m_Localized: "Немає результатів"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409610
+    m_Localized: "Поза межами рейтингу"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409611
+    m_Localized: "Місця в рейтингах Steam збережуться."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409612
+    m_Localized: "У рейтингу немає друзів"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

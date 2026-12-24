@@ -163,7 +163,8 @@ namespace CrowdPunch.Mono.UI
 
         private void ConfirmClearSaveData()
         {
-            string message = GameText.Get(ClearSaveDescription) + "\n" + GameText.Get("You will return to the main menu.");
+            string message = GameText.Get(ClearSaveDescription) + "\n" + GameText.Get("Steam rankings are kept.")
+                + "\n" + GameText.Get("You will return to the main menu.");
             ConfirmDestructiveAction(message, ClearSaveLabel, view.RowAt(0), () =>
             {
                 if (!clearSaveData()) view.Status("Campaign save could not be cleared.");

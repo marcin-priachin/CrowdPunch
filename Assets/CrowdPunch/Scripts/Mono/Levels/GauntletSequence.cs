@@ -193,6 +193,7 @@ namespace CrowdPunch.Mono.Levels
 
         private void OnDestroy()
         {
+            PlatformSession.Current?.Ranked?.Cancel();
             PlatformSession.Current?.Achievements?.End();
             transitionOverlay?.Dispose();
             if (WaitingForEndScreen) FeedbackTimeController.EndLevelClear();
@@ -241,6 +242,7 @@ namespace CrowdPunch.Mono.Levels
             }
             if (RunFailed)
             {
+                PlatformSession.Current?.Ranked?.Finish(GameRestartRegistry.Sequence, false);
                 PlatformSession.Current?.Achievements?.End();
                 return;
             }
@@ -252,6 +254,8 @@ namespace CrowdPunch.Mono.Levels
 
             observedCompletionSequence = completionSequence;
             AcceptedClearSequence++;
+            if (!GauntletCompletionRegistry.Score.UsesObjectiveScoring)
+                PlatformSession.Current?.Ranked?.FreezeWave();
             LastClearIsBest = false;
             if (HasCampaign)
             {
@@ -336,6 +340,7 @@ namespace CrowdPunch.Mono.Levels
         {
             if (!PendingResult) return;
             Progress.LeaveUnsaved(campaign.Get(currentLevelIndex).id);
+            PlatformSession.Current?.Ranked?.Cancel();
             PlatformSession.Current?.Achievements?.End();
             ReturnToMenu();
         }
@@ -369,15 +374,24 @@ namespace CrowdPunch.Mono.Levels
             if (!retryingResult || Progress.HasPendingClear(levelId)) return;
             clearSaved = saved;
             clearSuperseded = superseded;
+            FinishRankedClear();
             Screen = saved ? CompletedScreen() : CampaignScreen.LevelComplete;
             if (saved && LastClearScore.IsBetterThan(previousBest))
                 LastClearIsBest = !Progress.GetBestClear(levelId).IsBetterThan(LastClearScore);
+        }
+
+        private void FinishRankedClear()
+        {
+            var ranked = PlatformSession.Current?.Ranked;
+            if (clearSuperseded) ranked?.Cancel();
+            else if (clearSaved) ranked?.Finish(GameRestartRegistry.Sequence, true, LastClearScore);
         }
 
         private void ShowCompletion()
         {
             if (HasCampaign)
             {
+                FinishRankedClear();
                 if (clearSaved || !Progress.HasPendingClears) PlatformSession.Current?.Achievements?.End();
                 // Keep unsaved clears on the ordinary result so they do not imply a saved milestone or auto-advance.
                 Screen = !EditorPreview && !clearSaved ? CampaignScreen.LevelComplete : CompletedScreen();
@@ -505,6 +519,7 @@ namespace CrowdPunch.Mono.Levels
             clearCommitted = clearSaved = clearSuperseded = false;
             transitionInProgress = true;
             sceneOperationTimedOut = false;
+            PlatformSession.Current?.Ranked?.Cancel();
             PlatformSession.Current?.Achievements?.End();
             LoadingMenuPreview = menuPreview;
             LoadingLevelIndex = menuPreview ? -1 : levelIndex;
@@ -663,7 +678,11 @@ namespace CrowdPunch.Mono.Levels
                 replay = HasCampaign && Progress.IsComplete(campaign.Get(levelIndex).id);
                 LevelEntrySequence++;
                 if (HasCampaign && !EditorPreview && !DebugCampaign)
+                {
                     PlatformSession.Current?.Achievements?.Begin(campaign.Get(levelIndex).id, playerHealth);
+                    if (!UsesGuestCampaign)
+                        PlatformSession.Current?.Ranked?.Begin(campaign.Get(levelIndex).id, restart, playerHealth);
+                }
             }
             observedCompletionSequence = GauntletCompletionRegistry.Sequence;
             observedFailureSequence = GauntletFailureRegistry.Sequence;

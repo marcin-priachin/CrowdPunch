@@ -18,6 +18,7 @@ namespace CrowdPunch.Mono.UI
         private readonly UnityAction confirm;
         private readonly Button retry, next;
         private int chapter, start, count, index;
+        private double nextRank;
 
         internal Button First => rows[index - start].Button;
         internal int SelectedIndex => index;
@@ -31,13 +32,14 @@ namespace CrowdPunch.Mono.UI
         };
 
         internal ArenaBrowser(RectTransform root, GauntletSequence sequence, int index,
-            UnityAction goBack, UnityAction confirm)
+            UnityAction goBack, UnityAction confirm, UnityAction rankings = null)
         {
             this.sequence = sequence;
             this.confirm = confirm;
             var catalog = sequence.Campaign;
             bool replay = sequence.Screen == CampaignScreen.ReplayComplete;
-            view = new VersusSelectLayout(root, catalog.Count, catalog.chapterNames.Length, replay, Play, goBack);
+            view = new VersusSelectLayout(root, catalog.Count, catalog.chapterNames.Length, replay, Play, goBack,
+                rankings == null ? null : () => { confirm(); rankings(); });
             chapters = new VersusSelectLayout.Choice[catalog.chapterNames.Length];
             int rowCount = 0;
             for (int i = 0; i < chapters.Length; i++)
@@ -73,7 +75,17 @@ namespace CrowdPunch.Mono.UI
             OpenChapter(catalog.ChapterFor(index), index);
         }
 
-        internal void Fit() => view.Fit();
+        internal void Fit()
+        {
+            view.Fit();
+            if (view.Rankings == null || Time.unscaledTimeAsDouble < nextRank) return;
+            nextRank = Time.unscaledTimeAsDouble + .3;
+            int board = LeaderboardCatalog.Number(sequence.Campaign.Get(index).id);
+            if (board < 0) return;
+            var boards = PlatformSession.Current?.Leaderboards;
+            boards?.Page(board, BoardView.Personal);
+            view.Rank.text = LeaderboardPanel.RankText(boards, board);
+        }
         internal void SetPrompts(ControllerGlyphs profile) => view.SetPrompts(profile);
         internal void FocusChapters() => Focus(chapters[chapter].Button);
 
@@ -127,6 +139,8 @@ namespace CrowdPunch.Mono.UI
 
         private void RefreshRows()
         {
+            nextRank = Time.unscaledTimeAsDouble + .2;
+            if (view.Rank != null) view.Rank.text = "";
             for (int i = 0; i < count; i++)
             {
                 int levelIndex = start + i;
@@ -165,12 +179,13 @@ namespace CrowdPunch.Mono.UI
             {
                 int perColumn = VersusSelectLayout.RowsPerColumn;
                 bool left = i < perColumn;
-                Button up = i % perColumn == 0 ? null : rows[i - 1].Button;
+                Button up = i % perColumn == 0 ? view.Rankings : rows[i - 1].Button;
                 Button down = i % perColumn == perColumn - 1 || i + 1 == count ? deck : rows[i + 1].Button;
                 Button other = i + perColumn < count ? rows[i + perColumn].Button : null;
                 Link(rows[i].Button, up, down, left ? chapterButton : rows[i - perColumn].Button, other);
             }
             Link(view.Back, First, retry, chapterButton, play);
+            if (view.Rankings != null) Link(view.Rankings, down: First, left: chapterButton);
             Link(view.Play, First, next ?? retry, view.Back);
             if (retry != null) Link(retry, view.Back, right: next);
             if (next != null) Link(next, deck, left: retry);

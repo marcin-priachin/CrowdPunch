@@ -758,6 +758,54 @@ MonoBehaviour:
     m_Localized: "{0} / {1} 레벨 클리어"
     m_Metadata:
       m_Items: []
+  - m_Id: 20636217409601
+    m_Localized: "순위표"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409602
+    m_Localized: "최고의 한 방"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409603
+    m_Localized: "세계"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409604
+    m_Localized: "내 순위 주변"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409605
+    m_Localized: "친구"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409606
+    m_Localized: "오프라인"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409607
+    m_Localized: "대기 중"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409608
+    m_Localized: "순위 없음"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409609
+    m_Localized: "기록 없음"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409610
+    m_Localized: "순위 등록 범위 초과"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409611
+    m_Localized: "Steam 순위는 유지됩니다."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20636217409612
+    m_Localized: "순위에 오른 친구가 없습니다"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
