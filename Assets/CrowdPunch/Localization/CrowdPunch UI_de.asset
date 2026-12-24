@@ -758,6 +758,58 @@ MonoBehaviour:
     m_Localized: "Level geschafft: {0} / {1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 5079301475565568
+    m_Localized: "Mitwirkende"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5079301500731392
+    m_Localized: "Drittanbieterlizenzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5079301500731393
+    m_Localized: "Scrollen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5079301500731394
+    m_Localized: "Zurückblättern"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5079301500731395
+    m_Localized: "Weiter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5079301500731396
+    m_Localized: "Spielfigur"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5079301500731397
+    m_Localized: "Figuren und Animation"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5079301500731398
+    m_Localized: "Umgebungen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5079301500731399
+    m_Localized: "Visuelle Effekte"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5079301500731400
+    m_Localized: "Technik"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5079301500731401
+    m_Localized: "Schriftarten"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5079301500731402
+    m_Localized: "Spieldesign und Entwicklung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5079301500731403
+    m_Localized: "Besonderer Dank"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -14,8 +14,8 @@ namespace CrowdPunch.Mono.UI
     /// <summary>Campaign menu routing and pause ownership (LOOP-005/006/007).</summary>
     public sealed class CampaignMenu : MonoBehaviour
     {
-        private enum Page { Main, Browser, Pause, Settings, Milestone, Failure, LevelClear, Conflict }
-        private enum Launcher { None, LevelSelect, ReplayCampaign, Settings }
+        private enum Page { Main, Browser, Pause, Settings, Milestone, Failure, LevelClear, Conflict, Credits }
+        private enum Launcher { None, LevelSelect, ReplayCampaign, Settings, Credits }
         internal const string GraphicsError = "Cannot display the crowd. Update your graphics driver or switch to a GPU that supports compute shaders, then restart.";
 
         private GauntletSequence sequence;
@@ -29,6 +29,7 @@ namespace CrowdPunch.Mono.UI
         private ArenaBrowser browser;
         private RingsideMenuLayout ringside;
         private RingsideSettings settings;
+        private RingsideCredits credits;
         private SettingsBindings settingsBindings;
         private Page page;
         private (Page page, Launcher action) origin;
@@ -179,11 +180,12 @@ namespace CrowdPunch.Mono.UI
                 browser?.Fit();
                 ringside?.Fit();
                 if (!controls.interactable) return;
-                if (browser != null || settings != null)
+                if (browser != null || settings != null || credits != null)
                 {
                     var glyphs = ControllerGlyphs.ForDevice(lastPromptDevice);
                     browser?.SetPrompts(glyphs);
                     settings?.Tick(glyphs);
+                    credits?.Tick(glyphs, previousChapter.WasPressedThisFrame(), nextChapter.WasPressedThisFrame());
                 }
                 var selection = EventSystem.current?.currentSelectedGameObject;
                 if (selection != lastSelection && selection != null)
@@ -239,6 +241,7 @@ namespace CrowdPunch.Mono.UI
                 panel.gameObject.SetActive(false);
                 Destroy(panel.gameObject);
             }
+            credits = null;
             browser = null;
             ringside = null;
             first = null;
@@ -253,6 +256,15 @@ namespace CrowdPunch.Mono.UI
                 browser = new ArenaBrowser(viewport, sequence, encounter, GoBack, ConfirmSound);
                 browser.SetPrompts(ControllerGlyphs.ForDevice(lastPromptDevice));
                 first = browser.InitialFocus(replayAction);
+            }
+            else if (page == Page.Credits)
+            {
+                var viewport = (RectTransform)PauseMenu.CreateUiObject("Ringside Credits", root.transform).transform;
+                panel = viewport;
+                CelComicUi.Stretch(viewport);
+                credits = new RingsideCredits(viewport, ControllerGlyphs.ForDevice(lastPromptDevice),
+                    Resources.Load<CreditsSettings>("CreditsSettings"), () => Show(Page.Main, focus: Launcher.Credits), ConfirmSound);
+                first = credits.First;
             }
             else if (page == Page.Settings)
             {
@@ -327,6 +339,7 @@ namespace CrowdPunch.Mono.UI
                             sequence.ContinueCampaign, available, primary: true);
                     LevelSelect();
                     Settings();
+                    AddLauncher(Launcher.Credits, "Credits", () => Show(Page.Credits));
                     Button("Exit Game", PauseMenu.ExitGame);
                     break;
                 case Page.Conflict:
@@ -427,6 +440,7 @@ namespace CrowdPunch.Mono.UI
                 case Page.Conflict: Show(Page.Main); break;
                 case Page.Pause: Resume(); break;
                 case Page.Settings: settings.Back(); break;
+                case Page.Credits: credits.Back(); break;
                 case Page.Browser:
                     if (sequence.Screen == CampaignScreen.ReplayComplete) ReturnToMain(Launcher.LevelSelect);
                     else Show(origin.page, focus: origin.action);

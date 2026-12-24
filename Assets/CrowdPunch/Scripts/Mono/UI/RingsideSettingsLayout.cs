@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using static CrowdPunch.Mono.UI.RingsideUi;
 
 namespace CrowdPunch.Mono.UI
 {
@@ -435,43 +436,11 @@ namespace CrowdPunch.Mono.UI
             control.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = up, selectOnDown = down,
                 selectOnLeft = left, selectOnRight = right };
 
-        private static Button PlacedButton(RectTransform parent, string text, float x, float y, float width, float height,
-            UnityAction click, int size, bool primary = false, bool showFocusArrow = true, bool danger = false)
-        {
-            var holder = Place(parent, text, x, y, width, height);
-            var button = RingsideUi.Action(holder, text, click, true, primary, height, size, danger: danger,
-                showFocusArrow: showFocusArrow);
-            holder.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, RingsideUi.FitAction(button, width, height));
-            CelComicUi.Stretch((RectTransform)button.transform);
-            return button;
-        }
-
         private static Text Label(RectTransform parent, string text, float x, float y, float width, float height, int size, bool heading = false)
         {
             var label = RingsideUi.Label(parent, text, size, height, RingsideUi.Paper, heading);
             Position(label.rectTransform, x, y, width, height);
             return label;
-        }
-
-        private static RectTransform Block(RectTransform parent, string name, float x, float y, float width, float height, Color color)
-        {
-            var rect = RingsideUi.Image(parent, name, color).rectTransform;
-            Position(rect, x, y, width, height);
-            return rect;
-        }
-
-        private static RectTransform Place(RectTransform parent, string name, float x, float y, float width, float height)
-        {
-            var rect = (RectTransform)PauseMenu.CreateUiObject(name, parent).transform;
-            Position(rect, x, y, width, height);
-            return rect;
-        }
-
-        private static void Position(RectTransform rect, float x, float y, float width, float height)
-        {
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
-            rect.anchoredPosition = new Vector2(x, -y);
-            rect.sizeDelta = new Vector2(width, height);
         }
 
         private static void Remove(Transform item)

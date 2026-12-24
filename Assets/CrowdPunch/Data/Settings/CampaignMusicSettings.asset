@@ -44,8 +44,8 @@ MonoBehaviour:
   - intro: {fileID: 8300000, guid: c3e42dfad0c2474287f8720306b8c6f8, type: 3}
     loop: {fileID: 8300000, guid: 44e8104e9e9d4793a2088ebdf65df2cf, type: 3}
     trimDb: -7.2
-  victorySting: {fileID: 8300000, guid: a9f9015863d19bf4dbc41ae8a56df470, type: 3}
-  victoryVolume: 0.8
+  victorySting: {fileID: 8300000, guid: 5a8b00ab99c245445ba23305d4b5fbc6, type: 3}
+  victoryVolume: 1
   musicOutput: {fileID: 24300002, guid: d4e871d3ab0ed8142aa0b267418ede8b, type: 2}
   volume: 0.25
   mainMenuTrack: {fileID: 0}
