@@ -70,6 +70,7 @@ namespace CrowdPunch.Editor
                 }
                 var animator = clone.GetComponentInChildren<Animator>();
                 if (animator == null || !animator.isHuman) throw new InvalidOperationException("Standing turns require a Humanoid avatar.");
+                var elite = prefix == "EnemyElite" ? new EliteJogRetargeting(animator) : null;
                 animator.runtimeAnimatorController = controller;
                 animator.applyRootMotion = false;
                 animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
@@ -94,6 +95,7 @@ namespace CrowdPunch.Editor
                     {
                         animator.Play("Turn" + clip, 0, frame / (float)(Frames - 1));
                         animator.Update(0f);
+                        elite?.PlantTurn();
                         // Store the complete source leg chain in its own pelvis frame.
                         // Runtime composes it rigidly below the independently animated torso.
                         for (int leg = 0; leg < legs.Length; leg++)

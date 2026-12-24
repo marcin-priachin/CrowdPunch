@@ -680,12 +680,11 @@ Collision, pursuit,
 stage timings, pillar damage, supporting waves, health UI and resets remain ECS-owned.
 
 The Elite and Dino moving leg assets use CPJ2, extending CPJ1 with sampled model-space pelvis
-poses and embedded measured stride distances. `GoblinJogSampling` removes inward upper-leg
-adduction from the human jog retarget for these wide Giant rigs, preserving forward/backward
-stride and knee motion. Source FBXs, player clips and other archetype jog assets are unchanged.
-During locomotion, `ChickenSkinPose.JogHip` uses the jog pelvis orientation while retaining
-the current action pelvis position and scale. The same resolved frame drives the full leg chain;
-upper-body/equipment matrices remain authored. This prevents moving Sweep/Block pelvis twist
+poses and embedded measured stride distances. `GoblinJogSampling` limits inward upper-leg
+adduction for Dino and uses `EliteJogRetargeting` for the Elite. Source FBXs and player clips
+are unchanged. During locomotion, `ChickenSkinPose.JogHip` uses the jog pelvis orientation
+while retaining the action's horizontal position and scale. Dino keeps the action height.
+The same resolved frame drives the full leg chain. This prevents moving Sweep/Block pelvis twist
 from crossing or narrowing the feet. Old CPJ1 assets retain their original pelvis behavior.
 The focused `Fix Elite And Dino Jog Pelvis` action updates shared samples through preview
 objects without saving scenes/prefabs; embedded strides keep distance-based gait in sync.
@@ -702,8 +701,10 @@ CPA3 combat/locomotion and CPJ1 jog data remain unchanged. The Elite/Dino rebuil
 `StandingTurnAnimationSystem` runs after Enemy/Dino animation, before GPU deformation. Actual
 owner yaw selects left/right while resolved planar speed is at most 0.03 m/s. Defaults match
 the player: 10-degree accumulated yaw, 15 degrees/second, 0.2-second entry, 0.06-second stop
-delay and 0.08-second exit. Leg samples compose below the current authored pelvis; upper-body,
-pelvis and equipment matrices are untouched. Resampling the base leg pose prevents a second
+delay and 0.08-second exit. Dino leg samples follow the current authored pelvis. Elite turns
+retain the source ankle paths with the Giant's idle boot orientation and use the first idle
+pelvis pose as their floor reference. Upper-body, pelvis and equipment matrices are untouched.
+Resampling the base leg pose prevents a second
 exponential exit tail. Locomotion, Elite Sweep/hit/lifecycle states, and Dino stagger/defeat
 clear the overlay. Pooled yaw cannot carry into reuse, and Dino reset clears the extra playback.
 No runtime structural change, Mono-to-ECS query or gameplay/physics write is introduced.
@@ -758,10 +759,13 @@ visual flag, suppressing material pulses and procedural shake/squash. Dedicated
 are excluded from monster-atlas replacement. Spawn From Ground is enabled in the
 Elite settings and reuses the warning, ground locking and respawn path.
 
-`GoblinJogSampling` also generates Elite pelvis-relative leg samples. Elite full-body
-and directional leg blending interpolate rotations separately from authored scale,
-preventing shrinking between rotated poses. Upper-body and equipment poses remain
-authored; skinning owns no physics transform or gameplay movement.
+`GoblinJogSampling` generates Elite pelvis-relative leg samples. At export,
+`EliteJogRetargeting` aligns left-foot contact across the directional jogs and solves
+both knees with the Giant's bone lengths and idle boot orientation. The model's sampled
+floor at Y=0 sits at the capsule bottom. During movement the sampled pelvis height
+translates the entire skin together so the independent upper-body clock cannot lift
+the supporting foot. Rotation and scale interpolate separately. No runtime IK or
+physics transform changes are required.
 
 Elite locomotion reads resolved planar `PhysicsVelocity` after simulation, expressed
 relative to current facing. It uses full directional leg poses even during slow setup

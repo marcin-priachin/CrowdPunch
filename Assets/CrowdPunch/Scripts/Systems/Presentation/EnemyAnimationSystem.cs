@@ -1391,7 +1391,8 @@ namespace CrowdPunch.Systems.Presentation
                 float frame = phase * samples.FrameCount;
                 int a = (int)frame, b = (a + 1) % samples.FrameCount;
                 float between = math.frac(frame);
-                var hip = ChickenSkinPose.JogHip(ref samples, ref skin, first, second, turn, a, b, between, amount);
+                var hip = ChickenSkinPose.JogHip(ref samples, ref skin, first, second, turn, a, b, between, amount,
+                    usePlantHeight: ElitePunches.HasComponent(owner));
                 int count = samples.LegBones.Length;
                 for (int leg = 0; leg < count; leg++)
                 {
