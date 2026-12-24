@@ -152,7 +152,9 @@ namespace CrowdPunch.Editor
             }
             Block(group,"Timber cornice",new Vector3(0,height-.3f,0),new Vector3(7.15f,.25f,6.15f),Timber);
             Model(group,"Medieval Village","Roof_RoundTiles_8x8",new Vector3(0,height,0),new Vector3(8.5f,3.2f,7.5f),0,Roof);
-            Model(group,"Medieval Village","Prop_Chimney",new Vector3(2,height+1.6f,1),new Vector3(1,2.4f,1),0,Stone);
+            // The uphill edge of the sloped chimney base rises another 0.91 m.
+            // Seat both ends below the curved tiles, including the troughs between rows.
+            Model(group,"Medieval Village","Prop_Chimney",new Vector3(2,height+.9f,1),new Vector3(1,2.4f,1),0,Stone);
             Block(group,"Oak corner",new Vector3(-3.5f,0,-3.05f),new Vector3(.2f,height,.2f),Timber);
             Block(group,"Oak corner",new Vector3(3.5f,0,-3.05f),new Vector3(.2f,height,.2f),Timber);
             group.SetPositionAndRotation(bottom,Quaternion.Euler(0,yaw,0));

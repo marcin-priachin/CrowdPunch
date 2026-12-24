@@ -26,6 +26,38 @@ namespace CrowdPunch.Tests
             return scene.GetRootGameObjects().Single(g => g.name.StartsWith("Chapter ") && g.GetComponentInChildren<MeshRenderer>() != null).transform;
         }
 
+        [TestCase(1), TestCase(2), TestCase(3), TestCase(4), TestCase(5)]
+        [TestCase(6), TestCase(7), TestCase(8), TestCase(9), TestCase(10)]
+        public void Vision006_VillageChimneysMeetTheTiledRoof(int stage)
+        {
+            var houses = Open(stage).GetComponentsInChildren<Transform>(true)
+                .Where(t => t.name == "Terracotta village house").ToArray();
+            Assert.That(houses, Is.Not.Empty);
+            foreach (var house in houses)
+            {
+                var chimney = house.Find("Prop_Chimney").GetComponentInChildren<MeshFilter>();
+                var roof = house.Find("Roof_RoundTiles_8x8").GetComponentsInChildren<MeshFilter>()
+                    .Single(f => f.name != "Clean roof shadow");
+                var points = chimney.sharedMesh.vertices.Select(chimney.transform.TransformPoint).ToArray();
+                // The four foot corners span two elevations. The cap starts above mid-height.
+                var foot = points.Where(p => p.y < chimney.GetComponent<Renderer>().bounds.center.y).Distinct().ToArray();
+                Assert.That(foot.Length, Is.EqualTo(4));
+                var tiles = roof.gameObject.AddComponent<MeshCollider>();
+                try
+                {
+                    tiles.sharedMesh = roof.sharedMesh;
+                    foreach (var p in foot)
+                    {
+                        var ray = new Ray(p + Vector3.up * 3, Vector3.down);
+                        Assert.That(tiles.Raycast(ray, out var hit, 3), Is.True,
+                            $"Chimney corner {p} is above the roof at {house.position}");
+                        Assert.That(hit.point.y, Is.LessThan(chimney.GetComponent<Renderer>().bounds.max.y));
+                    }
+                }
+                finally { Object.DestroyImmediate(tiles); }
+            }
+        }
+
         [TestCase(6), TestCase(8)]
         public void Vision006_WindmillBoundsCoverEveryRotatedSail(int stage)
         {

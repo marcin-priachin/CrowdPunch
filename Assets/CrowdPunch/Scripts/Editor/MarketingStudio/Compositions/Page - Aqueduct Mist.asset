@@ -1,0 +1,552 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1840895499188034982c7cd8856fa588, type: 3}
+  m_Name: Page - Aqueduct Mist
+  m_EditorClassIdentifier: CrowdPunch.Marketing.Editor::CrowdPunch.Editor.Marketing.MarketingComposition
+  preset: 0
+  logoAspect: 1.7777778
+  heroOffset: {x: 0, y: 0}
+  core: {r: 0.47843137, g: 0.80784315, b: 0.80784315, a: 1}
+  edge: {r: 0.14117648, g: 0.25490198, b: 0.36078432, a: 1}
+  focus: {x: 0.375, y: 0.29}
+  rays: 0
+  dots: 0
+  lightAngle: {x: 30, y: -36}
+  keyColor: {r: 1, g: 0.9254902, b: 0.8392157, a: 1}
+  rimColor: {r: 1, g: 0.84705883, b: 0.5764706, a: 1}
+  power: 0.85
+  fill: 0.5
+  rim: 0.24
+  crispLighting: 1
+  portraitLighting: 1
+  supersample: 0
+  matteCartoon: 1
+  fillAngle: {x: 12, y: 48}
+  rimAngle: {x: 22, y: 130}
+  fillColor: {r: 0.95, g: 0.97, b: 1, a: 1}
+  softness: 0.1
+  highlights: 0.6
+  shadowStrength: 0.22
+  textureDetail: 0.65
+  cameraFrame:
+    format: 4
+    pan: {x: 0, y: 0}
+    angle: {x: 0, y: 0}
+    zoom: 1
+    fieldOfView: 12
+    wash: {r: 0.09803922, g: 0.21960784, b: 0.31764707, a: 0.2509804}
+  frames: []
+  layers:
+  - label: Campaign 26
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: 22ed347dbafd5cb44adfd01311910553, type: 3}
+    defocus: 0.9
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7294118, g: 0.93333334, b: 0.8392157, a: 0.6745098}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.52, y: 0.512}
+      height: 1.08
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Spindrift
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: 9a2bba21ed0702b42b15e3f80986dc28, type: 3}
+    defocus: 1.25
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.69411767, g: 0.96862745, b: 0.93333334, a: 0.45490196}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0, g: 0, b: 0, a: 0}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.272, y: 0.27}
+      height: 0.135
+      tilt: -4
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Far bank
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 919132149155446097, guid: 843b60dba4e206f47b136b9b7fda4434, type: 3}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.26666668, g: 0.49019608, b: 0.52156866, a: 0.69803923}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.125, y: 0.685}
+      height: 0.471
+      tilt: 0
+      rotation: {x: -5, y: 48, z: 0}
+    overrides: []
+  - label: Far shore
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 919132149155446097, guid: e506c12f2092aed4289495f919914e24, type: 3}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.25490198, g: 0.5019608, b: 0.53333336, a: 0.7607843}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.92, y: 0.63}
+      height: 0.45
+      tilt: 0
+      rotation: {x: -5, y: 104, z: 0}
+    overrides: []
+  - label: River mist
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: 9a2bba21ed0702b42b15e3f80986dc28, type: 3}
+    defocus: 1.25
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 4
+    tint: {r: 0.6431373, g: 0.92941177, b: 0.9019608, a: 0.67058825}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0, g: 0, b: 0, a: 0}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.376, y: 0.749}
+      height: 0.45
+      tilt: 2
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: River mist east
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: 9a2bba21ed0702b42b15e3f80986dc28, type: 3}
+    defocus: 1.25
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.4
+    tint: {r: 0.5882353, g: 0.87058824, b: 0.8392157, a: 0.5921569}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0, g: 0, b: 0, a: 0}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.881, y: 0.695}
+      height: 0.24
+      tilt: -2
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: West pine
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 919132149155446097, guid: e506c12f2092aed4289495f919914e24, type: 3}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.20784314, g: 0.36078432, b: 0.47058824, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.035, y: 0.515}
+      height: 1.07
+      tilt: 3
+      rotation: {x: -5, y: 42, z: 0}
+    overrides: []
+  - label: Shore pine
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 919132149155446097, guid: c93ed21c894b9104d950947aad815d4d, type: 3}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.21176471, g: 0.38431373, b: 0.44705883, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.983, y: 0.686}
+      height: 0.69
+      tilt: 0
+      rotation: {x: -5, y: 102, z: 0}
+    overrides: []
+  - label: River crag
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 919132149155446097, guid: 3ba0587df0d4db64c9c62ebdb4d35c5f, type: 3}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.25490198, g: 0.39607844, b: 0.4745098, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.94, y: 0.9}
+      height: 0.44
+      tilt: 0
+      rotation: {x: -5, y: 26, z: 0}
+    overrides: []
+  - label: River stones
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 919132149155446097, guid: 007f6634326f3014091b92095aa298a8, type: 3}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.30980393, g: 0.44313726, b: 0.5372549, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.031, y: 0.98}
+      height: 0.242
+      tilt: 0
+      rotation: {x: -5, y: 36, z: 0}
+    overrides: []
+  - label: Reeds
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 919132149155446097, guid: 18fbf013f4894e4478d92a389b0ca818, type: 3}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.19607843, g: 0.3372549, b: 0.41568628, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.085, y: 0.981}
+      height: 0.135
+      tilt: 0
+      rotation: {x: -5, y: 70, z: 0}
+    overrides: []
+  - label: Rushes
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 919132149155446097, guid: af12401a62e2eb948b933d9c4b89b9d8, type: 3}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.3372549, g: 0.30588236, b: 0.4392157, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.909, y: 0.969}
+      height: 0.232
+      tilt: 0
+      rotation: {x: -5, y: 125, z: 0}
+    overrides: []
+  - label: Willow
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 919132149155446097, guid: 52fe78f5fe7fc5446bb99619f82a169c, type: 3}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.20784314, g: 0.3254902, b: 0.38431373, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.012, y: 0.963}
+      height: 0.168
+      tilt: 0
+      rotation: {x: -5, y: 35, z: 0}
+    overrides: []
+  - label: Riverbank
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: 36b509c40a06f694eb13ad7b07291740, type: 3}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3
+    tint: {r: 0.0627451, g: 0.2, b: 0.2901961, a: 0.76862746}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0, g: 0, b: 0, a: 0}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5, y: 1.055}
+      height: 1.12
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
