@@ -18,7 +18,7 @@ COMBAT-017, VISION-004.
 B = Baseline, X = Exploder. Each successive barricade level adds one room-length segment.
 Every later room copies its level's original rocks, spawn rectangles and hazard pattern.
 Widths are unchanged; a continuous floor/perimeter and translated bounds enclose the chain.
-Every 2m gate has sealed sides behind its exposed front. Level 62 retains northeast x=8
+Every 2m gate has sealed sides behind its exposed front. Level 62 uses centered x=0
 openings. Levels 4/6/13 and legacy gauntlet assets were not regenerated.
 
 A room activates only after its predecessor gate breaks and the player enters. Its original
