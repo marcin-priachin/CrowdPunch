@@ -33,6 +33,8 @@ namespace CrowdPunch.Systems.Combat
             using var commands = new EntityCommandBuffer(Allocator.Temp);
 
             var collector = Contacts(ref state);
+            var heartSweeps = SystemAPI.TryGetSingleton<LoveHeart>(out var heart) && heart.Phase == LoveHeartPhase.Flying
+                ? SystemAPI.GetSingletonBuffer<LoveHeartSweep>() : default;
             foreach (var (projectile, pose, entity) in
                 SystemAPI.Query<RefRW<AlienSpikeProjectile>, RefRW<LocalTransform>>().WithEntityAccess())
             {
@@ -49,6 +51,9 @@ namespace CrowdPunch.Systems.Combat
                 float3 displacement = shot.Velocity * time;
                 var contact = AlienSpikeShotContact.Sweep(world, collector, shot, player, start, displacement);
                 pose.ValueRW.Position += displacement * contact.MaxFraction;
+                if (heartSweeps.IsCreated && shot.PlayerOwned != 0 && time > 0f)
+                    LoveHeartSweepSystem.RecordProjectile(heartSweeps, start, pose.ValueRO.Position,
+                        shot.Tuning.Radius, 0f, contact.MaxFraction * time / dt);
                 if (contact.Kind == AlienSpikeContactKind.Player)
                     bridge?.ReceiveEnemyHit(shot.PlayerOwned != 0 ? shot.Tuning.BurstDamage : shot.Tuning.NormalDamage,
                         shot.Tuning.PlayerProtection, float3.zero);

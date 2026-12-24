@@ -33,6 +33,7 @@ namespace CrowdPunch.Mono.Player
         private readonly List<Color> dotColors = new List<Color>();
         private readonly List<Vector2> dotEdges = new List<Vector2>();
         private static readonly Vector3[] DotRim = CreateDotRim();
+        private static readonly Vector3[] HeartRim = CreateHeartRim();
         private readonly Color[] vertexColors = new Color[9];
         private Color directColor, collisionColor;
         private MaterialPropertyBlock arrowProperties;
@@ -181,8 +182,15 @@ namespace CrowdPunch.Mono.Player
                 for (int i = 0; i < impacts.Count; i++)
                 {
                     var impact = impacts[i];
-                    AddImpactAccent(GroundPosition(impact.Position, impactRadius),
-                        ToVector3(impact.Direction), impactRadius, color);
+                    var center = GroundPosition(impact.Position, impactRadius);
+                    var direction = ToVector3(impact.Direction);
+                    if (impact.IsLoveHeart)
+                    {
+                        direction.y = 0f;
+                        AddFilledAccent(center, impactRadius, color, HeartRim,
+                            direction.sqrMagnitude > .0001f ? Quaternion.LookRotation(direction) : Quaternion.identity);
+                    }
+                    else AddImpactAccent(center, direction, impactRadius, color);
                 }
             }
             dottedMesh.Clear();
@@ -262,18 +270,36 @@ namespace CrowdPunch.Mono.Player
         }
 
         private void AddDot(Vector3 center, float radius, Color color)
+            => AddFilledAccent(center, radius, color, DotRim, Quaternion.identity);
+
+        private void AddFilledAccent(Vector3 center, float radius, Color color, Vector3[] rim, Quaternion rotation)
         {
             int start = dotVertices.Count;
             dotVertices.Add(center); dotColors.Add(color);
             dotEdges.Add(Vector2.zero);
-            for (int i = 0; i < DotRim.Length; i++)
+            for (int i = 0; i < rim.Length; i++)
             {
-                dotVertices.Add(center + DotRim[i] * radius); dotColors.Add(color);
+                var radial = rim == DotRim ? rim[i] : rotation * rim[i];
+                dotVertices.Add(center + radial * radius); dotColors.Add(color);
                 dotEdges.Add(Vector2.right);
                 dotTriangles.Add(start);
                 dotTriangles.Add(start + i + 1);
-                dotTriangles.Add(start + (i + 1) % DotRim.Length + 1);
+                dotTriangles.Add(start + (i + 1) % rim.Length + 1);
             }
+        }
+
+        private static Vector3[] CreateHeartRim()
+        {
+            var rim = new Vector3[32];
+            for (int i = 0; i < rim.Length; i++)
+            {
+                float t = i * (2f * Mathf.PI / rim.Length);
+                float s = Mathf.Sin(t);
+                float z = 13f * Mathf.Cos(t) - 5f * Mathf.Cos(2f * t)
+                    - 2f * Mathf.Cos(3f * t) - Mathf.Cos(4f * t);
+                rim[i] = new Vector3(s * s * s, 0f, (z + 2f) / 16f);
+            }
+            return rim;
         }
 
         private static Vector3[] CreateDotRim()

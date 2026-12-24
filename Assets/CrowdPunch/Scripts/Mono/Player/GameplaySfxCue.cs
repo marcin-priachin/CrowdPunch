@@ -16,6 +16,6 @@ namespace CrowdPunch.Mono.Player
         AlienSpikeWindup, AlienSpikeVolley, AlienSpikeBurst, AlienSpikeImpact,
         MushroomWindup, MushroomFire,
         SporellaWindup, SporellaFire, SporellaImpactFire, FungalShotImpact,
-        Count
+        LoveHeartSpawn, Count
     }
 }

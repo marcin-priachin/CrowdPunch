@@ -22,6 +22,8 @@ namespace CrowdPunch.Configuration
         public float PunchConfirmedStartSeconds;
         public AudioClip[] PunchMiss;
         public AudioClip[] PlayerDash;
+        public AudioClip[] LoveHeartSpawn;
+        public AudioClip[] HealthRestored;
         public AudioClip[] LaunchDeparture;
         public AudioClip[] CrowdCollision;
         [Tooltip("Audition the first strong player wall bank in a free crowd impact slot.")]

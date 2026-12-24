@@ -293,9 +293,13 @@ namespace CrowdPunch.Systems.Presentation
                     bridge.AddTrajectoryPreview(pose.ValueRO.Position, pose.ValueRO.Position + direction * bridge.PunchPreviewLength);
             }
 
-            if (bridge.UseDottedTrajectory)
+            bool flying = SystemAPI.TryGetSingleton<LoveHeart>(out var heart) &&
+                heart.Phase == LoveHeartPhase.Flying && hasArena;
+            NavigationGrid heartGrid = default;
+            if (flying) SystemAPI.TryGetSingleton<NavigationGrid>(out heartGrid);
+            if (bridge.UseDottedTrajectory || flying)
             {
-                collisionStates.Clear();
+                if (bridge.UseDottedTrajectory) collisionStates.Clear();
                 if (sources.Length == 0 || !SystemAPI.TryGetSingleton<PhysicsWorldSingleton>(out var trajectoryPhysics)
                     || !SystemAPI.TryGetSingleton<EnemyLaunchSettings>(out var trajectorySettings)) return;
                 using var points = new NativeList<float3>(Allocator.Temp);
@@ -316,6 +320,11 @@ namespace CrowdPunch.Systems.Presentation
                             bridge.TrajectorySteps, points, trajectoryScratch, gravity, defeatBounds, impacts,
                             previewPlayer, fixedTimestep, rebounds: rebounds, path: path, firstContact: firstContact);
                     using var publish = PublishMarker.Auto();
+                    if (flying && SystemAPI.HasComponent<EnemyContactDamageSettings>(source.Entity))
+                        LoveHeartPrediction.MarkIntercept(bridge, heart, arena, previewPlayer.Position,
+                            SystemAPI.GetComponent<EnemyContactDamageSettings>(source.Entity).ContactRadius,
+                            fixedTimestep, path, firstContact, heartGrid);
+                    if (!bridge.UseDottedTrajectory) continue;
                     if (SystemAPI.HasBuffer<DisplayedLaunchPathPoint>(source.Entity))
                     {
                         var displayedPath = SystemAPI.GetBuffer<DisplayedLaunchPathPoint>(source.Entity);
@@ -340,7 +349,7 @@ namespace CrowdPunch.Systems.Presentation
                     }
                     PublishDottedTrajectory(bridge, points, impacts, firstContact);
                 }
-                return;
+                if (bridge.UseDottedTrajectory) return;
             }
 
             if (sources.Length == 0 || bridge.CollisionPreviewLength <= 0f

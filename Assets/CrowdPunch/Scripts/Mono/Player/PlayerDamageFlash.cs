@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CrowdPunch.Mono.Player
 {
     // Sidekick has no whole-body tint property. Append one shared transparent overlay
-    // only during accepted damage; never instantiate or edit the authored materials.
+    // only during damage or recovery; never instantiate or edit the authored materials.
     internal sealed class PlayerDamageFlash
     {
         private readonly Renderer[] renderers;

@@ -17,6 +17,10 @@ MonoBehaviour:
   PunchMiss:
   - {fileID: 8300000, guid: 7edaf12fb79cc674fa081fbef74bcf19, type: 3}
   - {fileID: 8300000, guid: 0dad18368fb9ec54ba064a679ddef3da, type: 3}
+  LoveHeartSpawn:
+  - {fileID: 8300000, guid: b60b202c45c153a42ac76cf90eb4cae2, type: 3}
+  HealthRestored:
+  - {fileID: 8300000, guid: fe62cfbb08cc3e244ab524838a6023b8, type: 3}
   PlayerDash:
   - {fileID: 8300000, guid: 21276b400636b5842a53348e94385c92, type: 3}
   LaunchDeparture:

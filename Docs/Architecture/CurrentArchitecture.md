@@ -1,5 +1,59 @@
 # Crowd Punch â€” Current Architecture
 
+## Love Heart (HEART-001, COMBAT-018, VISION-006)
+
+Legacy 35 and campaign levels 8, 18, 28, 38, 48, 58, 68 and 78 pair one
+`LoveHeartAuthoring` in the arena SubScene with a scene-local `LoveHeartView`.
+Legacy 35 starts in flight. Campaign scenes use the shared LoveHeartView prefab
+and bake `LoveHeartSpawn` with the encounter reference, wave, batch and Spawn
+clip duration. After physics, `LoveHeartSpawnSystem` checks successful placement
+counts and waits for a live launchable body belonging to the current run.
+It prefers a visible entrance ahead of the player with clearance for the wings.
+`LoveHeartSystem` holds flight, targeting and the expiry clock until the
+entrance finishes. `GameRestartSystem` rearms the opportunity on in-place resets.
+
+The baked heart is outside the wave roster,
+punch targets and solid physics. `LoveHeartSweepSystem` records player-owned launched
+bodies just before physics. `LoveHeartSystem` steers within the rectangular arena,
+tests relative horizontal sweeps before recovery, and advances a single return
+flight on impact. The hit does not redirect or consume the launched body.
+Expiry stops once the return begins.
+
+Player-owned Alien Spike, Sporella, returned boss orb and Mushroom beam systems
+append their resolved segments to the same fixed-step sweep buffer before
+`LoveHeartSystem` runs. Segments carry normalized time intervals so a ricochet
+or clipped shot tests only the corresponding part of the heart's movement.
+The normal shot systems retain ownership of cover, damage, expiry and bounces.
+
+The eight campaign arenas have rectangular floors with inset `ArenaBounds`.
+`LoveHeartFlight` checks the swept wing clearance against the baked
+`NavigationGrid` obstacles during steering and dash corrections. The launch
+preview uses the same grid and movement step. `CharacterGroundShadowSystem`
+includes the emerging and flying heart in the existing instanced floor discs.
+
+`LoveHeartBridgeSystem` supplies flight state to `LoveHeartView`. The view offsets
+the forward pitch of the in-place flight clip, increases wingbeat speed and leans
+the top slightly away from the player as urgency rises. Red trail hearts switch to
+pink with the expiry pulses. The returning heal stays red.
+On arrival it consumes the opportunity and signals `PlayerEcsBridge` once.
+`PlayerHealth` restores half maximum through its normal clamped health path.
+Its `Restored` event reports the actual gain after clamping. `CombatFeedback`
+shows a brief green pulse unless reduced flashes are enabled. `PlayerHealthBar`
+highlights the recovered interval. Resets and full-health pickups skip these cues.
+The bridge announces the spawning heart once per attempt through the gameplay
+SFX channel. `GameplaySfx` pans the entrance toward the heart and plays the
+centered recovery cue on `Restored`, using the active effects profile and volume.
+Defeat and level exit cancel delivery. Legacy retries reload both scenes.
+
+For PLAYER-003/004 the flying heart publishes its position to `LocalTransform`.
+Aim assist tests its horizontal radius alongside the facing ray and includes it
+in normal scored selection, using flight heading and speed for bounded lead.
+`LoveHeartPrediction` advances a copy of the heart against the source path
+with the player held at the current position. It shares the live movement
+and sweep calculations. A heart-shaped floor accent marks predicted contact
+in either preview mode. First-contact clipping only changes the drawn line.
+The motor receives the complete path and healing still requires a live sweep.
+
 ## Objective and hazard paint (VISION-006, BARRICADE-004, COVER-005, TRACK-005, SHELL-006, GROUND-007)
 
 `ObjectivePaintBaker` selects a fixed per-renderer finish for gate sections, moving

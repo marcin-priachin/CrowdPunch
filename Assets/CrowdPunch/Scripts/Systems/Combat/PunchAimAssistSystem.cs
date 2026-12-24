@@ -26,7 +26,7 @@ namespace CrowdPunch.Systems.Combat
             candidates = new EntityQueryBuilder(Allocator.Temp)
                 .WithAll<LocalTransform, Enemy, Health, EnemyLaunchState>().WithNone<RespawnRequest, DinoBoss>()
                 .AddAdditionalQuery()
-                .WithAll<LocalTransform>().WithAny<BossEncounter, Barricade, ChickenBoss, RollingBoss, FallingPillar>()
+                .WithAll<LocalTransform>().WithAny<BossEncounter, Barricade, ChickenBoss, RollingBoss, FallingPillar, LoveHeart>()
                 .WithNone<DinoBoss>().Build(ref state);
             gatekeeperHeads = new EntityQueryBuilder(Allocator.Temp).WithAll<LocalTransform, BossEncounter>().Build(ref state);
         }
@@ -49,7 +49,8 @@ namespace CrowdPunch.Systems.Combat
                 BossParts = SystemAPI.GetComponentLookup<BossPart>(true), IgnoreTargetBossHands = true };
             var em = state.EntityManager;
             double now = SystemAPI.Time.ElapsedTime;
-            var snapshot = new AimCandidateSnapshot { Candidates = candidates, GatekeeperHeads = gatekeeperHeads };
+            SystemAPI.TryGetSingletonEntity<LoveHeart>(out var heart);
+            var snapshot = new AimCandidateSnapshot { Candidates = candidates, GatekeeperHeads = gatekeeperHeads, Heart = heart };
             try
             {
                 foreach (var (pose, launch, health, aim, source) in
@@ -115,7 +116,8 @@ namespace CrowdPunch.Systems.Combat
                 : Fallback(em, world, visibility, source, position, facing, bridge, snapshot.Heads, snapshot.HeadPoses);
             if (preferred == Entity.Null)
             {
-                preferred = RayTarget(em, world, source, position, facing, bridge.PunchPreviewAimAssistRange, snapshot.Hits);
+                preferred = RayTarget(em, world, source, position, facing, bridge.PunchPreviewAimAssistRange,
+                    snapshot.Hits, snapshot.Heart);
                 if (!PunchAimAssist.IsValidTarget(em, source, preferred)
                     || !PunchAimAssist.IsWithinAssistLimits(em, preferred, position, facing,
                         bridge.PunchPreviewAimAssistRange, bridge.PunchPreviewAimAssistMaximumAngleDegrees)
@@ -159,6 +161,7 @@ namespace CrowdPunch.Systems.Combat
         private struct AimCandidateSnapshot : System.IDisposable
         {
             public EntityQuery Candidates, GatekeeperHeads;
+            public Entity Heart;
             public NativeArray<Entity> Entities, Heads;
             public NativeArray<LocalTransform> Poses, HeadPoses;
             public NativeList<RaycastHit> Hits;
@@ -228,7 +231,7 @@ namespace CrowdPunch.Systems.Combat
         }
 
         private static Entity RayTarget(EntityManager em, CollisionWorld world, Entity source, float3 start,
-            float3 direction, float range, NativeList<RaycastHit> hits)
+            float3 direction, float range, NativeList<RaycastHit> hits, Entity heart)
         {
             hits.Clear();
             world.CastRay(new RaycastInput { Start = start, End = start + direction * range,
@@ -245,6 +248,18 @@ namespace CrowdPunch.Systems.Combat
                     || SnakeProjectileCollision.IgnoresOwner(em, source, hit.Entity)
                     || LinkedPairLaunchResolution.ArePartners(em, source, hit.Entity)) continue;
                 closest = hit.Entity; fraction = hit.Fraction;
+            }
+            // HEART-001 has no physics collider. Compare its footprint with the nearest
+            // ray hit so it can win over a body behind it, without bypassing nearer cover.
+            if (heart != Entity.Null && PunchAimAssist.IsValidTarget(em, source, heart))
+            {
+                var target = em.GetComponentData<LoveHeart>(heart);
+                float2 offset = target.Position.xz - start.xz;
+                float along = math.dot(offset, direction.xz);
+                float chordSq = math.square(target.Radius) - math.lengthsq(offset - direction.xz * along);
+                if (along > 0f && along <= range && chordSq >= 0f
+                    && (closest == Entity.Null || along - math.sqrt(chordSq) < fraction * range))
+                    return heart;
             }
             return closest;
         }

@@ -21,6 +21,8 @@ namespace CrowdPunch.Systems.Combat
             var player=SystemAPI.HasSingleton<PlayerSnapshot>()?SystemAPI.GetSingleton<PlayerSnapshot>():default;
             var commands=new EntityCommandBuffer(Allocator.Temp);
             SystemAPI.TryGetSingleton<EnemyLaunchSettings>(out var launchTuning);
+            var heartSweeps = SystemAPI.TryGetSingleton<LoveHeart>(out var heart) && heart.Phase == LoveHeartPhase.Flying
+                ? SystemAPI.GetSingletonBuffer<LoveHeartSweep>() : default;
             foreach(var (projectile,pose,history,entity) in SystemAPI.Query<RefRW<ChickenProjectile>,RefRW<LocalTransform>,DynamicBuffer<ChickenProjectileHit>>().WithEntityAccess())
             {
                 ref var p=ref projectile.ValueRW;
@@ -30,6 +32,7 @@ namespace CrowdPunch.Systems.Combat
                 float3 position = ClampToArena(pose.ValueRO.Position, t);
                 Guide(em,entity,ref p,position,launchTuning,dt);
                 float remaining=math.min(dt,math.max(0,t.Lifetime-p.Age)); p.Age+=dt;
+                float duration = remaining;
                 bool destroy=false;
                 float3? impactPosition = null;
                 bool hasBridge = PlayerBridgeRegistry.TryGetBridge(out var bridge);
@@ -45,6 +48,12 @@ namespace CrowdPunch.Systems.Combat
                     if(p.Redirected!=0 && Sweep(position,end,bossPose,t.ProjectileRadius+t.BodyRadius,out float bossAt) && bossAt<stop)
                     { stop=bossAt; playerHit=false; bossHit=true; }
                     if (stop < 1f) end = ClampToArena(math.lerp(position, end, stop), t);
+                    if (heartSweeps.IsCreated && p.Redirected != 0)
+                    {
+                        float from = (duration - remaining) / dt;
+                        LoveHeartSweepSystem.RecordProjectile(heartSweeps, position, end, t.ProjectileRadius,
+                            from, from + remaining * fraction * stop / dt);
+                    }
                     foreach(var (enemyPose,launch,tier,contact,enemy) in
                         SystemAPI.Query<RefRO<LocalTransform>,RefRO<EnemyLaunchState>,RefRO<EnemyTier>,RefRO<EnemyContactDamageSettings>>()
                             .WithAll<Enemy>().WithNone<RespawnRequest>().WithEntityAccess())

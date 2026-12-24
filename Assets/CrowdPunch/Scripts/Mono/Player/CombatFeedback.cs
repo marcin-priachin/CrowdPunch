@@ -16,6 +16,8 @@ namespace CrowdPunch.Mono.Player
         private const float DashTravelIntensity = .55f;
         private const float NearbyImpactRadius = 9f;
         private const float BossHapticMargin = 6f;
+        private const float RecoveryDuration = .42f;
+        private static readonly Color RecoveryColor = new Color32(90, 255, 142, 255);
         private readonly CombatHaptics haptics = new();
 
         private PlayerEcsBridge bridge;
@@ -38,7 +40,7 @@ namespace CrowdPunch.Mono.Player
         private ExplosionFeedback explosions;
         private Material particleMaterial, flashMaterial;
         private Transform poolRoot;
-        private float flashRemaining, dashRemaining;
+        private float flashRemaining, dashRemaining, recoveryRemaining;
         private Vector3 dashDirection;
         private bool dashEndPending;
         private bool dinoDashing, dinoDustRight;
@@ -109,7 +111,11 @@ namespace CrowdPunch.Mono.Player
             bridge.DasherTelegraphsBegan += dasherTelegraphs.Begin;
             bridge.DasherTelegraphReceived += dasherTelegraphs.Show;
             bridge.DasherTelegraphsEnded += dasherTelegraphs.End;
-            if (health != null) health.DamageAccepted += OnDamage;
+            if (health != null)
+            {
+                health.DamageAccepted += OnDamage;
+                health.Restored += OnRecovery;
+            }
             if (controller != null)
             {
                 controller.DashStarted += OnDashStart;
@@ -369,9 +375,19 @@ namespace CrowdPunch.Mono.Player
             if (!isActiveAndEnabled || FeedbackTimeController.IsSuspended || !bridge.gameObject.activeInHierarchy) return;
             if (settings.LaunchDeparturePuff) launchDepartures?.Show(position, direction, size);
         }
+        private void OnRecovery(float amount)
+        {
+            if (!isActiveAndEnabled || FeedbackTimeController.IsSuspended || !bridge.gameObject.activeInHierarchy ||
+                settings.UseReducedFlashes) return;
+            flashRemaining = 0f;
+            recoveryRemaining = RecoveryDuration;
+            flash.Show(RecoveryColor, .85f);
+        }
+
         private void OnDamage(Vector3 impulse)
         {
             if (!isActiveAndEnabled || FeedbackTimeController.IsSuspended || !bridge.gameObject.activeInHierarchy) return;
+            recoveryRemaining = 0f;
             Vector3 direction = impulse.sqrMagnitude > .001f ? impulse.normalized : -bridge.transform.forward;
             // Repeated hazard ticks still deal damage; their strongest feedback cannot prolong a freeze.
             if (Time.unscaledTimeAsDouble < nextDamageTime) return;
@@ -422,7 +438,11 @@ namespace CrowdPunch.Mono.Player
             }
             if (cameraFeedback != null) cameraFeedback.Dashing = controller != null && controller.isActiveAndEnabled && controller.IsDashing;
             flashRemaining -= Time.unscaledDeltaTime;
-            if (flashRemaining <= 0f || settings.UseReducedFlashes || !bridge.gameObject.activeInHierarchy) flash.Clear();
+            recoveryRemaining -= Time.unscaledDeltaTime;
+            if (settings.UseReducedFlashes || !bridge.gameObject.activeInHierarchy) flash.Clear();
+            else if (recoveryRemaining > 0f)
+                flash.Show(RecoveryColor, .85f * Mathf.SmoothStep(0f, 1f, recoveryRemaining / RecoveryDuration));
+            else if (flashRemaining <= 0f) flash.Clear();
             else flash.Show(settings.PlayerFlashColor, settings.PlayerFlashIntensity * flashRemaining / Mathf.Max(.001f, settings.FlashDuration));
         }
         private void LateUpdate()
@@ -478,7 +498,7 @@ namespace CrowdPunch.Mono.Player
             if (bridge != null) observedPunch = bridge.PunchSequence;
             if (explosions == null && bridge != null) explosions = bridge.GetComponent<ExplosionFeedback>();
             explosions?.Clear();
-            flashRemaining = dashRemaining = 0f;
+            flashRemaining = dashRemaining = recoveryRemaining = 0f;
             dashEndPending = false;
             dashDirection = Vector3.zero;
             nextCameraTime = nextExceptionalTime = nextExplosionCameraTime = nextDamageTime = 0;
@@ -561,7 +581,11 @@ namespace CrowdPunch.Mono.Player
                 }
                 bridge.FeedbackSettings = null;
             }
-            if (health != null) health.DamageAccepted -= OnDamage;
+            if (health != null)
+            {
+                health.DamageAccepted -= OnDamage;
+                health.Restored -= OnRecovery;
+            }
             if (controller != null)
             {
                 controller.DashStarted -= OnDashStart;

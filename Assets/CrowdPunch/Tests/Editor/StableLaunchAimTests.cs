@@ -74,6 +74,108 @@ namespace CrowdPunch.Tests
             world.GetOrCreateSystem<PunchAimAssistSystem>().Update(world.Unmanaged);
         }
 
+        private Entity AddLoveHeart(float x = .8f)
+        {
+            em.DestroyEntity(other);
+            em.AddComponentData(source, new EnemyContactDamageSettings { ContactRadius = .75f });
+            em.AddBuffer<DisplayedLaunchPathPoint>(source);
+            em.SetComponentData(em.CreateEntity(typeof(ArenaBounds)), new ArenaBounds { Extents = new float3(40, 8, 40) });
+            em.SetComponentData(player, new PlayerSnapshot { IsAvailable = true, Position = -math.forward() });
+            var heart = em.CreateEntity(typeof(LoveHeart), typeof(LocalTransform));
+            var position = new float3(x, 1.5f, 16);
+            em.SetComponentData(heart, LocalTransform.FromPosition(position));
+            em.SetComponentData(heart, new LoveHeart { Position = position, Phase = LoveHeartPhase.Flying,
+                Heading = new float2(1, 0), CruiseSpeed = 4.5f, EscapeSpeed = 24f, Radius = 1.35f, Remaining = 30 });
+            return heart;
+        }
+
+        [TestCase(true, true)]
+        [TestCase(true, false)]
+        [TestCase(false, false)]
+        public void Heart001_Player004_LeadsHeartBeforeFartherRayHitAndCommitsPreview(bool dotted, bool clip)
+        {
+            var heart = AddLoveHeart();
+            em.SetComponentData(target, LocalTransform.FromPosition(0, 0, 21));
+            SetCollisionBodies(target);
+            bridge.PublishPunchPreview(Vector3.back, Vector3.forward, 1, 2, 5, 0, 30, 12, 3, 18, 90, 25,
+                useDottedTrajectory: dotted, trajectoryRenderToFirstContact: clip);
+            Aim(0);
+            Assert.That(em.GetComponentData<PunchAimAssistTarget>(source).Target, Is.EqualTo(heart));
+            world.GetOrCreateSystem<PresentationBridgeSystem>().Update(world.Unmanaged);
+            var aim = em.GetComponentData<PunchAimAssistTarget>(source);
+            Assert.That(aim.PreviewTarget, Is.EqualTo(heart));
+            Assert.That(aim.PreviewAimPoint.x, Is.InRange(1.5f, 1.7f));
+            var impact = bridge.TrajectoryPreviewImpacts[0];
+            Assert.That(impact.IsLoveHeart, Is.True);
+            Assert.That(impact.Position.z, Is.InRange(13f, 17f));
+            Assert.That(impact.Position.x, Is.GreaterThan(.8f));
+            if (dotted)
+            {
+                var segments = bridge.TrajectoryPreviewSegments;
+                var endpoint = segments[segments.Count - 1].End;
+                if (clip) Assert.That(endpoint, Is.EqualTo(impact.Position));
+                else Assert.That(endpoint.z, Is.GreaterThan(impact.Position.z));
+                var path = em.GetBuffer<DisplayedLaunchPathPoint>(source);
+                Assert.That(path[path.Length - 1].Value.Position.z, Is.GreaterThan(impact.Position.z));
+                foreach (var point in path) Assert.That(point.Value.Surface, Is.Not.EqualTo(heart));
+            }
+            else Assert.That(em.GetBuffer<DisplayedLaunchPathPoint>(source).Length, Is.Zero);
+
+            bridge.PublishPunch(Vector3.back, Vector3.forward, 1, 2, 90, .1f, 10, 0);
+            world.GetOrCreateSystem<PlayerBridgeSystem>().Update(world.Unmanaged);
+            world.GetOrCreateSystem<PunchDetectionSystem>().Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<EnemyLaunchState>(source).HomingTarget, Is.EqualTo(heart));
+            Assert.That(math.distance(math.normalize(em.GetComponentData<ExternalImpulse>(source).Value),
+                aim.PreviewDirection), Is.LessThan(.0001f));
+        }
+
+        [Test]
+        public void Heart001_Player003_RejectsMissExpiryAndConsumedHeart()
+        {
+            var heart = AddLoveHeart(3);
+            em.DestroyEntity(target);
+            var presentation = world.GetOrCreateSystem<PresentationBridgeSystem>();
+            bridge.PublishPunchPreview(Vector3.back, Vector3.forward, 1, 2, 5, 0, 0, 12,
+                previewStrength: 90, useDottedTrajectory: true);
+            Aim(0);
+            presentation.Update(world.Unmanaged);
+            Assert.That(bridge.TrajectoryPreviewImpacts.Count, Is.Zero);
+            bridge.PublishPunchPreview(Vector3.back, Vector3.forward, 1, 2, 5, 0, 30, 12,
+                previewStrength: 90, useDottedTrajectory: true);
+            Aim(.02);
+            presentation.Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<PunchAimAssistTarget>(source).Target, Is.EqualTo(heart));
+            Assert.That(bridge.TrajectoryPreviewImpacts.Count, Is.EqualTo(1));
+            var current = em.GetComponentData<LoveHeart>(heart);
+            current.Remaining = .04f;
+            em.SetComponentData(heart, current);
+            presentation.Update(world.Unmanaged);
+            Assert.That(bridge.TrajectoryPreviewImpacts.Count, Is.Zero);
+            current.Phase = LoveHeartPhase.Returning;
+            em.SetComponentData(heart, current);
+            Aim(.04);
+            presentation.Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<PunchAimAssistTarget>(source).Target, Is.EqualTo(Entity.Null));
+            Assert.That(bridge.TrajectoryPreviewImpacts.Count, Is.Zero);
+        }
+
+        [Test]
+        public void Heart001_Player003_SolidBeforeHeartBlocksLockAndMarker()
+        {
+            AddLoveHeart(0);
+            em.DestroyEntity(target);
+            var wall = em.CreateEntity(typeof(LocalTransform), typeof(PhysicsCollider));
+            em.SetComponentData(wall, LocalTransform.FromPosition(0, 0, 8));
+            em.SetComponentData(wall, new PhysicsCollider { Value = sphere });
+            SetCollisionBodies(wall);
+            bridge.PublishPunchPreview(Vector3.back, Vector3.forward, 1, 2, 5, 0, 30, 12,
+                previewStrength: 90, useDottedTrajectory: true, trajectoryRenderToFirstContact: true);
+            Aim(0);
+            world.GetOrCreateSystem<PresentationBridgeSystem>().Update(world.Unmanaged);
+            Assert.That(em.GetComponentData<PunchAimAssistTarget>(source).Target, Is.EqualTo(Entity.Null));
+            Assert.That(bridge.TrajectoryPreviewImpacts.Count, Is.Zero);
+        }
+
         private void PreviewYaw(float degrees, float scoreMargin = .2f, float intentAngle = 6f)
         {
             bridge.PublishPunchPreview(Vector3.back, Quaternion.Euler(0, degrees, 0) * Vector3.forward,

@@ -7,8 +7,18 @@ namespace CrowdPunch.Systems.Combat
 {
     internal static class LaunchAimPrediction
     {
+        public static float3 TargetVelocity(EntityManager em, Entity target)
+        {
+            if (em.HasComponent<PhysicsVelocity>(target)) return em.GetComponentData<PhysicsVelocity>(target).Linear;
+            if (!em.HasComponent<LoveHeart>(target)) return default;
+            var heart = em.GetComponentData<LoveHeart>(target);
+            float2 velocity = heart.Heading * math.lerp(heart.CruiseSpeed, heart.EscapeSpeed, heart.Urgency);
+            return new float3(velocity.x, 0, velocity.y);
+        }
+
         public static float3 ObstructionPoint(EntityManager em, Entity target, float3 start, float3 end)
         {
+            if (em.HasComponent<LoveHeart>(target)) end.y = start.y;
             if (em.HasComponent<PillarTuning>(target))
                 return PillarObstructionPoint(em.GetComponentData<PillarTuning>(target), start, end);
             return end;

@@ -37,6 +37,8 @@ namespace CrowdPunch.Systems.Combat
             using var commands = new EntityCommandBuffer(Allocator.Temp);
             var hits = new NativeList<ColliderCastHit>(Allocator.Temp);
             var damaged = new NativeHashSet<Entity>(16, Allocator.Temp);
+            var heartSweeps = SystemAPI.TryGetSingleton<LoveHeart>(out var heart) && heart.Phase == LoveHeartPhase.Flying
+                ? SystemAPI.GetSingletonBuffer<LoveHeartSweep>() : default;
             foreach (var (beamRef, entity) in SystemAPI.Query<RefRW<MushroomBeam>>().WithEntityAccess())
             {
                 ref var beam = ref beamRef.ValueRW;
@@ -62,7 +64,8 @@ namespace CrowdPunch.Systems.Combat
                         if (hit.Lifetime == generation) damaged.Add(hit.Enemy);
                     }
                     float3 muzzle = TrackMuzzle(em, ref beam);
-                    ResolveLaunchBeam(ref beam, muzzle, entity, world, enemies, bounds, ground, em, history, player, bridge, now, damaged, ref hits);
+                    ResolveLaunchBeam(ref beam, muzzle, entity, world, enemies, bounds, ground, em, history, player,
+                        bridge, now, damaged, ref hits, heartSweeps);
                     if (beam.InPlace && em.HasComponent<MushroomWarningLane>(beam.Emitter))
                     {
                         var lane = em.GetComponentData<MushroomWarningLane>(beam.Emitter);
@@ -118,12 +121,13 @@ namespace CrowdPunch.Systems.Combat
         private static void ResolveLaunchBeam(ref MushroomBeam beam, float3 muzzle, Entity entity, in CollisionWorld world,
             ComponentLookup<Enemy> enemies, in Aabb bounds, float ground, EntityManager em,
             DynamicBuffer<BodyProjectileHit> history, in PlayerSnapshot player, PlayerEcsBridge bridge, double now,
-            NativeHashSet<Entity> damaged, ref NativeList<ColliderCastHit> hits)
+            NativeHashSet<Entity> damaged, ref NativeList<ColliderCastHit> hits, DynamicBuffer<LoveHeartSweep> heartSweeps)
         {
             if (beam.SweepHalfAngle <= 0f)
             {
                 beam.Origin = muzzle;
-                ResolveLaunchRay(ref beam, entity, world, enemies, ground, em, history, player, bridge, now, damaged, ref hits);
+                ResolveLaunchRay(ref beam, entity, world, enemies, ground, em, history, player, bridge, now,
+                    damaged, ref hits, heartSweeps, 1f);
                 return;
             }
 
@@ -155,14 +159,16 @@ namespace CrowdPunch.Systems.Combat
                 beam.Direction = math.mul(quaternion.RotateY(angle), beam.LaunchDirection);
                 beam.Origin = beam.InPlace ? MushroomShotGeometry.StationaryMuzzle(beam, beam.Direction)
                     : math.lerp(previousMuzzle, muzzle, fraction);
-                ResolveLaunchRay(ref beam, entity, world, enemies, ground, em, history, player, bridge, now, damaged, ref hits);
+                ResolveLaunchRay(ref beam, entity, world, enemies, ground, em, history, player, bridge, now,
+                    damaged, ref hits, heartSweeps, fraction);
             }
             beam.SweepProgress = progress;
         }
 
         private static void ResolveLaunchRay(ref MushroomBeam beam, Entity entity, in CollisionWorld world,
             ComponentLookup<Enemy> enemies, float ground, EntityManager em, DynamicBuffer<BodyProjectileHit> history,
-            in PlayerSnapshot player, PlayerEcsBridge bridge, double now, NativeHashSet<Entity> damaged, ref NativeList<ColliderCastHit> hits)
+            in PlayerSnapshot player, PlayerEcsBridge bridge, double now, NativeHashSet<Entity> damaged,
+            ref NativeList<ColliderCastHit> hits, DynamicBuffer<LoveHeartSweep> heartSweeps, float stepFraction)
         {
             hits.Clear();
             var collector = new LaunchCollector
@@ -178,6 +184,9 @@ namespace CrowdPunch.Systems.Combat
                     collector.Cover.SurfaceNormal, owner: beam.Owner, playSound: false);
             beam.CoverContact = contact;
             beam.Length = beam.Range * end;
+            if (heartSweeps.IsCreated && beam.Owner == EnemyLaunchOwner.Player)
+                LoveHeartSweepSystem.RecordProjectile(heartSweeps, beam.Origin, beam.Origin + beam.Direction * beam.Length,
+                    beam.Radius, stepFraction, stepFraction);
             ResolvePlayerHit(ref beam, player, end, bridge);
             if (hits.Length > 1) hits.Sort(new ContactOrder());
             foreach (var hit in hits)
