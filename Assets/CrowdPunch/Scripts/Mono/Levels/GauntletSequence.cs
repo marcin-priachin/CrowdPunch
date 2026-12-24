@@ -187,7 +187,7 @@ namespace CrowdPunch.Mono.Levels
             }
             else if (HasCampaign)
             {
-                StartMenuPreview();
+                FeedbackTimeController.SetMenuPreview(true);
             }
         }
 
@@ -463,23 +463,65 @@ namespace CrowdPunch.Mono.Levels
             FeedbackTimeController.EndLevelClear();
             Screen = CampaignScreen.MainMenu;
             ScheduleCloudRetry();
-            StartMenuPreview();
+            if (!FeedbackTimeController.IsMenuPreview)
+                StartCoroutine(UnloadToMenu());
         }
 
-        private void StartMenuPreview()
+        private IEnumerator UnloadToMenu()
         {
-            // The first arena is a temporary attract scene. Never promote it to a campaign entry.
-            if (!FeedbackTimeController.IsMenuPreview && campaign.Get(0)?.Available == true)
-                StartCoroutine(LoadLevel(0, menuPreview: true));
+            BeginTransition(-1);
+            transitionOverlay.Show(alreadyBlack: false);
+            yield return transitionOverlay.Fade(0f, 1f, FadeOutSeconds);
+            yield return null;
+
+            double blackoutStart = Time.realtimeSinceStartupAsDouble;
+            yield return UnloadCurrentLevel(SceneOperation.Unload, "main menu", blackoutStart);
+            currentLevelIndex = -1;
+            FeedbackTimeController.SetMenuPreview(true);
+            if (!sceneOperationTimedOut)
+                yield return ReleaseUnusedAssets("main menu", blackoutStart);
+            transitionOverlay.ShowLoading(false);
+            if (!sceneOperationTimedOut)
+                yield return transitionOverlay.Fade(1f, 0f, FadeInSeconds);
+            FinishTransition();
         }
 
-        private IEnumerator LoadLevel(int levelIndex, bool menuPreview = false, bool retry = false)
+        private IEnumerator ReleaseUnusedAssets(string destination, double blackoutStart)
+        {
+            yield return WaitForSceneOperation(Resources.UnloadUnusedAssets(), SceneOperation.Cleanup,
+                destination, blackoutStart);
+            campaignSceneReplacementsSinceCleanup = 0;
+        }
+
+        private void BeginTransition(int levelIndex)
+        {
+            LevelLoadFailed = false;
+            endScreenAt = null;
+            replay = false;
+            clearCommitted = clearSaved = clearSuperseded = false;
+            transitionInProgress = true;
+            sceneOperationTimedOut = false;
+            PlatformSession.Current?.Achievements?.End();
+            LoadingMenuPreview = levelIndex < 0;
+            LoadingLevelIndex = levelIndex;
+            Screen = LoadingMenuPreview ? CampaignScreen.MainMenu : CampaignScreen.Playing;
+            RunComplete = false;
+            RunFailed = false;
+            protectedPointFailed = false;
+            FeedbackTimeController.SetTransition(true);
+            FeedbackTimeController.SetMenuPreview(false);
+            FeedbackTimeController.SetPaused(false);
+            LevelEntryRegistry.Clear();
+            transitionOverlay ??= new LevelTransitionOverlay(gameObject.scene);
+        }
+
+        private IEnumerator LoadLevel(int levelIndex, bool retry = false)
         {
             if (CrowdRenderingUnavailable) yield break;
             string sceneName = HasCampaign ? campaign.Get(levelIndex).scenePath : levelSceneNames[levelIndex];
             if (string.IsNullOrWhiteSpace(sceneName))
             {
-                if (!menuPreview) LevelLoadFailed = true;
+                LevelLoadFailed = true;
                 Debug.LogError($"Gauntlet scene name at index {levelIndex} is empty.", this);
                 yield break;
             }
@@ -491,34 +533,13 @@ namespace CrowdPunch.Mono.Levels
 #endif
             if (!available)
             {
-                if (!menuPreview)
-                {
-                    LevelLoadFailed = true;
-                    Debug.LogError($"Could not load level '{sceneName}'.", this);
-                }
+                LevelLoadFailed = true;
+                Debug.LogError($"Could not load level '{sceneName}'.", this);
                 yield break;
             }
 
-            LevelLoadFailed = false;
-            endScreenAt = null;
-            replay = false;
-            clearCommitted = clearSaved = clearSuperseded = false;
-            transitionInProgress = true;
-            sceneOperationTimedOut = false;
-            PlatformSession.Current?.Achievements?.End();
-            LoadingMenuPreview = menuPreview;
-            LoadingLevelIndex = menuPreview ? -1 : levelIndex;
-            Screen = menuPreview ? CampaignScreen.MainMenu : CampaignScreen.Playing;
-            RunComplete = false;
-            RunFailed = false;
-            protectedPointFailed = false;
-            FeedbackTimeController.SetTransition(true);
-            FeedbackTimeController.SetMenuPreview(menuPreview);
-            FeedbackTimeController.SetPaused(false);
-
-            LevelEntryRegistry.Clear();
+            BeginTransition(levelIndex);
             bool hasOutgoingLevel = currentLevelScene.IsValid() && currentLevelScene.isLoaded;
-            transitionOverlay ??= new LevelTransitionOverlay(gameObject.scene);
             transitionOverlay.Show(alreadyBlack: !hasOutgoingLevel);
             if (hasOutgoingLevel)
                 yield return transitionOverlay.Fade(0f, 1f, FadeOutSeconds);
@@ -574,7 +595,7 @@ namespace CrowdPunch.Mono.Levels
                     yield break;
                 }
             }
-            currentLevelIndex = menuPreview ? -1 : levelIndex;
+            currentLevelIndex = levelIndex;
 
             GauntletLevel level = FindLevelMarker(currentLevelScene);
             if (level == null)
@@ -585,12 +606,10 @@ namespace CrowdPunch.Mono.Levels
 
             // CP-LS-02 (LOOP-005/006/007): keep the incoming scene's scenery referenced
             // and reclaim old assets under black. Menu loops may never cross a chapter boundary.
-            if (replacedCampaignScene && (menuPreview || changingChapter
+            if (replacedCampaignScene && (changingChapter
                 || campaignSceneReplacementsSinceCleanup >= CampaignSceneReplacementsBeforeCleanup))
             {
-                AsyncOperation cleanup = Resources.UnloadUnusedAssets();
-                yield return WaitForSceneOperation(cleanup, SceneOperation.Cleanup, sceneName, blackoutStart);
-                campaignSceneReplacementsSinceCleanup = 0;
+                yield return ReleaseUnusedAssets(sceneName, blackoutStart);
                 if (sceneOperationTimedOut)
                 {
                     yield return DiscardLevelAndReturn(sceneName, blackoutStart);
@@ -657,14 +676,11 @@ namespace CrowdPunch.Mono.Levels
             yield return transitionOverlay.Fade(1f, 0f, FadeInSeconds);
             if (PlatformSession.OverlayActive) FeedbackTimeController.SetTransitionPhysicsWarmup(false);
             while (PlatformSession.OverlayActive) yield return null;
-            if (!menuPreview)
-            {
-                // LOOP-006: capture progress on entry so the first clear stays a first clear.
-                replay = HasCampaign && Progress.IsComplete(campaign.Get(levelIndex).id);
-                LevelEntrySequence++;
-                if (HasCampaign && !EditorPreview && !DebugCampaign)
-                    PlatformSession.Current?.Achievements?.Begin(campaign.Get(levelIndex).id, playerHealth);
-            }
+            // LOOP-006: capture progress on entry so the first clear stays a first clear.
+            replay = HasCampaign && Progress.IsComplete(campaign.Get(levelIndex).id);
+            LevelEntrySequence++;
+            if (HasCampaign && !EditorPreview && !DebugCampaign)
+                PlatformSession.Current?.Achievements?.Begin(campaign.Get(levelIndex).id, playerHealth);
             observedCompletionSequence = GauntletCompletionRegistry.Sequence;
             observedFailureSequence = GauntletFailureRegistry.Sequence;
             FinishTransition();

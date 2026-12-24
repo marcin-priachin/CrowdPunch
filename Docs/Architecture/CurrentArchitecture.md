@@ -2080,10 +2080,12 @@ lock status, and a chapter jump. The catalog and sequence still decide which enc
 use the display font (LOOP-006, SCORE-001). The campaign keeps its thin player and boss health
 bars and exposes retry through Pause (INFO-002, INFO-007).
 
-The main menu and its browser use the first campaign arena as a temporary live preview. The
-sequence keeps the preview outside the campaign entry and completion counters. The preview gate
-suppresses player input, damage and combat feedback while allowing the crowd to simulate. The
-normal additive transition unloads the preview before loading the selected encounter fresh.
+The main menu and its browser use a presentation-only `MenuLaunch` prefab (LOOP-007).
+`CameraFollow` delegates to `MenuLaunchCamera` while the menu preview gate suppresses
+input, damage and combat feedback. The camera sweeps a slow arc around frozen skins
+from PlayerModel and EnemyBaseline, with the contact point behind the impact graphic.
+Reduced Camera Motion holds the current angle. No encounter loads or registers an entry
+until selection. Returning unloads the arena under black before enabling the menu lighting.
 Browsing from a paused run keeps that run paused so Back and Resume can return to it. No runtime
 MonoBehaviour queries enemy entities. Health binding occurs in Start because Bootstrap may create
 PlayerHealth after the sequence's early Awake.
@@ -2525,12 +2527,12 @@ For LOOP-005/006, a persistent overlay fades to black in 0.15 seconds before the
 An explicit campaign retry through `RestartCurrentLevel` reuses the loaded scene and
 its baked lighting when its path and level marker still match. The blackout, streamed
 section readiness, player entry, ECS reset and physics warm-up still run. Level changes,
-menu previews, level selection and legacy gauntlets retain the additive load path.
+level selection and legacy gauntlets retain the additive load path.
 Encounter state must reset through the restart sequence even without a scene unload.
 For CP-LS-02 (LOOP-005/006/007), the sequence awaits `Resources.UnloadUnusedAssets`
 on return to the menu, on chapter changes, and after three consecutive campaign scene
-replacements without a cleanup. Cleanup runs under black after the destination scene
-loads and before the readiness timer starts. The incoming scene keeps its shared
+replacements without a cleanup. Cleanup runs under black after unloading to the menu
+or after the destination scene loads and before readiness starts. The incoming scene keeps its shared
 scenery referenced while unused meshes and lightmap textures can be released.
 Initial load and in-place Retry leave the replacement count unchanged.
 
@@ -2561,8 +2563,8 @@ including the fallback menu without a loaded arena (LC-01, LOOP-006).
 Level entry waits up to 20 real seconds for the SubScenes, then gives the encounter reset and
 physics warm-up up to five seconds each after the preceding acknowledgement. The three
 readiness stages share a 30-second ceiling. Slow entries and timeout logs include the stage
-durations and most recent acknowledgement. A failed menu preview leaves the campaign menu
-usable for a new load (LC-06, LOOP-005/006).
+durations and most recent acknowledgement. A failed campaign entry returns to the
+menu for a new load (LC-06, LOOP-005/006).
 
 Additive scene load, scene unload and unused-asset cleanup each have a 20-second real-time
 deadline, including the unload after a failed entry. On timeout, the cover replaces its
