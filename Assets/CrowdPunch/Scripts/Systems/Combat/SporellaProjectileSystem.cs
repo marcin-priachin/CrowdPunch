@@ -39,6 +39,8 @@ namespace CrowdPunch.Systems.Combat
             double now = SystemAPI.Time.ElapsedTime;
             using var commands = new EntityCommandBuffer(Allocator.Temp);
             var hits = new NativeList<ColliderCastHit>(Allocator.Temp);
+            var heartSweeps = SystemAPI.TryGetSingleton<LoveHeart>(out var heart) && heart.Phase == LoveHeartPhase.Flying
+                ? SystemAPI.GetSingletonBuffer<LoveHeartSweep>() : default;
 
             foreach (var (shotRef, pose, entity) in SystemAPI.Query<RefRW<SporellaProjectile>, RefRW<LocalTransform>>().WithEntityAccess())
             {
@@ -107,6 +109,9 @@ namespace CrowdPunch.Systems.Combat
                     }
                 }
                 pose.ValueRW.Position = start + displacement * stopAt;
+                if (heartSweeps.IsCreated && playerOwned)
+                    LoveHeartSweepSystem.RecordProjectile(heartSweeps, start, pose.ValueRO.Position,
+                        shot.Radius, 0f, length * stopAt / (shot.Speed * dt));
                 shot.Distance += length * stopAt;
 
                 if (playerHit && !enemyStop)

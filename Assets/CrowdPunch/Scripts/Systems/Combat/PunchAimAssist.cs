@@ -109,8 +109,7 @@ namespace CrowdPunch.Systems.Combat
             Entity target = aim.Target;
             if (!IsValidTarget(manager, source, target)) return false;
             float3 targetPosition = manager.GetComponentData<LocalTransform>(target).Position;
-            float3 velocity = manager.HasComponent<PhysicsVelocity>(target)
-                ? manager.GetComponentData<PhysicsVelocity>(target).Linear : float3.zero;
+            float3 velocity = LaunchAimPrediction.TargetVelocity(manager, target);
             float3 offset = LaunchAimPrediction.Point(sourcePosition, targetPosition, velocity,
                 aim.LaunchSpeed, aim.LeadSeconds, aim.LeadMaximumDistance) - sourcePosition;
             offset.y = 0f;
@@ -128,7 +127,7 @@ namespace CrowdPunch.Systems.Combat
             if (!em.HasComponent<PunchAimAssistTarget>(source)) return false;
             var aim = em.GetComponentData<PunchAimAssistTarget>(source);
             if (!IsValidTarget(em, source, aim.Target)) return false;
-            float3 velocity = em.HasComponent<PhysicsVelocity>(aim.Target) ? em.GetComponentData<PhysicsVelocity>(aim.Target).Linear : default;
+            float3 velocity = LaunchAimPrediction.TargetVelocity(em, aim.Target);
             point = LaunchAimPrediction.Point(position, em.GetComponentData<LocalTransform>(aim.Target).Position,
                 velocity, aim.LaunchSpeed, aim.LeadSeconds, aim.LeadMaximumDistance);
             return true;
@@ -160,6 +159,10 @@ namespace CrowdPunch.Systems.Combat
         public static bool IsValidTarget(EntityManager manager, Entity source, Entity target)
         {
             if (target == Entity.Null || !manager.Exists(target)) return false;
+            if (manager.HasComponent<LoveHeart>(target))
+                return manager.HasComponent<Enemy>(source) && manager.HasComponent<EnemyContactDamageSettings>(source)
+                    && manager.HasComponent<LocalTransform>(target)
+                    && manager.GetComponentData<LoveHeart>(target).Phase == LoveHeartPhase.Flying;
             if (SnakeProjectileCollision.IgnoresOwner(manager,source,target)
                 || LinkedPairLaunchResolution.ArePartners(manager, source, target)) return false;
             if (target != Entity.Null && manager.HasComponent<DinoBoss>(target)) return false;

@@ -105,6 +105,8 @@ namespace CrowdPunch.Mono.Player
         public int LevelPoints { get; internal set; }
         public event Action<Vector3, int> ScoreAwarded;
         public event Action<uint, int> PunchChainScored;
+        public event Action LoveHeartReceived;
+        public void ReceiveLoveHeart() => LoveHeartReceived?.Invoke();
 
         public void ReceiveScoreAward(Vector3 worldPosition, int points) => ScoreAwarded?.Invoke(worldPosition, points);
         public void ReceivePunchChainScore(uint punchSequence, int defeats) => PunchChainScored?.Invoke(punchSequence, defeats);
@@ -194,8 +196,9 @@ namespace CrowdPunch.Mono.Player
         private readonly List<TrajectoryPreviewSegment> trajectoryPreviewSegments = new List<TrajectoryPreviewSegment>();
         public readonly struct TrajectoryPreviewImpact
         {
-            public TrajectoryPreviewImpact(float3 position, float3 direction)
-            { Position = position; Direction = direction; }
+            public TrajectoryPreviewImpact(float3 position, float3 direction, bool isLoveHeart = false)
+            { Position = position; Direction = direction; IsLoveHeart = isLoveHeart; }
+            public bool IsLoveHeart { get; }
             public float3 Position { get; }
             public float3 Direction { get; }
         }
@@ -521,12 +524,12 @@ namespace CrowdPunch.Mono.Player
             trajectoryPreviewSegments.Add(new TrajectoryPreviewSegment(start, end, isDotted: true, startsPath: startsPath));
         }
 
-        public void AddTrajectoryImpact(float3 position, float3 direction)
+        public void AddTrajectoryImpact(float3 position, float3 direction, bool isLoveHeart = false)
         {
             // Co-punched sources can converge on the same contact. Keep its opacity uniform.
             foreach (var impact in trajectoryPreviewImpacts)
                 if (math.distancesq(impact.Position, position) < .01f) return;
-            trajectoryPreviewImpacts.Add(new TrajectoryPreviewImpact(position, direction));
+            trajectoryPreviewImpacts.Add(new TrajectoryPreviewImpact(position, direction, isLoveHeart));
         }
 
         /// <summary>

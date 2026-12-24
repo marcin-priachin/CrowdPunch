@@ -124,6 +124,16 @@ namespace CrowdPunch.Systems.Presentation
             }
             else shadowPlayer = null;
 
+            if (SystemAPI.TryGetSingleton<LoveHeart>(out var heart) &&
+                (heart.Phase == LoveHeartPhase.Spawning || heart.Phase == LoveHeartPhase.Flying))
+            {
+                float2 facing = math.normalizesafe((shadowPlayer != null ? shadowPlayer.Position.xz : float2.zero)
+                    - heart.Position.xz, new float2(0, 1));
+                var footprint = new ShadowFootprint(facing, new float2(1.05f, .78f));
+                float emerge = heart.Phase == LoveHeartPhase.Spawning ? math.smoothstep(.08f, .2f, heart.Age) : 1f;
+                AddShadow(heart.Position, footprint, floor, .65f * emerge, math.max(0, heart.Position.y - floor));
+            }
+
             EntityManager.CompleteDependencyBeforeRO<EnemyLifetime>();
             var launches = SystemAPI.GetComponentLookup<EnemyLaunchState>(true);
             var lifetimes = SystemAPI.GetComponentLookup<EnemyLifetime>(true);

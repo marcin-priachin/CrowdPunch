@@ -721,6 +721,43 @@ Status: Must
 
 When a punch connects with an enemy or the Chicken boss's orb beyond the animated fist's reach, move the player horizontally toward contact by the missing distance. Use the smallest correction among targets hit by the punch. Stop at solid geometry and preserve dash movement (PLAYER-005). Punch eligibility and launch direction are determined from the original punch.
 
+### HEART-001 — Love Heart
+
+Status: Must
+
+Love Heart flies around the arena and speeds up to stay beyond the player's fist.
+Hit it with a player-launched enemy or player-owned projectile to send a red
+particle to the player. Player-owned shots and redirected beams can claim the
+heart along their normal paths. Enemy-owned shots do not claim it. On arrival,
+restore 50% of maximum health, capped at full. The heart emits visible particles
+while available and warns before it expires. Its lifetime starts at 30 seconds
+and is adjustable in the Editor. Use the supplied Love Heart model and animations
+with the established Full Cel treatment (VISION-006).
+Keep the face readable at speed, tilting the top only slightly away from the
+player. Emit red hearts during ordinary flight and softer pink hearts when the
+expiry warning pattern begins. Use only heart-shaped particles.
+Keep Love Heart and its wings clear of obstacles and inside the arena from
+entrance through flight. Give it the same floor shadow as other characters
+(VISION-006). Play distinct sounds for Love Heart's entrance and for actual
+health recovery. Show recovery feedback when the player gains health.
+
+Offer Love Heart once per attempt in the following campaign levels. Wave and
+batch numbers start at 1. Trigger after the designated batch has spawned,
+waiting for a living, launchable enemy if necessary. Play the supplied Spawn
+animation before starting the full flight window. Collection or expiry spends
+the opportunity for this attempt. Restarting the level restores it.
+
+| Campaign level | Wave | Batch |
+| --- | --- | --- |
+| 8, 18 | 3 | 2 |
+| 28, 38 | 3 | 4 |
+| 48, 58 | 3 | 6 |
+| 68, 78 | 4 | 3 |
+
+While Love Heart is flying, the player can aim a punched enemy at it using
+the normal aim assist (PLAYER-004). The launch preview indicates a predicted
+hit on the moving heart (PLAYER-003). The launched body continues through it.
+
 ## Combat And Crowd Physics
 
 ### COMBAT-001 — Enemies As Projectiles

@@ -737,6 +737,59 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -7338307230705431493, guid: 0f270eea98ea2f84cb8860e1f313eaba, type: 2}
+--- !u!1 &750794240
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 750794242}
+  - component: {fileID: 750794241}
+  m_Layer: 0
+  m_Name: Love Heart
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &750794241
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 750794240}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8370e6ae59eb284b96f3a4901ebada3, type: 3}
+  m_Name: ""
+  m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Authoring.LoveHeartAuthoring
+  lifetimeSeconds: 30
+  warningSeconds: 5
+  hitRadius: 1.35
+  cruiseSpeed: 4.5
+  escapeSpeed: 24
+  sequence: {fileID: 1944849566}
+  wave: 3
+  batch: 2
+  spawnClip: {fileID: 1827226128182048838, guid: d90a4a76833c3d642a4e91536ebf7f9e, type: 3}
+--- !u!4 &750794242
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 750794240}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &862150751
 GameObject:
   m_ObjectHideFlags: 0
@@ -1306,6 +1359,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Authoring.ArenaAuthoring
   spacingCenterOffset: {x: 0, y: 0, z: 0}
   spacingSize: {x: 90, y: 16, z: 90}
+  useSpacingAsPerimeter: 0
   defeatCenterOffset: {x: 0, y: 0, z: 0}
   defeatSize: {x: 102, y: 18, z: 102}
   overrideGroundSurfaceHeight: 0
@@ -1503,3 +1557,4 @@ SceneRoots:
   - {fileID: 2125470833}
   - {fileID: 1944849567}
   - {fileID: 862150752}
+  - {fileID: 750794242}

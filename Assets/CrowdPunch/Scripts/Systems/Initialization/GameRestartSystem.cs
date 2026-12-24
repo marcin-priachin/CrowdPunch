@@ -275,6 +275,14 @@ namespace CrowdPunch.Systems.Initialization
 
         private void ResetWaveSequences()
         {
+            foreach (var (heart, spawn, sweeps) in SystemAPI.Query<RefRW<LoveHeart>, RefRO<LoveHeartSpawn>, DynamicBuffer<LoveHeartSweep>>())
+            {
+                heart.ValueRW.Phase = LoveHeartPhase.Waiting;
+                heart.ValueRW.Remaining = spawn.ValueRO.Lifetime;
+                heart.ValueRW.Age = heart.ValueRW.Urgency = 0;
+                heart.ValueRW.ReturnProgress = heart.ValueRW.ReturnDuration = 0;
+                sweeps.Clear();
+            }
             foreach ((RefRW<EnemyWaveSequence> sequence, Entity entity) in
                      SystemAPI.Query<RefRW<EnemyWaveSequence>>().WithEntityAccess())
             {

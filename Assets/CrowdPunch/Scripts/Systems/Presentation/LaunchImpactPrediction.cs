@@ -290,7 +290,7 @@ namespace CrowdPunch.Systems.Presentation
 
         private static float3 WalkingVelocity(EntityManager em, Entity target)
         {
-            var velocity = em.HasComponent<PhysicsVelocity>(target) ? em.GetComponentData<PhysicsVelocity>(target).Linear : float3.zero;
+            var velocity = LaunchAimPrediction.TargetVelocity(em, target);
             return new float3(velocity.x, 0f, velocity.z);
         }
 

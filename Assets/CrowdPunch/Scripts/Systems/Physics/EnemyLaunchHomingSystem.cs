@@ -69,7 +69,8 @@ namespace CrowdPunch.Systems.Physics
                 }
 
                 float activeTime = math.min(dt, launch.ValueRO.HomingSecondsRemaining);
-                float3 targetVelocity = velocities.HasComponent(target) ? velocities[target].Linear : float3.zero;
+                float3 targetVelocity = velocities.HasComponent(target) ? velocities[target].Linear
+                    : LaunchAimPrediction.TargetVelocity(state.EntityManager, target);
                 float3 targetPoint = committed ? flight.AimPoint : LaunchAimPrediction.Point(transform.ValueRO.Position, transforms[target].Position,
                     targetVelocity, math.length(velocity.ValueRO.Linear.xz), settings.AimLeadSeconds, settings.AimLeadMaximumDistance);
 

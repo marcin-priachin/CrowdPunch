@@ -14,6 +14,8 @@ namespace CrowdPunch.Mono.UI
 
         private bool isSubscribed;
         private RectTransform lostHealth;
+        private Image recoveredHealth;
+        private float recoveryAge;
         private float previousFill = -1f, chipStart, chipAge;
 
         public void Bind(PlayerHealth health)
@@ -24,6 +26,11 @@ namespace CrowdPunch.Mono.UI
         public void Bind(PlayerHealth health, Image fill)
         {
             Unsubscribe();
+            if (fillImage != fill && recoveredHealth != null)
+            {
+                Destroy(recoveredHealth.gameObject);
+                recoveredHealth = null;
+            }
             if (fillImage != fill && lostHealth != null)
             {
                 Destroy(lostHealth.gameObject);
@@ -65,6 +72,14 @@ namespace CrowdPunch.Mono.UI
         private void LateUpdate()
         {
             Refresh();
+            if (recoveredHealth != null && recoveredHealth.gameObject.activeSelf)
+            {
+                recoveryAge += Time.unscaledDeltaTime;
+                float fade = Mathf.InverseLerp(.16f, .72f, recoveryAge);
+                recoveredHealth.color = Color.Lerp(new Color32(211, 255, 224, 255), fillImage.color,
+                    Mathf.SmoothStep(0f, 1f, fade));
+                if (fade >= 1f) recoveredHealth.gameObject.SetActive(false);
+            }
             if (lostHealth == null || !lostHealth.gameObject.activeSelf) return;
             chipAge += Time.unscaledDeltaTime;
             float t = Mathf.InverseLerp(.09f, .34f, chipAge);
@@ -89,6 +104,7 @@ namespace CrowdPunch.Mono.UI
             if (playerHealth != null)
             {
                 playerHealth.Changed += UpdateFill;
+                playerHealth.Restored += HighlightRecovery;
                 isSubscribed = true;
             }
         }
@@ -103,6 +119,7 @@ namespace CrowdPunch.Mono.UI
             if (playerHealth != null)
             {
                 playerHealth.Changed -= UpdateFill;
+                playerHealth.Restored -= HighlightRecovery;
             }
 
             isSubscribed = false;
@@ -118,6 +135,19 @@ namespace CrowdPunch.Mono.UI
             UpdateFill(playerHealth.CurrentHealth, playerHealth.MaxHealth);
         }
 
+        private void HighlightRecovery(float amount)
+        {
+            if (!isActiveAndEnabled || fillImage == null || playerHealth.MaxHealth <= 0f) return;
+            if (recoveredHealth == null)
+                recoveredHealth = RingsideUi.Image(fillImage.transform, "Recovered health", Color.white);
+            var strip = recoveredHealth.rectTransform;
+            strip.anchorMin = new Vector2(Mathf.Max(0f, previousFill - amount / playerHealth.MaxHealth), 0f);
+            strip.anchorMax = new Vector2(previousFill, 1f);
+            strip.offsetMin = strip.offsetMax = Vector2.zero;
+            recoveryAge = 0f;
+            recoveredHealth.gameObject.SetActive(true);
+        }
+
         private void UpdateFill(float current, float max)
         {
             if (fillImage == null)
@@ -128,6 +158,7 @@ namespace CrowdPunch.Mono.UI
             float fraction = max <= 0f ? 0f : Mathf.Clamp01(current / max);
             if (fraction < previousFill)
             {
+                if (recoveredHealth != null) recoveredHealth.gameObject.SetActive(false);
                 // The green edge moves immediately. Only the strip that was just lost lingers.
                 chipStart = previousFill;
                 if (lostHealth == null)
@@ -147,6 +178,7 @@ namespace CrowdPunch.Mono.UI
         private void ResetChip()
         {
             if (lostHealth != null) lostHealth.gameObject.SetActive(false);
+            if (recoveredHealth != null) recoveredHealth.gameObject.SetActive(false);
             previousFill = -1f;
             chipAge = 0f;
         }

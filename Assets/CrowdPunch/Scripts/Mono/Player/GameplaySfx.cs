@@ -17,6 +17,7 @@ namespace CrowdPunch.Mono.Player
         private readonly float[] worldPriorities = new float[8];
         private readonly AudioSource[] crowdVoices = new AudioSource[2];
         private AudioSource punchVoice, hurtVoice, dashVoice, clearVoice, failureVoice, projectileDischargeVoice;
+        private AudioSource heartVoice;
         private WorldLoopAudioPool dasherRolls, wizardProjectiles, rollingBossRolls, flowerSporeEmissions, dragonFlames;
         private WorldLoopAudioPool finaleFlight, finaleWarning, fuses;
         private ExplosionAudio explosions;
@@ -56,6 +57,7 @@ namespace CrowdPunch.Mono.Player
             bridge.GameplayAudio = this;
             punchVoice = MakeVoice("Punch SFX", false);
             hurtVoice = MakeVoice("Hurt SFX", false);
+            heartVoice = MakeVoice("Love Heart SFX", false);
             dashVoice = MakeVoice("Dash SFX", false);
             clearVoice = MakeVoice("Level clear SFX", false);
             failureVoice = MakeVoice("Failure SFX", false);
@@ -172,7 +174,11 @@ namespace CrowdPunch.Mono.Player
                 bridge.DragonFlamesEnded += dragonFlames.End;
             }
             if (controller != null) controller.DashStarted += OnDash;
-            if (health != null) health.DamageAccepted += OnHurt;
+            if (health != null)
+            {
+                health.DamageAccepted += OnHurt;
+                health.Restored += OnRestored;
+            }
         }
 
         private void OnDisable()
@@ -230,7 +236,11 @@ namespace CrowdPunch.Mono.Player
                 }
             }
             if (controller != null) controller.DashStarted -= OnDash;
-            if (health != null) health.DamageAccepted -= OnHurt;
+            if (health != null)
+            {
+                health.DamageAccepted -= OnHurt;
+                health.Restored -= OnRestored;
+            }
             StopCombat();
             clearVoice.Stop();
             failureVoice.Stop();
@@ -293,6 +303,7 @@ namespace CrowdPunch.Mono.Player
             finishing = finishingFrame >= 0 && (confirmedFrame == finishingFrame || transferFrame == finishingFrame);
             if (!finishing || confirmedFrame != finishingFrame) punchVoice.Stop();
             hurtVoice.Stop();
+            heartVoice.Stop();
             dashVoice.Stop();
             explosions.Clear();
             fuses?.Clear();
@@ -335,6 +346,14 @@ namespace CrowdPunch.Mono.Player
         private void OnDash()
         {
             if (CanPlay) playback.Play(dashVoice, profile.PlayerDash, .58f);
+        }
+
+        private void OnRestored(float amount)
+        {
+            if (!CanPlay) return;
+            heartVoice.panStereo = 0f;
+            heartVoice.pitch = 1.17f;
+            playback.Play(heartVoice, profile.HealthRestored, .46f);
         }
 
         private void OnHurt(Vector3 _)
@@ -529,6 +548,13 @@ namespace CrowdPunch.Mono.Player
         {
             double now = Time.unscaledTimeAsDouble;
             if (!CanPlay || now < nextCue[(int)cue]) return;
+            if (cue == GameplaySfxCue.LoveHeartSpawn)
+            {
+                heartVoice.panStereo = PlayerRelativePan(position);
+                heartVoice.pitch = 1f;
+                playback.Play(heartVoice, profile.LoveHeartSpawn, 1f);
+                return;
+            }
             if (TryHandleEnemyShotCue(cue, position, now) || TryHandleFinaleCue(cue, position, now)) return;
             if (cue == GameplaySfxCue.LinkedPairPlayerShock)
             {

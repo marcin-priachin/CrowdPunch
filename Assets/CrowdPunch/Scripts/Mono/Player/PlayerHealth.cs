@@ -28,6 +28,7 @@ namespace CrowdPunch.Mono.Player
         private float invincibilityRemainingSeconds;
 
         public event Action<float, float> Changed;
+        public event Action<float> Restored;
         public event Action<Vector3> DamageAccepted;
 
         public float CurrentHealth => currentHealth;
@@ -66,6 +67,7 @@ namespace CrowdPunch.Mono.Player
             if (ecsBridge != null)
             {
                 ecsBridge.EnemyContactHitReceived += TryApplyEnemyContactHit;
+                ecsBridge.LoveHeartReceived += RestoreLoveHeart;
                 ecsBridge.WizardHitReceived += ApplyWizardHit;
                 ecsBridge.TrailDamageReceived += ApplyTrailDamage;
                 ecsBridge.LinkedPairDamageReceived += ApplyLinkedPairDamage;
@@ -79,6 +81,7 @@ namespace CrowdPunch.Mono.Player
             if (ecsBridge != null)
             {
                 ecsBridge.EnemyContactHitReceived -= TryApplyEnemyContactHit;
+                ecsBridge.LoveHeartReceived -= RestoreLoveHeart;
                 ecsBridge.WizardHitReceived -= ApplyWizardHit;
                 ecsBridge.TrailDamageReceived -= ApplyTrailDamage;
                 ecsBridge.LinkedPairDamageReceived -= ApplyLinkedPairDamage;
@@ -101,7 +104,14 @@ namespace CrowdPunch.Mono.Player
 
         public void Restore(float amount)
         {
+            float before = currentHealth;
             SetHealth(currentHealth + Mathf.Max(0f, amount));
+            if (currentHealth > before) Restored?.Invoke(currentHealth - before);
+        }
+
+        private void RestoreLoveHeart()
+        {
+            if (!IsDefeated) Restore(maxHealth * .5f);
         }
 
         public void ResetHealth()
