@@ -28,15 +28,18 @@ namespace CrowdPunch.Editor.Marketing
                 {
                     if (interactive && EditorUtility.DisplayCancelableProgressBar("Marketing Studio", output.Label,
                         (float)count / batch.Length)) break;
-                    var image = StudioRenderer.Render(composition, output, output.IsLibrary ? 1 : scale, transparent, false);
+                    var image = StudioRenderer.Render(composition, output, output.FixedSize ? 1 : scale, transparent, false);
                     try
                     {
                         if (output.Key == Format.LibraryLogo) CheckTransparency(image);
                         Directory.CreateDirectory(folder);
-                        string path = Path.Combine(folder, $"{output.Name} - {image.width}x{image.height}.png");
+                        bool jpg = output.Key == Format.AppIcon;
+                        string path = Path.Combine(folder, $"{output.Name} - {image.width}x{image.height}" + (jpg ? ".jpg" : ".png"));
                         using var stream = new FileStream(path, FileMode.CreateNew);
-                        var data = image.EncodeToPNG();
+                        var data = jpg ? image.EncodeToJPG(98) : image.EncodeToPNG();
                         stream.Write(data, 0, data.Length);
+                        if (output.Key == Format.Shortcut256)
+                            SteamIcon.WriteIco(Path.Combine(folder, output.Name + ".ico"), image, data);
                         count++;
                     }
                     finally { Object.DestroyImmediate(image); }

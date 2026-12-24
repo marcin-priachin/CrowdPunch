@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1840895499188034982c7cd8856fa588, type: 3}
+  m_Name: Icon - Wordmark Demo
+  m_EditorClassIdentifier: CrowdPunch.Marketing.Editor::CrowdPunch.Editor.Marketing.MarketingComposition
+  preset: 0
+  logoAspect: 1.7777778
+  heroOffset: {x: 0, y: 0}
+  core: {r: 0.19607843, g: 0.8235294, b: 0.92941177, a: 1}
+  edge: {r: 0.14901961, g: 0.21960784, b: 0.5686275, a: 1}
+  focus: {x: 0.5, y: 0.5}
+  rays: 0.21
+  dots: 0.14
+  lightAngle: {x: 39, y: -24}
+  keyColor: {r: 1, g: 0.96862745, b: 0.9137255, a: 1}
+  rimColor: {r: 1, g: 0.9098039, b: 0.7058824, a: 1}
+  power: 0.955
+  fill: 0.446
+  rim: 0
+  crispLighting: 1
+  portraitLighting: 1
+  supersample: 1
+  matteCartoon: 1
+  fillAngle: {x: 12, y: 48}
+  rimAngle: {x: 26, y: 121}
+  fillColor: {r: 0.95, g: 0.97, b: 1, a: 1}
+  softness: 0.058
+  highlights: 0
+  shadowStrength: 0.093
+  textureDetail: 0.72
+  cameraFrame:
+    format: 17
+    pan: {x: 0, y: 0}
+    angle: {x: 0, y: 0}
+    zoom: 1
+    fieldOfView: 18
+    wash: {r: 0, g: 0, b: 0, a: 0}
+  frames: []
+  layers:
+  - label: CROWD
+    kind: 2
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 12800000, guid: c23b1946f34f2f34b9dbff80a3d10727, type: 3}
+    text: CROWD
+    spacing: 0.012
+    stretch: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    bottom: {r: 1, g: 0.85490197, b: 0.6901961, a: 1}
+    ink: {r: 0.08235294, g: 0.050980393, b: 0.16078432, a: 1}
+    outline: 0.066
+    shadow: 0.07
+    layout:
+      format: 17
+      visible: 1
+      center: {x: 0.484, y: 0.295}
+      height: 0.265
+      tilt: 7
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: PUNCH
+    kind: 2
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 12800000, guid: c23b1946f34f2f34b9dbff80a3d10727, type: 3}
+    text: PUNCH
+    spacing: 0.012
+    stretch: 1
+    tint: {r: 1, g: 0.98039216, b: 0.4117647, a: 1}
+    bottom: {r: 1, g: 0.4862745, b: 0.09803922, a: 1}
+    ink: {r: 0.08235294, g: 0.050980393, b: 0.16078432, a: 1}
+    outline: 0.066
+    shadow: 0.07
+    layout:
+      format: 17
+      visible: 1
+      center: {x: 0.51, y: 0.556}
+      height: 0.299
+      tilt: 7
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: DEMO
+    kind: 2
+    libraryRole: 1
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 12800000, guid: c23b1946f34f2f34b9dbff80a3d10727, type: 3}
+    text: DEMO
+    spacing: 0.041
+    stretch: 1
+    tint: {r: 0.6313726, g: 1, b: 0.9490196, a: 1}
+    bottom: {r: 0, g: 0.78431374, b: 0.972549, a: 1}
+    ink: {r: 0.08235294, g: 0.050980393, b: 0.16078432, a: 1}
+    outline: 0.104
+    shadow: 0.07
+    layout:
+      format: 17
+      visible: 1
+      center: {x: 0.511, y: 0.82}
+      height: 0.184
+      tilt: 6
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []

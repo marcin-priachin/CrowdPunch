@@ -8,7 +8,7 @@ namespace CrowdPunch.Editor.Marketing
     public sealed class StudioWindow : EditorWindow
     {
         enum LogoPosition { Off, BottomLeft, TopCenter, MiddleCenter, BottomCenter }
-        static readonly Output[] Sizes = Output.Standard.Append(Output.Closeup).Concat(Output.Library).ToArray();
+        static readonly Output[] Sizes = Output.Standard.Append(Output.Closeup).Concat(Output.Library).Concat(Output.Icons).ToArray();
         static readonly int LogoIndex = Array.FindIndex(Sizes, o => o.Key == Format.LibraryLogo);
         readonly string[] formats = Sizes.Select(o => o.Label).ToArray();
         [SerializeField] MarketingComposition draft, source;
@@ -101,6 +101,8 @@ namespace CrowdPunch.Editor.Marketing
             draft.name = asset ? asset.name : "Untitled";
             draft.preset = false;
             draft.hideFlags = HideFlags.HideAndDontSave;
+            if (draft.cameraFrame.format == Format.Shortcut512)
+                formatIndex = Array.FindIndex(Sizes, o => o.Key == Format.Shortcut512);
             hasUnsavedChanges = false;
             selected = -1;
             inspectorScroll = layerScroll = Vector2.zero;
@@ -184,11 +186,11 @@ namespace CrowdPunch.Editor.Marketing
             }
             using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
             {
-                bool library = Current.IsLibrary;
-                using (new EditorGUI.DisabledScope(library))
+                bool fixedAlpha = Current.IsLibrary || Current.Key == Format.AppIcon;
+                using (new EditorGUI.DisabledScope(fixedAlpha))
                 {
                     EditorGUI.BeginChangeCheck();
-                    bool alpha = GUILayout.Toggle(library ? Current.Key == Format.LibraryLogo : transparent,
+                    bool alpha = GUILayout.Toggle(fixedAlpha ? Current.Key == Format.LibraryLogo : transparent,
                         "Transparent backdrop", EditorStyles.toolbarButton);
                     if (EditorGUI.EndChangeCheck()) { transparent = alpha; QueuePreview(); }
                 }
@@ -197,18 +199,20 @@ namespace CrowdPunch.Editor.Marketing
                 else guides = GUILayout.Toggle(guides, "Safe area", EditorStyles.toolbarButton);
                 if (GUILayout.Button("Refresh", EditorStyles.toolbarButton)) QueuePreview();
                 GUILayout.FlexibleSpace();
-                if (!library)
+                if (!Current.FixedSize)
                     scale = EditorGUILayout.Popup(scale - 1, new[] { "1x", "2x", "3x", "4x" }, EditorStyles.toolbarPopup, GUILayout.Width(46)) + 1;
-                int factor = library ? 1 : scale;
-                GUILayout.Label($"PNG   {Current.Width * factor} x {Current.Height * factor}", EditorStyles.miniLabel);
+                int factor = Current.FixedSize ? 1 : scale;
+                GUILayout.Label($"{Current.Encoding}   {Current.Width * factor} x {Current.Height * factor}", EditorStyles.miniLabel);
                 using (new EditorGUI.DisabledScope(!preview || previewPending))
                 {
                     if (GUILayout.Button("Export current", EditorStyles.toolbarButton)) Export(new[] { Current });
+                    if (GUILayout.Button("Export icons", EditorStyles.toolbarButton)) Export(Output.Icons);
                     if (GUILayout.Button("Export Library", EditorStyles.toolbarButton)) Export(Output.Library);
                     if (GUILayout.Button("Batch export", EditorStyles.toolbarDropDown))
                     {
                         var menu = new GenericMenu();
-                        menu.AddItem(new GUIContent($"All 16 formats (Library fixed at 1x, others {scale}x)"), false, () => Export(Output.All));
+                        menu.AddItem(new GUIContent($"All formats including icons (Library and icons fixed, others {scale}x)"), false, () => Export(Output.All));
+                        menu.AddItem(new GUIContent("Store, social and Library without icons"), false, () => Export(Output.Standard.Concat(Output.Library).ToArray()));
                         menu.AddItem(new GUIContent($"Original 12 formats ({scale}x)"), false, () => Export(Output.Standard));
                         menu.ShowAsContext();
                     }
@@ -365,6 +369,16 @@ namespace CrowdPunch.Editor.Marketing
             }
             if (Current.Key == Format.Small && preview)
                 GUILayout.Box(preview, GUIStyle.none, GUILayout.Width(231), GUILayout.Height(87));
+            if (Current.IsIcon && preview)
+            {
+                using var proofs = new EditorGUILayout.HorizontalScope();
+                foreach (int side in new[] { 16, 32, 64 })
+                {
+                    float points = side / EditorGUIUtility.pixelsPerPoint;
+                    GUILayout.Box(preview, GUIStyle.none, GUILayout.Width(points), GUILayout.Height(points));
+                    GUILayout.Label(side + " px", EditorStyles.miniLabel);
+                }
+            }
             GUILayout.Label("Select a layer and drag to move it. Scroll over the preview to resize.", EditorStyles.wordWrappedMiniLabel);
             GUILayout.Space(8);
         }

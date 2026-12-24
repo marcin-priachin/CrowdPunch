@@ -10,7 +10,8 @@ namespace CrowdPunch.Editor.Marketing
     {
         Header, Small, Main, Vertical, Page, BroadcastLeft, BroadcastRight,
         Banner, Square, Story, Social, EndCard, Closeup,
-        LibraryCapsule, LibraryHeader, LibraryHero, LibraryLogo
+        LibraryCapsule, LibraryHeader, LibraryHero, LibraryLogo,
+        Shortcut512, Shortcut256, AppIcon
     }
 
     public readonly struct Output
@@ -57,9 +58,18 @@ namespace CrowdPunch.Editor.Marketing
             new(Format.Social, "Social Landscape", 1200, 630, "Keep the title clear at thumbnail size."),
             new(Format.EndCard, "Trailer End Card", 1920, 1080, "Keep the title and call to action inside the guides.")
         };
-        public static readonly Output[] All = Standard.Concat(Library).ToArray();
+        public static readonly Output[] Icons =
+        {
+            new(Format.Shortcut512, "Steam Shortcut", 512, 512, "Master icon. Keep the silhouette clear at 16 px. The smaller formats follow this layout until overridden."),
+            new(Format.Shortcut256, "Steam Shortcut", 256, 256, "Exports a PNG and an ICO with 256, 128, 64, 32 and 16 px images."),
+            new(Format.AppIcon, "Steam App Icon", 184, 184, "Opaque JPG. To use this version, clear Steam's shortcut conversion checkbox and upload the JPG separately.")
+        };
+        public static readonly Output[] All = Standard.Concat(Library).Concat(Icons).ToArray();
 
         public bool IsLibrary => Key is Format.LibraryCapsule or Format.LibraryHeader or Format.LibraryHero or Format.LibraryLogo;
+        public bool IsIcon => Key is Format.Shortcut512 or Format.Shortcut256 or Format.AppIcon;
+        public bool FixedSize => IsLibrary || IsIcon;
+        public string Encoding => Key == Format.AppIcon ? "JPG" : Key == Format.Shortcut256 ? "PNG + ICO" : "PNG";
 
         public Output Resolve(MarketingComposition art)
         {
@@ -133,8 +143,14 @@ namespace CrowdPunch.Editor.Marketing
         public float outline, shadow;
         public Placement layout = new();
         public List<Placement> overrides = new();
-        public Placement At(Format key, float aspect = 1280f / 720) => overrides.Find(p => p.format == key)
-            ?? SteamLibrary.StartingLayout(this, key, aspect) ?? layout;
+        public Placement At(Format key, float aspect = 1280f / 720)
+        {
+            var local = overrides.Find(p => p.format == key);
+            if (local != null) return local;
+            if (key == Format.Shortcut512) return At(Format.Square).Copy(key);
+            if (key is Format.Shortcut256 or Format.AppIcon) return At(Format.Shortcut512).Copy(key);
+            return SteamLibrary.StartingLayout(this, key, aspect) ?? layout;
+        }
 
         public Placement At(Output output) => At(output.Key, (float)output.Width / output.Height);
 
@@ -168,6 +184,11 @@ namespace CrowdPunch.Editor.Marketing
         public Framing cameraFrame = new();
         public List<Framing> frames = new();
         public List<ArtLayer> layers = new();
-        public Framing Frame(Format key) => frames.Find(p => p.format == key) ?? cameraFrame;
+        public Framing Frame(Format key) => frames.Find(p => p.format == key) ?? key switch
+        {
+            Format.Shortcut512 => Frame(Format.Square),
+            Format.Shortcut256 or Format.AppIcon => Frame(Format.Shortcut512),
+            _ => cameraFrame
+        };
     }
 }

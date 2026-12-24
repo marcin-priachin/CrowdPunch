@@ -40,18 +40,22 @@ namespace CrowdPunch.Editor.Marketing
             }
             Heading("Camera");
             var frame = art.Frame(output.Key);
-            bool local = frame != art.cameraFrame;
-            if (EditorGUILayout.ToggleLeft("Override camera for " + output.Name, local) != local)
+            bool local = frame.format == output.Key && frame != art.cameraFrame;
+            bool create = EditorGUILayout.ToggleLeft("Override camera for " + output.Name, local);
+            if (create != local)
             {
                 if (local) art.frames.Remove(frame);
                 else art.frames.Add(frame.Copy(output.Key));
                 frame = art.Frame(output.Key);
             }
+            EditorGUI.BeginChangeCheck();
+            if (output.IsIcon && !create) frame = frame.Copy(output.Key);
             frame.angle = EditorGUILayout.Vector2Field("Pitch / yaw", frame.angle);
             frame.pan = EditorGUILayout.Vector2Field("Pan X / Y", frame.pan);
             frame.zoom = EditorGUILayout.Slider("Zoom", frame.zoom, .1f, 4);
             frame.fieldOfView = EditorGUILayout.Slider("FOV (0 = ortho)", frame.fieldOfView, 0, 80);
             frame.wash = Swatch("Colour wash", frame.wash, true);
+            if (EditorGUI.EndChangeCheck() && output.IsIcon && !create) art.frames.Add(frame);
             art.supersample = EditorGUILayout.Toggle(new GUIContent("Supersample", "Four subpixel samples on each model, in previews and exports."), art.supersample);
             EditorGUILayout.HelpBox("The camera frames all 3D layers. Text and images stay on the canvas.", MessageType.None);
 
@@ -125,9 +129,9 @@ namespace CrowdPunch.Editor.Marketing
             position.tilt = EditorGUILayout.Slider("Tilt", position.tilt, -180, 180);
             if (item.kind == LayerKind.Model)
                 position.rotation = EditorGUILayout.Vector3Field("Model rotation", position.rotation);
-            if (EditorGUI.EndChangeCheck() && output.IsLibrary && !local) item.overrides.Add(position);
+            if (EditorGUI.EndChangeCheck() && output.FixedSize && !local) item.overrides.Add(position);
             EditorGUILayout.HelpBox(local ? "Layout changes apply only to this size. Turn off to reset."
-                : output.IsLibrary ? "Editing this automatic layout creates an override for this size."
+                : output.FixedSize ? "Editing this automatic layout creates an override for this size."
                 : "Shared layout. Centre and height are fractions of the frame, measured from the top left.", MessageType.None);
 
             Heading("Source and style  /  all sizes");

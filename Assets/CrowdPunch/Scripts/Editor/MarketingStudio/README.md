@@ -55,9 +55,25 @@ Choose **Export Library** to write all four PNGs for the open draft at Steam's u
 
 Moving, scaling or hiding a layer in a Library format creates a local override automatically. Turn off **Override layout** to restore its starting placement. Save changes to the composition or a preset to reuse them. In the Hero preview, try the logo at bottom left, top centre, middle centre or bottom centre. Placement is approximate and preview-only. Upload the Hero and Logo separately and set the final position in Steam.
 
+## Steam icons
+
+Choose **Open** and select an **Icon -** composition. Knockout, Mean Green, Prizefighter and Wordmark each have separate full game and Demo versions. The Demo lettering is an editable text layer. Use **Save copy** for a new design.
+
+For any existing composition, start with **Steam Shortcut 512 x 512** in the format menu. This starts from Social Square. Editing the icon layout or camera creates an override and leaves Social Square unchanged. Both smaller icons follow the 512 px frame until you edit them separately. Use the 16, 32 and 64 px previews to check the silhouette.
+
+**Export icons** writes four files for the current draft. The export scale does not change their dimensions.
+
+| Output | Files |
+| --- | --- |
+| Steam Shortcut 512 | 512 x 512 PNG |
+| Steam Shortcut 256 | 256 x 256 PNG and an ICO containing 256, 128, 64, 32 and 16 px images |
+| Steam App Icon | 184 x 184 opaque JPG |
+
+Use **Export current** for just the selected row. **Transparent backdrop** applies to shortcuts. The app icon always uses the composition backdrop. To use the dedicated app artwork, uncheck **Convert shortcut icon to app icon at upload time** in Steamworks, upload one shortcut PNG or ICO, and upload the JPG separately.
+
 ## Export
 
-Choose **Batch export** for all 16 formats or the original 12, including separate left and right broadcast panels. Choose 1x for exact platform dimensions. Higher multipliers up to 4x produce larger masters. **Transparent backdrop** removes the generated backdrop. Hide image or scenery layers as well to isolate a subject. Library outputs always use their specified dimensions and transparency. The trailer card contains editable sample call-to-action text. Review it before publication.
+Choose **Batch export** for all formats, the previous 16 without icons, or the original 12 including separate left and right broadcast panels. Choose 1x for exact platform dimensions. Higher multipliers up to 4x produce larger masters. **Transparent backdrop** removes the generated backdrop. Hide image or scenery layers as well to isolate a subject. Library outputs always use their specified dimensions and transparency. The trailer card contains editable sample call-to-action text. Review it before publication.
 
 For a 2886 x 2232 master choose **Close-up**, **2x** and **Export current**. For 3840 x 2160 artwork choose **Trailer End Card**, hide the three text layers and use **Export current** at **2x**.
 

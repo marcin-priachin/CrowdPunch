@@ -11,6 +11,19 @@ namespace CrowdPunch.Editor.Marketing
             bool uploadForPreview = true)
         {
             output = output.Resolve(art);
+            if (output.IsIcon)
+            {
+                // Render large enough to retain fine outlines and text on small desktop icons.
+                var master = Draw(art, output, output.Width == 512 ? 2 : 4,
+                    transparent && output.Key != Format.AppIcon, false);
+                try { return SteamIcon.Reduce(master, output.Width, uploadForPreview); }
+                finally { Object.DestroyImmediate(master); }
+            }
+            return Draw(art, output, scale, transparent, uploadForPreview);
+        }
+
+        static Texture2D Draw(MarketingComposition art, Output output, int scale, bool transparent, bool uploadForPreview)
+        {
             bool logo = output.Key == Format.LibraryLogo;
             if (output.IsLibrary) transparent = logo;
             int width = output.Width * scale, height = output.Height * scale;
