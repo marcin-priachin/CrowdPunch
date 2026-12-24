@@ -26,7 +26,7 @@ namespace CrowdPunch.Editor
         private static string Output => $"Temp/CampaignValidation/chapter{Chapter}-lifecycle.txt";
         private static int level=-1,wave=-1,observedWaves,phase;
         private static Entity observedOwner;
-        private static double at,entered;
+        private static double at,entered,replayCheckAt;
         private static bool testedDeath,waitingForRetry;
         private static bool testedBreach,waitingForBreachRetry;
         private static int hazardPhases,lastDefenseSpawn=-1;
@@ -132,9 +132,19 @@ namespace CrowdPunch.Editor
             if(phase==3)
             {
                 if(flow.Screen!=CampaignScreen.ReplayComplete) return;
+                // LOOP-006: wait beyond both presentation timers before checking the actual menu.
+                if(replayCheckAt==0)
+                    replayCheckAt=Time.unscaledTimeAsDouble+Mathf.Max(flow.RuntimeSettings.LevelClearSlowSeconds,
+                        flow.RuntimeSettings.LevelClearCameraBlendSeconds)+1;
+                if(Time.unscaledTimeAsDouble<replayCheckAt) return;
+                replayCheckAt=0;
+                var menu=Object.FindAnyObjectByType<CampaignMenu>();
+                Require(menu.IsOpen && !menu.IsBrowsingLevels,"Replay results closed without player input.");
                 Require(flow.NextUnfinished==Chapter*10 && flow.CurrentLevelIndex==FirstLevel,"Replay reduced progress or auto-advanced.");
-                Record("PASS replay completion returns to selection and preserves progress.");
-                flow.RestartCurrentLevel(); phase=4; return;
+                var retry=menu.GetComponentsInChildren<Button>().Single(button=>button.name=="Retry");
+                Require(retry.IsInteractable(),"Replay Retry action is unavailable.");
+                Record("PASS replay results stay open after the clear shot and preserve progress.");
+                retry.onClick.Invoke(); phase=4; return;
             }
             if(phase==4)
             {

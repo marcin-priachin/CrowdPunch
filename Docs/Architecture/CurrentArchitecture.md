@@ -3258,8 +3258,9 @@ Audio nests Crowd Impacts under Sound Effects and identifies a muted parent in t
 line. Preview and gameplay still multiply the same gains (LOOP-007).
 
 Back from Level Select or Settings resolves the originating action on the rebuilt menu by key,
-falling back to the first enabled action if the launcher disappeared. Replay results return to
-Level Select on the main menu. After campaign completion, Replay Campaign opens the browser
+falling back to the first enabled action if the launcher disappeared. Back from Level Select
+opened on replay results restores the Level Select button on those results.
+After campaign completion, Replay Campaign opens the browser
 at the first level and Level Select opens at the finale. Neither changes progress. Menu actions
 and browser choices share a leading focus arrow and edge. Gold fill follows focus while gold
 text identifies an unfocused primary action or current browser selection (LOOP-006/007).
@@ -3296,13 +3297,10 @@ focus. `LevelClearCamera` eases from the gameplay view and composes the subject 
 exposed arena using the rail's aspect-dependent edge. The optional orbit rotates the shot
 around the finishing subject to bring the player into view at the same camera distance and
 subject framing. It can lower the angle to bring a distant player into view. The same runtime settings asset owns
-slowdown duration/scale and camera enable, blend, distance and framing. Replays show the
-arena shot before the opaque Versus Select screen (LOOP-005/006). The timed swap happens
-after uGUI processes the frame's input. The matching Next Level or Retry action in the replay
-strip receives focus even when the player leaves the initial selection untouched. Retry is the
-fallback when Next Level is unavailable. Main Menu maps to Back and Level Select focuses the
-replayed row. Submit stays on the page that received its press, and pointer release cannot
-click through to a new control.
+slowdown duration/scale and camera enable, blend, distance and framing. `CampaignMenu` keeps
+both `ReplayComplete` and `LevelComplete` on the results rail until the player chooses an action
+(LOOP-005/006). Finishing the shot leaves the selected button unchanged. Level Select opens
+Versus Select on the replayed row.
 Next Level uses the existing additive scene transition. Back from Level Select returns to the results rail. Scored
 clears use `LastClearScore` and `LastClearIsBest` for the result (SCORE-001). Replay statistics use the existing
 results strip within Versus Select. The strip names the replayed chapter and level and labels the Next Level destination from the same encounter index used by the action. Its score columns use an 18-reference-pixel caption minimum and tighter vertical padding to keep replay statistics readable at handheld resolutions. The deck above follows the browsed row independently. The campaign HUD styles player health and score feedback. The score tally consumes point awards from the bridge and the boss

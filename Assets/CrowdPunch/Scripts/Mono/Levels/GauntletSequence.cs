@@ -53,7 +53,6 @@ namespace CrowdPunch.Mono.Levels
         private uint observedCompletionSequence;
         private uint observedFailureSequence;
         private double? endScreenAt;
-        private double replayShotUntil;
         private double nextLocalSaveRetry;
         private double nextCloudRetry;
         private int cloudAttempts;
@@ -111,8 +110,6 @@ namespace CrowdPunch.Mono.Levels
             && (!clearSuperseded || CanSelect(currentLevelIndex));
         internal Vector3? FailureFocus => protectedPointFailed ? GauntletFailureRegistry.Focus : null;
         internal bool PlayerDefeated => playerHealth != null && playerHealth.IsDefeated;
-        internal bool ShowingReplayShot => Screen == CampaignScreen.ReplayComplete
-            && Time.unscaledTimeAsDouble < replayShotUntil;
 
         private void Awake()
         {
@@ -207,8 +204,6 @@ namespace CrowdPunch.Mono.Levels
             if (PlatformSession.OverlayActive)
             {
                 if (endScreenAt.HasValue) endScreenAt += Time.unscaledDeltaTime;
-                if (Screen == CampaignScreen.ReplayComplete && replayShotUntil > Time.unscaledTimeAsDouble - Time.unscaledDeltaTime)
-                    replayShotUntil += Time.unscaledDeltaTime;
                 return;
             }
             RetryLocalSave();
@@ -393,13 +388,9 @@ namespace CrowdPunch.Mono.Levels
             {
                 FinishRankedClear();
                 if (clearSaved || !Progress.HasPendingClears) PlatformSession.Current?.Achievements?.End();
-                // Keep unsaved clears on the ordinary result so they do not imply a saved milestone or auto-advance.
+                // Keep unsaved clears on the ordinary result so they do not imply a saved milestone.
                 Screen = !EditorPreview && !clearSaved ? CampaignScreen.LevelComplete : CompletedScreen();
                 float slowSeconds = gameSettings != null ? gameSettings.LevelClearSlowSeconds : 1.25f;
-                float cameraSeconds = gameSettings != null && gameSettings.LevelClearCameraEnabled
-                    && PlayerPreferences.Enabled(PlayerPreference.CameraMotion)
-                    && GauntletCompletionRegistry.Focus.HasValue ? gameSettings.LevelClearCameraBlendSeconds : 0f;
-                replayShotUntil = Time.unscaledTimeAsDouble + Mathf.Max(slowSeconds, cameraSeconds);
                 FeedbackTimeController.BeginLevelClear(gameSettings != null ? gameSettings.LevelClearTimeScale : .25f, slowSeconds);
                 return;
             }

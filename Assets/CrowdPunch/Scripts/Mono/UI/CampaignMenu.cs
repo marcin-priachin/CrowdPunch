@@ -25,7 +25,6 @@ namespace CrowdPunch.Mono.UI
         private CanvasGroup controls, healthHud;
         private Transform panel;
         private Button first;
-        private Button resultRetry, resultNext, resultMainMenu;
         private ArenaBrowser browser;
         private LeaderboardPanel rankings;
         private BoardView? preferredView;
@@ -138,12 +137,8 @@ namespace CrowdPunch.Mono.UI
                 observedScreen = sequence.Screen;
                 if (observedScreen == CampaignScreen.Playing) Close();
                 else if (observedScreen == CampaignScreen.MainMenu) Show(Page.Main);
-                else if (observedScreen == CampaignScreen.ReplayComplete)
-                {
-                    if (sequence.ShowingReplayShot) Show(Page.LevelClear);
-                    else Close();
-                }
-                else if (observedScreen == CampaignScreen.LevelComplete) Show(Page.LevelClear);
+                else if (observedScreen is CampaignScreen.LevelComplete or CampaignScreen.ReplayComplete)
+                    Show(Page.LevelClear);
                 else Show(Page.Milestone);
             }
             else if (sequence.Screen == CampaignScreen.MainMenu && !sequence.TransitionInProgress
@@ -218,27 +213,7 @@ namespace CrowdPunch.Mono.UI
             }
         }
 
-        private void LateUpdate()
-        {
-            if (sequence == null || sequence.Screen != CampaignScreen.ReplayComplete || observedScreen != sequence.Screen
-                || sequence.TransitionInProgress || PlatformSession.BlocksInput || IsOpen && page != Page.LevelClear)
-                return;
-
-            if (sequence.ShowingReplayShot) return;
-
-            // uGUI has already processed this frame's submit and pointer events on the rail.
-            // A held submit has no new press edge, and a click release still belongs to the old target.
-            // LOOP-006: reading the score must not change what the next submit does.
-            var selection = IsOpen ? EventSystem.current?.currentSelectedGameObject : null;
-            ArenaBrowser.ReplayAction? action = null;
-            if (selection == null || selection == resultNext?.gameObject) action = ArenaBrowser.ReplayAction.Next;
-            else if (selection == resultRetry?.gameObject) action = ArenaBrowser.ReplayAction.Retry;
-            else if (selection == resultMainMenu?.gameObject) action = ArenaBrowser.ReplayAction.MainMenu;
-            OpenBrowser(Page.Main, action);
-        }
-
-        private void Show(Page nextPage, int encounter = 0, ArenaBrowser.ReplayAction? replayAction = null,
-            Launcher focus = Launcher.None)
+        private void Show(Page nextPage, int encounter = 0, Launcher focus = Launcher.None)
         {
             settings?.Dispose();
             settings = null;
@@ -261,7 +236,6 @@ namespace CrowdPunch.Mono.UI
             rankSummary = null;
             ringside = null;
             first = null;
-            resultRetry = resultNext = resultMainMenu = null;
 
             shade.color = page is Page.Browser or Page.Rankings ? RingsideUi.Ink : Color.clear;
             if (page == Page.Rankings)
@@ -280,7 +254,7 @@ namespace CrowdPunch.Mono.UI
                 browser = new ArenaBrowser(viewport, sequence, encounter, GoBack, ConfirmSound,
                     () => OpenRankings(browser.SelectedIndex));
                 browser.SetPrompts(ControllerGlyphs.ForDevice(lastPromptDevice));
-                first = browser.InitialFocus(replayAction);
+                first = browser.First;
             }
             else if (page == Page.Credits)
             {
@@ -400,15 +374,15 @@ namespace CrowdPunch.Mono.UI
                         Button("Leave Unsaved", sequence.LeaveResultUnsaved);
                         break;
                     }
-                    resultNext = Button("Next Level", () =>
+                    Button("Next Level", () =>
                     {
                         sequence.AdvanceFromLevelClear();
                         if (!sequence.TransitionInProgress && sequence.LevelLoadFailed)
                             Show(Page.LevelClear);
                     }, sequence.CanSelect(sequence.CurrentLevelIndex + 1), primary: true);
-                    resultRetry = Button("Retry", sequence.RestartCurrentLevel, sequence.CanRetryCurrentLevel);
+                    Button("Retry", sequence.RestartCurrentLevel, sequence.CanRetryCurrentLevel);
                     LevelSelect();
-                    resultMainMenu = Button("Main Menu", ReturnToMain);
+                    Button("Main Menu", ReturnToMain);
                     break;
                 case Page.Milestone:
                     bool campaignComplete = sequence.Screen == CampaignScreen.CampaignComplete;
@@ -450,14 +424,12 @@ namespace CrowdPunch.Mono.UI
             else if (page == Page.LevelClear || page == Page.Milestone) Show(page);
         }
 
-        private void OpenBrowser(Page source, ArenaBrowser.ReplayAction? replayAction = null,
-            Launcher launcher = Launcher.LevelSelect)
+        private void OpenBrowser(Page source, Launcher launcher = Launcher.LevelSelect)
         {
             origin = (source, launcher);
             int preferred = launcher == Launcher.ReplayCampaign ? 0
-                : source == Page.Main && sequence.Screen != CampaignScreen.ReplayComplete
-                ? sequence.NextUnfinished : sequence.CurrentLevelIndex;
-            Show(Page.Browser, Mathf.Clamp(preferred, 0, sequence.LevelCount - 1), replayAction);
+                : source == Page.Main ? sequence.NextUnfinished : sequence.CurrentLevelIndex;
+            Show(Page.Browser, Mathf.Clamp(preferred, 0, sequence.LevelCount - 1));
         }
 
         private void OpenRankings(int level)
@@ -478,10 +450,7 @@ namespace CrowdPunch.Mono.UI
                     if (rankingOrigin < 0) Show(Page.Main, focus: Launcher.Rankings);
                     else Show(Page.Browser, rankingOrigin);
                     break;
-                case Page.Browser:
-                    if (sequence.Screen == CampaignScreen.ReplayComplete) ReturnToMain(Launcher.LevelSelect);
-                    else Show(origin.page, focus: origin.action);
-                    break;
+                case Page.Browser: Show(origin.page, focus: origin.action); break;
             }
         }
 
@@ -510,13 +479,11 @@ namespace CrowdPunch.Mono.UI
             return true;
         }
 
-        private void ReturnToMain() => ReturnToMain(Launcher.None);
-
-        private void ReturnToMain(Launcher focus)
+        private void ReturnToMain()
         {
             sequence.ReturnToMenu();
             observedScreen = sequence.Screen;
-            Show(Page.Main, focus: focus);
+            Show(Page.Main);
         }
 
         private void ShowCampaignStatus(string normal = null)
