@@ -30,6 +30,38 @@ namespace CrowdPunch.Mono.UI
             return image;
         }
 
+        internal static Button PlacedButton(RectTransform parent, string text, float x, float y, float width, float height,
+            UnityAction click, int size, bool primary = false, bool showFocusArrow = true, bool danger = false)
+        {
+            var holder = Place(parent, text, x, y, width, height);
+            var button = RingsideUi.Action(holder, text, click, true, primary, height, size, danger: danger,
+                showFocusArrow: showFocusArrow);
+            holder.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, RingsideUi.FitAction(button, width, height));
+            CelComicUi.Stretch((RectTransform)button.transform);
+            return button;
+        }
+
+        internal static RectTransform Block(RectTransform parent, string name, float x, float y, float width, float height, Color color)
+        {
+            var rect = RingsideUi.Image(parent, name, color).rectTransform;
+            Position(rect, x, y, width, height);
+            return rect;
+        }
+
+        internal static RectTransform Place(RectTransform parent, string name, float x, float y, float width, float height)
+        {
+            var rect = (RectTransform)PauseMenu.CreateUiObject(name, parent).transform;
+            Position(rect, x, y, width, height);
+            return rect;
+        }
+
+        internal static void Position(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
+            rect.anchoredPosition = new Vector2(x, -y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
         internal static void Rule(Transform parent, Color color, float height)
         {
             var image = Image(parent, "Rule", color);

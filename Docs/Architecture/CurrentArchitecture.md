@@ -2080,6 +2080,18 @@ lock status, and a chapter jump. The catalog and sequence still decide which enc
 use the display font (LOOP-006, SCORE-001). The campaign keeps its thin player and boss health
 bars and exposes retry through Pause (INFO-002, INFO-007).
 
+For LOOP-007, the main rail opens `RingsideCredits` from `CampaignMenu`. The reader uses the
+shared Ringside controls, UI navigation actions and device prompts.
+Edit the lead credit and optional multiline Special Thanks in
+`Assets/CrowdPunch/Resources/CreditsSettings.asset`. The roll reads both fields when opened
+and hides blank rows. Up and Down scroll the
+current text, Left and Right choose footer buttons, and Page Up and Page Down scroll by
+viewport. Back returns from a notice to the previous scroll position in Credits, then restores
+the Credits launcher on the main rail. The Windows build and in-game reader share
+`Assets/StreamingAssets/ThirdPartyLicenses/ThirdPartyNotices.txt`. Each `## ` heading starts
+one section. Keep license text and contributor names in their original form. The UI tables
+supply the controls and role labels.
+
 The main menu and its browser use a presentation-only `MenuLaunch` prefab (LOOP-007).
 `CameraFollow` delegates to `MenuLaunchCamera` while the menu preview gate suppresses
 input, damage and combat feedback. The camera sweeps a slow arc around frozen skins

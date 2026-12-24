@@ -14,7 +14,7 @@ namespace CrowdPunch.Mono.UI
             new (LocalizedUiLabel, RawImage, RawImage)[4];
         private readonly RawImage[][] genericFaces = new RawImage[4][];
         private ControllerGlyphs shown;
-        private bool hasShown, shownAdjust;
+        private bool hasShown, shownAdjust, shownCredits;
         private float shownWidth, shownDensity;
         internal float Height { get; private set; }
 
@@ -43,6 +43,9 @@ namespace CrowdPunch.Mono.UI
         internal bool ShowSettings(ControllerGlyphs profile, bool adjust) =>
             Show(profile, levelSelect: false, adjust, maxWidth, density: 0);
 
+        internal bool ShowCredits(ControllerGlyphs profile) =>
+            Show(profile, levelSelect: false, adjust: false, maxWidth, density: 0, credits: true);
+
         internal void CenterVertically(float availableHeight)
         {
             var position = root.anchoredPosition;
@@ -50,12 +53,13 @@ namespace CrowdPunch.Mono.UI
             root.anchoredPosition = position;
         }
 
-        private bool Show(ControllerGlyphs profile, bool levelSelect, bool adjust, float width, float density)
+        private bool Show(ControllerGlyphs profile, bool levelSelect, bool adjust, float width, float density, bool credits = false)
         {
-            if (hasShown && shown.Equals(profile) && adjust == shownAdjust &&
+            if (hasShown && shown.Equals(profile) && adjust == shownAdjust && credits == shownCredits &&
                 Mathf.Approximately(shownWidth, width) && Mathf.Approximately(shownDensity, density)) return false;
             shown = profile;
             shownAdjust = adjust;
+            shownCredits = credits;
             shownWidth = width;
             shownDensity = density;
             hasShown = true;
@@ -83,7 +87,7 @@ namespace CrowdPunch.Mono.UI
             }
             else
             {
-                Add(0, adjust ? "Adjust" : "Move", atlas?.Navigation(profile.Family, adjust));
+                Add(0, credits ? "Scroll" : adjust ? "Adjust" : "Move", atlas?.Navigation(profile.Family, adjust));
                 Add(1, adjust ? "Confirm" : "Select", atlas?.Confirm(profile), face: profile.Confirm);
                 Add(2, adjust ? "Cancel" : "Back", atlas?.Back(profile), face: profile.Back);
                 Hide(3);

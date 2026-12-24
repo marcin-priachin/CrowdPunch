@@ -183,6 +183,8 @@ Game Runtime Settings may enable a keyboard-accessible debug panel. Unlock All L
 
 Main Menu and Pause both open the Ringside Settings page with Controls, Audio, Accessibility and Display tabs. All tabs support mouse and controller navigation. Ringside uses the large text layout throughout. Keep settings across restarts and new campaigns. Options that change the window mode or resolution revert unless the player confirms them.
 
+The main menu includes Credits with a separate Third-Party Licenses section. Both pages support mouse, keyboard and controller navigation.
+
 The main menu shows the player frozen mid-punch as a Baseline enemy flies away. The camera slowly orbits the pair.
 
 Accessibility offers a Reduced Camera Motion toggle, off by default. On holds the main menu camera still, suppresses hit kick, shake, and dash zoom and holds the gameplay view through clear and failure results (LOOP-006, PLAYER-004).
