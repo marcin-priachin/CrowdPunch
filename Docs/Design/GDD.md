@@ -183,7 +183,9 @@ Game Runtime Settings may enable a keyboard-accessible debug panel. Unlock All L
 
 Main Menu and Pause both open the Ringside Settings page with Controls, Audio, Accessibility and Display tabs. All tabs support mouse and controller navigation. Ringside uses the large text layout throughout. Keep settings across restarts and new campaigns. Options that change the window mode or resolution revert unless the player confirms them.
 
-Accessibility offers a Reduced Camera Motion toggle, off by default. On suppresses hit kick, shake, and dash zoom and holds the gameplay view through clear and failure results (LOOP-006, PLAYER-004).
+The main menu shows the player frozen mid-punch as a Baseline enemy flies away. The camera slowly orbits the pair.
+
+Accessibility offers a Reduced Camera Motion toggle, off by default. On holds the main menu camera still, suppresses hit kick, shake, and dash zoom and holds the gameplay view through clear and failure results (LOOP-006, PLAYER-004).
 
 Accessibility offers a Haptics toggle, on by default and saved locally. On enables short pulses on supported devices for dash starts, confirmed punches, launched-body hits on enemies and interactive objects, nearby explosions, boss attacks, and damage taken. Confirmed punches use a heavier pulse than crowd contacts (PLAYER-004/009, COMBAT-002/008, PILLAR-002).
 

@@ -37,6 +37,50 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Loop007_MenuLaunchKeepsBothFrozenModelsClearOfTheRail()
+        {
+            var stage = Resources.Load<GameObject>("MenuLaunch");
+            Assert.That(stage, Is.Not.Null);
+            Assert.That(stage.GetComponentsInChildren<Animator>(true), Is.Empty);
+            Assert.That(stage.GetComponentsInChildren<Collider>(true), Is.Empty);
+            Assert.That(stage.GetComponentsInChildren<EnemyAuthoring>(true), Is.Empty);
+            var skins = stage.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            foreach (string model in new[] { "Fighter", "Baseline" })
+                Assert.That(skins.Any(s => s.enabled && s.sharedMesh && s.transform.IsChildOf(stage.transform.Find(model))), Is.True, model);
+            var view = new GameObject("Menu framing test").AddComponent<Camera>();
+            var mesh = new Mesh();
+            try
+            {
+                var points = new System.Collections.Generic.List<Vector3>();
+                foreach (var skin in skins)
+                {
+                    skin.BakeMesh(mesh);
+                    points.AddRange(mesh.vertices.Select(v => skin.transform.position + skin.transform.rotation * v));
+                }
+                foreach (float aspect in new[] { 4f/3, 16f/10, 16f/9, 21f/9, 32f/9 })
+                {
+                    view.aspect = aspect;
+                    for (int step = -4; step <= 4; step++)
+                    {
+                        Mono.Camera.MenuLaunchCamera.SetOrbit(view, Vector3.zero, step * Mathf.PI / 8);
+                        var projection = view.projectionMatrix * view.worldToCameraMatrix;
+                        foreach (var point in points)
+                        {
+                            var p = projection.MultiplyPoint(point) * .5f + Vector3.one * .5f;
+                            if (p.y < 0 || p.y > 1 || p.x > 1 || p.x < RingsideBackdrop.ArenaEdge(aspect, p.y, false))
+                                Assert.Fail($"Menu model clipped at {aspect}, orbit step {step}, viewport {p}");
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(mesh);
+                UnityEngine.Object.DestroyImmediate(view.gameObject);
+            }
+        }
+
+        [Test]
         public void Loop007_GoldAndFocusEdgeFollowSelectionWithoutChangingButtonActions()
         {
             var root = new GameObject("Menu focus", typeof(RectTransform));

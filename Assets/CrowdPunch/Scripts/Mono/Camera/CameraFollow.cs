@@ -29,6 +29,7 @@ namespace CrowdPunch.Mono.Camera
         private InputAction lookAction;
         private PlayerEcsBridge aimBridge;
         private LevelClearCamera clearCamera;
+        private MenuLaunchCamera menuCamera;
         private HarvestPrint printLook;
         private bool wasFramingClear;
         private float orbitAngle;
@@ -45,6 +46,7 @@ namespace CrowdPunch.Mono.Camera
             var sequence = FindFirstObjectByType<GauntletSequence>();
             var view = GetComponent<UnityEngine.Camera>();
             clearCamera = new LevelClearCamera(view, sequence);
+            menuCamera = new MenuLaunchCamera(view);
             printLook = new HarvestPrint(view, sequence);
             orbitAngle = Mathf.Atan2(offset.x, -offset.z) * Mathf.Rad2Deg;
 
@@ -73,6 +75,7 @@ namespace CrowdPunch.Mono.Camera
 
         private void OnDisable()
         {
+            menuCamera.Release();
             printLook.Disable();
             lookAction?.Disable();
             if (aimBridge != null)
@@ -161,6 +164,12 @@ namespace CrowdPunch.Mono.Camera
 
         private void LateUpdate()
         {
+            if (FeedbackTimeController.IsMenuPreview)
+            {
+                menuCamera.Frame();
+                return;
+            }
+            menuCamera.Release();
             if (target == null || FeedbackTimeController.IsTransitioning)
             {
                 ResetTurn();
