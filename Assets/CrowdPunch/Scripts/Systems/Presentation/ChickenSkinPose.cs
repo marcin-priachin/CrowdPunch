@@ -120,15 +120,23 @@ namespace CrowdPunch.Systems.Presentation
         }
 
         internal static float4x4 JogHip(ref EnemyJogSamples samples, ref DynamicBuffer<SkinMatrix> skin,
-            int first, int second, float directionBlend, int from, int to, float frameBlend, float amount)
+            int first, int second, float directionBlend, int from, int to, float frameBlend, float amount,
+            bool usePlantHeight = false)
         {
             var original = math.mul(ToMatrix(skin[samples.HipBoneIndex].Value), samples.HipBindInverse);
             if (samples.HipMatrices.Length != EnemyJogSamples.DirectionCount * samples.FrameCount) return original;
             var left = Blend(samples.HipMatrices[first * samples.FrameCount + from], samples.HipMatrices[first * samples.FrameCount + to], frameBlend);
             var right = Blend(samples.HipMatrices[second * samples.FrameCount + from], samples.HipMatrices[second * samples.FrameCount + to], frameBlend);
             var source = Blend(left, right, directionBlend);
-            // The action pelvis can twist across the stride (Sweep) or narrow the stance
-            // (Block). Keep its origin/scale, while the complete moving lower body owns rotation.
+            // The Elite's jog and action clocks are independent. Move the entire skin
+            // to the planted stride's height so the torso stays attached to the hips.
+            if (usePlantHeight)
+            {
+                float lift = (source.c3.y - original.c3.y) * amount;
+                EnemyAnimationGroundingSystem.Translate(ref skin, new float3(0, lift, 0));
+                original.c3.y += lift;
+            }
+            // Sweep and Block must not twist the stance. Keep the action's scale and XZ.
             float3 scale = new float3(math.length(original.c0.xyz), math.length(original.c1.xyz), math.length(original.c2.xyz));
             var target = new float3x4(math.normalizesafe(source.c0) * scale.x,
                 math.normalizesafe(source.c1) * scale.y, math.normalizesafe(source.c2) * scale.z, original.c3.xyz);

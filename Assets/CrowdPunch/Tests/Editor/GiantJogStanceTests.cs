@@ -59,6 +59,16 @@ namespace CrowdPunch.Tests
                     return math.mul(hips[sample], new float4(difference, 0)).y;
                 }
                 float minimum = float.MaxValue;
+                var bind = bones.Select(i => (float4)renderer.sharedMesh.bindposes[i].inverse.GetColumn(3)).ToArray();
+                int Slot(HumanBodyBones bone) => Array.IndexOf(bones, Array.IndexOf(renderer.bones, animator.GetBoneTransform(bone)));
+                int leftHip = Slot(HumanBodyBones.LeftUpperLeg), leftKnee = Slot(HumanBodyBones.LeftLowerLeg);
+                int rightHip = Slot(HumanBodyBones.RightUpperLeg), rightKnee = Slot(HumanBodyBones.RightLowerLeg);
+                int leftToe = Slot(HumanBodyBones.LeftToes), rightToe = Slot(HumanBodyBones.RightToes);
+                if (level == 0)
+                {
+                    var capsule = root.GetComponent<CapsuleCollider>();
+                    Assert.That(animator.transform.localPosition.y, Is.EqualTo(capsule.center.y - capsule.height * .5f).Within(.001f));
+                }
                 for (int direction = 0; direction < 32; direction++)
                 for (int frame = 0; frame < frames * 2; frame++)
                 {
@@ -66,12 +76,26 @@ namespace CrowdPunch.Tests
                     float mix = direction % 4 / 4f, fraction = frame % 2 * .5f;
                     int from = frame / 2, to = (from + 1) % frames;
                     var hip = Mix(hips[first * frames + from], hips[first * frames + to], hips[second * frames + from], hips[second * frames + to]);
-                    var l = Mix(legs[(first * frames + from) * count + left], legs[(first * frames + to) * count + left],
-                        legs[(second * frames + from) * count + left], legs[(second * frames + to) * count + left]);
-                    var r = Mix(legs[(first * frames + from) * count + right], legs[(first * frames + to) * count + right],
-                        legs[(second * frames + from) * count + right], legs[(second * frames + to) * count + right]);
-                    float gap = math.mul(hip, new float4(math.mul(r, rightBind) - math.mul(l, leftBind), 0)).x;
-                    minimum = math.min(minimum, gap);
+                    float3 Joint(int slot)
+                    {
+                        var pose = Mix(legs[(first * frames + from) * count + slot], legs[(first * frames + to) * count + slot],
+                            legs[(second * frames + from) * count + slot], legs[(second * frames + to) * count + slot]);
+                        return math.mul(hip, new float4(math.mul(pose, bind[slot]), 1));
+                    }
+                    var l = Joint(left);
+                    var r = Joint(right);
+                    minimum = math.min(minimum, r.x - l.x);
+                    if (level == 0)
+                    {
+                        // INFO-004: the Giant's toe pivots are at sole level. Check the
+                        // supporting boot and the knee plane even between exported poses.
+                        float a = Joint(leftToe).y, b = Joint(rightToe).y;
+                        Assert.That(math.min(a, b), Is.EqualTo(0f).Within(.015f), $"Direction {direction}, frame {frame}");
+                        if (frame == frames / 2) Assert.That(b - a, Is.GreaterThan(.07f));
+                        if (frame == frames * 3 / 2) Assert.That(a - b, Is.GreaterThan(.07f));
+                        CheckKnee(Joint(leftHip), Joint(leftKnee), l);
+                        CheckKnee(Joint(rightHip), Joint(rightKnee), r);
+                    }
                     float3x4 Mix(float3x4 a, float3x4 b, float3x4 c, float3x4 d) => ChickenSkinPose.Blend(
                         ChickenSkinPose.Blend(a, b, fraction), ChickenSkinPose.Blend(c, d, fraction), mix);
                 }
@@ -82,6 +106,13 @@ namespace CrowdPunch.Tests
                 if (level == 0) PrefabUtility.UnloadPrefabContents(root);
                 else EditorSceneManager.ClosePreviewScene(scene);
             }
+        }
+
+        private static void CheckKnee(float3 thigh, float3 knee, float3 ankle)
+        {
+            float3 upper = math.normalize(knee - thigh), lower = math.normalize(ankle - knee);
+            Assert.That(upper.z, Is.GreaterThan(lower.z), "Knee must bend forward");
+            Assert.That(math.dot(upper, lower), Is.InRange(-.2f, .98f), "Avoid folding or locking the leg");
         }
 
         private static float3x4 ReadPose(BinaryReader reader) => new float3x4(Read(reader), Read(reader), Read(reader), Read(reader));

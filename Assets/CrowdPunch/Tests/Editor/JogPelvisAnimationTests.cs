@@ -49,6 +49,11 @@ namespace CrowdPunch.Tests
             Assert.That(math.length(skin[0].Value.c1), Is.EqualTo(2f).Within(.001f));
             Assert.That(math.length(skin[0].Value.c2), Is.EqualTo(2f).Within(.001f));
             Assert.That(skin[3].Value, Is.EqualTo(upper), "Keep the authored upper body independent");
+
+            ChickenSkinPose.JogHip(ref samples.Value, ref skin, 0, 1, .5f, 0, 1, .5f, 1f, usePlantHeight: true);
+            Assert.That(skin[0].Value.c3.y, Is.EqualTo(0f).Within(.001f), "Elite legs use the sampled support height");
+            Assert.That(skin[3].Value.c3.y - skin[0].Value.c3.y, Is.EqualTo(4f).Within(.001f),
+                "Grounding must carry the torso with the pelvis");
         }
 
         private static float3x4 Pose(float4x4 p) => new float3x4(p.c0.xyz, p.c1.xyz, p.c2.xyz, p.c3.xyz);

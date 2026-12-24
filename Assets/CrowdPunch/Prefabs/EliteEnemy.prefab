@@ -287,7 +287,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 602124787530629161, guid: fbcd740b22d50a840acafa0a89fe9a16, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.1910379
+      value: -0.5
       objectReference: {fileID: 0}
     - target: {fileID: 602124787530629161, guid: fbcd740b22d50a840acafa0a89fe9a16, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1766,14 +1766,14 @@ MonoBehaviour:
   StandingTurnStopDelay: 0.06
   MaxLegAnimationSpeed: 1.5
   JogCycleDistances:
-  - 1.4222145
-  - 1.4612346
-  - 0.95857394
-  - 1.1383901
-  - 1.1012192
-  - 1.138386
-  - 1.1813426
-  - 1.46124
+  - 1.24
+  - 0.84852815
+  - 0.5999998
+  - 0.8485279
+  - 1.101219
+  - 0.8485279
+  - 0.59999996
+  - 0.8485283
   Profile: 10
   GroundClearance: 0.1
   ArmorStagesRequired: 0

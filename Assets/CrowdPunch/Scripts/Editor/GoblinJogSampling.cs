@@ -67,6 +67,7 @@ namespace CrowdPunch.Editor
                 if (animator == null || animator.avatar == null || !animator.avatar.isHuman)
                     throw new InvalidOperationException("Goblin jogs require the supplied Humanoid avatar.");
                 var dinoController = samplePrefix == "DinoBoss" ? animator.runtimeAnimatorController : null;
+                var elite = samplePrefix == "EnemyElite" ? new EliteJogRetargeting(animator) : null;
                 animator.runtimeAnimatorController = controller;
                 animator.applyRootMotion = false;
                 animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
@@ -87,7 +88,7 @@ namespace CrowdPunch.Editor
                     if (hipIndex < 0) throw new InvalidOperationException("Goblin body must include its pelvis bone.");
                     string path = $"Assets/CrowdPunch/Animation/{samplePrefix}JogLegs.bytes";
                     Sample(path, source, renderer, sampled, animator, hip, hipIndex, legs,
-                        samplePrefix == "EnemyElite" || samplePrefix == "DinoBoss", dinoController);
+                        samplePrefix == "EnemyElite" || samplePrefix == "DinoBoss", dinoController, elite);
                     source.JogSamples = AssetDatabase.LoadAssetAtPath<TextAsset>(path);
                     EditorUtility.SetDirty(source);
                 }
@@ -101,7 +102,7 @@ namespace CrowdPunch.Editor
 
         private static void Sample(string path, EnemyAnimationAuthoring source, SkinnedMeshRenderer renderer,
             SkinnedMeshRenderer sampled, Animator animator, Transform hip, int hipIndex, int[] legs, bool samplePelvis,
-            RuntimeAnimatorController dinoController)
+            RuntimeAnimatorController dinoController, EliteJogRetargeting elite)
         {
             var matrices = new Matrix4x4[EnemyJogSamples.DirectionCount * FrameCount * legs.Length];
             var hips = samplePelvis ? new Matrix4x4[EnemyJogSamples.DirectionCount * FrameCount] : Array.Empty<Matrix4x4>();
@@ -114,7 +115,7 @@ namespace CrowdPunch.Editor
             var pose = new Matrix4x4[sampled.bones.Length];
             Transform leftFoot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
             Transform rightFoot = animator.GetBoneTransform(HumanBodyBones.RightFoot);
-            using var wideRig = samplePelvis ? new HumanPoseHandler(animator.avatar, animator.transform) : null;
+            using var wideRig = samplePelvis && elite == null ? new HumanPoseHandler(animator.avatar, animator.transform) : null;
             var widePose = new HumanPose();
             int leftSide = Array.IndexOf(HumanTrait.MuscleName, "Left Upper Leg In-Out");
             int rightSide = Array.IndexOf(HumanTrait.MuscleName, "Right Upper Leg In-Out");
@@ -136,13 +137,15 @@ namespace CrowdPunch.Editor
                 Vector2 minimumFootTravel = new Vector2(float.MaxValue, float.MaxValue);
                 Vector2 maximumFootTravel = new Vector2(float.MinValue, float.MinValue);
                 Vector3 travelDirection = animator.transform.TransformDirection(new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)));
+                float contact = elite?.MeasureStride(animator, travelDirection, FrameCount) ?? 0f;
                 for (int frame = 0; frame < FrameCount; frame++)
                 {
                     float phase = frame / (float)FrameCount;
                     // The Giant's left boot peaks at frame 28; the adjacent diagonal jogs peak at 8 and 11.
                     if (giantRun) phase = Mathf.Repeat(phase + 18f / 32f, 1f);
-                    animator.Play(giantRun ? "Base Layer.Motion1" : "Base Layer.Locomotion", 0, phase);
+                    animator.Play(giantRun ? "Base Layer.Motion1" : "Base Layer.Locomotion", 0, Mathf.Repeat(phase + contact, 1f));
                     animator.Update(0);
+                    elite?.PlantFeet(phase, travelDirection);
                     if (wideRig != null)
                     {
                         // Human jog adduction puts this wide Giant's boots under the

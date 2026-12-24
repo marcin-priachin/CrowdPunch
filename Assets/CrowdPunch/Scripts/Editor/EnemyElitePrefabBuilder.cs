@@ -289,7 +289,9 @@ namespace CrowdPunch.Editor
         {
             Bounds bounds = renderers[0].bounds;
             for (int index = 1; index < renderers.Length; index++) bounds.Encapsulate(renderers[index].bounds);
-            Vector3 floor = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+            // WriteSamples grounds the animated mesh at model Y=0. The renderer's
+            // conservative bounds extend below the soles and would lift the whole rig.
+            Vector3 floor = new Vector3(bounds.center.x, visual.position.y, bounds.center.z);
             float colliderFloor = enemy.GetComponent<CapsuleCollider>().bounds.min.y;
             visual.localPosition -= enemy.InverseTransformPoint(floor) - Vector3.up * colliderFloor;
         }

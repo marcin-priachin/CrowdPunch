@@ -93,7 +93,7 @@ namespace CrowdPunch.Systems.Presentation
                 playback.Phase = active ? math.frac(playback.Phase) : math.saturate(playback.Phase);
                 int motion = dino ? math.clamp(basePlayback.Initialized - 1, 0, 4) : 0;
                 Apply(ref samples, ref animation.Samples.Value, ref skin, motion, basePlayback.Phase,
-                    playback.Phase, clip, playback.Weight);
+                    playback.Phase, clip, playback.Weight, elite);
                 if (playback.Weight == 0)
                 {
                     playback.Direction = 0;
@@ -102,12 +102,15 @@ namespace CrowdPunch.Systems.Presentation
             }
 
             private static void Apply(ref StandingTurnSamples turns, ref EnemyAnimationSamples original,
-                ref DynamicBuffer<SkinMatrix> skin, int motion, float basePhase, float phase, int clip, float weight)
+                ref DynamicBuffer<SkinMatrix> skin, int motion, float basePhase, float phase, int clip, float weight, bool elite)
             {
                 if (turns.BoneCount != skin.Length) return;
                 var hip = math.mul(Matrix(skin[turns.HipBoneIndex].Value), turns.HipBindInverse);
                 var sourceHip = math.mul(Matrix(ChickenSkinPose.Bone(ref original, motion, basePhase, motion < 2, turns.HipBoneIndex)), turns.HipBindInverse);
                 var toCurrentHip = math.mul(hip, math.inverse(sourceHip));
+                // Elite turn samples are planted relative to idle frame zero.
+                // Following the breathing cycle here would sink the supporting boot.
+                var turnHip = elite ? math.mul(Matrix(original.Matrices[turns.HipBoneIndex]), turns.HipBindInverse) : hip;
                 float frame = phase * (turns.FrameCount - 1);
                 int from = math.min((int)frame, turns.FrameCount - 1), to = math.min(from + 1, turns.FrameCount - 1);
                 int count = turns.LegBones.Length;
@@ -116,7 +119,7 @@ namespace CrowdPunch.Systems.Presentation
                     int bone = turns.LegBones[leg];
                     var relative = ChickenSkinPose.Blend(turns.Matrices[(clip * turns.FrameCount + from) * count + leg],
                         turns.Matrices[(clip * turns.FrameCount + to) * count + leg], math.frac(frame));
-                    var target = math.mul(hip, Matrix(relative));
+                    var target = math.mul(turnHip, Matrix(relative));
                     // Resample the base leg pose instead of feeding last frame's overlay
                     // through Dino's smoothing again. The configured exit reaches exact idle.
                     var basis = math.mul(toCurrentHip, Matrix(ChickenSkinPose.Bone(ref original, motion, basePhase, motion < 2, bone)));
