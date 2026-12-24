@@ -158,7 +158,7 @@ Any pause, selection, or non-action interruption during a run should be very sho
 
 Status: Must
 
-An ordinary campaign clear opens the Full Stack Ringside Rail results screen. Identify the chapter and level by number and stack Next Level, Retry, Level Select, and Main Menu in that order. Next Level advances when the next encounter is loadable. Chapter completion shows Continue and chapter selection. Final campaign completion offers replay access. Completing a replay returns to level selection with Retry and Next Level available when loadable, and never lowers progress. Transitions remain short, clear previous encounter state, and place the player at the authored entry point. During chapter-by-chapter development, unlocks may refer to future content, but unavailable scenes must never be loaded or mistaken for full campaign completion.
+An ordinary campaign clear opens the Full Stack Ringside Rail results screen. Identify the chapter and level by number and stack Next Level, Retry, Level Select, and Main Menu in that order. Next Level advances when the next encounter is loadable. Chapter completion shows Continue and chapter selection. Final campaign completion offers replay access. Completing a replay shows the ordinary results screen until the player chooses an action and never lowers progress. Transitions remain short, clear previous encounter state, and place the player at the authored entry point. During chapter-by-chapter development, unlocks may refer to future content, but unavailable scenes must never be loaded or mistaken for full campaign completion.
 
 Trigger level completion when the last required enemy or boss reaches zero health, or the
 authored objective completes. Wave clears require the full enemy allocation and any explicit
@@ -168,7 +168,7 @@ Each defaults to zero for immediate results.
 On a campaign clear, briefly slow the arena and ease the camera toward the last defeated enemy,
 the defeated boss, or the completed objective. Place that subject in the part of the viewport
 visible beside the results rail. Keep the results controls available during the shot, then
-hold the paused view. Replays show the results rail during the shot, then open full-screen level selection.
+hold the paused view. Level Select opens only when the player chooses it.
 Expose slowdown and camera framing controls in Game Runtime Settings.
 Offer an option to orbit the finishing subject at the configured shot distance to bring the player into the exposed arena.
 Keep launched motion smooth during the slowdown.
