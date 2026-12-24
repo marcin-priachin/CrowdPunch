@@ -1,0 +1,7032 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1840895499188034982c7cd8856fa588, type: 3}
+  m_Name: Page - Wild Swarm - Surge
+  m_EditorClassIdentifier: CrowdPunch.Marketing.Editor::CrowdPunch.Editor.Marketing.MarketingComposition
+  preset: 0
+  logoAspect: 1.7777778
+  heroOffset: {x: 0, y: 0}
+  core: {r: 0.47843137, g: 0.7411765, b: 0.84313726, a: 1}
+  edge: {r: 0.20784314, g: 0.28627452, b: 0.49411765, a: 1}
+  focus: {x: 0.37, y: 0.22}
+  rays: 0
+  dots: 0
+  lightAngle: {x: 32, y: -37}
+  keyColor: {r: 1, g: 0.94509804, b: 0.8235294, a: 1}
+  rimColor: {r: 1, g: 0.87058824, b: 0.5294118, a: 1}
+  power: 1.09
+  fill: 0.53
+  rim: 0.36
+  crispLighting: 1
+  portraitLighting: 1
+  supersample: 1
+  matteCartoon: 1
+  fillAngle: {x: 12, y: 48}
+  rimAngle: {x: 22, y: 130}
+  fillColor: {r: 0.8352941, g: 0.8627451, b: 1, a: 1}
+  softness: 0.112
+  highlights: 0.6
+  shadowStrength: 0.14
+  textureDetail: 0.65
+  cameraFrame:
+    format: 4
+    pan: {x: 0, y: 0}
+    angle: {x: 18, y: 0}
+    zoom: 1
+    fieldOfView: 12
+    wash: {r: 0.13725491, g: 0.20392157, b: 0.32156864, a: 0.1254902}
+  frames: []
+  layers:
+  - label: Chapter 1 - Village overlook
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: 2a771284f9e872b42bbc21dcfc57081c, type: 3}
+    defocus: 0.84
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1.04
+    tint: {r: 0.84705883, g: 0.89411765, b: 0.98039216, a: 0.81960785}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5, y: 0.461}
+      height: 1.11
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Daybreak
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1.2
+    tint: {r: 0.99215686, g: 0.9019608, b: 0.627451, a: 0.30980393}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.76, y: 0.015}
+      height: 1.28
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Dust over the road
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: 9a2bba21ed0702b42b15e3f80986dc28, type: 3}
+    defocus: 1.6
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.7
+    tint: {r: 0.83137256, g: 0.87058824, b: 0.70980394, a: 0.4117647}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.48, y: 0.222}
+      height: 0.345
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 1
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.69542205
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.77588236, g: 0.79662746, b: 0.80333334, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.010525632, y: 0.090888225}
+      height: 0.08566076
+      tilt: -11.190817
+      rotation: {x: -14.6349945, y: 134.07257, z: 0}
+    overrides: []
+  - label: Baseline 2
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.78316194
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.77588236, g: 0.79662746, b: 0.80333334, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.0495618, y: 0.07965277}
+      height: 0.08946366
+      tilt: -11.694239
+      rotation: {x: -15.708716, y: 136.54886, z: 0}
+    overrides: []
+  - label: Baseline 3
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.27633804
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.77588236, g: 0.79662746, b: 0.80333334, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.07721007, y: 0.07316888}
+      height: 0.09488061
+      tilt: -9.798316
+      rotation: {x: -15.652334, y: 150.21721, z: 0}
+    overrides: []
+  - label: Baseline 4
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.0142029375
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.77588236, g: 0.79662746, b: 0.80333334, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.11319209, y: 0.078037255}
+      height: 0.092037335
+      tilt: -7.8160315
+      rotation: {x: -15.012439, y: 145.90872, z: 0}
+    overrides: []
+  - label: Baseline 5
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.5842859
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7726201, g: 0.79455495, b: 0.80390906, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.15341438, y: 0.095578514}
+      height: 0.085471146
+      tilt: 6.7560835
+      rotation: {x: -8.083639, y: 163.54126, z: 0}
+    overrides: []
+  - label: Baseline 6
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.39846668
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7607052, g: 0.7869855, b: 0.8060117, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.18314576, y: 0.09372971}
+      height: 0.08764836
+      tilt: -10.087592
+      rotation: {x: -16.711094, y: 171.2183, z: 0}
+    overrides: []
+  - label: Sporella 7
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 500221628595611379, guid: b63570e98c1616f4e883b51d9437e016, type: 3}
+    clip: {fileID: 1827226128182048838, guid: c586bbca41946684cbd33fb0af550095, type: 3}
+    time: 0.6243443
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.73573095, g: 0.77111953, b: 0.8104189, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.22353274, y: 0.12912324}
+      height: 0.08952536
+      tilt: -0.35836673
+      rotation: {x: -13.205352, y: 164.59198, z: 0}
+    overrides: []
+  - label: Baseline 8
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.33257294
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.71238047, g: 0.7562851, b: 0.81453955, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.25693214, y: 0.14481114}
+      height: 0.09090606
+      tilt: -11.68012
+      rotation: {x: -9.667749, y: 158.90718, z: 0}
+    overrides: []
+  - label: Baseline 9
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.246835
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.6886169, g: 0.74118817, b: 0.81873316, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.29514778, y: 0.18043913}
+      height: 0.09386133
+      tilt: -12.107859
+      rotation: {x: -9.361457, y: 182.43788, z: 0}
+    overrides: []
+  - label: Baseline 10
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.096258566
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.6761977, g: 0.73329836, b: 0.82092476, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.32518092, y: 0.17361398}
+      height: 0.09617508
+      tilt: -5.0229106
+      rotation: {x: -14.769994, y: 160.00722, z: 0}
+    overrides: []
+  - label: Baseline 11
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.75885063
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.67254907, g: 0.7309804, b: 0.8215686, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.36336046, y: 0.17488998}
+      height: 0.07927281
+      tilt: -10.497478
+      rotation: {x: -7.3694344, y: 150.72237, z: 0}
+    overrides: []
+  - label: Baseline 12
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.27103657
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.67254907, g: 0.7309804, b: 0.8215686, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.3954829, y: 0.17178194}
+      height: 0.09029577
+      tilt: 8.728704
+      rotation: {x: -12.841545, y: 182.2639, z: 0}
+    overrides: []
+  - label: MushroomShooter 13
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 7738918736114144350, guid: 847a8c3aa502f70459809a501377d23e, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 8af56b2eb14c3de42ab1b46d5333feb7, type: 3}
+    time: 0.638759
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.67254907, g: 0.7309804, b: 0.8215686, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.43872148, y: 0.15075125}
+      height: 0.07976411
+      tilt: -9.25574
+      rotation: {x: -14.17753, y: 184.85974, z: 0}
+    overrides: []
+  - label: Baseline 14
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.40617716
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.67254907, g: 0.7309804, b: 0.8215686, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.4738437, y: 0.17253445}
+      height: 0.08155997
+      tilt: -4.3718686
+      rotation: {x: -15.2997465, y: 160.58951, z: 0}
+    overrides: []
+  - label: Baseline 15
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.06064935
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.67254907, g: 0.7309804, b: 0.8215686, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.50922567, y: 0.15100293}
+      height: 0.095027946
+      tilt: -9.301757
+      rotation: {x: -11.078548, y: 167.12547, z: 0}
+    overrides: []
+  - label: Baseline 16
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.50109214
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.67254907, g: 0.7309804, b: 0.8215686, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5452808, y: 0.15835202}
+      height: 0.09122412
+      tilt: 7.56762
+      rotation: {x: -10.779872, y: 201.98755, z: 0}
+    overrides: []
+  - label: Baseline 17
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.5275482
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.67254907, g: 0.7309804, b: 0.8215686, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.57485604, y: 0.15595333}
+      height: 0.081869006
+      tilt: -4.774338
+      rotation: {x: -6.2713733, y: 172.13173, z: 0}
+    overrides: []
+  - label: Baseline 18
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.7485437
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.67254907, g: 0.7309804, b: 0.8215686, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.620345, y: 0.18025368}
+      height: 0.083584145
+      tilt: 11.599632
+      rotation: {x: -12.083083, y: 173.53973, z: 0}
+    overrides: []
+  - label: Baseline 19
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.5129328
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.6727329, g: 0.7310972, b: 0.8215362, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.6554024, y: 0.2000383}
+      height: 0.09268648
+      tilt: 5.7443748
+      rotation: {x: -13.045456, y: 201.05054, z: 0}
+    overrides: []
+  - label: Baseline 20
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.051178325
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.68124527, g: 0.7365051, b: 0.820034, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.68925625, y: 0.18356673}
+      height: 0.087360635
+      tilt: 8.832918
+      rotation: {x: -14.640918, y: 200.23853, z: 0}
+    overrides: []
+  - label: MushroomShooter 21
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 7738918736114144350, guid: 847a8c3aa502f70459809a501377d23e, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 8af56b2eb14c3de42ab1b46d5333feb7, type: 3}
+    time: 0.45213935
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.69718504, g: 0.7466315, b: 0.8172211, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.719851, y: 0.18025602}
+      height: 0.0954181
+      tilt: 4.969172
+      rotation: {x: -15.456335, y: 187.89427, z: 0}
+    overrides: []
+  - label: Baseline 22
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.7025643
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7270682, g: 0.7656161, b: 0.8119476, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.76405054, y: 0.15882793}
+      height: 0.09248388
+      tilt: -8.339791
+      rotation: {x: -7.3609395, y: 176.54938, z: 0}
+    overrides: []
+  - label: Baseline 23
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.7746821
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7481291, g: 0.778996, b: 0.808231, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.7951367, y: 0.107161954}
+      height: 0.09134713
+      tilt: -10.625647
+      rotation: {x: -13.713392, y: 186.12497, z: 0}
+    overrides: []
+  - label: Sporella 24
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 500221628595611379, guid: b63570e98c1616f4e883b51d9437e016, type: 3}
+    clip: {fileID: 1827226128182048838, guid: c586bbca41946684cbd33fb0af550095, type: 3}
+    time: 0.4654109
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7687175, g: 0.7920757, b: 0.80459774, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.8346015, y: 0.09049469}
+      height: 0.086725436
+      tilt: -7.6449847
+      rotation: {x: -6.13277, y: 183.35974, z: 0}
+    overrides: []
+  - label: Baseline 25
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.5610214
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7758343, g: 0.79659694, b: 0.8033418, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.8672497, y: 0.09058143}
+      height: 0.09028606
+      tilt: 6.7825603
+      rotation: {x: -11.658442, y: 202.52303, z: 0}
+    overrides: []
+  - label: Baseline 26
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.8811942
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.77588236, g: 0.79662746, b: 0.80333334, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.89813787, y: 0.09616399}
+      height: 0.09391448
+      tilt: -5.0268593
+      rotation: {x: -13.676404, y: 195.19157, z: 0}
+    overrides: []
+  - label: Baseline 27
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.10025276
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.77588236, g: 0.79662746, b: 0.80333334, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.9294399, y: 0.08769132}
+      height: 0.0801387
+      tilt: -0.43612862
+      rotation: {x: -8.126348, y: 209.2355, z: 0}
+    overrides: []
+  - label: Baseline 28
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.44008723
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.77588236, g: 0.79662746, b: 0.80333334, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.97553796, y: 0.06908878}
+      height: 0.088393494
+      tilt: 10.807666
+      rotation: {x: -14.112682, y: 220.8675, z: 0}
+    overrides: []
+  - label: Baseline 29
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.29406488
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.8222157, g: 0.82606274, b: 0.7951569, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.029356936, y: 0.14580712}
+      height: 0.11693136
+      tilt: -9.037518
+      rotation: {x: -6.148814, y: 149.25555, z: 0}
+    overrides: []
+  - label: Sporella 30
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 500221628595611379, guid: b63570e98c1616f4e883b51d9437e016, type: 3}
+    clip: {fileID: 1827226128182048838, guid: c586bbca41946684cbd33fb0af550095, type: 3}
+    time: 0.30837497
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.8222157, g: 0.82606274, b: 0.7951569, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.06681859, y: 0.15856504}
+      height: 0.11248025
+      tilt: -2.8422685
+      rotation: {x: -15.412872, y: 148.84798, z: 0}
+    overrides: []
+  - label: Baseline 31
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.89842004
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.8222157, g: 0.82606274, b: 0.7951569, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.1224043, y: 0.17309989}
+      height: 0.108571775
+      tilt: 12.912573
+      rotation: {x: -7.1943264, y: 167.78967, z: 0}
+    overrides: []
+  - label: Baseline 32
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.9072109
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.81767, g: 0.8231749, b: 0.79595906, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.15784086, y: 0.15898609}
+      height: 0.1140507
+      tilt: -8.287909
+      rotation: {x: -12.905464, y: 167.45674, z: 0}
+    overrides: []
+  - label: Baseline 33
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.8419495
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.79931885, g: 0.8115165, b: 0.7991975, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.19697061, y: 0.17619684}
+      height: 0.10392078
+      tilt: -7.199068
+      rotation: {x: -15.64396, y: 175.10402, z: 0}
+    overrides: []
+  - label: Baseline 34
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.88025486
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.76841575, g: 0.79188395, b: 0.80465096, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.24302864, y: 0.19555277}
+      height: 0.1160567
+      tilt: -4.7924843
+      rotation: {x: -10.416491, y: 149.0326, z: 0}
+    overrides: []
+  - label: MushroomShooter 35
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 7738918736114144350, guid: 847a8c3aa502f70459809a501377d23e, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 8af56b2eb14c3de42ab1b46d5333feb7, type: 3}
+    time: 0.91194135
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.73587424, g: 0.77121055, b: 0.81039363, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.293414, y: 0.19032505}
+      height: 0.10864967
+      tilt: 4.2226963
+      rotation: {x: -8.333684, y: 149.66534, z: 0}
+    overrides: []
+  - label: Baseline 36
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.12483485
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.72111046, g: 0.7618312, b: 0.81299895, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.33078063, y: 0.22701517}
+      height: 0.11674064
+      tilt: -3.3524776
+      rotation: {x: -11.139307, y: 186.76973, z: 0}
+    overrides: []
+  - label: Baseline 37
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.02578935
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7188824, g: 0.7604157, b: 0.81339216, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.37116694, y: 0.21707591}
+      height: 0.121370256
+      tilt: 2.9702644
+      rotation: {x: -12.875236, y: 191.54378, z: 0}
+    overrides: []
+  - label: Baseline 38
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.5915084
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7188824, g: 0.7604157, b: 0.81339216, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.41865993, y: 0.20885272}
+      height: 0.122683674
+      tilt: -12.4537945
+      rotation: {x: -11.982997, y: 160.83214, z: 0}
+    overrides: []
+  - label: Baseline 39
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.68490404
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7188824, g: 0.7604157, b: 0.81339216, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.46731713, y: 0.21426292}
+      height: 0.10774153
+      tilt: -5.383975
+      rotation: {x: -16.796312, y: 185.50877, z: 0}
+    overrides: []
+  - label: Baseline 40
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.7895917
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7188824, g: 0.7604157, b: 0.81339216, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5033836, y: 0.21945094}
+      height: 0.113207154
+      tilt: 2.1939738
+      rotation: {x: -6.0530434, y: 181.00711, z: 0}
+    overrides: []
+  - label: Baseline 41
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.14535552
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7188824, g: 0.7604157, b: 0.81339216, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.55050206, y: 0.23915865}
+      height: 0.1216062
+      tilt: 2.3526404
+      rotation: {x: -8.95896, y: 198.0184, z: 0}
+    overrides: []
+  - label: Sporella 42
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 500221628595611379, guid: b63570e98c1616f4e883b51d9437e016, type: 3}
+    clip: {fileID: 1827226128182048838, guid: c586bbca41946684cbd33fb0af550095, type: 3}
+    time: 0.31709436
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7188824, g: 0.7604157, b: 0.81339216, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.599287, y: 0.2225148}
+      height: 0.10391374
+      tilt: -7.1884217
+      rotation: {x: -7.4188375, y: 194.81454, z: 0}
+    overrides: []
+  - label: Baseline 43
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.6277022
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7188824, g: 0.7604157, b: 0.81339216, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.6366002, y: 0.25599787}
+      height: 0.116596885
+      tilt: -4.374351
+      rotation: {x: -13.406969, y: 194.68137, z: 0}
+    overrides: []
+  - label: Baseline 44
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.88420236
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7240699, g: 0.76371133, b: 0.8124767, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.6798403, y: 0.23221052}
+      height: 0.11153012
+      tilt: 0.37110388
+      rotation: {x: -12.280083, y: 173.79143, z: 0}
+    overrides: []
+  - label: Baseline 45
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.90643775
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7452939, g: 0.7771948, b: 0.8087313, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.72272754, y: 0.22337346}
+      height: 0.10683024
+      tilt: -3.1251807
+      rotation: {x: -14.564552, y: 174.50858, z: 0}
+    overrides: []
+  - label: MushroomShooter 46
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 7738918736114144350, guid: 847a8c3aa502f70459809a501377d23e, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 8af56b2eb14c3de42ab1b46d5333feb7, type: 3}
+    time: 0.89885217
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.771392, g: 0.7937747, b: 0.8041258, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.7611965, y: 0.19420348}
+      height: 0.11886124
+      tilt: 5.852274
+      rotation: {x: -11.997267, y: 193.7985, z: 0}
+    overrides: []
+  - label: Baseline 47
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.8248224
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.80142784, g: 0.8128564, b: 0.7988253, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.80661917, y: 0.18653193}
+      height: 0.11419385
+      tilt: -9.164942
+      rotation: {x: -12.875732, y: 181.5385, z: 0}
+    overrides: []
+  - label: Baseline 48
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.074107125
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.8217666, g: 0.8257775, b: 0.7952361, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.8615166, y: 0.15493685}
+      height: 0.12022095
+      tilt: 4.3820076
+      rotation: {x: -15.184725, y: 192.74744, z: 0}
+    overrides: []
+  - label: Baseline 49
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.42429194
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.8222157, g: 0.82606274, b: 0.7951569, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.89799297, y: 0.14320171}
+      height: 0.11982014
+      tilt: -5.1500716
+      rotation: {x: -14.284725, y: 187.6725, z: 0}
+    overrides: []
+  - label: Baseline 50
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.3556674
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.8222157, g: 0.82606274, b: 0.7951569, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.9488077, y: 0.12991828}
+      height: 0.12081742
+      tilt: 3.889872
+      rotation: {x: -12.6083355, y: 223.16, z: 0}
+    overrides: []
+  - label: Baseline 51
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.22607644
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.8222157, g: 0.82606274, b: 0.7951569, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.992747, y: 0.107665084}
+      height: 0.11798308
+      tilt: 9.667974
+      rotation: {x: -9.040418, y: 216.01587, z: 0}
+    overrides: []
+  - label: Baseline 52
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.49
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.89411765, g: 0.92156863, b: 0.8, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.197, y: 0.138}
+      height: 0.167
+      tilt: -6
+      rotation: {x: -13, y: 164, z: 0}
+    overrides: []
+  - label: Baseline 53
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.82
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.8784314, g: 0.91764706, b: 0.77254903, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.799, y: 0.14}
+      height: 0.159
+      tilt: 7
+      rotation: {x: -13, y: 203, z: 0}
+    overrides: []
+  - label: Central dust
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: 9a2bba21ed0702b42b15e3f80986dc28, type: 3}
+    defocus: 1.6
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 2.4
+    tint: {r: 0.74509805, g: 0.80784315, b: 0.8784314, a: 0.49019608}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5, y: 0.256}
+      height: 0.318
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Footfall 54
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.018773023, y: 0.29136908}
+      height: 0.041890595
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 54
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.4939522
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.86854905, g: 0.8554981, b: 0.7869804, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.018773023, y: 0.22809982}
+      height: 0.14445034
+      tilt: -11.5921
+      rotation: {x: -16.33417, y: 143.60585, z: 0}
+    overrides: []
+  - label: Footfall 55
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.062224478, y: 0.32262504}
+      height: 0.044711906
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Sporella 55
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 500221628595611379, guid: b63570e98c1616f4e883b51d9437e016, type: 3}
+    clip: {fileID: 1827226128182048838, guid: c586bbca41946684cbd33fb0af550095, type: 3}
+    time: 0.61226577
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.86854905, g: 0.8554981, b: 0.7869804, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.062224478, y: 0.25509465}
+      height: 0.15417899
+      tilt: -11.534137
+      rotation: {x: -7.6670375, y: 160.85538, z: 0}
+    overrides: []
+  - label: Footfall 56
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.12549517, y: 0.2994893}
+      height: 0.04441468
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 56
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.29210427
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.86854905, g: 0.8554981, b: 0.7869804, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.12549517, y: 0.2324078}
+      height: 0.15315408
+      tilt: -7.5932803
+      rotation: {x: -11.678734, y: 152.80472, z: 0}
+    overrides: []
+  - label: Footfall 57
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.17327891, y: 0.29037967}
+      height: 0.042331196
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 57
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.9427603
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.8581255, g: 0.84887606, b: 0.78881985, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.17327891, y: 0.22644497}
+      height: 0.14596964
+      tilt: 12.3679695
+      rotation: {x: -11.739342, y: 159.00131, z: 0}
+    overrides: []
+  - label: Footfall 58
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.2134941, y: 0.31909728}
+      height: 0.04552885
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: MushroomShooter 58
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 7738918736114144350, guid: 847a8c3aa502f70459809a501377d23e, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 8af56b2eb14c3de42ab1b46d5333feb7, type: 3}
+    time: 0.54377776
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.83519554, g: 0.83430874, b: 0.7928663, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.2134941, y: 0.250333}
+      height: 0.15699604
+      tilt: -1.5229082
+      rotation: {x: -7.704039, y: 174.12476, z: 0}
+    overrides: []
+  - label: Footfall 59
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.27280095, y: 0.3425765}
+      height: 0.046408553
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 59
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.44867426
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.79445755, g: 0.80842817, b: 0.8000554, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.27280095, y: 0.2724836}
+      height: 0.1600295
+      tilt: -8.155857
+      rotation: {x: -6.781104, y: 154.86562, z: 0}
+    overrides: []
+  - label: Footfall 60
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.3199584, y: 0.3366997}
+      height: 0.047560327
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 60
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.9352009
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.77046996, g: 0.793189, b: 0.8042885, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.3199584, y: 0.2648672}
+      height: 0.16400114
+      tilt: 1.3205682
+      rotation: {x: -8.87725, y: 172.39304, z: 0}
+    overrides: []
+  - label: Footfall 61
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.37083098, y: 0.3417615}
+      height: 0.047223493
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 61
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.17522267
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7652157, g: 0.789851, b: 0.8052157, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.37083098, y: 0.27043775}
+      height: 0.16283964
+      tilt: -6.7639804
+      rotation: {x: -6.740373, y: 178.61674, z: 0}
+    overrides: []
+  - label: Footfall 62
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.4411171, y: 0.37345698}
+      height: 0.046567872
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 62
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.3339612
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7652157, g: 0.789851, b: 0.8052157, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.4411171, y: 0.30312344}
+      height: 0.16057888
+      tilt: 2.139498
+      rotation: {x: -11.032506, y: 158.52676, z: 0}
+    overrides: []
+  - label: Footfall 63
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.49290463, y: 0.37633777}
+      height: 0.040755603
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 63
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.5283885
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7652157, g: 0.789851, b: 0.8052157, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.49290463, y: 0.31478274}
+      height: 0.14053656
+      tilt: -12.91254
+      rotation: {x: -16.23204, y: 184.37392, z: 0}
+    overrides: []
+  - label: Footfall 64
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.54289657, y: 0.3669386}
+      height: 0.045335602
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Sporella 64
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 500221628595611379, guid: b63570e98c1616f4e883b51d9437e016, type: 3}
+    clip: {fileID: 1827226128182048838, guid: c586bbca41946684cbd33fb0af550095, type: 3}
+    time: 0.5591085
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7652157, g: 0.789851, b: 0.8052157, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.54289657, y: 0.2984662}
+      height: 0.15632966
+      tilt: 1.4237843
+      rotation: {x: -7.7556267, y: 162.65416, z: 0}
+    overrides: []
+  - label: Footfall 65
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5882722, y: 0.39349133}
+      height: 0.0404163
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 65
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.036364
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7652157, g: 0.789851, b: 0.8052157, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5882722, y: 0.33244878}
+      height: 0.13936655
+      tilt: 6.2350535
+      rotation: {x: -16.915236, y: 182.49522, z: 0}
+    overrides: []
+  - label: Footfall 66
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.6488309, y: 0.37588078}
+      height: 0.043708976
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 66
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.47882926
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7652157, g: 0.789851, b: 0.8052157, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.6488309, y: 0.30986515}
+      height: 0.15072061
+      tilt: 10.722243
+      rotation: {x: -12.867374, y: 176.99153, z: 0}
+    overrides: []
+  - label: Footfall 67
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.70490587, y: 0.36846375}
+      height: 0.047080718
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: MushroomShooter 67
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 7738918736114144350, guid: 847a8c3aa502f70459809a501377d23e, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 8af56b2eb14c3de42ab1b46d5333feb7, type: 3}
+    time: 0.25172445
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.7813118, g: 0.8000768, b: 0.8023752, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.70490587, y: 0.29735565}
+      height: 0.1623473
+      tilt: -2.95123
+      rotation: {x: -15.7137165, y: 197.48302, z: 0}
+    overrides: []
+  - label: Footfall 68
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.75315624, y: 0.35992727}
+      height: 0.041528046
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 68
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.2949183
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.81206685, g: 0.81961524, b: 0.79694784, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.75315624, y: 0.2972056}
+      height: 0.14320016
+      tilt: 4.3840513
+      rotation: {x: -12.438393, y: 198.19394, z: 0}
+    overrides: []
+  - label: Footfall 69
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.79476047, y: 0.31587738}
+      height: 0.03965727
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 69
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.5357794
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.8405575, g: 0.8377152, b: 0.79192007, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.79476047, y: 0.25598124}
+      height: 0.13674921
+      tilt: -10.60031
+      rotation: {x: -10.30453, y: 206.63828, z: 0}
+    overrides: []
+  - label: Footfall 70
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.8569545, y: 0.29620215}
+      height: 0.048183423
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 70
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.10555441
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.8675021, g: 0.85483295, b: 0.78716516, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.8569545, y: 0.22342856}
+      height: 0.16614974
+      tilt: 0.904634
+      rotation: {x: -13.663029, y: 217.22919, z: 0}
+    overrides: []
+  - label: Footfall 71
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.9091657, y: 0.27565843}
+      height: 0.046556424
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 71
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.78818256
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.86854905, g: 0.8554981, b: 0.7869804, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.9091657, y: 0.20534216}
+      height: 0.1605394
+      tilt: 5.0471525
+      rotation: {x: -16.44429, y: 189.00734, z: 0}
+    overrides: []
+  - label: Footfall 72
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.9645071, y: 0.2610311}
+      height: 0.03963927
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 72
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.6471734
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.86854905, g: 0.8554981, b: 0.7869804, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.9645071, y: 0.20116213}
+      height: 0.13668714
+      tilt: 5.810032
+      rotation: {x: -13.5532875, y: 195.79579, z: 0}
+    overrides: []
+  - label: Dragon 73
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 6039013249931119873, guid: 7bb2dfaa1a9808c4d8d434aefce4c574, type: 3}
+    clip: {fileID: 7400000, guid: f83436fe1b18c5042841e6f6a4dfccf6, type: 3}
+    time: 0.32
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 1, g: 0.89411765, b: 0.7490196, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.322, y: 0.133}
+      height: 0.125
+      tilt: -9
+      rotation: {x: -18, y: 146, z: 0}
+    overrides: []
+  - label: Wizard 74
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 1167418898624482344, guid: 602704a41b3237b4193fbf94cd90a167, type: 3}
+    clip: {fileID: 7400000, guid: 146e821f6592ea84980427a7ae9acd04, type: 3}
+    time: 0.8
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.85882354, g: 0.8745098, b: 0.99215686, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.135, y: 0.059}
+      height: 0.086
+      tilt: -7
+      rotation: {x: -12, y: 148, z: 0}
+    overrides: []
+  - label: Dragon 75
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 6039013249931119873, guid: 7bb2dfaa1a9808c4d8d434aefce4c574, type: 3}
+    clip: {fileID: 7400000, guid: f83436fe1b18c5042841e6f6a4dfccf6, type: 3}
+    time: 0.69
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 1, g: 0.89411765, b: 0.7490196, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.678, y: 0.133}
+      height: 0.125
+      tilt: 9
+      rotation: {x: -18, y: 213, z: 0}
+    overrides: []
+  - label: Wizard 76
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 1167418898624482344, guid: 602704a41b3237b4193fbf94cd90a167, type: 3}
+    clip: {fileID: 7400000, guid: 146e821f6592ea84980427a7ae9acd04, type: 3}
+    time: 0.15
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.85882354, g: 0.8745098, b: 0.99215686, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.865, y: 0.059}
+      height: 0.086
+      tilt: 8
+      rotation: {x: -12, y: 203, z: 0}
+    overrides: []
+  - label: Footfall 77
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.054841686, y: 0.42373198}
+      height: 0.059648033
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 77
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.5958914
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.91488236, g: 0.88493335, b: 0.77880394, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.054841686, y: 0.3336429}
+      height: 0.20568287
+      tilt: 2.4183688
+      rotation: {x: -8.899181, y: 133.49995, z: 0}
+    overrides: []
+  - label: Footfall 78
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.11084364, y: 0.39298296}
+      height: 0.054802738
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 78
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.29574913
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.91488236, g: 0.88493335, b: 0.77880394, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.11084364, y: 0.31021193}
+      height: 0.18897496
+      tilt: 6.9423695
+      rotation: {x: -6.6385846, y: 168.53812, z: 0}
+    overrides: []
+  - label: Footfall 79
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.18820073, y: 0.39787757}
+      height: 0.055083003
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: MushroomShooter 79
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 7738918736114144350, guid: 847a8c3aa502f70459809a501377d23e, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 8af56b2eb14c3de42ab1b46d5333feb7, type: 3}
+    time: 0.101473704
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.89701307, g: 0.8735811, b: 0.7819573, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.18820073, y: 0.31468326}
+      height: 0.18994139
+      tilt: 8.152918
+      rotation: {x: -15.360989, y: 174.81615, z: 0}
+    overrides: []
+  - label: Footfall 80
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.24371509, y: 0.4030542}
+      height: 0.05562944
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 80
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.40866157
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.8605992, g: 0.8504476, b: 0.7883833, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.24371509, y: 0.31903458}
+      height: 0.19182566
+      tilt: -3.5315146
+      rotation: {x: -11.530996, y: 183.5266, z: 0}
+    overrides: []
+  - label: Footfall 81
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.29938447, y: 0.41984192}
+      height: 0.051846705
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 81
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.80802655
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.82544124, g: 0.82811195, b: 0.7945877, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.29938447, y: 0.3415355}
+      height: 0.17878175
+      tilt: -5.3211184
+      rotation: {x: -7.249066, y: 161.6516, z: 0}
+    overrides: []
+  - label: Footfall 82
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.36695853, y: 0.4533372}
+      height: 0.057977166
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 82
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.21938248
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.811549, g: 0.8192863, b: 0.7970392, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.36695853, y: 0.36577168}
+      height: 0.19992127
+      tilt: 1.7399986
+      rotation: {x: -11.498173, y: 190.04008, z: 0}
+    overrides: []
+  - label: Footfall 83
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.44004443, y: 0.45124257}
+      height: 0.059320044
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 83
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.9193286
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.811549, g: 0.8192863, b: 0.7970392, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.44004443, y: 0.36164886}
+      height: 0.20455188
+      tilt: -10.177122
+      rotation: {x: -11.47832, y: 194.10135, z: 0}
+    overrides: []
+  - label: Footfall 84
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5117551, y: 0.46275976}
+      height: 0.056642894
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Sporella 84
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 500221628595611379, guid: b63570e98c1616f4e883b51d9437e016, type: 3}
+    clip: {fileID: 1827226128182048838, guid: c586bbca41946684cbd33fb0af550095, type: 3}
+    time: 0.43986288
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.811549, g: 0.8192863, b: 0.7970392, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5117551, y: 0.37720945}
+      height: 0.19532032
+      tilt: -8.727253
+      rotation: {x: -10.881043, y: 197.96767, z: 0}
+    overrides: []
+  - label: Footfall 85
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5751574, y: 0.45784572}
+      height: 0.054029793
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 85
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.45274094
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.811549, g: 0.8192863, b: 0.7970392, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5751574, y: 0.3762421}
+      height: 0.18630964
+      tilt: -6.779348
+      rotation: {x: -14.900582, y: 173.42142, z: 0}
+    overrides: []
+  - label: Footfall 86
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.63940275, y: 0.47928226}
+      height: 0.06046287
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 86
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.83157635
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.811549, g: 0.8192863, b: 0.7970392, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.63940275, y: 0.38796246}
+      height: 0.20849267
+      tilt: -11.557044
+      rotation: {x: -11.74419, y: 187.73203, z: 0}
+    overrides: []
+  - label: Footfall 87
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.7180716, y: 0.46948668}
+      height: 0.060358174
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: MushroomShooter 87
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 7738918736114144350, guid: 847a8c3aa502f70459809a501377d23e, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 8af56b2eb14c3de42ab1b46d5333feb7, type: 3}
+    time: 0.15114175
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.83510584, g: 0.83425176, b: 0.79288214, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.7180716, y: 0.37832502}
+      height: 0.20813164
+      tilt: 3.8697085
+      rotation: {x: -7.3221173, y: 183.31592, z: 0}
+    overrides: []
+  - label: Footfall 88
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.78292334, y: 0.38413915}
+      height: 0.05141249
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 88
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.51096416
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.8791324, g: 0.8622216, b: 0.78511274, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.78292334, y: 0.30648857}
+      height: 0.17728445
+      tilt: 12.875494
+      rotation: {x: -11.726133, y: 187.8423, z: 0}
+    overrides: []
+  - label: Footfall 89
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.84707063, y: 0.36784384}
+      height: 0.05157544
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 89
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.6725085
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.9117489, g: 0.8829427, b: 0.7793569, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.84707063, y: 0.28994712}
+      height: 0.17784636
+      tilt: -4.4153266
+      rotation: {x: -12.871763, y: 186.71474, z: 0}
+    overrides: []
+  - label: Footfall 90
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.9083285, y: 0.3785558}
+      height: 0.05684882
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Sporella 90
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 500221628595611379, guid: b63570e98c1616f4e883b51d9437e016, type: 3}
+    clip: {fileID: 1827226128182048838, guid: c586bbca41946684cbd33fb0af550095, type: 3}
+    time: 0.033847697
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.91488236, g: 0.88493335, b: 0.77880394, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.9083285, y: 0.29269448}
+      height: 0.19603042
+      tilt: -4.9579396
+      rotation: {x: -8.616659, y: 198.89505, z: 0}
+    overrides: []
+  - label: Footfall 91
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.9887291, y: 0.37735105}
+      height: 0.05846099
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 91
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.74540323
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.91488236, g: 0.88493335, b: 0.77880394, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.9887291, y: 0.28905478}
+      height: 0.20158963
+      tilt: -12.371579
+      rotation: {x: -16.016031, y: 192.50777, z: 0}
+    overrides: []
+  - label: Central dust
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: 9a2bba21ed0702b42b15e3f80986dc28, type: 3}
+    defocus: 1.6
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 2.4
+    tint: {r: 0.74509805, g: 0.80784315, b: 0.8784314, a: 0.49019608}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5, y: 0.391}
+      height: 0.318
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Footfall 92
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.022750538, y: 0.506826}
+      height: 0.06827392
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Sporella 92
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 500221628595611379, guid: b63570e98c1616f4e883b51d9437e016, type: 3}
+    clip: {fileID: 1827226128182048838, guid: c586bbca41946684cbd33fb0af550095, type: 3}
+    time: 0.68927526
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.9612157, g: 0.9143686, b: 0.77062744, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.022750538, y: 0.40370882}
+      height: 0.2354273
+      tilt: 4.5879917
+      rotation: {x: -13.762556, y: 150.1071, z: 0}
+    overrides: []
+  - label: Footfall 93
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.2737485, y: 0.56605}
+      height: 0.073808044
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 93
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.16806786
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.8865177, g: 0.86691344, b: 0.7838095, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.2737485, y: 0.45457438}
+      height: 0.2545105
+      tilt: 5.858282
+      rotation: {x: -15.872427, y: 158.82793, z: 0}
+    overrides: []
+  - label: Footfall 94
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.34717888, y: 0.55291444}
+      height: 0.066991985
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: MushroomShooter 94
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 7738918736114144350, guid: 847a8c3aa502f70459809a501377d23e, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 8af56b2eb14c3de42ab1b46d5333feb7, type: 3}
+    time: 0.12629406
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.85793287, g: 0.8487537, b: 0.7888538, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.34717888, y: 0.45173347}
+      height: 0.23100685
+      tilt: -4.172353
+      rotation: {x: -15.705458, y: 187.81676, z: 0}
+    overrides: []
+  - label: Footfall 95
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.44274276, y: 0.5873361}
+      height: 0.067700826
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 95
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.75556093
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.8578824, g: 0.84872156, b: 0.78886276, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.44274276, y: 0.4850845}
+      height: 0.23345113
+      tilt: 12.247074
+      rotation: {x: -12.710103, y: 163.84164, z: 0}
+    overrides: []
+  - label: Footfall 96
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5302544, y: 0.61244303}
+      height: 0.07372569
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 96
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.9732332
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.8578824, g: 0.84872156, b: 0.78886276, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5302544, y: 0.50109184}
+      height: 0.25422654
+      tilt: 3.9966817
+      rotation: {x: -16.109207, y: 186.78745, z: 0}
+    overrides: []
+  - label: Footfall 97
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5887886, y: 0.6041862}
+      height: 0.071354315
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Sporella 97
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 500221628595611379, guid: b63570e98c1616f4e883b51d9437e016, type: 3}
+    clip: {fileID: 1827226128182048838, guid: c586bbca41946684cbd33fb0af550095, type: 3}
+    time: 0.3307763
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.8578824, g: 0.84872156, b: 0.78886276, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5887886, y: 0.49641654}
+      height: 0.24604937
+      tilt: 2.5453048
+      rotation: {x: -7.963799, y: 168.19463, z: 0}
+    overrides: []
+  - label: Footfall 98
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.67142934, y: 0.57112664}
+      height: 0.07420046
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 98
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.36811438
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.8606326, g: 0.8504688, b: 0.7883774, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.67142934, y: 0.45905837}
+      height: 0.25586367
+      tilt: 10.963248
+      rotation: {x: -6.7996655, y: 183.7372, z: 0}
+    overrides: []
+  - label: Footfall 99
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.7627543, y: 0.50825185}
+      height: 0.06549853
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: MushroomShooter 99
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 7738918736114144350, guid: 847a8c3aa502f70459809a501377d23e, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 8af56b2eb14c3de42ab1b46d5333feb7, type: 3}
+    time: 0.9140964
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.9114891, g: 0.88277763, b: 0.77940273, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.7627543, y: 0.4093265}
+      height: 0.225857
+      tilt: 1.5281641
+      rotation: {x: -15.07778, y: 183.20729, z: 0}
+    overrides: []
+  - label: Footfall 100
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.25581113, y: 0.68499154}
+      height: 0.084734425
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 100
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.29958484
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.9448194, g: 0.9039522, b: 0.77352095, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.25581113, y: 0.55701333}
+      height: 0.2921877
+      tilt: 8.719386
+      rotation: {x: -8.842086, y: 162.57784, z: 0}
+    overrides: []
+  - label: Footfall 101
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.3790792, y: 0.7300881}
+      height: 0.092085704
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: MushroomShooter 101
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 7738918736114144350, guid: 847a8c3aa502f70459809a501377d23e, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 8af56b2eb14c3de42ab1b46d5333feb7, type: 3}
+    time: 0.4628965
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.9042157, g: 0.8781569, b: 0.78068626, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.3790792, y: 0.59100693}
+      height: 0.31753692
+      tilt: 9.744044
+      rotation: {x: -16.456842, y: 171.30293, z: 0}
+    overrides: []
+  - label: Footfall 102
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.46400812, y: 0.7373148}
+      height: 0.089916505
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 102
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.89801544
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.9042157, g: 0.8781569, b: 0.78068626, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.46400812, y: 0.60150987}
+      height: 0.31005692
+      tilt: -1.5722955
+      rotation: {x: -15.955627, y: 158.85747, z: 0}
+    overrides: []
+  - label: Footfall 103
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.55129075, y: 0.70848405}
+      height: 0.08446848
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 103
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.638649
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.9042157, g: 0.8781569, b: 0.78068626, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.55129075, y: 0.5809075}
+      height: 0.2912706
+      tilt: 8.076105
+      rotation: {x: -13.958795, y: 202.97983, z: 0}
+    overrides: []
+  - label: Footfall 104
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.66927147, y: 0.697209}
+      height: 0.08161755
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Sporella 104
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 500221628595611379, guid: b63570e98c1616f4e883b51d9437e016, type: 3}
+    clip: {fileID: 1827226128182048838, guid: c586bbca41946684cbd33fb0af550095, type: 3}
+    time: 0.7428497
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.9064555, g: 0.8795798, b: 0.780291, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.66927147, y: 0.57393837}
+      height: 0.28143984
+      tilt: -6.33996
+      rotation: {x: -7.0984836, y: 186.19672, z: 0}
+    overrides: []
+  - label: Footfall 105
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.75284237, y: 0.6883995}
+      height: 0.09184598
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 105
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.38490933
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.9508466, g: 0.9077812, b: 0.7724573, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.75284237, y: 0.5496804}
+      height: 0.3167103
+      tilt: -1.7069516
+      rotation: {x: -14.111811, y: 213.35544, z: 0}
+    overrides: []
+  - label: Footfall 106
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.9830459, y: 0.6572463}
+      height: 0.08398994
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Sporella 106
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 500221628595611379, guid: b63570e98c1616f4e883b51d9437e016, type: 3}
+    clip: {fileID: 1827226128182048838, guid: c586bbca41946684cbd33fb0af550095, type: 3}
+    time: 0.15140598
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.972549, g: 0.92156863, b: 0.76862746, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.9830459, y: 0.5303925}
+      height: 0.2896205
+      tilt: -6.710226
+      rotation: {x: -12.358789, y: 222.87143, z: 0}
+    overrides: []
+  - label: Road dust
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: 9a2bba21ed0702b42b15e3f80986dc28, type: 3}
+    defocus: 1.6
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 4
+    tint: {r: 0.77254903, g: 0.7764706, b: 0.7294118, a: 0.43137255}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5, y: 0.695}
+      height: 0.43
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Shadows in the ranks
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1.32
+    tint: {r: 0.101960786, g: 0.14117648, b: 0.31764707, a: 0.4392157}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5, y: 0.578}
+      height: 1.42
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Left wake
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: 9a2bba21ed0702b42b15e3f80986dc28, type: 3}
+    defocus: 1.6
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 2.4
+    tint: {r: 0.84705883, g: 0.74509805, b: 0.5372549, a: 0.44313726}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.08, y: 0.75}
+      height: 0.286
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Right wake
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: 9a2bba21ed0702b42b15e3f80986dc28, type: 3}
+    defocus: 1.6
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 2.1
+    tint: {r: 0.84705883, g: 0.74509805, b: 0.5372549, a: 0.40784314}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.88, y: 0.754}
+      height: 0.31
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Footfall 107
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.15, y: 0.63362}
+      height: 0.14209999
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 107
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.51
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 1, g: 0.9764706, b: 0.87058824, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.15, y: 0.419}
+      height: 0.49
+      tilt: 5
+      rotation: {x: -18, y: 155, z: 0}
+    overrides: []
+  - label: Footfall 108
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.85, y: 0.65875196}
+      height: 0.14615999
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 108
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.806
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 1, g: 0.9764706, b: 0.87058824, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.85, y: 0.438}
+      height: 0.504
+      tilt: -5
+      rotation: {x: -18, y: 211, z: 0}
+    overrides: []
+  - label: Footfall 109
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.008, y: 0.9161808}
+      height: 0.114096984
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 109
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.033271465
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.972549, g: 0.92156863, b: 0.76862746, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.008, y: 0.743855}
+      height: 0.3934379
+      tilt: 0.5839038
+      rotation: {x: -11.62867, y: 128.13211, z: 0}
+    overrides: []
+  - label: Footfall 110
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.317, y: 0.95598865}
+      height: 0.112651035
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 110
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.88492143
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.972549, g: 0.92156863, b: 0.76862746, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.317, y: 0.78584677}
+      height: 0.38845184
+      tilt: 5.5802393
+      rotation: {x: -13.767803, y: 153.55608, z: 0}
+    overrides: []
+  - label: Footfall 111
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.444, y: 0.89076203}
+      height: 0.09652427
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 111
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.19319688
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.950549, g: 0.9075922, b: 0.7725098, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.444, y: 0.7449771}
+      height: 0.33284232
+      tilt: 8.078523
+      rotation: {x: -6.8862166, y: 177.38385, z: 0}
+    overrides: []
+  - label: Footfall 112
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.57, y: 0.9754988}
+      height: 0.105887614
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 112
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.11099146
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.950549, g: 0.9075922, b: 0.7725098, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.57, y: 0.81557196}
+      height: 0.3651297
+      tilt: 4.4198875
+      rotation: {x: -11.659435, y: 175.72488, z: 0}
+    overrides: []
+  - label: Footfall 113
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.714, y: 0.8972948}
+      height: 0.11005594
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 113
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.959778
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.950549, g: 0.9075922, b: 0.7725098, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.714, y: 0.7310724}
+      height: 0.37950325
+      tilt: -6.133734
+      rotation: {x: -7.2743273, y: 178.46222, z: 0}
+    overrides: []
+  - label: Footfall 114
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.992, y: 0.9114357}
+      height: 0.11232568
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 114
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.5881846
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.972549, g: 0.92156863, b: 0.76862746, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.992, y: 0.7417852}
+      height: 0.38732997
+      tilt: -0.23810452
+      rotation: {x: -13.16069, y: 196.54065, z: 0}
+    overrides: []
+  - label: Footfall 115
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.085547276, y: 1.2085038}
+      height: 0.12131986
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 115
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.43843022
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.972549, g: 0.92156863, b: 0.76862746, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.085547276, y: 1.025269}
+      height: 0.41834435
+      tilt: -4.29797
+      rotation: {x: -12.432078, y: 136.47887, z: 0}
+    overrides: []
+  - label: Footfall 116
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.25986728, y: 1.2064514}
+      height: 0.13460341
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 116
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.0928948
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.972549, g: 0.92156863, b: 0.76862746, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.25986728, y: 1.0031538}
+      height: 0.46414968
+      tilt: -4.1829515
+      rotation: {x: -12.991668, y: 184.94342, z: 0}
+    overrides: []
+  - label: Footfall 117
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.4108684, y: 1.1781652}
+      height: 0.13353384
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 117
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.4962657
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.972549, g: 0.92156863, b: 0.76862746, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.4108684, y: 0.9764831}
+      height: 0.4604615
+      tilt: -2.6532452
+      rotation: {x: -15.434973, y: 162.71141, z: 0}
+    overrides: []
+  - label: Footfall 118
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.57790035, y: 1.202516}
+      height: 0.13456498
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 118
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.81686264
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.972549, g: 0.92156863, b: 0.76862746, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.57790035, y: 0.9992764}
+      height: 0.4640172
+      tilt: -10.9305725
+      rotation: {x: -11.688107, y: 203.57132, z: 0}
+    overrides: []
+  - label: Footfall 119
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.7617845, y: 1.2092029}
+      height: 0.119061336
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 119
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.804582
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.972549, g: 0.92156863, b: 0.76862746, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.7617845, y: 1.0293792}
+      height: 0.41055635
+      tilt: -1.3934795
+      rotation: {x: -6.8604736, y: 211.40471, z: 0}
+    overrides: []
+  - label: Footfall 120
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08235294, g: 0.08627451, b: 0.1882353, a: 0.827451}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.9264818, y: 1.2704849}
+      height: 0.13357766
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Baseline 120
+    kind: 0
+    libraryRole: 0
+    model: {fileID: 9102089940231712425, guid: 7d0d6793b36757641bd03f9fb491fd74, type: 3}
+    clip: {fileID: 1827226128182048838, guid: 56373e1eb39582c488ccba4ca215d03a, type: 3}
+    time: 0.5911574
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 0}
+    defocus: 0
+    redAsAlpha: 0
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 1
+    tint: {r: 0.972549, g: 0.92156863, b: 0.76862746, a: 1}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.9264818, y: 1.0687366}
+      height: 0.46061265
+      tilt: -11.476627
+      rotation: {x: -13.883081, y: 216.11447, z: 0}
+    overrides: []
+  - label: Cool shadows
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.8
+    tint: {r: 0.08627451, g: 0.13725491, b: 0.2509804, a: 0.36862746}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5, y: 0.968}
+      height: 1.46
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
+  - label: Lower shade
+    kind: 1
+    libraryRole: 0
+    model: {fileID: 0}
+    clip: {fileID: 0}
+    time: 0
+    smoothNormals: 0
+    correctPose: 0
+    subdivide: 0
+    fighterFinish: 0
+    volume: 0.55
+    relax: 0.55
+    eyeLight: 0.8
+    foldRepair: 0
+    gaze: {x: 0, y: 0}
+    bones: []
+    image: {fileID: 2800000, guid: de127c8ef63b4a54ca72af0822ecc78e, type: 3}
+    defocus: 0
+    redAsAlpha: 1
+    font: {fileID: 0}
+    text: 
+    spacing: 0
+    stretch: 3.7
+    tint: {r: 0.09803922, g: 0.15294118, b: 0.28235295, a: 0.70980394}
+    bottom: {r: 1, g: 1, b: 1, a: 1}
+    ink: {r: 0.07, g: 0.03, b: 0.15, a: 1}
+    outline: 0
+    shadow: 0
+    layout:
+      format: 4
+      visible: 1
+      center: {x: 0.5, y: 1.064}
+      height: 1.51
+      tilt: 0
+      rotation: {x: 0, y: 0, z: 0}
+    overrides: []
