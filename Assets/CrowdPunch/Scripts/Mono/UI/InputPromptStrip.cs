@@ -37,8 +37,8 @@ namespace CrowdPunch.Mono.UI
             chapterListKey = CreateGlyph(root);
         }
 
-        internal void ShowLevelSelect(ControllerGlyphs profile, float width, float density) =>
-            Show(profile, levelSelect: true, adjust: false, width, density);
+        internal void ShowLevelSelect(ControllerGlyphs profile, float width, float density, bool demo = false) =>
+            Show(profile, levelSelect: true, adjust: false, width, density, demo: demo);
 
         internal bool ShowSettings(ControllerGlyphs profile, bool adjust) =>
             Show(profile, levelSelect: false, adjust, maxWidth, density: 0);
@@ -53,7 +53,7 @@ namespace CrowdPunch.Mono.UI
             root.anchoredPosition = position;
         }
 
-        private bool Show(ControllerGlyphs profile, bool levelSelect, bool adjust, float width, float density, bool credits = false)
+        private bool Show(ControllerGlyphs profile, bool levelSelect, bool adjust, float width, float density, bool credits = false, bool demo = false)
         {
             if (hasShown && shown.Equals(profile) && adjust == shownAdjust && credits == shownCredits &&
                 Mathf.Approximately(shownWidth, width) && Mathf.Approximately(shownDensity, density)) return false;
@@ -71,7 +71,14 @@ namespace CrowdPunch.Mono.UI
             float initialRowHeight = rowHeight;
             int row = 0;
             chapterListKey.gameObject.SetActive(false);
-            if (levelSelect && !profile.IsGamepad)
+            if (demo)
+            {
+                Add(0, "Move", atlas?.Navigation(profile.Family, false));
+                Add(1, "Confirm", atlas?.Confirm(profile), face: profile.Confirm);
+                Add(2, "Back", atlas?.Back(profile), face: profile.Back);
+                Hide(3);
+            }
+            else if (levelSelect && !profile.IsGamepad)
             {
                 Add(0, "Confirm", atlas?.Confirm(profile));
                 Add(1, "Back", atlas?.Back(profile));

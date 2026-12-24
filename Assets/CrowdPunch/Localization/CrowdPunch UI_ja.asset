@@ -858,6 +858,30 @@ MonoBehaviour:
     m_Localized: "ランク入りしたフレンドはいません"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539062743040
+    m_Localized: "\u4F53\u9A13\u7248"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074688
+    m_Localized: "\u4F53\u9A13\u7248\u3092\u30D7\u30EC\u30A4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074689
+    m_Localized: "Steam\u306E\u30A6\u30A3\u30C3\u30B7\u30E5\u30EA\u30B9\u30C8\u3078"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074690
+    m_Localized: "\u4F53\u9A13\u7248\u30AF\u30EA\u30A2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074691
+    m_Localized: "\u30EC\u30D9\u30EB\u3092\u518D\u30D7\u30EC\u30A4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074692
+    m_Localized: "\u4F53\u9A13\u7248\u306E\u9032\u884C\u72B6\u6CC1\u306F\u30B2\u30FC\u30E0\u7D42\u4E86\u6642\u306B\u30EA\u30BB\u30C3\u30C8\u3055\u308C\u307E\u3059\u3002"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

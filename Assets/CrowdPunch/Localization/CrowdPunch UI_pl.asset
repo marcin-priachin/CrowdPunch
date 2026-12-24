@@ -858,6 +858,30 @@ MonoBehaviour:
     m_Localized: "Brak znajomych w rankingu"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539062743040
+    m_Localized: DEMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074688
+    m_Localized: Zagraj w demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074689
+    m_Localized: "Na list\u0119 \u017Cycze\u0144 Steam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074690
+    m_Localized: "DEMO UKO\u0143CZONE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074691
+    m_Localized: "Powt\xF3rz poziomy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074692
+    m_Localized: "Po wyj\u015Bciu post\u0119py w demie zostan\u0105 wyzerowane."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -860,6 +860,30 @@ MonoBehaviour:
     m_Localized: "Aucun ami classé"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539062743040
+    m_Localized: "D\xC9MO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074688
+    m_Localized: "Jouer \xE0 la d\xE9mo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074689
+    m_Localized: Liste de souhaits Steam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074690
+    m_Localized: "D\xC9MO TERMIN\xC9E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074691
+    m_Localized: Rejouer les niveaux
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074692
+    m_Localized: "Votre progression dans la d\xE9mo est effac\xE9e en quittant le jeu."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

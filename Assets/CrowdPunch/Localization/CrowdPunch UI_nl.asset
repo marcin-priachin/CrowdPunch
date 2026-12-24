@@ -860,6 +860,30 @@ MonoBehaviour:
     m_Localized: "Geen vrienden op de ranglijst"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539062743040
+    m_Localized: DEMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074688
+    m_Localized: Demo spelen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074689
+    m_Localized: Op Steam-verlanglijst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074690
+    m_Localized: DEMO VOLTOOID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074691
+    m_Localized: Levels opnieuw spelen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074692
+    m_Localized: Je voortgang in de demo wordt gewist bij afsluiten.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

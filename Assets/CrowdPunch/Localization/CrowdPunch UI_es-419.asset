@@ -858,6 +858,30 @@ MonoBehaviour:
     m_Localized: "Ningún amigo clasificado"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539062743040
+    m_Localized: DEMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074688
+    m_Localized: Jugar demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074689
+    m_Localized: Lista de deseados de Steam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074690
+    m_Localized: DEMO COMPLETADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074691
+    m_Localized: Repetir niveles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074692
+    m_Localized: El progreso de la demo se reinicia al salir.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

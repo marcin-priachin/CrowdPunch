@@ -1,5 +1,23 @@
 # Crowd Punch â€” Current Architecture
 
+## Steam demo edition (LOOP-006/007, SCORE-001, RANK-001, ACH-001)
+
+The Windows Demo build resolves DemoCampaign IDs against Campaign and passes
+Bootstrap followed by those scene paths to BuildPipeline. Only this invocation
+adds CROWDPUNCH_DEMO. Both editions still validate all 81 source levels and the
+patched Entities loader. CampaignBuildRegistration keeps the Editor on the full
+catalog. See [the demo runbook](../../Steam/Demo.md).
+
+PlatformSession selects the expected Steam identity before loading Bootstrap.
+The demo keeps the Steam language, Input and overlay session without creating
+account services or a score queue. GauntletSequence builds its one-group catalog
+from the player scene table, preserving each source entry and its art/music
+chapter. It creates session-only CampaignProgress before any save-path lookup.
+MenuLaunch supplies the menu backdrop independently of playable scenes.
+Completion, replay access and the final result use positions in the active
+catalog. ECS, authored encounters, and local device preferences are unchanged.
+
+
 ## Love Heart (HEART-001, COMBAT-018, VISION-006)
 
 Legacy 35 and campaign levels 8, 18, 28, 38, 48, 58, 68 and 78 pair one

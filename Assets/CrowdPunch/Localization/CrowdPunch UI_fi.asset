@@ -858,6 +858,30 @@ MonoBehaviour:
     m_Localized: "Ei kavereita tulostaululla"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539062743040
+    m_Localized: DEMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074688
+    m_Localized: Pelaa demoa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074689
+    m_Localized: Steamin toivelistalle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074690
+    m_Localized: "DEMO L\xC4PI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074691
+    m_Localized: Pelaa tasoja uudelleen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074692
+    m_Localized: Demon edistyminen nollautuu, kun lopetat.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

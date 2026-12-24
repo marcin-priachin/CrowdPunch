@@ -16,7 +16,7 @@ using Hash128 = Unity.Entities.Hash128;
 
 namespace CrowdPunch.Mono.Levels
 {
-    public enum CampaignScreen { Playing, MainMenu, ReplayComplete, ChapterComplete, CampaignComplete, LevelComplete }
+    public enum CampaignScreen { Playing, MainMenu, ReplayComplete, ChapterComplete, CampaignComplete, LevelComplete, DemoComplete }
 
     /// <summary>Owns additive encounter loading, completion and campaign transitions (LOOP-002/006).</summary>
     [DefaultExecutionOrder(-200)]
@@ -70,6 +70,7 @@ namespace CrowdPunch.Mono.Levels
         private LevelTransitionOverlay transitionOverlay;
 
         public CampaignCatalog Campaign => campaign;
+        internal bool IsDemo => campaign != null && campaign.IsDemo;
         public bool HasCampaign => campaign != null && !legacyMode;
         public bool EditorPreview { get; private set; }
         internal bool CrowdRenderingUnavailable { get; private set; }
@@ -103,11 +104,11 @@ namespace CrowdPunch.Mono.Levels
         internal PlayerHealth PlayerHealth => playerHealth;
         internal bool WaitingForEndScreen => endScreenAt.HasValue;
         internal bool ShowingClear => !transitionInProgress && Screen is (CampaignScreen.LevelComplete
-            or CampaignScreen.ChapterComplete or CampaignScreen.CampaignComplete or CampaignScreen.ReplayComplete);
+            or CampaignScreen.ChapterComplete or CampaignScreen.CampaignComplete or CampaignScreen.DemoComplete or CampaignScreen.ReplayComplete);
         internal bool ShowingFailure => RunFailed && !transitionInProgress && Screen == CampaignScreen.Playing;
         internal bool FailedByBreach => ShowingFailure && protectedPointFailed;
         internal bool CanRetryCurrentLevel => currentLevelIndex >= 0
-            && (!clearSuperseded || CanSelect(currentLevelIndex));
+            && ((!IsDemo && !clearSuperseded) || CanSelect(currentLevelIndex));
         internal Vector3? FailureFocus => protectedPointFailed ? GauntletFailureRegistry.Focus : null;
         internal bool PlayerDefeated => playerHealth != null && playerHealth.IsDefeated;
 
@@ -115,11 +116,11 @@ namespace CrowdPunch.Mono.Levels
         {
             playerHealth = Object.FindFirstObjectByType<PlayerHealth>(FindObjectsInactive.Include);
 #if UNITY_EDITOR
-            legacyMode = UnityEditor.SessionState.GetBool(EditorLegacyKey, false);
+            legacyMode = !PlatformSession.IsDemo && UnityEditor.SessionState.GetBool(EditorLegacyKey, false);
             UnityEditor.SessionState.EraseBool(EditorLegacyKey);
             string requested = UnityEditor.SessionState.GetString(EditorStartLevelKey, string.Empty);
             UnityEditor.SessionState.EraseString(EditorStartLevelKey);
-            if (!string.IsNullOrEmpty(requested))
+            if (!PlatformSession.IsDemo && !string.IsNullOrEmpty(requested))
             {
                 EditorPreview = true;
                 if (HasCampaign)
@@ -130,6 +131,20 @@ namespace CrowdPunch.Mono.Levels
                 else editorStartIndex = levelSceneNames == null ? -1 : System.Array.IndexOf(levelSceneNames, requested);
             }
 #endif
+            if (PlatformSession.IsDemo)
+            {
+                // Fail closed on a malformed build. Never reach legacy loading or profile resolution.
+                enabled = false;
+#if UNITY_EDITOR
+                var scenes = PlatformSession.DemoScenesForTest;
+#else
+                var scenes = new string[SceneManager.sceneCountInBuildSettings - 1];
+                for (int i = 0; i < scenes.Length; i++)
+                    scenes[i] = SceneUtility.GetScenePathByBuildIndex(i + 1);
+#endif
+                campaign = DemoCampaign.FromScenes(campaign, scenes);
+                enabled = true;
+            }
             if (HasCampaign)
             {
                 // HW-03: use the same capability gate as Entities Graphics, before the
@@ -141,6 +156,11 @@ namespace CrowdPunch.Mono.Levels
                         $"API: {SystemInfo.graphicsDeviceType}, compute: {SystemInfo.supportsComputeShaders}, " +
                         $"pipeline: {UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline}.");
                     enabled = false;
+                    return;
+                }
+                if (IsDemo)
+                {
+                    Progress = CampaignProgress.ForDemo();
                     return;
                 }
                 var session = PlatformSession.Current;
@@ -192,6 +212,7 @@ namespace CrowdPunch.Mono.Levels
         {
             PlatformSession.Current?.Ranked?.Cancel();
             PlatformSession.Current?.Achievements?.End();
+            if (IsDemo && Application.isPlaying) Destroy(campaign);
             transitionOverlay?.Dispose();
             if (WaitingForEndScreen) FeedbackTimeController.EndLevelClear();
             if (!transitionInProgress) return;
@@ -290,7 +311,7 @@ namespace CrowdPunch.Mono.Levels
         {
             if (clearCommitted) return;
             clearCommitted = true;
-            if (DebugCampaign || EditorPreview) return;
+            if (IsDemo || DebugCampaign || EditorPreview) return;
             var session = PlatformSession.Current;
             session?.Achievements?.CommitClear(clearKind, LastClearScore, NextUnfinished == LevelCount);
             session?.FlushEarnedAchievements();
@@ -407,6 +428,7 @@ namespace CrowdPunch.Mono.Levels
 
         private CampaignScreen CompletedScreen()
         {
+            if (IsDemo && currentLevelIndex == campaign.Count - 1) return CampaignScreen.DemoComplete;
             if (replay) return CampaignScreen.ReplayComplete;
             if (currentLevelIndex == campaign.Count - 1)
                 return NextUnfinished == LevelCount ? CampaignScreen.CampaignComplete : CampaignScreen.LevelComplete;
@@ -523,7 +545,7 @@ namespace CrowdPunch.Mono.Levels
 
         private IEnumerator LoadLevel(int levelIndex, bool retry = false)
         {
-            if (CrowdRenderingUnavailable) yield break;
+            if (CrowdRenderingUnavailable || (IsDemo && !CanSelect(levelIndex))) yield break;
             string sceneName = HasCampaign ? campaign.Get(levelIndex).scenePath : levelSceneNames[levelIndex];
             if (string.IsNullOrWhiteSpace(sceneName))
             {
@@ -557,7 +579,7 @@ namespace CrowdPunch.Mono.Levels
             bool reuseScene = retry && HasCampaign && hasOutgoingLevel && levelIndex == currentLevelIndex
                 && currentLevelScene.path == sceneName && FindLevelMarker(currentLevelScene) != null;
             bool changingChapter = HasCampaign && hasOutgoingLevel
-                && campaign.ChapterFor(currentLevelIndex) != campaign.ChapterFor(levelIndex);
+                && campaign.SourceChapterFor(currentLevelIndex) != campaign.SourceChapterFor(levelIndex);
             bool replacedCampaignScene = false;
             if (!reuseScene)
             {
@@ -685,7 +707,7 @@ namespace CrowdPunch.Mono.Levels
             // LOOP-006: capture progress on entry so the first clear stays a first clear.
             replay = HasCampaign && Progress.IsComplete(campaign.Get(levelIndex).id);
             LevelEntrySequence++;
-            if (HasCampaign && !EditorPreview && !DebugCampaign)
+            if (HasCampaign && !IsDemo && !EditorPreview && !DebugCampaign)
             {
                 PlatformSession.Current?.Achievements?.Begin(campaign.Get(levelIndex).id, playerHealth);
                 if (!UsesGuestCampaign)

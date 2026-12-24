@@ -860,6 +860,30 @@ MonoBehaviour:
     m_Localized: "Ingen venner er rangert"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539062743040
+    m_Localized: DEMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074688
+    m_Localized: Spill demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074689
+    m_Localized: "P\xE5 \xF8nskelisten p\xE5 Steam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074690
+    m_Localized: "DEMO FULLF\xD8RT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074691
+    m_Localized: "Spill niv\xE5er p\xE5 nytt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074692
+    m_Localized: "Fremdriften i demoen nullstilles n\xE5r du avslutter."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

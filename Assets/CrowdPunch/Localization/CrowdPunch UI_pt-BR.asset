@@ -858,6 +858,30 @@ MonoBehaviour:
     m_Localized: "Nenhum amigo no placar"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539062743040
+    m_Localized: DEMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074688
+    m_Localized: Jogar demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074689
+    m_Localized: Lista de desejos do Steam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074690
+    m_Localized: "DEMO CONCLU\xCDDA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074691
+    m_Localized: Rejogar fases
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074692
+    m_Localized: "O progresso da demo \xE9 zerado ao sair."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

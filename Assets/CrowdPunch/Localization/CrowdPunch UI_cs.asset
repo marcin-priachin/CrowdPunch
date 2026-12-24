@@ -858,6 +858,30 @@ MonoBehaviour:
     m_Localized: "Žádní přátelé v žebříčku"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539062743040
+    m_Localized: DEMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074688
+    m_Localized: Spustit demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074689
+    m_Localized: "P\u0159idat do p\u0159\xE1n\xED na Steamu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074690
+    m_Localized: "DEMO DOKON\u010CENO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074691
+    m_Localized: "Hr\xE1t \xFArovn\u011B znovu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074692
+    m_Localized: "Po ukon\u010Den\xED dema se postup sma\u017Ee."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

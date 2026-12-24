@@ -20,6 +20,12 @@ namespace CrowdPunch.Configuration
         public string[] chapterNames;
         public int[] chapterStarts;
         public Level[] levels;
+        // A demo has one navigation group, but retains each encounter's art and audio chapter.
+        internal int[] SourceChapters { get; set; }
+        internal bool IsDemo => SourceChapters != null;
+        internal int SourceChapterFor(int index) => IsDemo && index >= 0 && index < Count
+            ? SourceChapters[index] : ChapterFor(index);
+
         public int Count => levels?.Length ?? 0;
         public Level Get(int index) => index >= 0 && index < Count ? levels[index] : null;
         public int ChapterStart(int chapter) => chapterStarts != null && chapterStarts.Length == chapterNames.Length

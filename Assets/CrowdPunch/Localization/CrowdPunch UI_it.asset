@@ -860,6 +860,30 @@ MonoBehaviour:
     m_Localized: "Nessun amico in classifica"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539062743040
+    m_Localized: DEMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074688
+    m_Localized: Gioca alla demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074689
+    m_Localized: Lista desideri di Steam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074690
+    m_Localized: DEMO COMPLETATA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074691
+    m_Localized: Rigioca i livelli
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074692
+    m_Localized: I progressi della demo si azzerano quando esci.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

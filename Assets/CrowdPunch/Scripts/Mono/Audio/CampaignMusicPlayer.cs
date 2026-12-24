@@ -105,7 +105,7 @@ namespace CrowdPunch.Mono.Audio
         {
             if (sequence.Screen == CampaignScreen.MainMenu) return MenuCue;
             int level = sequence.TransitionInProgress ? sequence.LoadingLevelIndex : sequence.CurrentLevelIndex;
-            return level >= 0 ? sequence.Campaign.ChapterFor(level) : NoCue;
+            return level >= 0 ? sequence.Campaign.SourceChapterFor(level) : NoCue;
         }
 
         private float GetMixDb(bool loading, bool clearing, bool showingClear)

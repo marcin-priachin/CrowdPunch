@@ -199,7 +199,7 @@ namespace CrowdPunch.Mono.UI
                 if (selection != lastSelection && selection != null)
                     PlaySound(CelComicUi.Theme?.MoveSound);
                 lastSelection = selection;
-                if (page == Page.Browser)
+                if (page == Page.Browser && !sequence.IsDemo)
                 {
                     if (previousChapter.WasPressedThisFrame()) browser.StepChapter(-1);
                     else if (nextChapter.WasPressedThisFrame()) browser.StepChapter(1);
@@ -252,7 +252,7 @@ namespace CrowdPunch.Mono.UI
                 panel = viewport;
                 CelComicUi.Stretch(viewport);
                 browser = new ArenaBrowser(viewport, sequence, encounter, GoBack, ConfirmSound,
-                    () => OpenRankings(browser.SelectedIndex));
+                    sequence.IsDemo ? null : () => OpenRankings(browser.SelectedIndex));
                 browser.SetPrompts(ControllerGlyphs.ForDevice(lastPromptDevice));
                 first = browser.First;
             }
@@ -271,7 +271,7 @@ namespace CrowdPunch.Mono.UI
                 panel = viewport;
                 CelComicUi.Stretch(viewport);
                 settings = new RingsideSettings(viewport, settingsBindings, ControllerGlyphs.ForDevice(lastPromptDevice),
-                    ReturnFromSettings, PreviewAudio, sequence.EditorPreview ? null : ClearSaveData);
+                    ReturnFromSettings, PreviewAudio, sequence.EditorPreview || sequence.IsDemo ? null : ClearSaveData);
                 first = settings.First;
             }
             else
@@ -279,7 +279,7 @@ namespace CrowdPunch.Mono.UI
                 var viewport = (RectTransform)PauseMenu.CreateUiObject("Ringside", root.transform).transform;
                 panel = viewport;
                 CelComicUi.Stretch(viewport);
-                ringside = new RingsideMenuLayout(viewport, page == Page.Main, levelClear: page == Page.LevelClear);
+                ringside = new RingsideMenuLayout(viewport, page == Page.Main, levelClear: page == Page.LevelClear, demo: sequence.IsDemo);
                 BuildPage(focus);
             }
 
@@ -314,6 +314,22 @@ namespace CrowdPunch.Mono.UI
                         break;
                     }
                     ShowCampaignStatus();
+                    if (sequence.IsDemo)
+                    {
+                        Description("Demo progress resets when you exit.", 42);
+                        if (sequence.NextUnfinished == sequence.LevelCount)
+                            AddLauncher(Launcher.ReplayCampaign, "Replay Levels",
+                                () => OpenBrowser(Page.Main, launcher: Launcher.ReplayCampaign), primary: true);
+                        else
+                            Button(sequence.Progress.HasCompletedLevels ? "Continue" : "Play Demo",
+                                sequence.ContinueCampaign, primary: true);
+                        LevelSelect();
+                        Button("Wishlist on Steam", PlatformSession.Wishlist);
+                        Settings();
+                        AddLauncher(Launcher.Credits, "Credits", () => Show(Page.Credits));
+                        Button("Exit Game", PauseMenu.ExitGame);
+                        break;
+                    }
                     if (sequence.DebugCampaign) Description("Debug campaign. Saves are separate and Steam awards are off.", 62);
                     if (sequence.SeparateProfile)
                         Description("Campaign owner unavailable. Using a separate account save. Restart to retry.", 78);
@@ -385,6 +401,16 @@ namespace CrowdPunch.Mono.UI
                     Button("Main Menu", ReturnToMain);
                     break;
                 case Page.Milestone:
+                    if (sequence.Screen == CampaignScreen.DemoComplete)
+                    {
+                        ringside.Heading("DEMO COMPLETE", LevelTag(), result: true);
+                        ShowClearScore(65);
+                        Button("Wishlist on Steam", PlatformSession.Wishlist, primary: true);
+                        AddLauncher(Launcher.ReplayCampaign, "Replay Levels",
+                            () => OpenBrowser(Page.Milestone, Launcher.ReplayCampaign));
+                        Button("Main Menu", ReturnToMain);
+                        break;
+                    }
                     bool campaignComplete = sequence.Screen == CampaignScreen.CampaignComplete;
                     int chapter = sequence.Campaign.ChapterFor(sequence.CurrentLevelIndex);
                     ringside.Heading(campaignComplete ? "CAMPAIGN COMPLETE" : GameText.Format("CHAPTER {0:00} COMPLETE", chapter + 1),
@@ -408,7 +434,7 @@ namespace CrowdPunch.Mono.UI
                     break;
                 case Page.Failure:
                     ringside.Heading("LEVEL FAILED", LevelTag(), result: true);
-                    ShowCampaignStatus("Previously saved progress is kept.");
+                    ShowCampaignStatus(sequence.IsDemo ? null : "Previously saved progress is kept.");
                     ShowRank(true);
                     Button("Retry Level", sequence.RestartCurrentLevel, primary: true);
                     LevelSelect();
@@ -534,6 +560,7 @@ namespace CrowdPunch.Mono.UI
 
         private void ShowRank(bool lost)
         {
+            if (sequence.IsDemo) return;
             var session = PlatformSession.Current;
             if (session?.Ranked == null || sequence.EditorPreview || sequence.DebugCampaign || sequence.UsesGuestCampaign) return;
             if (session.Ranked.NewPunch)

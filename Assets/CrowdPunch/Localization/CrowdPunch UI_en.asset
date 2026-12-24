@@ -860,6 +860,30 @@ MonoBehaviour:
     m_Localized: "No friends ranked"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539062743040
+    m_Localized: DEMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074688
+    m_Localized: Play Demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074689
+    m_Localized: Wishlist on Steam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074690
+    m_Localized: DEMO COMPLETE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074691
+    m_Localized: Replay Levels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074692
+    m_Localized: Demo progress resets when you exit.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

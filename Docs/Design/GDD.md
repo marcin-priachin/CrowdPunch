@@ -195,6 +195,21 @@ Dino pillars cue haptics when they land and when they hit the boss. A player-ref
 
 Display offers VSync Off or On, plus Render Scale, Anti-Aliasing and Effects Quality. VSync starts On. Standard graphics use 100% scale, SMAA and full effects. Performance uses 85% scale, FXAA and full effects. Effects Quality may independently reduce decorative particles and accents while preserving trails, blast radius, threats and the dotted aim indication (VISION-005/006, INFO-005).
 
+### DEMO-001 - Steam demo edition
+
+Status: Must
+
+The Steam demo follows one ordered selection of authored campaign levels.
+Start at Level 1, unlock the next level on clear and allow replay of unlocked
+levels. Preserve the source encounters and scoring. Show Demo Complete on the
+last entry regardless of encounter type. The initial selection is First Impact
+through the Dino boss. The demo has no clock or release-date gate.
+
+For the demo only, LOOP-007 progress and best scores last until exit. Local
+settings remain available. Omit save management, Steam Cloud, RANK-001 and
+ACH-001. Offer Wishlist on Steam from the main menu and final result. Open
+the full game's store page only when the player chooses it.
+
 ### LOOP-008 - Large Crowd Level And Difficulty Rhythm
 
 Status: Must

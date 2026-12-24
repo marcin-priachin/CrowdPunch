@@ -29,7 +29,7 @@ namespace CrowdPunch.Mono.UI
             var catalog = sequence.Campaign;
             bool replay = sequence.Screen == CampaignScreen.ReplayComplete;
             view = new VersusSelectLayout(root, catalog.Count, catalog.chapterNames.Length, replay, Play, goBack,
-                rankings == null ? null : () => { confirm(); rankings(); });
+                catalog.IsDemo || rankings == null ? null : () => { confirm(); rankings(); }, catalog.IsDemo);
             chapters = new VersusSelectLayout.Choice[catalog.chapterNames.Length];
             int rowCount = 0;
             for (int i = 0; i < chapters.Length; i++)
@@ -141,7 +141,7 @@ namespace CrowdPunch.Mono.UI
                 var best = sequence.Progress.GetBestClear(level.id);
                 string status = playable ? "READY" : level.Available ? "LOCKED" : "UNAVAILABLE";
                 bool scored = cleared && best.IsScored;
-            string score = scored ? best.Points.ToString("N0", GameText.FormatProvider) : cleared ? "CLEARED" : status;
+                string score = scored ? best.Points.ToString("N0", GameText.FormatProvider) : cleared ? "CLEARED" : status;
                 var row = rows[i];
                 row.Number.text = $"{levelNumber:00}";
                 row.Show(levelIndex == index, score, cleared || playable, scored);
@@ -159,7 +159,7 @@ namespace CrowdPunch.Mono.UI
         {
             var play = view.Play.interactable ? view.Play : null;
             var deck = play ?? view.Back;
-            var chapterButton = chapters[chapter].Button;
+            var chapterButton = sequence.IsDemo ? null : chapters[chapter].Button;
             for (int i = 0; i < chapters.Length; i++)
             {
                 Link(chapters[i].Button, up: i > 0 ? chapters[i - 1].Button : null,

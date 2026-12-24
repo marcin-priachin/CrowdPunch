@@ -858,6 +858,30 @@ MonoBehaviour:
     m_Localized: "Inga vänner på topplistan"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539062743040
+    m_Localized: DEMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074688
+    m_Localized: Spela demon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074689
+    m_Localized: "P\xE5 \xF6nskelistan p\xE5 Steam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074690
+    m_Localized: DEMON AVKLARAD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074691
+    m_Localized: "Spela om niv\xE5er"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074692
+    m_Localized: "Framsteg i demon nollst\xE4lls n\xE4r du avslutar."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

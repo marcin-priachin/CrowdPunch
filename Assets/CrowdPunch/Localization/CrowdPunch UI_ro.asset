@@ -858,6 +858,30 @@ MonoBehaviour:
     m_Localized: "Niciun prieten clasat"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539062743040
+    m_Localized: DEMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074688
+    m_Localized: "Joac\u0103 demo-ul"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074689
+    m_Localized: "Lista de dorin\u021Be Steam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074690
+    m_Localized: DEMO FINALIZAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074691
+    m_Localized: "Rejoac\u0103 niveluri"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074692
+    m_Localized: "Progresul din demo se reseteaz\u0103 la ie\u0219ire."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

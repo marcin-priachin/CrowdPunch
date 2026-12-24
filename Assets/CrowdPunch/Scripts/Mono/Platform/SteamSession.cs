@@ -8,6 +8,20 @@ namespace CrowdPunch.Mono.Platform
 {
     internal sealed class SteamSession : IDisposable
     {
+        internal static bool MatchesApp(uint expected, uint active) => active == expected;
+
+        internal bool OpenStore(uint appId)
+        {
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if (initialized && SteamUtils.IsOverlayEnabled())
+            {
+                SteamFriends.ActivateGameOverlayToStore(new AppId_t(appId), EOverlayToStoreFlag.k_EOverlayToStoreFlag_None);
+                return true;
+            }
+#endif
+            return false;
+        }
+
         internal string GameLanguage { get; private set; }
         internal ulong AccountId { get; private set; }
         internal string AccountName { get; private set; }
@@ -33,6 +47,13 @@ namespace CrowdPunch.Mono.Platform
         {
             try
             {
+                // Never initialize the demo under an inherited full-game Steam context.
+                if (appId == PlatformSession.DemoAppId && uint.TryParse(Environment.GetEnvironmentVariable("SteamAppId"), out uint launched)
+                    && !MatchesApp(appId, launched))
+                {
+                    error = $"Steam launch App ID {launched} does not match demo {appId}.";
+                    return false;
+                }
                 if (relaunch && SteamAPI.RestartAppIfNecessary(new AppId_t(appId)))
                 {
                     UnityEngine.Application.Quit();
@@ -48,7 +69,7 @@ namespace CrowdPunch.Mono.Platform
 
                 initialized = true;
                 uint activeApp = SteamUtils.GetAppID().m_AppId;
-                if (activeApp != appId)
+                if (!MatchesApp(appId, activeApp))
                 {
                     error = $"Steam initialized for App ID {activeApp}. Expected {appId}.";
                     Dispose();

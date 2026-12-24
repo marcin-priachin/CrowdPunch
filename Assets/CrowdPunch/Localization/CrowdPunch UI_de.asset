@@ -858,6 +858,30 @@ MonoBehaviour:
     m_Localized: "Keine Freunde platziert"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539062743040
+    m_Localized: DEMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074688
+    m_Localized: Demo spielen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074689
+    m_Localized: Zur Steam-Wunschliste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074690
+    m_Localized: DEMO GESCHAFFT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074691
+    m_Localized: Level erneut spielen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074692
+    m_Localized: "Beim Beenden wird der Demo-Fortschritt zur\xFCckgesetzt."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

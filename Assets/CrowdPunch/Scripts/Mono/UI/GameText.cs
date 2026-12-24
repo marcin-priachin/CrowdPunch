@@ -32,7 +32,7 @@ namespace CrowdPunch.Mono.UI
             int chapter = catalog.ChapterFor(levelIndex);
             int level = levelIndex - catalog.ChapterStart(chapter) + 1;
             string levelTag = Format("LEVEL {0:00}", level);
-            return includeChapter ? Format("CHAPTER {0:00} / {1}", chapter + 1, levelTag) : levelTag;
+            return includeChapter && !catalog.IsDemo ? Format("CHAPTER {0:00} / {1}", chapter + 1, levelTag) : levelTag;
         }
     }
 }

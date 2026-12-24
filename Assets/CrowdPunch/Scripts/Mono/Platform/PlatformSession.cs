@@ -12,7 +12,24 @@ namespace CrowdPunch.Mono.Platform
     [DefaultExecutionOrder(-500)]
     internal sealed class PlatformSession : MonoBehaviour
     {
-        internal const uint SteamAppId = 5756220;
+        internal const uint FullAppId = 5756220;
+        internal const uint DemoAppId = 5964740;
+        internal static uint SteamAppId => IsDemo ? DemoAppId : FullAppId;
+#if UNITY_EDITOR
+        // Editor tests may supply an isolated scene table before BeforeSceneLoad.
+        internal static string[] DemoScenesForTest { get; set; }
+        internal static bool IsDemo => DemoScenesForTest != null;
+#elif CROWDPUNCH_DEMO
+        internal static bool IsDemo => true;
+#else
+        internal static bool IsDemo => false;
+#endif
+
+        internal static string StoreUrl => $"https://store.steampowered.com/app/{FullAppId}/";
+        internal static void Wishlist()
+        {
+            if (Current?.steam?.OpenStore(FullAppId) != true) Application.OpenURL(StoreUrl);
+        }
         internal static PlatformSession Current { get; private set; }
         internal static bool OverlayActive => Current != null && Current.overlayActive;
         internal static bool BlocksInput => Current != null && (Current.overlayActive || Current.overlayClosedFrame == Time.frameCount);
@@ -63,7 +80,16 @@ namespace CrowdPunch.Mono.Platform
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Reset() => Current = null;
+        private static void ResetSession()
+        {
+            Current = null;
+#if UNITY_EDITOR
+            const string testKey = "CrowdPunch.Tests.DemoScenes";
+            var paths = UnityEditor.SessionState.GetString(testKey, "");
+            UnityEditor.SessionState.EraseString(testKey);
+            DemoScenesForTest = paths.Length == 0 ? null : paths.Split('|');
+#endif
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Create()
@@ -75,27 +101,35 @@ namespace CrowdPunch.Mono.Platform
             Current.Initialize();
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal void InitializeMock(MockSteamSession session)
+        {
+            mock = session;
+            Status = mock.Ready ? "Mock Steam" : "Mock Steam initialization failed";
+            if (!mock.Ready) return;
+            GameLanguage = mock.Language;
+            AccountId = mock.AccountId;
+            AccountName = mock.AccountName;
+            if (IsDemo) return;
+            Achievements = new CampaignAchievements(null);
+            Leaderboards = new CampaignLeaderboards(new MockLeaderboardTransport(), new LeaderboardOutbox(AccountId, null));
+            Ranked = new RankedAttempt(Leaderboards);
+        }
+#endif
+
         private void Initialize()
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             string requested = Argument("-platform");
-            bool useMock = Application.isEditor ? requested != "steam" : requested == "mock";
+            bool useMock = Application.isEditor ? IsDemo || requested != "steam" : requested == "mock";
             if (useMock)
             {
                 string language = Argument("-platform-language");
 #if UNITY_EDITOR
                 language ??= MockSteamSession.EditorLanguage;
 #endif
-                mock = new MockSteamSession(language ?? "english", Argument("-platform-mock-user") == "2",
-                    Argument("-platform-mock-init") == "fail", SetOverlayActive);
-                Status = mock.Ready ? "Mock Steam" : "Mock Steam initialization failed";
-                if (!mock.Ready) return;
-                Achievements = new CampaignAchievements(null);
-                GameLanguage = mock.Language;
-                AccountId = mock.AccountId;
-                AccountName = mock.AccountName;
-                Leaderboards = new CampaignLeaderboards(new MockLeaderboardTransport(), new LeaderboardOutbox(AccountId, null));
-                Ranked = new RankedAttempt(Leaderboards);
+                InitializeMock(new MockSteamSession(language ?? "english", Argument("-platform-mock-user") == "2",
+                    Argument("-platform-mock-init") == "fail", SetOverlayActive));
                 return;
             }
 #endif
@@ -113,7 +147,7 @@ namespace CrowdPunch.Mono.Platform
             AccountId = SteamAccountId = steam.AccountId;
             AccountName = steam.AccountName;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            if (AccountId != 0)
+            if (!IsDemo && AccountId != 0)
             {
                 CampaignCloud = new SteamCampaignCloud(AccountId);
                 achievementStore = new SteamAchievementStore(AccountId);

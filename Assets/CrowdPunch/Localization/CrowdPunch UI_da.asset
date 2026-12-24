@@ -858,6 +858,30 @@ MonoBehaviour:
     m_Localized: "Ingen venner på ranglisten"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539062743040
+    m_Localized: DEMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074688
+    m_Localized: Spil demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074689
+    m_Localized: "P\xE5 \xF8nskelisten p\xE5 Steam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074690
+    m_Localized: "DEMO GENNEMF\xD8RT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074691
+    m_Localized: Spil baner igen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074692
+    m_Localized: "Fremskridt i demoen nulstilles, n\xE5r du afslutter."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

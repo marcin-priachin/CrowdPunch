@@ -34,28 +34,28 @@ namespace CrowdPunch.Mono.Camera
         }
 
         internal static bool IsVillage(CampaignCatalog campaign, int index) =>
-            campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 0;
+            campaign != null && campaign.Get(index) != null && campaign.SourceChapterFor(index) == 0;
 
         internal static bool IsFoundry(CampaignCatalog campaign, int index) =>
-            campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 1;
+            campaign != null && campaign.Get(index) != null && campaign.SourceChapterFor(index) == 1;
 
         internal static bool IsQuarry(CampaignCatalog campaign, int index) =>
-            campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 2;
+            campaign != null && campaign.Get(index) != null && campaign.SourceChapterFor(index) == 2;
 
         internal static bool IsObservatory(CampaignCatalog campaign, int index) =>
-            campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 3;
+            campaign != null && campaign.Get(index) != null && campaign.SourceChapterFor(index) == 3;
 
         internal static bool IsNecropolis(CampaignCatalog campaign, int index) =>
-            campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 4;
+            campaign != null && campaign.Get(index) != null && campaign.SourceChapterFor(index) == 4;
 
         internal static bool IsCanyon(CampaignCatalog campaign, int index) =>
-            campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 5;
+            campaign != null && campaign.Get(index) != null && campaign.SourceChapterFor(index) == 5;
 
         internal static bool IsVault(CampaignCatalog campaign, int index) =>
-            campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 6;
+            campaign != null && campaign.Get(index) != null && campaign.SourceChapterFor(index) == 6;
 
         internal static bool IsCitadel(CampaignCatalog campaign, int index) =>
-            campaign != null && campaign.Get(index) != null && campaign.ChapterFor(index) == 7;
+            campaign != null && campaign.Get(index) != null && campaign.SourceChapterFor(index) == 7;
 
         internal static bool IsFinale(CampaignCatalog campaign, int index) =>
             campaign != null && campaign.Get(index)?.scenePath == Suncrest.ScenePath;

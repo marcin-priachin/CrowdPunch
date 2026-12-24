@@ -860,6 +860,30 @@ MonoBehaviour:
     m_Localized: "Belum ada teman di peringkat"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539062743040
+    m_Localized: DEMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074688
+    m_Localized: Mainkan Demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074689
+    m_Localized: Daftar Keinginan Steam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074690
+    m_Localized: DEMO SELESAI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074691
+    m_Localized: Main Ulang Level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074692
+    m_Localized: Progres demo direset saat kamu keluar.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

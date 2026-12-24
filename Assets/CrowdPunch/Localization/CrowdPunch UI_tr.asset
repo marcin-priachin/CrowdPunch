@@ -858,6 +858,30 @@ MonoBehaviour:
     m_Localized: "Sıralamada arkadaş yok"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539062743040
+    m_Localized: DEMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074688
+    m_Localized: Demoyu Oyna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074689
+    m_Localized: "Steam \u0130stek Listesine Ekle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074690
+    m_Localized: DEMO TAMAMLANDI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074691
+    m_Localized: "B\xF6l\xFCmleri Tekrar Oyna"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074692
+    m_Localized: "\xC7\u0131k\u0131\u015F yapt\u0131\u011F\u0131nda demo ilerlemen s\u0131f\u0131rlan\u0131r."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -56,6 +56,10 @@ namespace CrowdPunch.Mono.Levels
         internal bool NeedsLocalRetry => localReadPending || HasPendingClears;
         internal bool HasPendingClears => pendingClears.Count != 0;
         internal bool HasPendingClear(string id) => pendingClears.ContainsKey(id);
+        internal bool SessionOnly { get; }
+        private CampaignProgress() => SessionOnly = true;
+        internal static CampaignProgress ForDemo() => new CampaignProgress();
+
         public CampaignProgress(string savePath) : this(savePath, null) { }
 
         internal CampaignProgress(string savePath, ICampaignCloud cloud, string verifiedAlternate = null)
@@ -72,7 +76,7 @@ namespace CrowdPunch.Mono.Levels
             return catalog.Count;
         }
         public bool IsUnlocked(CampaignCatalog catalog, int index)
-            => index >= 0 && index < catalog.Count && (AllLevelsUnlocked || index <= NextUnfinished(catalog));
+            => index >= 0 && index < catalog.Count && ((!SessionOnly && AllLevelsUnlocked) || index <= NextUnfinished(catalog));
         public LevelClearScore GetBestClear(string id) => GetBestClear(data, id);
 
         private static LevelClearScore GetBestClear(Save save, string id)
@@ -89,6 +93,13 @@ namespace CrowdPunch.Mono.Levels
             newBest = superseded = false;
             if (string.IsNullOrWhiteSpace(id)) return false;
             if (!ValidScore(score)) score = default;
+            if (SessionOnly)
+            {
+                RecordCompletion(data, id);
+                newBest = score.IsBetterThan(GetBestClear(id));
+                if (newBest) RecordBest(data, new BestClear { id = id, score = score });
+                return true;
+            }
             return SaveClears(id, score, retryRead: true, out newBest, out superseded);
         }
 
@@ -98,6 +109,7 @@ namespace CrowdPunch.Mono.Levels
         private bool SaveClears(string id, LevelClearScore score, bool retryRead, out bool newBest, out bool superseded)
         {
             newBest = superseded = false;
+            if (SessionOnly) return true;
             using var lease = LockProfile(retryRead);
             if (lease == null || !ReadLocalCopies(out var primary, out var backup, retryRead))
             {
@@ -171,6 +183,7 @@ namespace CrowdPunch.Mono.Levels
 
         private bool ReplaceCampaign(bool? useCloud)
         {
+            if (SessionOnly) return false;
             using var lease = LockProfile(true);
             if (lease == null || !ReadLocalCopies(out var primary, out var backup)) return false;
             Save local = MergeLocalCopies(primary, backup);
@@ -244,6 +257,7 @@ namespace CrowdPunch.Mono.Levels
 
         internal void RetryCloud()
         {
+            if (SessionOnly) return;
             if (!syncPending || NeedsLocalRetry || CloudDisabled || ResetConflict) return;
             using var lease = LockProfile(false);
             if (lease != null) SyncCloud();

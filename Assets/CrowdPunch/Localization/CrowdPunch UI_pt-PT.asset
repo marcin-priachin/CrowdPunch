@@ -858,6 +858,30 @@ MonoBehaviour:
     m_Localized: "Nenhum amigo classificado"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539062743040
+    m_Localized: DEMO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074688
+    m_Localized: "Jogar demonstra\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074689
+    m_Localized: Lista de desejos do Steam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074690
+    m_Localized: "DEMO CONCLU\xCDDA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074691
+    m_Localized: "Repetir n\xEDveis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074692
+    m_Localized: "O progresso na demonstra\xE7\xE3o \xE9 apagado ao sair."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

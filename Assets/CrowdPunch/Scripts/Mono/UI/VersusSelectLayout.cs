@@ -33,6 +33,7 @@ namespace CrowdPunch.Mono.UI
 
         private readonly RectTransform viewport, frame, chapters, ledger, rightHeader, deck, bottomTrim;
         private readonly Canvas canvas;
+        private readonly bool demo;
         private readonly Text chapterTitle, clearCount;
         private readonly LocalizedUiLabel selectionTitle, selectionValue;
         private readonly InputPromptStrip prompts;
@@ -51,8 +52,9 @@ namespace CrowdPunch.Mono.UI
         internal Text Rank { get; }
 
         internal VersusSelectLayout(RectTransform viewport, int levelCount, int chapterCount, bool replay,
-            UnityAction launch, UnityAction goBack, UnityAction rankings = null)
+            UnityAction launch, UnityAction goBack, UnityAction rankings = null, bool demo = false)
         {
+            this.demo = demo;
             this.viewport = viewport;
             canvas = viewport.GetComponentInParent<Canvas>();
             frame = Place(viewport, "Versus Select", 0, 0, Width, 580 + (replay ? 94 : 0));
@@ -89,9 +91,9 @@ namespace CrowdPunch.Mono.UI
             CelComicUi.AddInkShadow(title, 4);
             var catalog = Block(marquee, "Campaign size", 776, 19, 188, 74, Background);
             float catalogY = 4;
-            CatalogLine("CAMPAIGN", 12, 18, Pale);
+            CatalogLine(demo ? "DEMO" : "CAMPAIGN", 12, 18, Pale);
             CatalogLine(GameText.Format("{0:00} LEVELS", levelCount), 18, 27, Paper);
-            CatalogLine(GameText.Format("{0:00} CHAPTERS", chapterCount), 12, 20, Pale);
+            if (!demo) CatalogLine(GameText.Format("{0:00} CHAPTERS", chapterCount), 12, 20, Pale);
             catalog.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, catalogY + 5);
             Block(catalog, "Gold edge", 185, 0, 3, catalog.rect.height, Gold);
             float marqueeHeight = Mathf.Max(titleTop + titleHeight + 10, 35 + catalog.rect.height);
@@ -101,8 +103,8 @@ namespace CrowdPunch.Mono.UI
             float panelTop = 35 + marqueeHeight;
             chapters = Block(frame, "Chapter jumps", 20, panelTop, 153, 337, Panel);
             chapterStart = 9 + FitLabel(Label(chapters, "CHAPTER", 18, 6, 121, 23, 16, Paper), 23);
-            ledger = Block(frame, "Scoreboard", 188, panelTop, 816, 337, Panel);
-            chapterTitle = Label(ledger, GameText.Format("CHAPTER {0:00}", chapterCount), 20, 5, 455, 36, 28, Paper, true);
+            ledger = Block(frame, "Scoreboard", demo ? 104 : 188, panelTop, 816, 337, Panel);
+            chapterTitle = Label(ledger, demo ? GameText.Get("DEMO") : GameText.Format("CHAPTER {0:00}", chapterCount), 20, 5, 455, 36, 28, Paper, true);
             clearCount = Label(ledger, GameText.Format("{0} / {1} CLEARED", 10, 10), 481, 8, 315, 30, 15, Pale, right: true);
             float columnTop = Mathf.Max(9 + FitLabel(chapterTitle, 36), 12 + FitLabel(clearCount, 30));
             ColumnHeader(ColumnStart, columnTop, out float columnHeight);
@@ -124,6 +126,7 @@ namespace CrowdPunch.Mono.UI
             ledger.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, panelHeight);
             Block(chapters, "Red edge", 0, 0, 4, panelHeight, Red);
             Block(ledger, "Blue edge", 0, 0, 4, panelHeight, Blue);
+            if (demo) chapters.gameObject.SetActive(false);
             deckTop = panelTop + panelHeight + 15;
             deck = Block(frame, "Control deck", 20, deckTop, 984, 62, new Color32(36, 40, 92, 255));
             Block(deck, "Blue rule", 0, 0, 984, 2, Blue);
@@ -199,7 +202,7 @@ namespace CrowdPunch.Mono.UI
 
         internal void ShowChapter(int chapter, int cleared, int total)
         {
-            chapterTitle.text = GameText.Format("CHAPTER {0:00}", chapter + 1);
+            chapterTitle.text = demo ? GameText.Get("DEMO") : GameText.Format("CHAPTER {0:00}", chapter + 1);
             clearCount.text = GameText.Format("{0} / {1} CLEARED", cleared, total);
             rightHeader.gameObject.SetActive(total > RowsPerColumn);
         }
@@ -224,7 +227,7 @@ namespace CrowdPunch.Mono.UI
             float playLeft = ActionRight - playWidth;
             float backLeft = playLeft - 10 - backWidth;
             float summaryLeft = backLeft - 14 - SummaryWidth;
-            prompts.ShowLevelSelect(promptProfile, summaryLeft - 16 - PromptLeft, textPixelsPerUnit);
+            prompts.ShowLevelSelect(promptProfile, summaryLeft - 16 - PromptLeft, textPixelsPerUnit, demo);
 
             float titleHeight = Mathf.Max(17, DeckTextHeight(selectionTitle, SummaryWidth));
             float valueHeight = Mathf.Max(29, DeckTextHeight(selectionValue, SummaryWidth));

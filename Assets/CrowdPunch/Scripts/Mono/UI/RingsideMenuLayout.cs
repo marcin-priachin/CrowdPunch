@@ -17,7 +17,7 @@ namespace CrowdPunch.Mono.UI
         private readonly bool topAligned;
         internal RectTransform Content { get; }
 
-        internal RingsideMenuLayout(RectTransform viewport, bool main, bool levelClear)
+        internal RingsideMenuLayout(RectTransform viewport, bool main, bool levelClear, bool demo = false)
         {
             this.viewport = viewport;
             this.levelClear = levelClear;
@@ -49,7 +49,7 @@ namespace CrowdPunch.Mono.UI
             if (levelClear)
                 Content.GetComponent<VerticalLayoutGroup>().spacing = 10;
             if (main)
-                RingsideUi.LetLabelGrow(RingsideUi.Label(Content, "CAMPAIGN", 24, 36, RingsideUi.Muted), 36);
+                RingsideUi.LetLabelGrow(RingsideUi.Label(Content, demo ? "DEMO" : "CAMPAIGN", demo ? 34 : 24, 36, demo ? RingsideUi.Gold : RingsideUi.Muted), 36);
             Fit();
         }
 
