@@ -8,7 +8,7 @@ namespace CrowdPunch.Editor.Marketing
     public sealed class StudioWindow : EditorWindow
     {
         enum LogoPosition { Off, BottomLeft, TopCenter, MiddleCenter, BottomCenter }
-        static readonly Output[] Sizes = Output.Standard.Append(Output.Closeup).Concat(Output.Library).Concat(Output.Icons).ToArray();
+        static readonly Output[] Sizes = Output.Standard.Append(Output.YouTubeBanner).Append(Output.Closeup).Concat(Output.Library).Concat(Output.Icons).ToArray();
         static readonly int LogoIndex = Array.FindIndex(Sizes, o => o.Key == Format.LibraryLogo);
         readonly string[] formats = Sizes.Select(o => o.Label).ToArray();
         [SerializeField] MarketingComposition draft, source;
@@ -101,8 +101,8 @@ namespace CrowdPunch.Editor.Marketing
             draft.name = asset ? asset.name : "Untitled";
             draft.preset = false;
             draft.hideFlags = HideFlags.HideAndDontSave;
-            if (draft.cameraFrame.format == Format.Shortcut512)
-                formatIndex = Array.FindIndex(Sizes, o => o.Key == Format.Shortcut512);
+            if (draft.cameraFrame.format is Format.Shortcut512 or Format.YouTubeBanner)
+                formatIndex = Array.FindIndex(Sizes, o => o.Key == draft.cameraFrame.format);
             hasUnsavedChanges = false;
             selected = -1;
             inspectorScroll = layerScroll = Vector2.zero;
@@ -211,8 +211,8 @@ namespace CrowdPunch.Editor.Marketing
                     if (GUILayout.Button("Batch export", EditorStyles.toolbarDropDown))
                     {
                         var menu = new GenericMenu();
-                        menu.AddItem(new GUIContent($"All formats including icons (Library and icons fixed, others {scale}x)"), false, () => Export(Output.All));
-                        menu.AddItem(new GUIContent("Store, social and Library without icons"), false, () => Export(Output.Standard.Concat(Output.Library).ToArray()));
+                        menu.AddItem(new GUIContent($"All formats including icons (Library, YouTube and icons fixed, others {scale}x)"), false, () => Export(Output.All));
+                        menu.AddItem(new GUIContent("Store, social and Library without icons"), false, () => Export(Output.Standard.Append(Output.YouTubeBanner).Concat(Output.Library).ToArray()));
                         menu.AddItem(new GUIContent($"Original 12 formats ({scale}x)"), false, () => Export(Output.Standard));
                         menu.ShowAsContext();
                     }

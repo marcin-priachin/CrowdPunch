@@ -11,7 +11,7 @@ namespace CrowdPunch.Editor.Marketing
         Header, Small, Main, Vertical, Page, BroadcastLeft, BroadcastRight,
         Banner, Square, Story, Social, EndCard, Closeup,
         LibraryCapsule, LibraryHeader, LibraryHero, LibraryLogo,
-        Shortcut512, Shortcut256, AppIcon
+        Shortcut512, Shortcut256, AppIcon, YouTubeBanner
     }
 
     public readonly struct Output
@@ -64,11 +64,13 @@ namespace CrowdPunch.Editor.Marketing
             new(Format.Shortcut256, "Steam Shortcut", 256, 256, "Exports a PNG and an ICO with 256, 128, 64, 32 and 16 px images."),
             new(Format.AppIcon, "Steam App Icon", 184, 184, "Opaque JPG. To use this version, clear Steam's shortcut conversion checkbox and upload the JPG separately.")
         };
-        public static readonly Output[] All = Standard.Concat(Library).Concat(Icons).ToArray();
+        public static readonly Output YouTubeBanner = new(Format.YouTubeBanner, "YouTube Banner", 2048, 1152,
+            "Keep the title and logo centered for mobile cropping.");
+        public static readonly Output[] All = Standard.Append(YouTubeBanner).Concat(Library).Concat(Icons).ToArray();
 
         public bool IsLibrary => Key is Format.LibraryCapsule or Format.LibraryHeader or Format.LibraryHero or Format.LibraryLogo;
         public bool IsIcon => Key is Format.Shortcut512 or Format.Shortcut256 or Format.AppIcon;
-        public bool FixedSize => IsLibrary || IsIcon;
+        public bool FixedSize => IsLibrary || IsIcon || Key == Format.YouTubeBanner;
         public string Encoding => Key == Format.AppIcon ? "JPG" : Key == Format.Shortcut256 ? "PNG + ICO" : "PNG";
 
         public Output Resolve(MarketingComposition art)
@@ -147,6 +149,7 @@ namespace CrowdPunch.Editor.Marketing
         {
             var local = overrides.Find(p => p.format == key);
             if (local != null) return local;
+            if (key == Format.YouTubeBanner) return At(Format.EndCard).Copy(key);
             if (key == Format.Shortcut512) return At(Format.Square).Copy(key);
             if (key is Format.Shortcut256 or Format.AppIcon) return At(Format.Shortcut512).Copy(key);
             return SteamLibrary.StartingLayout(this, key, aspect) ?? layout;
