@@ -42,6 +42,7 @@ Shader "Hidden/CrowdPunch/ArtLab/HighNoon"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #include_with_pragmas "Assets/CrowdPunch/Shaders/Cel/SceneryHighlights.hlsl"
             #pragma target 4.5
             #pragma editor_sync_compilation
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
@@ -59,7 +60,7 @@ Shader "Hidden/CrowdPunch/ArtLab/HighNoon"
                 c=lerp(c,float3(.038,.242,.578),smoothstep(.31,.77,ray.y));
                 float r=length(ray-normalize(float3(-.368,.327,1)));
                 c+=float3(.446,.178,.035)*exp2(-r*r*24);
-                c=lerp(c,float3(2,1.77,.92),Band(r,.083,.002));
+                c=lerp(c,SCENERY_LIGHT(float3(2,1.77,.92), 1.58),Band(r,.083,.002));
                 float2 uv=ray.xz/(ray.y+.09)*float2(1.75,4)-float2(.061,.019)*_Noon.z;
                 float streak=Noise(uv)+.24*Noise(uv*2.7);
                 float cloud=smoothstep(.72,.76,streak)*Band(ray.y-.381,.16,.065);
@@ -207,7 +208,7 @@ Shader "Hidden/CrowdPunch/ArtLab/HighNoon"
                         paint=lerp(adobe,float3(.056,.038,.073),slit);
                         float belt=Band(h-2,.48,aa)+Band(h-13.84,.39,aa);
                         paint=lerp(paint,float3(.037,.193,.31),saturate(belt));
-                        paint+=float3(.291,.187,.041)*Band(h-2.54,.085,aa);
+                        paint+=SCENERY_LIGHT(float3(.291,.187,.041), 1.51)*Band(h-2.54,.085,aa);
                     }
                 }
                 return paint;
@@ -280,6 +281,7 @@ Shader "Hidden/CrowdPunch/ArtLab/HighNoon"
             #pragma editor_sync_compilation
             #pragma vertex Wind
             #pragma fragment Paint
+            #include_with_pragmas "Assets/CrowdPunch/Shaders/Cel/SceneryHighlights.hlsl"
             #include "Assets/CrowdPunch/Shaders/Cel/SceneryCutaway.hlsl"
             struct Vertex { float3 position : POSITION; float4 motion : TEXCOORD0; half4 color : COLOR; };
             struct Surface { float4 clipPos : SV_POSITION; float3 world : TEXCOORD0; half3 color : COLOR; };
@@ -315,7 +317,7 @@ Shader "Hidden/CrowdPunch/ArtLab/HighNoon"
                 if (dot(n,_WorldSpaceCameraPos-i.world)<0) n=-n;
                 ClipCameraSideScenery(i.world,i.clipPos.xy,1);
                 float key=dot(n,float3(-.57,.76,-.31));
-                float3 c=i.color*(.584+.53*step(.16,key));
+                float3 c=SCENERY_LIGHT(i.color, 1 + .19 * smoothstep(.6,.76,i.color.g) * smoothstep(.32,.68,key))*(.584+.53*step(.16,key));
                 if (_Noon.x>0)
                 {
                     float along;

@@ -60,6 +60,7 @@ Shader "Hidden/CrowdPunch/EmberCrown"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #include_with_pragmas "Assets/CrowdPunch/Shaders/Cel/SceneryHighlights.hlsl"
             #pragma target 4.5
             #pragma editor_sync_compilation
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
@@ -74,7 +75,7 @@ Shader "Hidden/CrowdPunch/EmberCrown"
                 sky=lerp(sky,float3(.118,.054,.209),smoothstep(.19,.62,ray.y));
                 float disk=length(ray-normalize(float3(-.442,.308,1)));
                 sky+=float3(.98,.409,.09)*exp2(-disk*9);
-                sky=lerp(sky,float3(2.1,1.54,.713),Band(disk,.102,.002));
+                sky=lerp(sky,SCENERY_LIGHT(float3(2.1,1.54,.713), 1.42),Band(disk,.102,.002));
                 float2 uv=ray.xz*4.2+float2(-.023,.008)*_Ember.z;
                 float plume=Noise(uv+ray.y*float2(0,15))+.38*Noise(uv*2+ray.y*float2(0,37));
                 float bank=plume+ray.y*.46;
@@ -104,7 +105,7 @@ Shader "Hidden/CrowdPunch/EmberCrown"
                 float stream=abs(x+.043*sin(h*.47+phase)+.014*sin(h*1.63+phase));
                 float lava=Band(stream,.008+.0011*h,.006)+Band(h-ridge,.39,.12)*step(abs(x),lip);
                 float flow=Noise(uv+float2(0,_Ember.z*.65));
-                rock+=Coals*(.31+.55*flow)*saturate(lava)*smoothstep(5,14,h)*smoothstep(.15,.55,form);
+                rock+=SCENERY_LIGHT(Coals, 1 + .82 * flow)*(.31+.55*flow)*saturate(lava)*smoothstep(5,14,h)*smoothstep(.15,.55,form);
                 rock+=float3(.287,.034,.019)*exp2(-abs(h-ridge)*.38);
                 rock=lerp(float3(.345,.099,.149),rock,smoothstep(0,14,h));
                 return lerp(rock,Sunset(normalize(p-_WorldSpaceCameraPos)),smoothstep(ridge-.13,ridge+.13,h));
@@ -270,7 +271,7 @@ Shader "Hidden/CrowdPunch/EmberCrown"
                         x*=22;
                         float slot=Band(x+max(0,h-3.23)*.77,.237,aa)*smoothstep(1.43,1.59,h);
                         float heat=.57+.111*sin(_Ember.z*1.72+floor(along*.25));
-                        slate=lerp(slate,Coals*heat,slot*step(h,cap-.4));
+                        slate=lerp(slate,SCENERY_LIGHT(Coals, 1.51)*heat,slot*step(h,cap-.4));
                         slate=lerp(slate,Brass,.68*Band(h-cap+.51,.066,aa));
                     }
                     return slate;
@@ -303,7 +304,7 @@ Shader "Hidden/CrowdPunch/EmberCrown"
                     float windows=Band(abs(u-.14)+max(0,v-.66)*.87,.043,a)*smoothstep(.42,.46,v);
                     float lintel=Band(v-.757,.014,a)+Band(v-.92,.007,a);
                     tower=lerp(tower,Brass,saturate(lintel));
-                    return lerp(tower,lerp(Coals,Gold,smoothstep(.43,.69,v)),windows);
+                    return lerp(tower,SCENERY_LIGHT(lerp(Coals,Gold,smoothstep(.43,.69,v)), 1.32),windows);
                 }
                 return slate;
             }
@@ -357,6 +358,7 @@ Shader "Hidden/CrowdPunch/EmberCrown"
             #pragma editor_sync_compilation
             #pragma vertex Gust
             #pragma fragment Pigment
+            #include_with_pragmas "Assets/CrowdPunch/Shaders/Cel/SceneryHighlights.hlsl"
             #include "Assets/CrowdPunch/Shaders/Cel/SceneryCutaway.hlsl"
             struct Vertex { float3 position : POSITION; float4 motion : TEXCOORD0; half4 color : COLOR; };
             struct Surface { float4 clipPos : SV_POSITION; float3 world : TEXCOORD0; half4 color : COLOR; float2 uv : TEXCOORD1; };
@@ -411,7 +413,7 @@ Shader "Hidden/CrowdPunch/EmberCrown"
                     c=lerp(c,Gold,saturate(trim+crest))*fold;
                 }
                 else if (i.color.a<0)
-                    c=i.color.rgb*(.98+.185*step(.21,key));
+                    c=SCENERY_LIGHT(i.color.rgb, 1.4)*(.98+.185*step(.21,key));
                 float along;
                 if (_Ember.x>0) c=Ash(c,i.world,-Boundary(i.world.xz,along));
                 return half4(c,_Ember.y);

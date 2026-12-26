@@ -882,6 +882,42 @@ MonoBehaviour:
     m_Localized: "Fremskridt i demoen nulstilles, n\xE5r du afslutter."
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: HDR-lysstyrke (nit)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "Lysstyrke for brugerflade (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "Maksimal lysstyrke (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "HDR-kalibrering"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "Start ved sk\u00E6rmens maksimum. Se efter + i de lyse omr\u00E5der."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "SDR-hvid i Windows  {0} nits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "Sk\u00E6rmens maksimum  {0} nits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "Juster HDR-lysstyrken, s\u00E5 arenaen er tydelig."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "Lidt plads til h\u00F8jlys. S\u00E6nk HDR-lysstyrken for mere kontrast."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

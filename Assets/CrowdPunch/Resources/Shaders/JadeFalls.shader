@@ -200,6 +200,7 @@ Shader "Hidden/CrowdPunch/ArtLab/JadeFalls"
             HLSLPROGRAM
             #pragma vertex BankVertex
             #pragma fragment BankFragment
+            #include_with_pragmas "Assets/CrowdPunch/Shaders/Cel/SceneryHighlights.hlsl"
             #pragma target 4.5
             #pragma editor_sync_compilation
             #include "Assets/CrowdPunch/Shaders/Cel/SceneryCutaway.hlsl"
@@ -261,7 +262,7 @@ Shader "Hidden/CrowdPunch/ArtLab/JadeFalls"
                     float crest = Band(frac(r*.81-t*.4+.14*ripple)-.5,.066,.041)*(1-smoothstep(1.78,3,r));
                     paint = lerp(half3(.016,.31,.40),half3(.049,.55,.55),smoothstep(.42,.55,ripple));
                     paint += .32*smoothstep(2.84,3.22,shore)+.46*smoothstep(.76,.83,ripple);
-                    paint = lerp(paint,half3(.89,1.16,1.13),saturate(foam+crest));
+                    paint = lerp(paint,SCENERY_LIGHT(half3(.89,1.16,1.13), 1 + .36 * crest),saturate(foam+crest));
                 }
                 else if (m.x > 1.5 && m.x < 2.5)
                 {
@@ -271,8 +272,8 @@ Shader "Hidden/CrowdPunch/ArtLab/JadeFalls"
                     float white = smoothstep(.867,.961,abs(m.y)+.07*streak);
                     white += smoothstep(.79,.90,m.z-.13*streak) + .5*(1-smoothstep(0,.23,m.z));
                     paint = lerp(half3(.021,.34,.52),half3(.069,.78,.85),smoothstep(.29,.42,streak));
-                    paint += shine*half3(.29,.33,.32);
-                    paint = lerp(paint,half3(1,1.39,1.28),saturate(white));
+                    paint += shine*SCENERY_LIGHT(half3(.29,.33,.32), 1.55);
+                    paint = lerp(paint,SCENERY_LIGHT(half3(1,1.39,1.28), 1 + .28 * shine),saturate(white));
                 }
                 return half4(paint,_Gorge.y);
             }

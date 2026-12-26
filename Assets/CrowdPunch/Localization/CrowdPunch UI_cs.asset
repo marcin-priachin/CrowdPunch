@@ -882,6 +882,42 @@ MonoBehaviour:
     m_Localized: "Po ukon\u010Den\xED dema se postup sma\u017Ee."
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: Jas HDR (nity)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "Jas rozhran\u00ED (nity)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "\u0160pi\u010Dkov\u00FD jas (nity)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "Kalibrace HDR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "Za\u010Dn\u011Bte na maximu displeje. Zkontrolujte viditelnost + ve sv\u011Btlech."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "B\u00EDl\u00E1 SDR ve Windows  {0} nit\u016F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "Maximum displeje  {0} nit\u016F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "Upravte jas HDR, abyste dob\u0159e vid\u011Bli ar\u00E9nu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "M\u00E1lo prostoru pro sv\u011Btla. Pro vy\u0161\u0161\u00ED kontrast sni\u017Ete jas HDR."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

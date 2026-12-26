@@ -884,6 +884,42 @@ MonoBehaviour:
     m_Localized: I progressi della demo si azzerano quando esci.
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: "Luminosit\u00E0 HDR (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "Luminosit\u00E0 interfaccia (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "Luminosit\u00E0 di picco (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "Calibrazione HDR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "Parti dal picco dello schermo. Controlla se distingui il + nelle alte luci."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "Bianco SDR di Windows  {0} nit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "Picco dello schermo  {0} nit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "Regola la luminosit\u00E0 HDR finch\u00E9 non vedi bene l\u2019arena."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "Poco margine per le alte luci. Riduci la luminosit\u00E0 HDR per aumentare il contrasto."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

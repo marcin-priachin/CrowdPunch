@@ -15,6 +15,7 @@ Shader "Hidden/CrowdPunch/ArtLab/Starbloom"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #include_with_pragmas "Assets/CrowdPunch/Shaders/Cel/SceneryHighlights.hlsl"
             #pragma target 4.5
             #pragma editor_sync_compilation
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
@@ -59,7 +60,7 @@ Shader "Hidden/CrowdPunch/ArtLab/Starbloom"
                 float2 cell = uv*22;
                 float2 jitter = float2(Hash(floor(cell)),Hash(floor(cell)+7));
                 float star = Star(frac(cell)-.2-.6*jitter,.047+.102*jitter.y,.028);
-                return sky + float3(.96,.75,.45)*star*step(.74,Hash(floor(cell)-3))*smoothstep(.095,.27,ray.y);
+                return sky + SCENERY_LIGHT(float3(.96,.75,.45), 1.65)*star*step(.74,Hash(floor(cell)-3))*smoothstep(.095,.27,ray.y);
             }
 
             float3 Court(float3 c, float2 p, float edge, float along, float aa)
@@ -150,7 +151,7 @@ Shader "Hidden/CrowdPunch/ArtLab/Starbloom"
                 float arch = smoothstep(-3.17,-3.11,h);
                 stone = lerp(stone,float3(.046,.039,.122),arch*Band(pane,.57,aa));
                 float glass = Band(pane,.36,aa)*smoothstep(-2.97,-2.89,h);
-                stone = lerp(stone,float3(1.23,.59,.19),glass);
+                stone = lerp(stone,SCENERY_LIGHT(float3(1.23,.59,.19), 1.42),glass);
                 return lerp(stone,brass+.24*c,saturate(Band(h+.49,.122,aa)+Band(h+3.26,.084,aa)));
             }
 
@@ -230,6 +231,7 @@ Shader "Hidden/CrowdPunch/ArtLab/Starbloom"
             #pragma editor_sync_compilation
             #pragma vertex Instrument
             #pragma fragment Enamel
+            #include_with_pragmas "Assets/CrowdPunch/Shaders/Cel/SceneryHighlights.hlsl"
             #include "Assets/CrowdPunch/Shaders/Cel/SceneryCutaway.hlsl"
             struct Vertex { float3 position : POSITION; float4 pivot : TEXCOORD0; half4 color : COLOR; };
             struct Surface { float4 clipPos : SV_POSITION; float3 world : TEXCOORD0; half3 color : COLOR; };
@@ -258,7 +260,7 @@ Shader "Hidden/CrowdPunch/ArtLab/Starbloom"
                 ClipCameraSideScenery(i.world,i.clipPos.xy,1);
                 float light = dot(n,float3(-.57,.76,-.31));
                 float3 paint = i.color * lerp(float3(.43,.39,.69),float3(1.21,1.15,.94),smoothstep(-.06,.02,light));
-                paint += float3(.46,.29,.12)*(step(.79,light)+.54*(1-smoothstep(.19,.33,dot(n,view))));
+                paint += SCENERY_LIGHT(float3(.46,.29,.12), 1.38)*(step(.79,light)+.54*(1-smoothstep(.19,.33,dot(n,view))));
                 return half4(paint,_Garden.y);
             }
             ENDHLSL

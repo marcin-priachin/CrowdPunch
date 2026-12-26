@@ -884,6 +884,42 @@ MonoBehaviour:
     m_Localized: Kemajuan demo ditetapkan semula apabila anda keluar.
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: Kecerahan HDR (nit)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "Kecerahan antara muka (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "Kecerahan puncak (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "Penentukuran HDR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "Mulakan pada kecerahan puncak paparan. Semak tanda + di bahagian terang."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "Putih SDR Windows  {0} nit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "Puncak paparan  {0} nit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "Laraskan kecerahan HDR sehingga arena kelihatan jelas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "Ruang untuk sorotan terhad. Kurangkan kecerahan HDR untuk menambah kontras."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -882,6 +882,42 @@ MonoBehaviour:
     m_Localized: "\u4F53\u9A13\u7248\u306E\u9032\u884C\u72B6\u6CC1\u306F\u30B2\u30FC\u30E0\u7D42\u4E86\u6642\u306B\u30EA\u30BB\u30C3\u30C8\u3055\u308C\u307E\u3059\u3002"
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: "HDR \u306E\u660E\u308B\u3055\uFF08\u30CB\u30C8\uFF09"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "UI \u306E\u660E\u308B\u3055\uFF08\u30CB\u30C8\uFF09"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "\u6700\u5927\u8F1D\u5EA6\uFF08\u30CB\u30C8\uFF09"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "HDR \u8ABF\u6574"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "\u753B\u9762\u306E\u6700\u5927\u8F1D\u5EA6\u304B\u3089\u59CB\u3081\u3001\u660E\u308B\u3044\u90E8\u5206\u306E\uFF0B\u304C\u898B\u3048\u308B\u304B\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "Windows \u306E SDR \u767D\u30EC\u30D9\u30EB  {0} \u30CB\u30C8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "\u753B\u9762\u306E\u6700\u5927\u8F1D\u5EA6  {0} \u30CB\u30C8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "\u30A2\u30EA\u30FC\u30CA\u304C\u306F\u3063\u304D\u308A\u898B\u3048\u308B\u3088\u3046\u306B HDR \u306E\u660E\u308B\u3055\u3092\u8ABF\u6574\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "\u660E\u308B\u3044\u90E8\u5206\u306E\u4F59\u88D5\u304C\u5C11\u306A\u3044\u305F\u3081\u3001HDR \u306E\u660E\u308B\u3055\u3092\u4E0B\u3052\u308B\u3068\u30B3\u30F3\u30C8\u30E9\u30B9\u30C8\u304C\u4E0A\u304C\u308A\u307E\u3059\u3002"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

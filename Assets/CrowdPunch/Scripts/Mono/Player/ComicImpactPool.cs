@@ -1,5 +1,6 @@
 using CrowdPunch.Components;
 using CrowdPunch.Configuration;
+using CrowdPunch.Mono.Camera;
 using MoreMountains.Tools;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -335,6 +336,8 @@ namespace CrowdPunch.Mono.Player
                 CombatImpactKind.EnemyCollision when collisionRing => impact.ChainAccent >= .5f ? 4 : 3,
                 _ => 0
             };
+            if (collision && GameplayGraphics.HdrHighlights && !settings.UseReducedFlashes)
+                accent *= 1f + Mathf.Lerp(.16f, .52f, impact.ChainAccent) * (1f - t);
             for (int i = 0; i < stars; i++)
             {
                 float a = .4f + i * (2f * Mathf.PI / stars);
@@ -748,8 +751,17 @@ namespace CrowdPunch.Mono.Player
             SetBillboard(position, impact.Direction, camera.transform, directPunch ? 0f : .18f,
                 impact.IsBlast ? 12f * Mathf.Deg2Rad : 0f);
 
-            Color centerColor = WithAlpha((collision ? CollisionFlashCentre : FlashCentre) * gain, fade);
-            Color inner = WithAlpha((collision ? CollisionFlashInner : FlashInner) * gain, fade);
+            // Concentrate the extra light at contact. Leave the outline and opacity curve alone.
+            float centerGain = gain, innerGain = gain;
+            if (GameplayGraphics.HdrHighlights && !quietPunch)
+            {
+                float boost = impact.IsBlast ? .48f : collision ? Mathf.Lerp(.10f, .25f, impact.ChainAccent) : .6f;
+                float snap = boost * (1f - Smooth(Mathf.Clamp01(age / peak)));
+                centerGain *= 1f + snap;
+                innerGain *= 1f + .38f * snap;
+            }
+            Color centerColor = WithAlpha((collision ? CollisionFlashCentre : FlashCentre) * centerGain, fade);
+            Color inner = WithAlpha((collision ? CollisionFlashInner : FlashInner) * innerGain, fade);
             Color edge = WithAlpha((impact.IsBlast ? BlastFlashEdge : collision ? CollisionFlashEdge : PunchFlashEdge) * gain, fade);
             if (quietPunch)
             {

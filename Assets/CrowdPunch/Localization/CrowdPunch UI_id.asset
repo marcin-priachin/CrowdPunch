@@ -884,6 +884,42 @@ MonoBehaviour:
     m_Localized: Progres demo direset saat kamu keluar.
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: Kecerahan HDR (nit)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "Kecerahan antarmuka (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "Kecerahan puncak (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "Kalibrasi HDR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "Mulai dari kecerahan puncak layar. Periksa apakah + terlihat di area terang."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "Putih SDR Windows  {0} nit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "Puncak layar  {0} nit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "Atur kecerahan HDR hingga arena terlihat jelas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "Sedikit ruang untuk sorotan. Turunkan kecerahan HDR untuk menambah kontras."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

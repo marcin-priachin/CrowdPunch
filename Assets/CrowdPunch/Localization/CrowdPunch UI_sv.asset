@@ -882,6 +882,42 @@ MonoBehaviour:
     m_Localized: "Framsteg i demon nollst\xE4lls n\xE4r du avslutar."
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: HDR-ljusstyrka (nit)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "Ljusstyrka f\u00F6r gr\u00E4nssnitt (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "Maximal ljusstyrka (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "HDR-kalibrering"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "B\u00F6rja vid sk\u00E4rmens toppv\u00E4rde. Se om + syns i de ljusa omr\u00E5dena."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "SDR-vitt i Windows  {0} nits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "Sk\u00E4rmens toppv\u00E4rde  {0} nits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "Justera HDR-ljusstyrkan tills du ser arenan tydligt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "Lite utrymme f\u00F6r h\u00F6gdagrar. S\u00E4nk HDR-ljusstyrkan f\u00F6r mer kontrast."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -884,6 +884,42 @@ MonoBehaviour:
     m_Localized: "Fremdriften i demoen nullstilles n\xE5r du avslutter."
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: HDR-lysstyrke (nit)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "Lysstyrke for grensesnitt (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "Maksimal lysstyrke (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "HDR-kalibrering"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "Start p\u00E5 skjermens toppniv\u00E5. Sjekk om du ser + i de lyse omr\u00E5dene."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "SDR-hvitt i Windows  {0} nit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "Skjermens toppniv\u00E5  {0} nit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "Juster HDR-lysstyrken til du ser arenaen tydelig."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "Lite rom for h\u00F8ylys. Senk HDR-lysstyrken for mer kontrast."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

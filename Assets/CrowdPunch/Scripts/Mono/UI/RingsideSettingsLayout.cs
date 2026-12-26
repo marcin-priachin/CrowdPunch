@@ -22,6 +22,9 @@ namespace CrowdPunch.Mono.UI
         private static readonly Color Panel = new Color32(21, 30, 75, 255);
         private readonly RectTransform viewport, frame, content, footer, rail, pane, clip, track;
         private readonly CanvasGroup page;
+        private readonly RingsideBackdrop scrim;
+        private readonly RectTransform footerRule;
+        private HdrCalibrationPanel hdrPanel;
         private readonly ScrollRect scroll;
         private readonly float paneTop;
         private readonly Text status;
@@ -30,19 +33,20 @@ namespace CrowdPunch.Mono.UI
         private readonly List<Button> rows = new List<Button>();
         private readonly List<Button> actions = new List<Button>();
         private RectTransform modal, modalBox;
+        private RectTransform calibration;
         private Button modalBack, modalAccept;
         private Button scrollbarFocus;
         private Text modalText;
         private int selectedTab;
 
-        internal Button First => tabs[selectedTab];
+        internal Button First => hdrPanel == null ? tabs[selectedTab] : rows[0];
         internal int RowCount => rows.Count;
         internal bool HasModal => modal != null;
 
         internal RingsideSettingsLayout(RectTransform viewport, string[] labels, Action<int, bool> select)
         {
             this.viewport = viewport;
-            var scrim = PauseMenu.CreateUiObject("Ringside settings scrim", viewport).AddComponent<RingsideBackdrop>();
+            scrim = PauseMenu.CreateUiObject("Ringside settings scrim", viewport).AddComponent<RingsideBackdrop>();
             scrim.raycastTarget = false;
             CelComicUi.Stretch(scrim.rectTransform);
             frame = Place(viewport, "Settings frame", 0, 0, 1260, 850);
@@ -110,7 +114,7 @@ namespace CrowdPunch.Mono.UI
             status = Label(frame, "", 314, 687, 910, 44, 25);
             status.color = RingsideUi.Gold;
             footer = Block(frame, "Control deck", 28, 740, 1204, 82, Panel);
-            Block(footer, "Footer rule", 0, 0, 1204, 3, RingsideUi.Sky);
+            footerRule = Block(footer, "Footer rule", 0, 0, 1204, 3, RingsideUi.Sky);
             prompts = new InputPromptStrip(footer, 16, 8, 505, 64, 22, RingsideUi.Paper);
             Fit();
         }
@@ -119,12 +123,25 @@ namespace CrowdPunch.Mono.UI
         {
             Vector2 size = viewport.rect.size;
             if (size.x <= 0 || size.y <= 0) return;
+            hdrPanel?.Fit(size);
             frame.localScale = Vector3.one * Mathf.Min(size.x * .91f / 1260f, size.y * .85f / 850f);
             if (modalBox != null) modalBox.localScale = frame.localScale;
         }
 
         internal void BeginTab(int tab)
         {
+            if (calibration != null)
+            {
+                Remove(calibration);
+                calibration = null;
+                pane.SetParent(frame, false);
+                footer.SetParent(frame, false);
+                footerRule.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 1204);
+                Remove(hdrPanel.Frame);
+                hdrPanel = null;
+                frame.gameObject.SetActive(true);
+                scrim.enabled = true;
+            }
             selectedTab = tab;
             scrollbarFocus = null;
             for (int i = 0; i < tabs.Length; i++) tabs[i].transform.Find("Active tab").gameObject.SetActive(i == tab);
@@ -224,6 +241,33 @@ namespace CrowdPunch.Mono.UI
             RingsideUi.RevealInScrollView(scroll, (RectTransform)button.transform);
         }
 
+        internal void UpdateHeadroom(int paper, int peak) => hdrPanel?.UpdateWarning(paper, peak);
+
+        internal RectTransform AddCalibrationStrip(string scene, string ui, string peak, int windowsWhite, int displayPeak)
+        {
+            hdrPanel = new HdrCalibrationPanel(viewport, windowsWhite, displayPeak);
+            pane.SetParent(hdrPanel.Frame, false);
+            footer.SetParent(hdrPanel.Frame, false);
+            footerRule.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 922);
+            frame.gameObject.SetActive(false);
+            scrim.enabled = false;
+            // Keep the patches in view when a translated slider label wraps or the list scrolls.
+            calibration = Place(pane, "HDR references", 10, 8, RowWidth, 144);
+            float width = RowWidth / 3;
+            var labels = new[] { scene, ui, peak };
+            float height = 40;
+            for (int i = 0; i < labels.Length; i++)
+            {
+                var caption = Label(calibration, labels[i], i * width + 6, 0, width - 12, 40, 23);
+                caption.alignment = TextAnchor.MiddleCenter;
+                height = Mathf.Max(height, RingsideUi.TextHeight(caption, width - 12) + 6);
+            }
+            foreach (RectTransform child in calibration)
+                child.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            calibration.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height + 104);
+            return Block(calibration, "White and black levels", 0, height, RowWidth, 96, Color.black);
+        }
+
         internal void AddNote(string text)
         {
             var holder = Place(content, "Setting note", 0, 0, RowWidth, 66);
@@ -297,7 +341,7 @@ namespace CrowdPunch.Mono.UI
                 holder.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
                 holder.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, RingsideUi.FitAction(button, width, 58));
             }
-            Button lastTab = tabs[selectedTab];
+            Button lastTab = hdrPanel == null ? tabs[selectedTab] : null;
             for (int i = 0; i < tabs.Length; i++)
                 Navigate(tabs[i], i > 0 ? tabs[i - 1] : null, i + 1 < tabs.Length ? tabs[i + 1] : actions[0], null,
                     i == selectedTab ? (rows.Count > 0 ? rows[0] : actions[0]) : null);
@@ -309,7 +353,7 @@ namespace CrowdPunch.Mono.UI
             FitDeck();
             Canvas.ForceUpdateCanvases();
             scroll.verticalNormalizedPosition = 1;
-            (focus ?? lastTab).Select();
+            (focus ?? First).Select();
         }
 
         internal Button RowAt(int index) => index < rows.Count ? rows[index] : null;
@@ -341,11 +385,21 @@ namespace CrowdPunch.Mono.UI
                 var holder = (RectTransform)action.transform.parent;
                 holder.anchoredPosition = new Vector2(holder.anchoredPosition.x, (holder.rect.height - footerHeight) * .5f);
             }
-            Position(status.rectTransform, 314, statusTop, 910, statusHeight);
-            Position(pane, 310, paneTop, 922, paneHeight);
-            Position(rail, 28, paneTop, 263, paneHeight);
-            Position(clip, 10, 8, RowWidth, paneHeight - 16);
-            Position(track, 914, 8, 6, paneHeight - 16);
+            float inset = calibration == null ? 0 : calibration.rect.height;
+            if (hdrPanel != null)
+            {
+                paneHeight = inset + 16 + 12 + rows.Sum(row => row.GetComponent<LayoutElement>().preferredHeight);
+                hdrPanel.Layout(pane, paneHeight, footer, footerHeight);
+                hdrPanel.Fit(viewport.rect.size);
+            }
+            else
+            {
+                Position(status.rectTransform, 314, statusTop, 910, statusHeight);
+                Position(pane, 310, paneTop, 922, paneHeight);
+                Position(rail, 28, paneTop, 263, paneHeight);
+            }
+            Position(clip, 10, 8 + inset, RowWidth, paneHeight - 16 - inset);
+            Position(track, 914, 8 + inset, 6, paneHeight - 16 - inset);
         }
 
         internal void ShowModal(string text, string accept, UnityAction confirm, UnityAction cancel, bool destructive = false,

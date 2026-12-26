@@ -30,6 +30,7 @@ Shader "CrowdPunch/VFX/Dragon Flame Stream"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Assets/CrowdPunch/Shaders/CombatHighlights.hlsl"
             TEXTURE2D(_NoiseMap); SAMPLER(sampler_NoiseMap);
             TEXTURE2D(_SwirlMap); SAMPLER(sampler_SwirlMap);
             CBUFFER_START(UnityPerMaterial)
@@ -71,6 +72,7 @@ Shader "CrowdPunch/VFX/Dragon Flame Stream"
                 half3 middle = lerp(_MiddleColor.rgb, accent, tint * .55);
                 half3 color = lerp(outer, middle, smoothstep(.48, .55, heat));
                 color = lerp(color, _CoreColor.rgb, smoothstep(.81, .87, heat));
+                color *= CombatHighlight(.55h * smoothstep(.81, .94, heat));
                 // Shared mesh normals keep the shade bands continuous over the folds and lobes.
                 float3 normal = SafeNormalize(i.normal);
                 float3 view = GetWorldSpaceNormalizeViewDir(i.world);

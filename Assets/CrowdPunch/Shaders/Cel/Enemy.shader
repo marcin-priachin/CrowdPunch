@@ -42,6 +42,7 @@ Tags
 }
 
 HLSLINCLUDE
+#include "Assets/CrowdPunch/Shaders/CombatHighlights.hlsl"
 void ApplyGatekeeperHandTint(float2 handMask, float2 stunnedHands, inout float3 albedo, inout float3 emission)
 {
     float amount = saturate(dot(handMask, stunnedHands));
@@ -634,7 +635,7 @@ surface.BaseColor = (_BodyReadability_84a204bce97045fc9c6824c3328d4e49_Out_2_Vec
 surface.NormalTS = IN.TangentSpaceNormal;
 surface.Emission = (_PaletteShadowFill_b77d58bc87fe4a2e98ca8c704eb8dafc_Out_2_Vector4.xyz);
 // The last quarter of the Bomb atlas contains its yellow/orange stripe.
-surface.Emission += half3(3,1.26,.14) * _BombStripeEmission * step(.75, frac(IN.uv0.x)) * smoothstep(.28,.65,surface.BaseColor.g);
+surface.Emission += half3(3,1.26,.14) * _BombStripeEmission * step(.75, frac(IN.uv0.x)) * smoothstep(.28,.65,surface.BaseColor.g) * CombatHighlight(.3h);
 ApplyGatekeeperHandTint(IN.uv0.zw, UNITY_ACCESS_HYBRID_INSTANCED_PROP(_GatekeeperHandStun, float4).xy, surface.BaseColor, surface.Emission);
 surface.Metallic = float(0);
 surface.Smoothness = float(0.18);
@@ -1296,7 +1297,7 @@ surface.BaseColor = (_BodyReadability_84a204bce97045fc9c6824c3328d4e49_Out_2_Vec
 surface.NormalTS = IN.TangentSpaceNormal;
 surface.Emission = (_PaletteShadowFill_b77d58bc87fe4a2e98ca8c704eb8dafc_Out_2_Vector4.xyz);
 // The last quarter of the Bomb atlas contains its yellow/orange stripe.
-surface.Emission += half3(3,1.26,.14) * _BombStripeEmission * step(.75, frac(IN.uv0.x)) * smoothstep(.28,.65,surface.BaseColor.g);
+surface.Emission += half3(3,1.26,.14) * _BombStripeEmission * step(.75, frac(IN.uv0.x)) * smoothstep(.28,.65,surface.BaseColor.g) * CombatHighlight(.3h);
 ApplyGatekeeperHandTint(IN.uv0.zw, UNITY_ACCESS_HYBRID_INSTANCED_PROP(_GatekeeperHandStun, float4).xy, surface.BaseColor, surface.Emission);
 surface.Metallic = float(0);
 surface.Smoothness = float(0.18);

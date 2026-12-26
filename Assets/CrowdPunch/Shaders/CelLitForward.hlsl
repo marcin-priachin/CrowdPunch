@@ -5,7 +5,15 @@
 #endif
 #include "Assets/CrowdPunch/Shaders/ArtLabLighting.hlsl"
 
-#if defined(_PLAYER_RIM)
+#if defined(_PROJECTILE_EMISSION)
+    #include "CombatHighlights.hlsl"
+    void InitializeProjectileSurfaceData(float2 uv, out SurfaceData surface)
+    {
+        InitializeStandardLitSurfaceData(uv, surface);
+        surface.emission *= CombatHighlight(.45h);
+    }
+    #define InitializeStandardLitSurfaceData InitializeProjectileSurfaceData
+#elif defined(_PLAYER_RIM)
     TEXTURE2D(_PunchFistMask);
     SAMPLER(sampler_PunchFistMask);
     half _PunchFistHeat;
@@ -39,6 +47,6 @@
 #endif
 #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
 #undef UniversalFragmentPBR
-#if defined(_PLAYER_RIM)
+#if defined(_PLAYER_RIM) || defined(_PROJECTILE_EMISSION)
     #undef InitializeStandardLitSurfaceData
 #endif

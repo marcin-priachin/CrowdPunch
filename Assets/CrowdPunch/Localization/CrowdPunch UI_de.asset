@@ -882,6 +882,42 @@ MonoBehaviour:
     m_Localized: "Beim Beenden wird der Demo-Fortschritt zur\xFCckgesetzt."
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: HDR-Helligkeit (Nits)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "Men\u00FChelligkeit (Nits)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "Spitzenhelligkeit (Nits)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "HDR-Kalibrierung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "Starte beim Spitzenwert des Displays. Pr\u00FCfe, ob das + im hellen Feld erkennbar ist."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "Windows-SDR-Wei\u00DF  {0} Nits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "Display-Spitze  {0} Nits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "Passe die HDR-Helligkeit an, bis die Arena gut zu sehen ist."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "Wenig Spielraum f\u00FCr Glanzlichter. Senke die HDR-Helligkeit f\u00FCr mehr Kontrast."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

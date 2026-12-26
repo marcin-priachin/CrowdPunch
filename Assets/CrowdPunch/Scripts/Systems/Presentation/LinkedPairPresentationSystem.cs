@@ -112,6 +112,8 @@ namespace CrowdPunch.Systems.Presentation
                 bool main = strand == appearance.StreamCount - 1;
                 float offset = strand * (fullTurn / appearance.StreamCount) + pairPhase;
                 float strandSpread = spread * (main ? .46f : 1);
+                float emission = appearance.StreamEmission;
+                if (main && Mono.Camera.GameplayGraphics.HdrHighlights) emission *= 1.35f;
                 float width = math.min(appearance.StreamWidth * (main ? .5f : .325f), length * .12f);
                 int first = vertices.Count;
                 for (int i = 0; i <= segments; i++)
@@ -128,7 +130,7 @@ namespace CrowdPunch.Systems.Presentation
                     float pulse = .5f + .5f * math.sin(distance * 1.15f - travel * 2 + offset);
                     Color core = Color.Lerp(baseColor, highlight, (main ? .62f : .28f) + .36f * pulse);
                     float opacity = core.a;
-                    core *= appearance.StreamEmission;
+                    core *= emission;
                     core.a = opacity;
                     float3 halfWidth = across * (width * math.lerp(.55f, 1, taper));
                     AddVertex(center - halfWidth * appearance.GlowWidth, glowEdge);

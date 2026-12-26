@@ -52,6 +52,7 @@ Shader "Hidden/CrowdPunch/ArtLab/Ghostlight"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #include_with_pragmas "Assets/CrowdPunch/Shaders/Cel/SceneryHighlights.hlsl"
             #pragma target 4.5
             #pragma editor_sync_compilation
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
@@ -73,13 +74,13 @@ Shader "Hidden/CrowdPunch/ArtLab/Ghostlight"
                 float2 cell=plane*31;
                 float2 center=.2+.6*float2(Hash(floor(cell)),Hash(floor(cell)+7));
                 float star=Band(length(frac(cell)-center),.041,.033)*step(.82,Hash(floor(cell)-3));
-                sky+=float3(.74,.8,1)*star*smoothstep(.15,.43,ray.y);
+                sky+=SCENERY_LIGHT(float3(.74,.8,1), 1.48)*star*smoothstep(.15,.43,ray.y);
                 float3 moon=normalize(float3(.286,.202,1));
                 float r=length(ray-moon);
                 sky+=float3(.12,.25,.27)*exp2(-r*r*31);
                 float phase=length(ray-normalize(moon+float3(.039,.031,0)));
                 float crescent=Band(r,.097,.0015)*smoothstep(.079,.082,phase);
-                sky=lerp(sky,float3(.96,1.28,.96),crescent);
+                sky=lerp(sky,SCENERY_LIGHT(float3(.96,1.28,.96), 1.43),crescent);
                 float2 uv=plane*4+float2(.018,-.012)*_Night.z;
                 float cloud=ray.y+.09*Noise(uv)+.039*Noise(uv*2.7);
                 float veil=Band(cloud-.214,.024,.004)+Band(cloud-.37,.042,.005);
@@ -171,7 +172,7 @@ Shader "Hidden/CrowdPunch/ArtLab/Ghostlight"
                 float h=p.y+.62;
                 float eave=width*.64;
                 float3 copper=float3(.54,.235,.117);
-                float3 lamp=float3(1.34,.491,.089);
+                float3 lamp=SCENERY_LIGHT(float3(1.34,.491,.089), 1.36);
                 float3 slate=c*float3(.46,.59,.93)+float3(.016,.017,.05);
                 if (h>eave+.34)
                 {
@@ -223,9 +224,9 @@ Shader "Hidden/CrowdPunch/ArtLab/Ghostlight"
                         float u=min(abs(q.x),abs(q.z));
                         float slot=Band(abs(u-1.02)+.52*max(0,q.y-8.8),.49,aa)*smoothstep(4,4.14,q.y);
                         float mullion=Band(q.y-8.38,.093,aa)+Band(q.y-5.67,.074,aa);
-                        paint=lerp(paint,float3(1.17,.423,.084),slot*(1-mullion));
+                        paint=lerp(paint,SCENERY_LIGHT(float3(1.17,.423,.084), 1.41),slot*(1-mullion));
                         paint+=float3(.59,.236,.067)*Band(q.y-10.96,.14,aa);
-                        if (q.y>11.74 && q.y<14.94 && x<1.53) paint=float3(1.22,.55,.124);
+                        if (q.y>11.74 && q.y<14.94 && x<1.53) paint=SCENERY_LIGHT(float3(1.22,.55,.124), 1.41);
                     }
                 }
                 float3 farMist=lerp(float3(.09,.04,.204),float3(.344,.095,.269),smoothstep(2,18,p.y));
@@ -308,6 +309,7 @@ Shader "Hidden/CrowdPunch/ArtLab/Ghostlight"
             #pragma editor_sync_compilation
             #pragma vertex Lantern
             #pragma fragment Flame
+            #include_with_pragmas "Assets/CrowdPunch/Shaders/Cel/SceneryHighlights.hlsl"
             #include "Assets/CrowdPunch/Shaders/Cel/SceneryCutaway.hlsl"
             struct Vertex { float3 position : POSITION; float4 motion : TEXCOORD0; half4 color : COLOR; };
             struct Surface { float4 clipPos : SV_POSITION; float3 world : TEXCOORD0; half4 color : COLOR; };
@@ -336,7 +338,7 @@ Shader "Hidden/CrowdPunch/ArtLab/Ghostlight"
                 float key=dot(n,float3(-.57,.76,-.31));
                 float3 paint=i.color.rgb*(.56+.64*step(.08,key));
                 paint+=float3(.084,.202,.24)*step(.67,key);
-                if (i.color.a>.5) paint=i.color.rgb*(.73+.38*step(.42,dot(n,view)));
+                if (i.color.a>.5) paint=SCENERY_LIGHT(i.color.rgb, 1 + .46 * smoothstep(.8,1.45,i.color.g))*(.73+.38*step(.42,dot(n,view)));
                 float4 mist=TorchMist(i.world);
                 return half4(lerp(paint,mist.rgb,mist.a),_Night.y);
             }

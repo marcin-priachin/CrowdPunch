@@ -14,6 +14,7 @@ Shader "CrowdPunch/MushroomProjectile"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Assets/CrowdPunch/Shaders/CombatHighlights.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
@@ -40,7 +41,8 @@ Shader "CrowdPunch/MushroomProjectile"
             {
                 half depth = lerp(0.55h, 1.0h, smoothstep(0.0h, 0.55h, input.gradient));
                 half highlight = smoothstep(0.58h, 0.96h, input.gradient);
-                return half4(lerp(_BaseColor.rgb * depth, _HighlightColor.rgb * (1 + 1.65h * highlight), highlight), 1.0h);
+                half3 color = lerp(_BaseColor.rgb * depth, _HighlightColor.rgb * (1 + 1.65h * highlight), highlight);
+                return half4(color * CombatHighlight(.38h * highlight * highlight), 1.0h);
             }
             ENDHLSL
         }

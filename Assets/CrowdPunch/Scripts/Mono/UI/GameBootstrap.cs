@@ -24,7 +24,7 @@ namespace CrowdPunch.Mono.UI
 
         private void Awake()
         {
-            gameObject.AddComponent<GameplayGraphics>();
+            var graphics = gameObject.AddComponent<GameplayGraphics>();
             var listener = FindAnyObjectByType<AudioListener>();
             if (listener != null && !listener.TryGetComponent<ListenerPeakLimiter>(out _))
                 listener.gameObject.AddComponent<ListenerPeakLimiter>();
@@ -44,6 +44,7 @@ namespace CrowdPunch.Mono.UI
                 combatFeedbackSettings = Resources.Load<CrowdPunch.Configuration.CombatFeedbackSettings>("CombatFeedbackSettings");
             if (combatFeedbackSettings == null)
                 combatFeedbackSettings = ScriptableObject.CreateInstance<CrowdPunch.Configuration.CombatFeedbackSettings>();
+            graphics.Configure(combatFeedbackSettings);
             var combatFeedback = GetComponent<CombatFeedback>();
             if (combatFeedback == null) combatFeedback = gameObject.AddComponent<CombatFeedback>();
             combatFeedback.Configure(playerBridge, combatFeedbackSettings);

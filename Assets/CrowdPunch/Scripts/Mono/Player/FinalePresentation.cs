@@ -15,6 +15,8 @@ namespace CrowdPunch.Mono.Player
         public float defeatedModelOffset = -1.2274528f;
         private static FinalePresentation active;
         private LineRenderer vulnerability;
+        private MaterialPropertyBlock vulnerabilityHighlight;
+        private bool highlighted;
         private Mono.UI.BossHealthBar healthBar;
         private readonly LineRenderer[] anchors = new LineRenderer[4];
         private Material material;
@@ -66,6 +68,17 @@ namespace CrowdPunch.Mono.Player
         private void OnDestroy() { attacks?.Dispose(); downing?.Dispose(); if(material!=null) Destroy(material); }
         private void LateUpdate()
         {
+            if (vulnerability != null && highlighted != Camera.GameplayGraphics.HdrHighlights)
+            {
+                highlighted = Camera.GameplayGraphics.HdrHighlights;
+                // The anchors share this material. Only the vulnerable ring should light up.
+                if (highlighted && vulnerabilityHighlight == null)
+                {
+                    vulnerabilityHighlight = new MaterialPropertyBlock();
+                    vulnerabilityHighlight.SetColor("_BaseColor", new Color(1.65f, 1.65f, 1.65f, 1f));
+                }
+                vulnerability.SetPropertyBlock(highlighted ? vulnerabilityHighlight : null);
+            }
             // Attack facing takes priority over camera-facing flight, including authored follow-through.
             if(model!=null && hasAttackFacing && wraithAnimation.AttackPoseActive) model.rotation=attackFacing;
             else if(model!=null && (previousPhase==0 || previousPhase==1 || previousPhase==3 || initialStun)) FaceViewer();
