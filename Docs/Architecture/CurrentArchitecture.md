@@ -5769,6 +5769,17 @@ Gamepad controls neutral. Dedicated bindings in InputSystem_Actions feed the sam
 stick processors, custom dead zones, camera sampling, punch edges and dash callbacks as direct
 gamepads. The player bridge and ECS receive no platform data. OQ-017 remains open.
 
+The optional Gameplay action `GyroLook` uses Steam's `absolute_mouse` mode with no OS mouse
+output. Bundled layouts leave it unbound. Bind a gyro or touch surface to "Rotate camera
+(gyro / touch)" for precision turns. Missing gyro handles leave the other actions available.
+SteamActionSource polls the horizontal delta once per dynamic update, outside the ordered
+button replay. It discards deltas in menus and on focus, overlay or action-set transitions.
+A dedicated Player/GyroLook axis bypasses stick processing and competition with Player/Look.
+CameraFollow adds that displacement at the camera's base mouse scale with its own local
+0-250% sensitivity (100% default) and controller reversal before the PLAYER-004 punch
+commit. The controller settings show Gyro Sensitivity when Steam reports a binding.
+This keeps the ordinary stick rate, mouse sensitivity and shared aim assistance unchanged.
+
 Native prompts read current Steam origins. The virtual pad sends the existing vibration
 envelope back to its Steam handle. Ringside opens Steam's binding panel for this device.
 SteamPadRouting runs before Unity dispatches the same dynamic update. Windows can expose

@@ -11,7 +11,7 @@ namespace CrowdPunch.Configuration
         Master, Music, Effects, CrowdImpacts, MenuSounds,
         CameraMotion, ReducedFlashes,
         VSync, FrameLimit, WindowMode, Width, Height, CustomBorderless,
-        RenderScale, AntiAliasing, ReducedEffects, Haptics
+        RenderScale, AntiAliasing, ReducedEffects, Haptics, GyroSensitivity
     }
 
     internal static class PlayerPreferences
@@ -19,7 +19,7 @@ namespace CrowdPunch.Configuration
         internal static readonly int[] FrameRates = { -1, 30, 60, 90, 120, 144, 165, 240 };
         internal static readonly int[] RenderScales = { 100, 85, 70 };
         private const string Prefix = "CrowdPunch.Settings.";
-        private static readonly int?[] Values = new int?[(int)PlayerPreference.Haptics + 1];
+        private static readonly int?[] Values = new int?[(int)PlayerPreference.GyroSensitivity + 1];
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetCache() => System.Array.Clear(Values, 0, Values.Length);
@@ -37,7 +37,7 @@ namespace CrowdPunch.Configuration
         {
             PlayerPreference.MouseSensitivity or PlayerPreference.ControllerSensitivity or PlayerPreference.Master
                 or PlayerPreference.Music or PlayerPreference.Effects or PlayerPreference.CrowdImpacts
-                or PlayerPreference.MenuSounds or PlayerPreference.RenderScale => 100,
+                or PlayerPreference.MenuSounds or PlayerPreference.RenderScale or PlayerPreference.GyroSensitivity => 100,
             PlayerPreference.StickDeadZone => Mathf.Clamp(Mathf.RoundToInt(InputSystem.settings.defaultDeadzoneMin * 100), 0, MaxDeadZone),
             PlayerPreference.VSync or PlayerPreference.CameraMotion or PlayerPreference.Haptics => 1,
             PlayerPreference.AntiAliasing => 2,
@@ -52,6 +52,7 @@ namespace CrowdPunch.Configuration
             bool valid = option switch
             {
                 PlayerPreference.MouseSensitivity or PlayerPreference.ControllerSensitivity => value is >= 25 and <= 250,
+                PlayerPreference.GyroSensitivity => value is >= 0 and <= 250,
                 PlayerPreference.StickDeadZone => value >= 0 && value <= MaxDeadZone,
                 PlayerPreference.Master or PlayerPreference.Music or PlayerPreference.Effects
                     or PlayerPreference.CrowdImpacts or PlayerPreference.MenuSounds => value is >= 0 and <= 100,

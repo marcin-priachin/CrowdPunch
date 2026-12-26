@@ -19,6 +19,7 @@
 			{
 				"Move" { "title" "#Move" "input_mode" "joystick_move" }
 				"Rotate" { "title" "#Rotate" "input_mode" "joystick_move" }
+				"GyroLook" { "title" "#GyroLook" "input_mode" "absolute_mouse" }
 			}
 			"AnalogTrigger"
 			{
@@ -76,6 +77,7 @@
 			"Resume" "Resume / Back"
 			"Move" "Move"
 			"Rotate" "Rotate camera"
+			"GyroLook" "Rotate camera (gyro / touch)"
 			"Navigate" "Navigate"
 			"NavigateRight" "Navigate (alternate)"
 			"PunchPressure" "Punch (analog trigger)"

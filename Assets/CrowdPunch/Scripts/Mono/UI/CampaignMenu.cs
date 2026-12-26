@@ -44,7 +44,7 @@ namespace CrowdPunch.Mono.UI
         private bool observedFailure;
         private InputDevice lastPromptDevice;
         private Gamepad activeGameplayGamepad;
-        private InputAction moveAction, lookAction, punchAction, dashAction, pauseAction;
+        private InputAction moveAction, lookAction, gyroLookAction, punchAction, dashAction, pauseAction;
         private uint entry;
         private InputAction previousChapter, nextChapter, jump, back;
         private AudioSource menuAudio;
@@ -95,6 +95,7 @@ namespace CrowdPunch.Mono.UI
         {
             moveAction = movement?.FindMoveAction();
             lookAction = movement?.FindLookAction();
+            gyroLookAction = lookAction?.actionMap?.FindAction("GyroLook");
             punchAction = punch;
             dashAction = movement?.FindDashAction();
             pauseAction = pause;
@@ -640,13 +641,14 @@ namespace CrowdPunch.Mono.UI
             var control = action.activeControl;
             var device = control?.device;
             if (device is not (Gamepad or Keyboard or Mouse)) return;
+            if (action == gyroLookAction && PlayerPreferences.Get(PlayerPreference.GyroSensitivity) == 0) return;
             bool pressed = control is ButtonControl { isPressed: true };
             if (IsOpen && pressed && (action == back || action == pauseAction
                 || action.actionMap?.name == "UI" && action.name is "Submit" or "Click"))
                 activeGameplayGamepad = device as Gamepad;
             else if (CanPauseAutomatically)
             {
-                if (pressed && (action == punchAction || action == dashAction))
+                if (action == gyroLookAction || pressed && (action == punchAction || action == dashAction))
                     activeGameplayGamepad = device as Gamepad;
                 else if (action == moveAction || action == lookAction)
                 {

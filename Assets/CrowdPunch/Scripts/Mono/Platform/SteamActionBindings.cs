@@ -16,6 +16,8 @@ namespace CrowdPunch.Mono.Platform
         internal static readonly string[] Axes =
             { "Move", "Rotate", "PunchPressure", "DashPressure", "Navigate", "NavigateRight" };
 
+        internal const string GyroAction = "GyroLook";
+        private InputAnalogActionHandle_t gyro;
         private readonly InputDigitalActionHandle_t[] buttons = new InputDigitalActionHandle_t[Buttons.Length];
         private readonly InputAnalogActionHandle_t[] axes = new InputAnalogActionHandle_t[Axes.Length];
         private readonly EInputActionOrigin[] origins = new EInputActionOrigin[Constants.STEAM_INPUT_MAX_ORIGINS];
@@ -36,8 +38,20 @@ namespace CrowdPunch.Mono.Platform
                 axes[i] = SteamInput.GetAnalogActionHandle(Axes[i]);
                 if (axes[i].m_InputAnalogActionHandle == 0) return false;
             }
+            // Legacy manifests without gyro still provide a complete native controller.
+            gyro = SteamInput.GetAnalogActionHandle(GyroAction);
             return true;
         }
+
+        internal bool HasGyroBinding(InputHandle_t handle) =>
+            gyro.m_InputAnalogActionHandle != 0 && SteamInput.GetAnalogActionOrigins(handle, gameplay, gyro, origins) > 0;
+
+        internal float ReadGyro(InputHandle_t handle) => gyro.m_InputAnalogActionHandle == 0
+            ? 0f : HorizontalDelta(SteamInput.GetAnalogActionData(handle, gyro));
+
+        internal static float HorizontalDelta(InputAnalogActionData_t value) =>
+            value.bActive != 0 && value.eMode == EInputSourceMode.k_EInputSourceMode_AbsoluteMouse
+            && float.IsFinite(value.x) ? value.x : 0f;
 
         internal InputActionSetHandle_t Set(bool menu) => menu ? menus : gameplay;
 

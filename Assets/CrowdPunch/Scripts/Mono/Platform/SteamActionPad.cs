@@ -17,6 +17,7 @@ namespace CrowdPunch.Mono.Platform
         internal ControllerGlyphs Glyphs { get; set; }
         internal bool OwnsInput { get; set; }
         internal Func<bool> OpenBindings;
+        internal Func<bool> HasGyroBinding;
         internal Action<float, float> Vibrate;
         private float low, high;
         private bool paused;
@@ -84,8 +85,11 @@ namespace CrowdPunch.Mono.Platform
         [InputControl(name = "resume", layout = "Button", bit = 12)]
         public uint buttons;
 
+        [InputControl(layout = "Axis")]
+        public float gyroLook;
+
         internal bool SameAs(in SteamPadState other) =>
-            buttons == other.buttons && move.Equals(other.move) && rotate.Equals(other.rotate)
+            buttons == other.buttons && gyroLook == other.gyroLook && move.Equals(other.move) && rotate.Equals(other.rotate)
             && punchPressure == other.punchPressure && dashPressure == other.dashPressure
             && navigate.Equals(other.navigate) && navigateRight.Equals(other.navigateRight);
     }

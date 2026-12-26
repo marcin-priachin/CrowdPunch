@@ -26,7 +26,7 @@ namespace CrowdPunch.Mono.Camera
 
         private CombatCameraFeedback feedback;
         private CameraSceneryCutaway sceneryCutaway;
-        private InputAction lookAction;
+        private InputAction lookAction, gyroLookAction;
         private PlayerEcsBridge aimBridge;
         private LevelClearCamera clearCamera;
         private MenuLaunchCamera menuCamera;
@@ -57,6 +57,7 @@ namespace CrowdPunch.Mono.Camera
             }
 
             lookAction = movementSettings == null ? null : movementSettings.FindLookAction();
+            gyroLookAction = lookAction?.actionMap?.FindAction("GyroLook");
 
             if (lookAction == null)
             {
@@ -68,6 +69,7 @@ namespace CrowdPunch.Mono.Camera
         {
             printLook.Enable();
             lookAction?.Enable();
+            gyroLookAction?.Enable();
             observedRestart = GameRestartRegistry.Sequence;
             if (target != null && target.TryGetComponent(out aimBridge))
                 aimBridge.PunchApproachApplied += OnPunchApproach;
@@ -78,6 +80,7 @@ namespace CrowdPunch.Mono.Camera
             menuCamera.Release();
             printLook.Disable();
             lookAction?.Disable();
+            gyroLookAction?.Disable();
             if (aimBridge != null)
                 aimBridge.PunchApproachApplied -= OnPunchApproach;
             aimBridge = null;
@@ -155,6 +158,15 @@ namespace CrowdPunch.Mono.Camera
             inputRotation *= PlayerPreferences.Gain(usesJoystick ? PlayerPreference.ControllerSensitivity : PlayerPreference.MouseSensitivity);
             if (PlayerPreferences.Enabled(usesJoystick ? PlayerPreference.ReverseController : PlayerPreference.ReverseMouse))
                 inputRotation = -inputRotation;
+            // PLAYER-010: the gyro is a horizontal displacement, independent of the
+            // winning Look control, stick dead zone, turn speed and frame duration.
+            float gyroDelta = gyroLookAction?.ReadValue<float>() ?? 0f;
+            if (gyroDelta != 0f)
+            {
+                float gyroTurn = gyroDelta * horizontalLookSensitivity * PlayerPreferences.Gain(PlayerPreference.GyroSensitivity);
+                inputRotation += PlayerPreferences.Enabled(PlayerPreference.ReverseController) ? -gyroTurn : gyroTurn;
+            }
+
             // Hold the displayed lane for the contact frame only. Preserve the
             // simultaneous look delta for the next sample instead of losing it.
             frameTurn = deferredTurn + (committingDisplayedAim ? 0f : inputRotation);

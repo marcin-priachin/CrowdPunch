@@ -241,6 +241,8 @@ namespace CrowdPunch.Mono.UI
                     if (bindingPad?.OpenBindings?.Invoke() != true)
                         view.Status("Steam Input unavailable");
                 }, out _);
+                if (bindingPad.HasGyroBinding?.Invoke() == true)
+                    Range("Gyro Sensitivity", PlayerPreference.GyroSensitivity, 0, 250);
             }
             else if (bindings != null)
             {
@@ -507,7 +509,7 @@ namespace CrowdPunch.Mono.UI
             {
                 case 0:
                     Reset(PlayerPreference.MouseSensitivity, PlayerPreference.ControllerSensitivity, PlayerPreference.ReverseMouse,
-                        PlayerPreference.ReverseController, PlayerPreference.StickDeadZone);
+                        PlayerPreference.ReverseController, PlayerPreference.StickDeadZone, PlayerPreference.GyroSensitivity);
                     bindings?.Reset();
                     break;
                 case 1: Reset(Audio); break;

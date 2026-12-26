@@ -314,6 +314,10 @@ MonoBehaviour:
     m_Localized: "카메라 감도"
     m_Metadata:
       m_Items: []
+  - m_Id: 4790010445
+    m_Localized: 자이로 감도
+    m_Metadata:
+      m_Items: []
   - m_Id: 2984804382
     m_Localized: "카메라 회전 방향 반전"
     m_Metadata:

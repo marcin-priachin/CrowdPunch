@@ -1,4 +1,5 @@
 using System.IO;
+using System.Reflection;
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Camera;
 using CrowdPunch.Mono.Platform;
@@ -243,6 +244,116 @@ namespace CrowdPunch.Tests.Editor
             Assert.That(pause.activeControl.device, Is.SameAs(fallback));
         }
 
+        [TestCase(.001f)]
+        [TestCase(-12.75f)]
+        public void Player010_GyroDoesNotCompeteWithStickOrChangeButtonEdges(float delta)
+        {
+            var gyro = actions["Player/GyroLook"];
+            var look = actions["Player/Look"];
+            var attack = actions["Player/Attack"];
+            int presses = 0;
+            attack.performed += _ => presses++;
+            var state = new SteamPadState { rotate = new Vector2(.53f, -.21f), buttons = 1 };
+            InputSystem.QueueStateEvent(pad, state);
+            InputSystem.Update();
+            var stick = look.ReadValue<Vector2>();
+            Assert.That(stick.x, Is.Positive);
+            Assert.That(gyro.ReadValue<float>(), Is.Zero);
+            var withGyro = state;
+            withGyro.gyroLook = delta;
+            Assert.That(withGyro.SameAs(state), Is.False);
+            InputSystem.QueueStateEvent(pad, withGyro);
+            InputSystem.Update();
+            Assert.That(gyro.ReadValue<float>(), Is.EqualTo(delta));
+            Assert.That(look.ReadValue<Vector2>(), Is.EqualTo(stick));
+            Assert.That(presses, Is.EqualTo(1));
+            InputSystem.QueueStateEvent(pad, state);
+            InputSystem.Update();
+            Assert.That(gyro.ReadValue<float>(), Is.Zero);
+            InputSystem.QueueStateEvent(pad, withGyro);
+            InputSystem.Update();
+            InputSystem.RemoveDevice(pad);
+            Assert.That(gyro.ReadValue<float>(), Is.Zero);
+        }
+
+        [Test]
+        public void Player010_GyroLeavesMouseDeltaAndFallbackAlone()
+        {
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                actions.devices = new InputDevice[] { mouse, pad, fallback };
+                var look = actions["Player/Look"];
+                var gyro = actions["Player/GyroLook"];
+                Vector2 motion = new(3.25f, -8f);
+                InputSystem.QueueStateEvent(mouse, new MouseState { delta = motion });
+                InputSystem.QueueStateEvent(pad, new SteamPadState { gyroLook = -40f });
+                InputSystem.Update();
+                Assert.That(look.ReadValue<Vector2>(), Is.EqualTo(motion));
+                Assert.That(look.activeControl.device, Is.SameAs(mouse));
+                Assert.That(gyro.ReadValue<float>(), Is.EqualTo(-40f));
+                InputSystem.QueueStateEvent(pad, default(SteamPadState));
+                InputSystem.QueueStateEvent(fallback, new GamepadState { rightStick = Vector2.left });
+                InputSystem.Update();
+                Assert.That(gyro.ReadValue<float>(), Is.Zero);
+                Assert.That(look.ReadValue<Vector2>(), Is.EqualTo(Vector2.left));
+            }
+            finally { InputSystem.RemoveDevice(mouse); }
+        }
+
+        [Test]
+        public void Loop007_GyroGainHasIndependentDefaultAndOffSetting()
+        {
+            Assert.That(PlayerPreferences.Default(PlayerPreference.GyroSensitivity), Is.EqualTo(100));
+            Assert.That(PlayerPreferences.Validate(PlayerPreference.GyroSensitivity, 0), Is.Zero);
+            Assert.That(PlayerPreferences.Validate(PlayerPreference.GyroSensitivity, 250), Is.EqualTo(250));
+            Assert.That(PlayerPreferences.Validate(PlayerPreference.GyroSensitivity, 251), Is.EqualTo(100));
+        }
+
+        [Test]
+        public void Player004_PunchDefersCombinedTurnOnceAndKeepsGyroGainIndependent()
+        {
+            var go = new GameObject("Gyro camera");
+            go.SetActive(false);
+            var movement = ScriptableObject.CreateInstance<PlayerMovementSettings>();
+            var camera = go.AddComponent<CameraFollow>();
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            void Set(string field, object value) => typeof(CameraFollow).GetField(field, flags).SetValue(camera, value);
+            void NextFrame() => Set("lookFrame", Time.frameCount - 1);
+            // Isolate this test from saved sensitivity without writing any PlayerPrefs.
+            var prefs = (int?[])typeof(PlayerPreferences).GetField("Values", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+            var saved = (int?[])prefs.Clone();
+            try
+            {
+                prefs[(int)PlayerPreference.GyroSensitivity] = 50;
+                prefs[(int)PlayerPreference.ControllerSensitivity] = 125;
+                prefs[(int)PlayerPreference.ReverseController] = 0;
+                var look = actions["Player/Look"];
+                Set("movementSettings", movement);
+                Set("lookAction", look);
+                Set("gyroLookAction", actions["Player/GyroLook"]);
+                Set("horizontalLookSensitivity", .15f);
+                InputSystem.QueueStateEvent(pad, new SteamPadState { rotate = Vector2.right, gyroLook = -20f, buttons = 1 });
+                InputSystem.Update();
+                float stick = CameraFollow.RateBasedTurn(1f, movement.JoystickRotationSpeed, Time.unscaledDeltaTime) * 1.25f;
+                Assert.That(camera.GameplayForward(true), Is.EqualTo(Vector3.forward));
+                Assert.That(camera.GameplayForward(false), Is.EqualTo(Vector3.forward));
+                InputSystem.QueueStateEvent(pad, default(SteamPadState));
+                InputSystem.Update();
+                NextFrame();
+                Vector3 expected = Quaternion.Euler(0, stick - 1.5f, 0) * Vector3.forward;
+                Assert.That(Vector3.Distance(camera.GameplayForward(false), expected), Is.LessThan(.000001f));
+                NextFrame();
+                Assert.That(camera.GameplayForward(false), Is.EqualTo(Vector3.forward));
+            }
+            finally
+            {
+                saved.CopyTo(prefs, 0);
+                Object.DestroyImmediate(go);
+                Object.DestroyImmediate(movement);
+            }
+        }
+
         [Test]
         public void Player010_BeforeUpdateDeliversSameFrameAndDisconnectReleasesMovement()
         {
@@ -282,16 +393,38 @@ namespace CrowdPunch.Tests.Editor
 
 #if UNITY_EDITOR_WIN
         [Test]
+        public void Player010_GyroIgnoresInactiveVerticalInvalidAndRateInputs()
+        {
+            var data = new Steamworks.InputAnalogActionData_t
+            {
+                eMode = Steamworks.EInputSourceMode.k_EInputSourceMode_AbsoluteMouse, x = -.015f, y = 90f
+            };
+            Assert.That(SteamActionBindings.HorizontalDelta(data), Is.Zero);
+            data.bActive = 1;
+            Assert.That(SteamActionBindings.HorizontalDelta(data), Is.EqualTo(-.015f));
+            data.x = 0;
+            Assert.That(SteamActionBindings.HorizontalDelta(data), Is.Zero);
+            data.x = float.NaN;
+            Assert.That(SteamActionBindings.HorizontalDelta(data), Is.Zero);
+            data.eMode = Steamworks.EInputSourceMode.k_EInputSourceMode_JoystickMove;
+            data.x = .9f;
+            Assert.That(SteamActionBindings.HorizontalDelta(data), Is.Zero);
+        }
+
+        [Test]
         public void Player010_BundledLayoutsCoverNativeActionsWithoutEmulation()
         {
             string root = Path.Combine(Application.streamingAssetsPath, "SteamInput");
             string manifest = File.ReadAllText(Path.Combine(root, "steam_input_manifest.vdf"));
+            StringAssert.Contains($"\"{SteamActionBindings.GyroAction}\" {{ \"title\" \"#GyroLook\" \"input_mode\" \"absolute_mouse\" }}", manifest);
+            StringAssert.DoesNotContain("\"os_mouse\"", manifest);
             foreach (var file in Directory.GetFiles(root, "*.vdf"))
             {
                 if (Path.GetFileName(file) == "steam_input_manifest.vdf") continue;
                 StringAssert.Contains(Path.GetFileName(file), manifest);
                 string layout = File.ReadAllText(file);
                 StringAssert.DoesNotContain("xinput_button", layout);
+                StringAssert.DoesNotContain(SteamActionBindings.GyroAction, layout);
                 foreach (string button in SteamActionBindings.Buttons)
                     StringAssert.Contains(" " + button + "\"", layout);
                 foreach (string axis in SteamActionBindings.Axes)

@@ -27,6 +27,16 @@
                     "priority": 0
                 },
                 {
+                    "name": "GyroLook",
+                    "type": "Value",
+                    "id": "fd472c01-4497-47a3-b7d7-9be88851488d",
+                    "expectedControlType": "Axis",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true,
+                    "priority": 0
+                },
+                {
                     "name": "Attack",
                     "type": "Button",
                     "id": "6c2ab1b8-8984-453a-af3d-a3c78ae1679a",
@@ -567,6 +577,17 @@
                     "processors": "",
                     "groups": "Gamepad",
                     "action": "Look",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "83382532-b797-45ee-a8a3-b3038c29b79f",
+                    "path": "<SteamActionPad>/gyroLook",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "GyroLook",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

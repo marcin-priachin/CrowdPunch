@@ -159,12 +159,14 @@ namespace CrowdPunch.Mono.Platform
                     family = SteamSession.Family(Handle);
                     pad.Glyphs = new ControllerGlyphs(family);
                     pad.OpenBindings = () => SteamInput.ShowBindingPanel(Handle);
+                    pad.HasGyroBinding = () => bindings.HasGyroBinding(Handle);
                     pad.Vibrate = (low, high) => SteamInput.TriggerVibration(Handle,
                         (ushort)Mathf.RoundToInt(low * ushort.MaxValue), (ushort)Mathf.RoundToInt(high * ushort.MaxValue));
                 }
                 pad.OwnsInput = true;
                 if (menu) UpdateGlyphs(bindings);
 
+                bool sampleGyro = !menu && !reset;
                 if (reset)
                 {
                     // Switching sets, overlay dismissal and reconnects must not turn a
@@ -187,7 +189,10 @@ namespace CrowdPunch.Mono.Platform
                         Send(state);
                     }
                 }
+                // Steam reports one mouse-style delta per RunFrame. Keep it out of
+                // raw so replaying ordered button edges never repeats a previous turn.
                 raw = latest;
+                if (sampleGyro) latest.gyroLook = bindings.ReadGyro(Handle);
                 Send(latest);
             }
 
@@ -249,6 +254,7 @@ namespace CrowdPunch.Mono.Platform
                 icons.Clear();
                 pad.OwnsInput = false;
                 pad.OpenBindings = null;
+                pad.HasGyroBinding = null;
                 pad.Vibrate = null;
                 if (pad.added) InputSystem.RemoveDevice(pad);
                 pad = null;
