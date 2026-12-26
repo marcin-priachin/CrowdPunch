@@ -108,7 +108,7 @@ namespace CrowdPunch.Mono.Player
             if (PressedThisFrame(attackAction)) RequestPunch();
         }
 
-        private static bool PressedThisFrame(InputAction action)
+        internal static bool PressedThisFrame(InputAction action)
         {
             if (action == null || !action.enabled) return false;
             bool pressed = action.WasPressedThisFrame();

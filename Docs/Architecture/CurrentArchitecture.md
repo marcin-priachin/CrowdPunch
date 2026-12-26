@@ -5756,9 +5756,39 @@ The mock records awards in memory. Keep the bit positions and
 
 `PlatformSession` starts before Bootstrap and persists across additive encounter loads. The Windows
 Steamworks.NET session verifies App ID `5756220`, reads the local Steam account and game language,
-initializes Steam Input and pumps callbacks from `Update` while gameplay time is at zero. Steam Input
-reports the controller types it manages. Unity Input System still owns controls and bindings, including
-Xbox controllers connected directly to Windows.
+initializes Steam Input with explicit frame updates and pumps platform callbacks from `Update`
+while gameplay time is at zero.
+
+For PLAYER-002/004/010 and LOOP-007, PauseMenu supplies the menu state and GameRuntimeSettings
+input mode. SteamActionSource calls RunFrame before Unity's dynamic input update. It maps each
+non-emulated native controller with active actions to one SteamActionPad. SteamActionBindings
+replays ordered changes and reconciles the final state. The API supplies action changes without
+a hardware timestamp, so Unity timestamps the queued events at delivery. On context changes,
+held buttons and triggers must release before another press. The virtual pad leaves ordinary
+Gamepad controls neutral. Dedicated bindings in InputSystem_Actions feed the same Unity actions,
+stick processors, custom dead zones, camera sampling, punch edges and dash callbacks as direct
+gamepads. The player bridge and ECS receive no platform data. OQ-017 remains open.
+
+Native prompts read current Steam origins. The virtual pad sends the existing vibration
+envelope back to its Steam handle. Ringside opens Steam's binding panel for this device.
+SteamPadRouting runs before Unity dispatches the same dynamic update. Windows can expose
+the Xbox controller directly even when Steam reports no emulated XInput slot. While the
+native pad owns input, routing disables its duplicate Unity device so local bindings, UI,
+analog sticks and the individual button checks in PlayerPunch cannot bypass Steam remaps.
+Losing focus or opening the overlay clears input without giving Windows ownership. Losing
+native actions, disconnecting or shutting down restores only devices muted by this session.
+Keyboard, mouse, unrelated controllers and Steam's emulated slots retain Unity bindings.
+Unity exposes no Windows XInput slot ID. With more direct devices than native pads in one
+family, routing preserves an established match and avoids guessing a new one by device order.
+Unity cannot recover a controller the client hides without usable actions or an emulated
+device. The development F9 panel shows active native devices.
+
+GameRuntimeSettings.controllerInput defaults to Automatic, which uses the manifest available
+from Steam. Force Unity skips the native adapter. Force Steam requests the bundled
+`StreamingAssets/SteamInput/steam_input_manifest.vdf` for local testing in a real Steam
+session. The Editor normally uses a mock session. A local manifest override can outlive
+the game until Steam exits. The bundled layouts are local files only. Publishing or changing
+controller opt-ins is a separate Steamworks operation.
 
 In the Windows player, the real session supplies Steamworks.NET Remote Storage to
 `CampaignProgress` (LOOP-007, SCORE-001). The first Steam account can adopt an

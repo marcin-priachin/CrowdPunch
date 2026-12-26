@@ -139,7 +139,7 @@ namespace CrowdPunch.Mono.UI
                 x += PlaceGlyph(item.first, first, x, y);
                 x += PlaceGlyph(item.second, second, x, y);
                 if (third != null) x += PlaceGlyph(chapterListKey, third, x, y);
-                ShowFacePosition(index, profile.Family == GlyphFamily.Generic ? face : null, atlas);
+                ShowFacePosition(index, profile.Family == GlyphFamily.Generic && profile.ConfirmIcon == null ? face : null, atlas);
                 Place(item.label.rectTransform, x, y, textWidth, initialRowHeight);
                 x += textWidth + 16f;
             }

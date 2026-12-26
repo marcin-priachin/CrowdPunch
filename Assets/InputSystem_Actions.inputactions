@@ -547,6 +547,72 @@
                     "action": "Attack",
                     "isComposite": false,
                     "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "4afb3c03-a207-4570-9903-b6542d8262cc",
+                    "path": "<SteamActionPad>/move",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Move",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3acb26b8-0c79-4f8e-b32b-56b039182bcc",
+                    "path": "<SteamActionPad>/rotate",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Look",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3043a206-5b9b-4eb3-81a5-1b4259cb32bc",
+                    "path": "<SteamActionPad>/punch",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Attack",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "711c8bae-9016-4c0e-88fa-626d0c8af1eb",
+                    "path": "<SteamActionPad>/punchPressure",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Attack",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "7ae004f8-ba0c-4b5b-8b03-02b96ec9758f",
+                    "path": "<SteamActionPad>/dash",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Dash",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c6dd9844-284e-4c99-9ae5-ffd0178bbd94",
+                    "path": "<SteamActionPad>/dashPressure",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Dash",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         },
@@ -932,6 +998,138 @@
                     "isPartOfComposite": true
                 },
                 {
+                    "name": "up",
+                    "id": "b000a430-3c5f-456f-bfb0-1c381f537d16",
+                    "path": "<SteamActionPad>/navigate/up",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Navigate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "up",
+                    "id": "06dfbd3f-12fb-46d3-811a-25c370d3c711",
+                    "path": "<SteamActionPad>/navigateRight/up",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Navigate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "up",
+                    "id": "cec7a5c5-f0ac-4d48-ba08-555239037e68",
+                    "path": "<SteamActionPad>/menuUp",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Navigate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "down",
+                    "id": "20c71459-1c3a-47b2-9034-fa78cb55ea96",
+                    "path": "<SteamActionPad>/navigate/down",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Navigate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "down",
+                    "id": "015f6dcb-ddaa-4f77-966f-f6a7bc57832c",
+                    "path": "<SteamActionPad>/navigateRight/down",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Navigate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "down",
+                    "id": "93028a34-dae0-4ffc-bc6d-430fcad8caaf",
+                    "path": "<SteamActionPad>/menuDown",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Navigate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "left",
+                    "id": "9752ca24-ff4a-4caf-98ea-b8e797d8e988",
+                    "path": "<SteamActionPad>/navigate/left",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Navigate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "left",
+                    "id": "fb6f86de-f305-41f2-acbf-d65a00f48b29",
+                    "path": "<SteamActionPad>/navigateRight/left",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Navigate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "left",
+                    "id": "817d0664-c1a3-4592-972b-ba29b8856437",
+                    "path": "<SteamActionPad>/menuLeft",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Navigate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "right",
+                    "id": "9a9dc07e-e814-4e2b-acbf-fc198a47f288",
+                    "path": "<SteamActionPad>/navigate/right",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Navigate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "right",
+                    "id": "efadf509-7f57-43c4-9150-12f543952a67",
+                    "path": "<SteamActionPad>/navigateRight/right",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Navigate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "right",
+                    "id": "f691e2c9-9bfd-4cd8-994d-1cb1541228ae",
+                    "path": "<SteamActionPad>/menuRight",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Navigate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
                     "name": "",
                     "id": "9e92bb26-7e3b-4ec4-b06b-3c8f8e498ddc",
                     "path": "*/{Submit}",
@@ -1140,6 +1338,28 @@
                     "name": "Alternate",
                     "id": "4f169fcd-0dbe-48ab-94e6-5c7608e60b56",
                     "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Pause",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a06cb8d1-9abe-43c7-9b9d-4ea8b0eca383",
+                    "path": "<SteamActionPad>/pause",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Pause",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "09c06224-147f-42fe-8d54-c29d3d3d8876",
+                    "path": "<SteamActionPad>/resume",
                     "interactions": "",
                     "processors": "",
                     "groups": "Gamepad",

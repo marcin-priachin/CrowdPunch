@@ -36,6 +36,13 @@ namespace CrowdPunch.Mono.Platform
         internal static bool BlocksInput => Current != null && (Current.overlayActive || Current.overlayClosedFrame == Time.frameCount);
 
         private SteamSession steam;
+
+        internal void ConfigureControllers(UI.PauseMenu menu, GameRuntimeSettings settings)
+        {
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            steam?.ConfigureControllers(menu, settings != null ? settings.ControllerInput : ControllerInputMode.Automatic);
+#endif
+        }
         private SteamAchievementStore achievementStore;
         internal CampaignAchievements Achievements { get; private set; }
         internal CampaignLeaderboards Leaderboards { get; private set; }
@@ -270,6 +277,7 @@ namespace CrowdPunch.Mono.Platform
             var devices = ConnectedSteamControllers;
             GUILayout.Label(devices.Count == 0 ? "Steam Input: no managed controllers"
                 : $"Steam Input: {string.Join(", ", devices)}");
+            GUILayout.Label($"Native Steam action devices: {steam?.NativePadCount ?? 0}");
             GUILayout.Label(overlayActive ? "Overlay open" : "Overlay closed");
             if (mock?.Ready == true)
             {

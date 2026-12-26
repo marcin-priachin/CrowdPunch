@@ -80,6 +80,7 @@ namespace CrowdPunch.Mono.UI
         {
             hasApplicationFocus = Application.isFocused;
             gauntletSequence = FindFirstObjectByType<GauntletSequence>();
+            PlatformSession.Current?.ConfigureControllers(this, gauntletSequence?.RuntimeSettings);
             EnsureEventSystem();
             if (gauntletSequence != null)
             {

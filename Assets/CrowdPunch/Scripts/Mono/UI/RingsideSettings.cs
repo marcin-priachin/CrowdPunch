@@ -32,6 +32,15 @@ namespace CrowdPunch.Mono.UI
         private readonly Func<bool> clearSaveData;
         private int tab, bindingAction = -1, bindingOrigin;
         private bool controller, capturing, navigationWasEnabled;
+        private SteamActionPad bindingPad;
+
+        private static SteamActionPad ActiveSteamPad()
+        {
+            if (Gamepad.current != null) return Gamepad.current as SteamActionPad;
+            foreach (var pad in Gamepad.all)
+                if (pad is SteamActionPad native) return native;
+            return null;
+        }
         private int captureSeconds;
         private string captureTitle;
         private ControllerGlyphs promptProfile;
@@ -66,6 +75,11 @@ namespace CrowdPunch.Mono.UI
         internal void Tick(ControllerGlyphs glyphs)
         {
             promptProfile = glyphs;
+            if (tab == 0 && controller && !capturing && editing == null && !view.HasModal && bindingPad != ActiveSteamPad())
+            {
+                bindingAction = -1;
+                Build(0);
+            }
             if (pendingPreview.HasValue && Time.unscaledTimeAsDouble >= nextPreview)
                 PlayPreview(pendingPreview.Value);
             if (capturedFrame >= 0 && capturedFrame < Time.frameCount)
@@ -219,7 +233,16 @@ namespace CrowdPunch.Mono.UI
                 controller = !controller;
                 Build(0);
             }, out _, new[] { "Keyboard & Mouse", "Controller" });
-            if (bindings != null)
+            bindingPad = controller ? ActiveSteamPad() : null;
+            if (bindingPad != null)
+            {
+                view.AddRow("Controller", "Steam Input  >", () =>
+                {
+                    if (bindingPad?.OpenBindings?.Invoke() != true)
+                        view.Status("Steam Input unavailable");
+                }, out _);
+            }
+            else if (bindings != null)
             {
                 for (int i = 0; i < SettingsBindings.ActionLabels.Length; i++)
                 {

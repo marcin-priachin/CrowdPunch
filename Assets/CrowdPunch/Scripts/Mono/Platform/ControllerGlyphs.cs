@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.DualShock;
 using UnityEngine.InputSystem.Switch;
@@ -12,23 +13,31 @@ namespace CrowdPunch.Mono.Platform
     internal readonly struct ControllerGlyphs : IEquatable<ControllerGlyphs>
     {
         internal ControllerGlyphs(GlyphFamily family, FaceButton confirm = FaceButton.South,
-            FaceButton back = FaceButton.East, FaceButton chapters = FaceButton.North)
+            FaceButton back = FaceButton.East, FaceButton chapters = FaceButton.North,
+            Texture2D confirmIcon = null, Texture2D backIcon = null, Texture2D chaptersIcon = null)
         {
             Family = family;
             Confirm = confirm;
             Back = back;
             Chapters = chapters;
+            ConfirmIcon = confirmIcon;
+            BackIcon = backIcon;
+            ChaptersIcon = chaptersIcon;
         }
 
         internal GlyphFamily Family { get; }
         internal FaceButton Confirm { get; }
         internal FaceButton Back { get; }
         internal FaceButton Chapters { get; }
+        internal Texture2D ConfirmIcon { get; }
+        internal Texture2D BackIcon { get; }
+        internal Texture2D ChaptersIcon { get; }
         internal bool IsGamepad => Family != GlyphFamily.Keyboard;
 
         internal static ControllerGlyphs ForDevice(InputDevice device)
         {
             if (device is not Gamepad pad || !pad.added) return new ControllerGlyphs(GlyphFamily.Keyboard);
+            if (pad is SteamActionPad native) return native.Glyphs;
             if (pad is DualShockGamepad) return new ControllerGlyphs(GlyphFamily.PlayStation);
             if (pad is SwitchProController) return new ControllerGlyphs(GlyphFamily.Switch);
             if (pad is XInputController)
@@ -70,8 +79,9 @@ namespace CrowdPunch.Mono.Platform
         }
 
         public bool Equals(ControllerGlyphs other) => Family == other.Family && Confirm == other.Confirm
-            && Back == other.Back && Chapters == other.Chapters;
+            && Back == other.Back && Chapters == other.Chapters
+            && ConfirmIcon == other.ConfirmIcon && BackIcon == other.BackIcon && ChaptersIcon == other.ChaptersIcon;
         public override bool Equals(object obj) => obj is ControllerGlyphs other && Equals(other);
-        public override int GetHashCode() => HashCode.Combine(Family, Confirm, Back, Chapters);
+        public override int GetHashCode() => HashCode.Combine(Family, Confirm, Back, Chapters, ConfirmIcon, BackIcon, ChaptersIcon);
     }
 }

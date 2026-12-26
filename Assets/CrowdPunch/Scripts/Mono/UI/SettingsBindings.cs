@@ -159,6 +159,7 @@ namespace CrowdPunch.Mono.UI
                 .WithControlsExcluding("<Keyboard>/escape")
                 .WithControlsExcluding("<Keyboard>/anyKey")
                 .WithControlsExcluding("<Gamepad>/buttonEast")
+                .WithControlsExcluding("<SteamActionPad>")
                 .WithControlsExcluding("<Mouse>/press")
                 .WithControlsExcluding("<Mouse>/position")
                 .WithControlsExcluding("<Mouse>/delta")

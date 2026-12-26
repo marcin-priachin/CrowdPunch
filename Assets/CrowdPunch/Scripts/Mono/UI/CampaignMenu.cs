@@ -79,10 +79,10 @@ namespace CrowdPunch.Mono.UI
             sampleAudio.playOnAwake = false;
             sampleAudio.ignoreListenerPause = true;
 
-            previousChapter = MenuAction("Previous Chapter", "<Keyboard>/pageUp");
-            nextChapter = MenuAction("Next Chapter", "<Keyboard>/pageDown");
-            jump = MenuAction("Jump Chapter", "<Keyboard>/y", "<Gamepad>/buttonNorth");
-            back = MenuAction("Menu Back", "<Gamepad>/buttonEast", "<Keyboard>/escape");
+            previousChapter = MenuAction("Previous Chapter", "<Keyboard>/pageUp", "<SteamActionPad>/previousChapter");
+            nextChapter = MenuAction("Next Chapter", "<Keyboard>/pageDown", "<SteamActionPad>/nextChapter");
+            jump = MenuAction("Jump Chapter", "<Keyboard>/y", "<Gamepad>/buttonNorth", "<SteamActionPad>/focusChapters");
+            back = MenuAction("Menu Back", "<Gamepad>/buttonEast", "<Keyboard>/escape", "<SteamActionPad>/menuBack");
             lastPromptDevice = Gamepad.current;
             InputSystem.onActionChange += TrackInputDevice;
             InputSystem.onDeviceChange += TrackDeviceAvailability;

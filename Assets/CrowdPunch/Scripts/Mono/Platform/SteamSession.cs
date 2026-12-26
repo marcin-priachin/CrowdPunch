@@ -79,7 +79,7 @@ namespace CrowdPunch.Mono.Platform
 
                 IsSteamDeck = SteamUtils.IsRunningOnSteamHardware() == ESteamHardwareType.k_ESteamHardwareTypeSteamDeck;
                 overlayCallback = Callback<GameOverlayActivated_t>.Create(value => overlayChanged(value.m_bActive != 0));
-                inputInitialized = SteamInput.Init(false);
+                inputInitialized = SteamInput.Init(true);
                 var steamId = SteamUser.GetSteamID();
                 if (steamId.IsValid())
                 {
@@ -99,6 +99,7 @@ namespace CrowdPunch.Mono.Platform
 
         internal void PumpCallbacks()
         {
+            if (inputInitialized && actions == null) SteamInput.RunFrame();
             if (initialized) SteamAPI.RunCallbacks();
         }
 
@@ -128,19 +129,7 @@ namespace CrowdPunch.Mono.Platform
             {
                 var handle = SteamInput.GetControllerForGamepadIndex(slot);
                 if (handle.m_InputHandle == 0) continue;
-                var family = SteamInput.GetInputTypeForHandle(handle) switch
-                {
-                    ESteamInputType.k_ESteamInputType_XBox360Controller or ESteamInputType.k_ESteamInputType_XBoxOneController => GlyphFamily.Xbox,
-                    ESteamInputType.k_ESteamInputType_PS3Controller or ESteamInputType.k_ESteamInputType_PS4Controller
-                        or ESteamInputType.k_ESteamInputType_PS5Controller => GlyphFamily.PlayStation,
-                    ESteamInputType.k_ESteamInputType_SwitchProController or ESteamInputType.k_ESteamInputType_SwitchJoyConPair
-                        or ESteamInputType.k_ESteamInputType_SwitchJoyConSingle => GlyphFamily.Switch,
-                    ESteamInputType.k_ESteamInputType_Switch2ProController => GlyphFamily.Switch2,
-                    ESteamInputType.k_ESteamInputType_SteamController or ESteamInputType.k_ESteamInputType_SteamController2026 => GlyphFamily.SteamController,
-                    ESteamInputType.k_ESteamInputType_SteamDeckController => GlyphFamily.SteamDeck,
-                    ESteamInputType.k_ESteamInputType_SteamFrameControllerPair => GlyphFamily.SteamFrame,
-                    _ => GlyphFamily.Generic
-                };
+                var family = Family(handle);
                 FaceButton Resolve(EXboxOrigin xbox, FaceButton fallback) => ControllerGlyphs.FaceForOrigin(family,
                     SteamInput.GetActionOriginFromXboxOrigin(handle, xbox).ToString(), fallback);
                 var glyphs = new ControllerGlyphs(family,
@@ -152,8 +141,34 @@ namespace CrowdPunch.Mono.Platform
             }
         }
 
+        internal static GlyphFamily Family(InputHandle_t handle) => SteamInput.GetInputTypeForHandle(handle) switch
+        {
+            ESteamInputType.k_ESteamInputType_XBox360Controller or ESteamInputType.k_ESteamInputType_XBoxOneController => GlyphFamily.Xbox,
+            ESteamInputType.k_ESteamInputType_PS3Controller or ESteamInputType.k_ESteamInputType_PS4Controller
+                or ESteamInputType.k_ESteamInputType_PS5Controller => GlyphFamily.PlayStation,
+            ESteamInputType.k_ESteamInputType_SwitchProController or ESteamInputType.k_ESteamInputType_SwitchJoyConPair
+                or ESteamInputType.k_ESteamInputType_SwitchJoyConSingle => GlyphFamily.Switch,
+            ESteamInputType.k_ESteamInputType_Switch2ProController => GlyphFamily.Switch2,
+            ESteamInputType.k_ESteamInputType_SteamController or ESteamInputType.k_ESteamInputType_SteamController2026 => GlyphFamily.SteamController,
+            ESteamInputType.k_ESteamInputType_SteamDeckController => GlyphFamily.SteamDeck,
+            ESteamInputType.k_ESteamInputType_SteamFrameControllerPair => GlyphFamily.SteamFrame,
+            _ => GlyphFamily.Generic
+        };
+
+        private SteamActionSource actions;
+        internal int NativePadCount => actions?.ActiveCount ?? 0;
+        internal void ConfigureControllers(UI.PauseMenu menu, Configuration.ControllerInputMode mode)
+        {
+            actions?.Dispose();
+            actions = null;
+            if (inputInitialized && mode != Configuration.ControllerInputMode.ForceUnity)
+                actions = new SteamActionSource(menu, mode);
+        }
+
         public void Dispose()
         {
+            actions?.Dispose();
+            actions = null;
             overlayCallback?.Dispose();
             overlayCallback = null;
             if (inputInitialized) SteamInput.Shutdown();
@@ -164,6 +179,7 @@ namespace CrowdPunch.Mono.Platform
             initialized = false;
         }
 #else
+        internal int NativePadCount => 0;
         internal SteamSession(Action<bool> overlayChanged) { }
         internal bool Initialize(uint appId, bool relaunch, out string error)
         {

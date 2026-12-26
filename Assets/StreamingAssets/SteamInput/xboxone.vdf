@@ -1,0 +1,127 @@
+"controller_mappings"
+{
+	"version" "3"
+	"revision" "1"
+	"title" "Crowd Punch"
+	"description" "Move and rotate with the sticks. Punch with RT or RB. Dash with LT or LB."
+	"controller_type" "controller_xboxone"
+	"group"
+	{
+		"id" "0"
+		"mode" "joystick_move"
+		"inputs" { }
+		"gameactions" { "Gameplay" "Move" }
+		"settings" { "deadzone" "0" "deadzone_outer" "32767" "anti_deadzone" "0" }
+	}
+	"group"
+	{
+		"id" "1"
+		"mode" "joystick_move"
+		"inputs" { }
+		"gameactions" { "Gameplay" "Rotate" }
+		"settings" { "deadzone" "0" "deadzone_outer" "32767" "anti_deadzone" "0" }
+	}
+	"group"
+	{
+		"id" "2"
+		"mode" "switches"
+		"inputs"
+		{
+			"left_bumper" { "activators" { "Full_Press" { "bindings" { "binding" "game_action Gameplay Dash" } } } }
+			"right_bumper" { "activators" { "Full_Press" { "bindings" { "binding" "game_action Gameplay Punch" } } } }
+			"button_escape" { "activators" { "Full_Press" { "bindings" { "binding" "game_action Gameplay Pause" } } } }
+		}
+	}
+	"group"
+	{
+		"id" "3"
+		"mode" "trigger"
+		"inputs" { }
+		"gameactions" { "Gameplay" "DashPressure" }
+		"settings" { "deadzone" "0" "deadzone_outer" "32767" "anti_deadzone" "0" }
+	}
+	"group"
+	{
+		"id" "4"
+		"mode" "trigger"
+		"inputs" { }
+		"gameactions" { "Gameplay" "PunchPressure" }
+		"settings" { "deadzone" "0" "deadzone_outer" "32767" "anti_deadzone" "0" }
+	}
+	"group"
+	{
+		"id" "5"
+		"mode" "joystick_move"
+		"inputs" { }
+		"gameactions" { "Menus" "Navigate" }
+		"settings" { "deadzone" "0" "deadzone_outer" "32767" "anti_deadzone" "0" }
+	}
+	"group"
+	{
+		"id" "6"
+		"mode" "joystick_move"
+		"inputs" { }
+		"gameactions" { "Menus" "NavigateRight" }
+		"settings" { "deadzone" "0" "deadzone_outer" "32767" "anti_deadzone" "0" }
+	}
+	"group"
+	{
+		"id" "7"
+		"mode" "switches"
+		"inputs"
+		{
+			"left_bumper" { "activators" { "Full_Press" { "bindings" { "binding" "game_action Menus PreviousChapter" } } } }
+			"right_bumper" { "activators" { "Full_Press" { "bindings" { "binding" "game_action Menus NextChapter" } } } }
+			"button_escape" { "activators" { "Full_Press" { "bindings" { "binding" "game_action Menus Resume" } } } }
+		}
+	}
+	"group"
+	{
+		"id" "8"
+		"mode" "four_buttons"
+		"inputs"
+		{
+			"button_a" { "activators" { "Full_Press" { "bindings" { "binding" "game_action Menus Confirm" } } } }
+			"button_b" { "activators" { "Full_Press" { "bindings" { "binding" "game_action Menus Back" } } } }
+			"button_y" { "activators" { "Full_Press" { "bindings" { "binding" "game_action Menus FocusChapters" } } } }
+		}
+	}
+	"group"
+	{
+		"id" "9"
+		"mode" "dpad"
+		"inputs"
+		{
+			"dpad_north" { "activators" { "Full_Press" { "bindings" { "binding" "game_action Menus MenuUp" } } } }
+			"dpad_south" { "activators" { "Full_Press" { "bindings" { "binding" "game_action Menus MenuDown" } } } }
+			"dpad_east" { "activators" { "Full_Press" { "bindings" { "binding" "game_action Menus MenuRight" } } } }
+			"dpad_west" { "activators" { "Full_Press" { "bindings" { "binding" "game_action Menus MenuLeft" } } } }
+		}
+	}
+	"preset"
+	{
+		"id" "0"
+		"name" "Gameplay"
+		"group_source_bindings"
+		{
+			"0" "joystick active"
+			"1" "right_joystick active"
+			"2" "switch active"
+			"3" "left_trigger active"
+			"4" "right_trigger active"
+		}
+	}
+	"preset"
+	{
+		"id" "1"
+		"name" "Menus"
+		"group_source_bindings"
+		{
+			"5" "joystick active"
+			"6" "right_joystick active"
+			"7" "switch active"
+			"8" "button_diamond active"
+			"9" "dpad active"
+		}
+	}
+}

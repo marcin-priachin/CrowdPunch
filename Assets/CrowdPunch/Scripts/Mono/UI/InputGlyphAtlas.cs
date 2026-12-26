@@ -23,9 +23,9 @@ namespace CrowdPunch.Mono.UI
             ? horizontal ? horizontalArrows : arrows
             : horizontal ? Find(family).adjust : Find(family).move;
 
-        internal Texture2D Confirm(ControllerGlyphs profile) => profile.IsGamepad ? Face(profile.Family, profile.Confirm) : enter;
-        internal Texture2D Back(ControllerGlyphs profile) => profile.IsGamepad ? Face(profile.Family, profile.Back) : escape;
-        internal Texture2D Chapters(ControllerGlyphs profile) => profile.IsGamepad ? Face(profile.Family, profile.Chapters) : keyboardY;
+        internal Texture2D Confirm(ControllerGlyphs profile) => profile.IsGamepad ? profile.ConfirmIcon ?? Face(profile.Family, profile.Confirm) : enter;
+        internal Texture2D Back(ControllerGlyphs profile) => profile.IsGamepad ? profile.BackIcon ?? Face(profile.Family, profile.Back) : escape;
+        internal Texture2D Chapters(ControllerGlyphs profile) => profile.IsGamepad ? profile.ChaptersIcon ?? Face(profile.Family, profile.Chapters) : keyboardY;
         internal Texture2D PageUp => pageUp;
         internal Texture2D PageDown => pageDown;
         internal Texture2D FaceMarker => faceMarker;

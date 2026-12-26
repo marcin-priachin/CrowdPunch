@@ -4,11 +4,17 @@ using CrowdPunch.Components;
 
 namespace CrowdPunch.Configuration
 {
+    public enum ControllerInputMode { Automatic, ForceUnity, ForceSteam }
+
     /// <summary>Reusable match bootstrap and enemy-launch tuning.</summary>
     [CreateAssetMenu(fileName = "GameRuntimeSettings", menuName = "Crowd Punch/Game Runtime Settings")]
     public sealed class GameRuntimeSettings : ScriptableObject
     {
         [SerializeField] private bool startRunning = true;
+        [Header("Input")]
+        [Tooltip("Automatic uses available Steam action layouts. Force Steam loads the bundled manifest for local testing. Force Unity skips native actions. Restart after changing.")]
+        [SerializeField] private ControllerInputMode controllerInput;
+        internal ControllerInputMode ControllerInput => controllerInput;
         [Header("Debugging")]
         [Tooltip("Enable before launch in the Editor or a development build. F7 opens the panel in an isolated campaign without Steam awards.")]
         [SerializeField] private bool enableDebugPanel;
