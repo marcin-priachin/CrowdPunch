@@ -23,6 +23,7 @@ namespace CrowdPunch.Mono.Platform
         }
 
         internal string GameLanguage { get; private set; }
+        internal bool IsSteamDeck { get; private set; }
         internal ulong AccountId { get; private set; }
         internal string AccountName { get; private set; }
         private readonly List<string> controllerTypes = new();
@@ -76,6 +77,7 @@ namespace CrowdPunch.Mono.Platform
                     return false;
                 }
 
+                IsSteamDeck = SteamUtils.IsRunningOnSteamHardware() == ESteamHardwareType.k_ESteamHardwareTypeSteamDeck;
                 overlayCallback = Callback<GameOverlayActivated_t>.Create(value => overlayChanged(value.m_bActive != 0));
                 inputInitialized = SteamInput.Init(false);
                 var steamId = SteamUser.GetSteamID();

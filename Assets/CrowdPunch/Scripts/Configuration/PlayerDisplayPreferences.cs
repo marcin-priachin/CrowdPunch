@@ -5,7 +5,13 @@ namespace CrowdPunch.Configuration
 {
     internal static class PlayerDisplayPreferences
     {
-        internal static Mode DefaultMode { get; private set; }
+        private static readonly Vector2Int DeckPanel = new Vector2Int(1280, 800);
+        private static readonly Vector2Int Hd = new Vector2Int(1280, 720);
+        private static bool isSteamDeck;
+
+        internal static Mode Native(Vector2Int desktop) =>
+            new Mode(FullScreenMode.FullScreenWindow, desktop.x, desktop.y);
+
         internal readonly struct Mode
         {
             internal readonly FullScreenMode Window;
@@ -19,6 +25,7 @@ namespace CrowdPunch.Configuration
             }
 
             internal static Mode Current => new Mode(Screen.fullScreenMode, Screen.width, Screen.height);
+            internal Vector2Int Size => new Vector2Int(Width, Height);
 
             internal bool Matches(Mode other) => Window == other.Window && Width == other.Width && Height == other.Height;
 
@@ -26,58 +33,87 @@ namespace CrowdPunch.Configuration
                 Width > 0 && Height > 0 && Width <= desktop.x && Height <= desktop.y;
 
             internal bool CanKeep(Vector2Int desktop) =>
-                Window is FullScreenMode.Windowed or FullScreenMode.FullScreenWindow && Fits(desktop);
+                Window is FullScreenMode.Windowed or FullScreenMode.FullScreenWindow
+                && Fits(desktop) && !BrokenDeckSize(Size, desktop);
 
-            internal Mode ForDesktop(Vector2Int desktop) =>
-                Window == FullScreenMode.Windowed && Fits(desktop) ? this
-                    : new Mode(FullScreenMode.FullScreenWindow, desktop.x, desktop.y);
+            internal Mode ForDesktop(Vector2Int desktop) => CanKeep(desktop) ? this : Native(desktop);
 
             internal void Apply() => Screen.SetResolution(Width, Height, Window);
 
-            internal void Save()
+            internal void Save(Vector2Int desktop)
             {
                 PlayerPreferences.Set(PlayerPreference.WindowMode, (int)Window);
                 PlayerPreferences.Set(PlayerPreference.Width, Width);
                 PlayerPreferences.Set(PlayerPreference.Height, Height);
+                // Native and legacy borderless selections follow the desktop after docking.
+                PlayerPreferences.Set(PlayerPreference.CustomBorderless,
+                    Window == FullScreenMode.FullScreenWindow && !Matches(Native(desktop)) ? 1 : 0);
                 PlayerPreferences.Save();
             }
         }
 
         internal static Vector2Int DesktopSize(DisplayInfo display)
         {
-            if (display.width > 0 && display.height > 0) return new Vector2Int(display.width, display.height);
-            var fallback = Screen.currentResolution;
-            return new Vector2Int(fallback.width, fallback.height);
+            var size = new Vector2Int(display.width, display.height);
+            if (size.x <= 0 || size.y <= 0)
+            {
+                var fallback = Screen.currentResolution;
+                size = new Vector2Int(fallback.width, fallback.height);
+            }
+            return ResolveDesktop(size, isSteamDeck);
         }
+
+        internal static Vector2Int ResolveDesktop(Vector2Int size, bool steamDeck) =>
+            steamDeck && size.x == 800 && size.y is 800 or 1280 ? DeckPanel : size;
+
+        private static bool BrokenDeckSize(Vector2Int size, Vector2Int desktop) =>
+            desktop == DeckPanel && size.x == 800 && size.y is 800 or 1280;
 
         internal static Vector2Int[] Resolutions(DisplayInfo display, Mode current, Mode selection)
         {
-            var desktop = DesktopSize(display);
             // DisplayInfo.resolutions can throw NotSupportedException even on Windows.
-            return Screen.resolutions.Select(r => new Vector2Int(r.width, r.height))
+            return Resolutions(DesktopSize(display), current, selection, Screen.resolutions);
+        }
+
+        internal static Vector2Int[] Resolutions(Vector2Int desktop, Mode current, Mode selection, Resolution[] reported)
+        {
+            var sizes = reported.Select(r => new Vector2Int(r.width, r.height));
+            // Some handhelds enumerate only one mode. Both window types support a scaled client.
+            if (desktop == DeckPanel) sizes = sizes.Append(Hd);
+            return sizes
                 .Append(desktop)
                 // Window clients can have sizes absent from the fullscreen mode list.
-                .Append(new Vector2Int(current.Width, current.Height))
-                .Append(new Vector2Int(selection.Width, selection.Height))
-                .Where(r => r.x > 0 && r.y > 0 && r.x <= desktop.x && r.y <= desktop.y)
+                .Append(current.Size)
+                .Append(selection.Size)
+                .Where(r => r.x > 0 && r.y > 0 && r.x <= desktop.x && r.y <= desktop.y && !BrokenDeckSize(r, desktop))
                 .Distinct().OrderBy(r => r.x).ThenBy(r => r.y).ToArray();
         }
 
-        internal static void ApplySaved()
+        internal static void ApplySaved(bool steamDeck)
         {
-            DefaultMode = Mode.Current;
-            ApplyTiming();
+            isSteamDeck = steamDeck;
+            var current = Mode.Current;
             int window = PlayerPreferences.Get(PlayerPreference.WindowMode);
-            int width = PlayerPreferences.Get(PlayerPreference.Width);
-            int height = PlayerPreferences.Get(PlayerPreference.Height);
-            if (window == -1) return;
             var desktop = DesktopSize(Screen.mainWindowDisplayInfo);
-            var saved = new Mode((FullScreenMode)window, width, height);
+            Mode? saved = window == -1 ? null : new Mode((FullScreenMode)window,
+                PlayerPreferences.Get(PlayerPreference.Width), PlayerPreferences.Get(PlayerPreference.Height));
+            var target = StartupMode(desktop, current, saved, PlayerPreferences.Enabled(PlayerPreference.CustomBorderless),
+                Screen.resolutions);
+            if (!target.Matches(current) && target.Fits(desktop)) target.Apply();
+        }
+
+        internal static Mode StartupMode(Vector2Int desktop, Mode current, Mode? saved, bool customBorderless,
+            Resolution[] reported)
+        {
+            var mode = saved ?? current;
+            if (BrokenDeckSize(mode.Size, desktop)) return Native(desktop);
+            if (!saved.HasValue) return current;
+            if (mode.Window == FullScreenMode.FullScreenWindow && !customBorderless) return Native(desktop);
             // Allow OS-adjusted window sizes without restoring a corrupt, tiny client.
-            if (saved.Window == FullScreenMode.Windowed && !saved.Matches(DefaultMode)
-                && !Screen.resolutions.Any(r => r.width <= width && r.height <= height))
-                saved = default;
-            saved.ForDesktop(desktop).Apply();
+            if (!mode.Matches(current) && !(desktop == DeckPanel && mode.Size == Hd)
+                && !reported.Any(r => r.width <= mode.Width && r.height <= mode.Height))
+                return Native(desktop);
+            return mode.ForDesktop(desktop);
         }
 
         internal static void ApplyTiming()

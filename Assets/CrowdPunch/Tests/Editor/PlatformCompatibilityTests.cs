@@ -110,6 +110,61 @@ namespace CrowdPunch.Tests.Editor
         }
 
         [Test]
+        public void Loop007_DeckCorrectsSquareOrRotatedPanelWithoutOverridingDockedDisplay()
+        {
+            var panel = new Vector2Int(1280, 800);
+            var square = new Vector2Int(800, 800);
+            var portrait = new Vector2Int(800, 1280);
+            Assert.That(PlayerDisplayPreferences.ResolveDesktop(square, true), Is.EqualTo(panel));
+            Assert.That(PlayerDisplayPreferences.ResolveDesktop(portrait, true), Is.EqualTo(panel));
+            Assert.That(PlayerDisplayPreferences.ResolveDesktop(Desktop, true), Is.EqualTo(Desktop));
+            Assert.That(PlayerDisplayPreferences.ResolveDesktop(square, false), Is.EqualTo(square));
+            Assert.That(PlayerDisplayPreferences.ResolveDesktop(portrait, false), Is.EqualTo(portrait));
+        }
+
+        [TestCase(FullScreenMode.FullScreenWindow)]
+        [TestCase(FullScreenMode.Windowed)]
+        public void Loop007_DeckRecoversSquareStartupAndOffersLandscapeChoices(FullScreenMode window)
+        {
+            var panel = new Vector2Int(1280, 800);
+            var square = new Mode(window, 800, 800);
+            var native = new Mode(FullScreenMode.FullScreenWindow, 1280, 800);
+            var reported = new[] { new Resolution { width = 800, height = 800 } };
+            Assert.That(PlayerDisplayPreferences.StartupMode(panel, square, null, false, reported), Is.EqualTo(native));
+            Assert.That(PlayerDisplayPreferences.StartupMode(panel, native, square, false, reported), Is.EqualTo(native));
+            Assert.That(square.CanKeep(panel), Is.False);
+            Assert.That(PlayerDisplayPreferences.Resolutions(panel, square, square, reported),
+                Is.EqualTo(new[] { new Vector2Int(1280, 720), panel }));
+            Assert.That(PlayerDisplayPreferences.StartupMode(Desktop, square, null, false, reported), Is.EqualTo(square));
+        }
+
+        [TestCase(FullScreenMode.FullScreenWindow)]
+        [TestCase(FullScreenMode.Windowed)]
+        public void Loop007_DeckCanSelectRestoreAndRevert720pWithoutEnumeratedModes(FullScreenMode window)
+        {
+            var panel = new Vector2Int(1280, 800);
+            var native = new Mode(window, 1280, 800);
+            var lower = new Mode(window, 1280, 720);
+            var empty = Array.Empty<Resolution>();
+            Assert.That(PlayerDisplayPreferences.Resolutions(panel, native, native, empty), Does.Contain(lower.Size));
+            Assert.That(RingsideSettings.ReconcileDisplay(lower, native, panel), Is.EqualTo(lower));
+            Assert.That(PlayerDisplayPreferences.StartupMode(panel, native, lower,
+                window == FullScreenMode.FullScreenWindow, empty), Is.EqualTo(lower));
+            Assert.That(lower.ForDesktop(panel), Is.EqualTo(lower));
+            Assert.That(PlayerDisplayPreferences.StartupMode(panel, lower, null, false, empty), Is.EqualTo(lower));
+        }
+
+        [Test]
+        public void Loop007_LegacyBorderlessFollowsDesktopWhileConfirmedCustomSizePersists()
+        {
+            var native = new Mode(FullScreenMode.FullScreenWindow, Desktop.x, Desktop.y);
+            var lower = new Mode(FullScreenMode.FullScreenWindow, 1280, 800);
+            var reported = new[] { new Resolution { width = 1280, height = 800 } };
+            Assert.That(PlayerDisplayPreferences.StartupMode(Desktop, lower, lower, false, reported), Is.EqualTo(native));
+            Assert.That(PlayerDisplayPreferences.StartupMode(Desktop, native, lower, true, reported), Is.EqualTo(lower));
+        }
+
+        [Test]
         public void Loop007_ListIncludesCustomClientAndDraftWithoutInvalidModes()
         {
             var display = Screen.mainWindowDisplayInfo;

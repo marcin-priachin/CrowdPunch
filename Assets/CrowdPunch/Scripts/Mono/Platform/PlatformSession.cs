@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Levels;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -99,6 +100,8 @@ namespace CrowdPunch.Mono.Platform
             DontDestroyOnLoad(root);
             Current = root.AddComponent<PlatformSession>();
             Current.Initialize();
+            // BeforeSceneLoad callbacks have no guaranteed order. Resolve the display after hardware detection.
+            PlayerDisplayPreferences.ApplySaved(Current.steam?.IsSteamDeck == true);
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

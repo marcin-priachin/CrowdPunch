@@ -3324,6 +3324,14 @@ control until it closes, then any pending focus pause is applied (LC-05, LOOP-00
 
 `CampaignMenu` also routes Main Menu and Pause to `RingsideSettings` and returns focus to the originating Settings button. `RingsideSettingsLayout` uses the existing EventSystem, with explicit controller navigation, scroll-to-focus, and mouse controls. Wheel and scrollbar movement can leave a row focused offscreen. Navigation and Submit reveal that row before editing, and inline editing reveals it again after laying out the adjustment prompt (LOOP-007). `SettingsBindings` applies overrides to the existing Move, Look, Attack, Dash and Pause actions. `PlayerPreferences` stores local options and binding overrides in PlayerPrefs independently of `CampaignProgress`. It validates each integer against the menu choices on read. Binding restoration accepts supported paths only on the matching action and binding GUID. An invalid action falls back independently of bridge registration and other actions. Camera, flash and audio consumers apply preferences on top of authored tuning. Display timing updates immediately, while window mode and resolution use a timed trial before the new values are saved (LOOP-007, PLAYER-010/011). The campaign punch asset continues to supply the dotted, first-contact aim indication (PLAYER-003, INFO-005).
 
+`PlatformSession` restores the local display mode through `PlayerDisplayPreferences` after
+Steam hardware detection, including in the demo (LOOP-007, DEMO-001). A Steam Deck
+reporting 800x800 or 800x1280 uses 1280x800 as its display bounds. At 1280x800,
+startup recovers square or rotated clients and Settings includes 1280x720 even when
+Unity lists no alternate modes. Windowed and borderless resolutions share the
+15-second confirmation. Native and legacy borderless choices follow the desktop
+when docking. A confirmed custom borderless size is restored when it still fits.
+
 The rebind dialog displays the remaining time from the 25-second Input System operation.
 Back, loss of focus and disconnection of the active capture pad cancel the pending change.
 Audio nests Crowd Impacts under Sound Effects and identifies a muted parent in the status

@@ -42,6 +42,22 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Demo001_EmptySourceChaptersAfterReloadKeepFullCampaign()
+        {
+            var catalog = Object.Instantiate(source);
+            try
+            {
+                catalog.SourceChapters = Array.Empty<int>();
+                Assert.IsFalse(catalog.IsDemo);
+                Assert.AreEqual(1, catalog.SourceChapterFor(10));
+            }
+            finally
+            {
+                Object.DestroyImmediate(catalog);
+            }
+        }
+
+        [Test]
         public void Loop007_ReleaseOptionsAreIsolatedEvenAfterAnInvalidDemo()
         {
             var demo = WindowsReleaseBuild.Options("CrowdPunchDemo.exe", config);

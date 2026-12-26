@@ -22,7 +22,8 @@ namespace CrowdPunch.Configuration
         public Level[] levels;
         // A demo has one navigation group, but retains each encounter's art and audio chapter.
         internal int[] SourceChapters { get; set; }
-        internal bool IsDemo => SourceChapters != null;
+        // Unity can restore a null array as an empty array during Editor reloads.
+        internal bool IsDemo => SourceChapters is { Length: > 0 };
         internal int SourceChapterFor(int index) => IsDemo && index >= 0 && index < Count
             ? SourceChapters[index] : ChapterFor(index);
 

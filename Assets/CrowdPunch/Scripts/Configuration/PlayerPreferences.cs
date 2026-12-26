@@ -10,7 +10,7 @@ namespace CrowdPunch.Configuration
         MouseSensitivity, ControllerSensitivity, ReverseMouse, ReverseController, StickDeadZone,
         Master, Music, Effects, CrowdImpacts, MenuSounds,
         CameraMotion, ReducedFlashes,
-        VSync, FrameLimit, WindowMode, Width, Height,
+        VSync, FrameLimit, WindowMode, Width, Height, CustomBorderless,
         RenderScale, AntiAliasing, ReducedEffects, Haptics
     }
 
@@ -30,7 +30,7 @@ namespace CrowdPunch.Configuration
             AudioListener.volume = Gain(PlayerPreference.Master);
             HapticController.Init();
             HapticController.hapticsEnabled = Enabled(PlayerPreference.Haptics);
-            PlayerDisplayPreferences.ApplySaved();
+            PlayerDisplayPreferences.ApplyTiming();
         }
 
         internal static int Default(PlayerPreference option) => option switch

@@ -326,7 +326,7 @@ namespace CrowdPunch.Mono.UI
                 Build(0);
             }, unsetLabel: "Custom");
 
-            if (mode == 0)
+            if (mode >= 0)
             {
                 var options = PlayerDisplayPreferences.Resolutions(observedDisplay, observedMode, pendingMode);
                 int selected = Array.IndexOf(options, new Vector2Int(pendingMode.Width, pendingMode.Height));
@@ -334,12 +334,11 @@ namespace CrowdPunch.Mono.UI
                     Choice("Resolution", options.Select(size => $"{size.x} x {size.y}").ToArray(), selected, index =>
                     {
                         if (index == selected) return;
-                        displayDraft = new DisplayMode(FullScreenMode.Windowed, options[index].x, options[index].y);
+                        displayDraft = new DisplayMode(pendingMode.Window, options[index].x, options[index].y);
                         resetDisplayMode = false;
                         Build(1);
                     }, unsetLabel: "Custom");
             }
-            else if (mode == 1) view.AddNote("Borderless uses the desktop resolution.");
 
             Choice("VSync", new[] { "Off", "On" }, PlayerPreferences.Get(PlayerPreference.VSync), value =>
             {
@@ -449,6 +448,7 @@ namespace CrowdPunch.Mono.UI
             previousMode.ForDesktop(PlayerDisplayPreferences.DesktopSize(Screen.mainWindowDisplayInfo)).Apply();
 
         private bool CanKeepDisplay() => Time.frameCount > modeChangedFrame + 1
+            && !observedMode.Matches(previousMode)
             && observedMode.CanKeep(PlayerDisplayPreferences.DesktopSize(Screen.mainWindowDisplayInfo));
 
         private void FinishDisplay(bool keep)
@@ -468,8 +468,9 @@ namespace CrowdPunch.Mono.UI
                 Save(PlayerPreference.WindowMode, -1);
                 Save(PlayerPreference.Width, 0);
                 Save(PlayerPreference.Height, 0);
+                Save(PlayerPreference.CustomBorderless, 0);
             }
-            else if (keep) observedMode.Save();
+            else if (keep) observedMode.Save(PlayerDisplayPreferences.DesktopSize(Screen.mainWindowDisplayInfo));
             else RevertDisplay();
             resetDisplayMode = false;
             displayDraft = null;
@@ -495,7 +496,7 @@ namespace CrowdPunch.Mono.UI
                         PlayerPreference.AntiAliasing, PlayerPreference.ReducedEffects);
                     PlayerDisplayPreferences.ApplyTiming();
                     GameplayGraphics.Refresh();
-                    displayDraft = PlayerDisplayPreferences.DefaultMode.ForDesktop(PlayerDisplayPreferences.DesktopSize(Screen.mainWindowDisplayInfo));
+                    displayDraft = PlayerDisplayPreferences.Native(PlayerDisplayPreferences.DesktopSize(Screen.mainWindowDisplayInfo));
                     resetDisplayMode = true;
                     break;
             }
