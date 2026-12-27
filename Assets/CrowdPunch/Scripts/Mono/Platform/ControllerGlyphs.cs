@@ -7,7 +7,7 @@ using UnityEngine.InputSystem.XInput;
 
 namespace CrowdPunch.Mono.Platform
 {
-    internal enum GlyphFamily { Keyboard, Generic, Xbox, PlayStation, Switch, Switch2, SteamController, SteamDeck, SteamFrame }
+    internal enum GlyphFamily { Keyboard, Generic, Xbox, PlayStation, Switch, Switch2, SteamController, SteamDeck, SteamFrame, MobileTouch }
     internal enum FaceButton { South, East, North, West }
 
     internal readonly struct ControllerGlyphs : IEquatable<ControllerGlyphs>

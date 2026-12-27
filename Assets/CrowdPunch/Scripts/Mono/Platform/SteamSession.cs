@@ -129,7 +129,7 @@ namespace CrowdPunch.Mono.Platform
             {
                 var handle = SteamInput.GetControllerForGamepadIndex(slot);
                 if (handle.m_InputHandle == 0) continue;
-                var family = Family(handle);
+                var family = Family(SteamInput.GetInputTypeForHandle(handle), native: false);
                 FaceButton Resolve(EXboxOrigin xbox, FaceButton fallback) => ControllerGlyphs.FaceForOrigin(family,
                     SteamInput.GetActionOriginFromXboxOrigin(handle, xbox).ToString(), fallback);
                 var glyphs = new ControllerGlyphs(family,
@@ -141,8 +141,9 @@ namespace CrowdPunch.Mono.Platform
             }
         }
 
-        internal static GlyphFamily Family(InputHandle_t handle) => SteamInput.GetInputTypeForHandle(handle) switch
+        internal static GlyphFamily Family(ESteamInputType type, bool native) => type switch
         {
+            ESteamInputType.k_ESteamInputType_MobileTouch when native => GlyphFamily.MobileTouch,
             ESteamInputType.k_ESteamInputType_XBox360Controller or ESteamInputType.k_ESteamInputType_XBoxOneController => GlyphFamily.Xbox,
             ESteamInputType.k_ESteamInputType_PS3Controller or ESteamInputType.k_ESteamInputType_PS4Controller
                 or ESteamInputType.k_ESteamInputType_PS5Controller => GlyphFamily.PlayStation,

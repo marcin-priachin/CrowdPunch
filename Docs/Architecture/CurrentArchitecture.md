@@ -5829,8 +5829,13 @@ that pressure channel. Valid samples keep the existing 0-1 clamp and Unity butto
 
 The optional Gameplay action `GyroLook` uses Steam's `absolute_mouse` mode with no OS mouse
 output. The default Remote Play Touch Controller layout (`mobile_touch.vdf`) preserves the
-exported touchscreen positions and binds the gyro to GyroLook during Gameplay. Menus use
-their own preset. The seven physical controller layouts leave GyroLook unbound by default.
+exported touchscreen positions and binds the gyro to GyroLook during Gameplay. Steam Link can
+retain the previous touch overlay across action-set changes. Menus use an identical copy
+of the Gameplay touch positions, with the left stick for navigation, RB for Confirm,
+LB for Back and Start for Resume. Move left from the first level column to reach chapters.
+Only native MobileTouch uses stick prompts and omits the chapter shortcut. Steam's button
+icons take precedence over the bundled RB and LB defaults. The seven physical controller
+layouts leave GyroLook unbound by default.
 Missing gyro handles leave the other actions available.
 SteamActionSource polls the horizontal delta once per dynamic update, outside the ordered
 button replay. It discards deltas in menus and on focus, overlay or action-set transitions.

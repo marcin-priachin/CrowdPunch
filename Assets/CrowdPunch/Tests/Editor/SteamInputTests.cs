@@ -506,7 +506,14 @@ namespace CrowdPunch.Tests.Editor
                 if (!mobile) StringAssert.DoesNotContain(SteamActionBindings.GyroAction, layout);
                 // Steam's exported button bindings include comma-separated options.
                 foreach (string button in SteamActionBindings.Buttons)
+                {
+                    if (mobile && button is ("FocusChapters" or "PreviousChapter" or "NextChapter"))
+                    {
+                        StringAssert.DoesNotContain("game_action Menus " + button + ",", layout);
+                        continue;
+                    }
                     StringAssert.Contains(" " + button + (mobile ? "," : "\""), layout);
+                }
                 foreach (string axis in SteamActionBindings.Axes)
                     StringAssert.Contains("\"" + axis + "\"", layout);
             }
@@ -520,8 +527,20 @@ namespace CrowdPunch.Tests.Editor
             StringAssert.Contains("\"controller_mobile_touch\" { \"0\" { \"path\" \"mobile_touch.vdf\" } }", manifest);
             string layout = File.ReadAllText(Path.Combine(root, "mobile_touch.vdf"));
             StringAssert.IsMatch(@"""controller_type""\s+""controller_mobile_touch""", layout);
-            StringAssert.IsMatch(@"""touch_layout""\s+""(?:[a-fA-F0-9]{2})+""", layout);
+            // Two length-delimited touch layouts, identical except for their set IDs (1 and 2).
+            StringAssert.IsMatch(@"""touch_layout""\s+""0a(?<size>[0-9a-f]{4})1001(?<controls>[0-9a-f]+)0a\k<size>1002\k<controls>", layout);
             StringAssert.DoesNotContain("autosave://", layout);
+            foreach (var (set, left, right, start) in new[]
+                     { ("Gameplay", "Dash", "Punch", "Pause"), ("Menus", "Back", "Confirm", "Resume") })
+            {
+                foreach (var (control, action) in new[] { ("left_bumper", left), ("right_bumper", right), ("button_escape", start) })
+                {
+                    string binding = $"game_action {set} {action},";
+                    Assert.That(Regex.Matches(layout, Regex.Escape(binding)).Count, Is.EqualTo(1), binding);
+                    StringAssert.IsMatch($@"""{control}""[^}}]*""{binding}", layout);
+                }
+            }
+            StringAssert.DoesNotMatch(@"""name""\s+""Menus""\s+""group_source_bindings""\s*\{[^}]*""gyro active""", layout);
             // The export retains an inactive gyro group too. Verify which one is enabled.
             var gyro = Regex.Match(layout, @"""id""\s+""(\d+)""\s+""mode""\s+""absolute_mouse""");
             Assert.That(gyro.Success, Is.True);

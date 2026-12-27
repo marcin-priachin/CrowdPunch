@@ -156,7 +156,7 @@ namespace CrowdPunch.Mono.Platform
                 if (pad == null)
                 {
                     pad = InputSystem.AddDevice<SteamActionPad>();
-                    family = SteamSession.Family(Handle);
+                    family = SteamSession.Family(SteamInput.GetInputTypeForHandle(Handle), native: true);
                     pad.Glyphs = new ControllerGlyphs(family);
                     pad.OpenBindings = () => SteamInput.ShowBindingPanel(Handle);
                     pad.HasGyroBinding = () => bindings.HasGyroBinding(Handle);

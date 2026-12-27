@@ -69,6 +69,13 @@ MonoBehaviour:
     east: {fileID: 2800000, guid: 08851ef1cbcb22c49beaac3701f1d3bf, type: 3}
     north: {fileID: 2800000, guid: 402f28e18d4bac443984f51619339d75, type: 3}
     west: {fileID: 2800000, guid: 07f0d3a6f4ae21a4481f19de783b1bc3, type: 3}
+  - family: 9
+    move: {fileID: 2800000, guid: 2116745a2a57d244b8c3d24f11ca2d72, type: 3}
+    adjust: {fileID: 2800000, guid: b6eeaf6252a85bd47b2c7565a49d1a07, type: 3}
+    south: {fileID: 2800000, guid: 370499dfe9e81f14da90835923ea6051, type: 3}
+    east: {fileID: 2800000, guid: 686d957d950f28b4fbd707a8d4d81d90, type: 3}
+    north: {fileID: 0}
+    west: {fileID: 0}
   arrows: {fileID: 2800000, guid: 9834967cc83bcbb4190102f0b6c0838d, type: 3}
   horizontalArrows: {fileID: 2800000, guid: 66c22f40d21e990438ab34f4f09d9fce, type: 3}
   enter: {fileID: 2800000, guid: 0255ac329000e8b44b7b8231390eeb97, type: 3}

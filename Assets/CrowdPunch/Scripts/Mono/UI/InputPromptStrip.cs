@@ -71,7 +71,8 @@ namespace CrowdPunch.Mono.UI
             float initialRowHeight = rowHeight;
             int row = 0;
             chapterListKey.gameObject.SetActive(false);
-            if (demo)
+            // Mobile uses the stick to reach the chapter column, with no chapter shortcut.
+            if (demo || (levelSelect && profile.Family == GlyphFamily.MobileTouch))
             {
                 Add(0, "Move", atlas?.Navigation(profile.Family, false));
                 Add(1, "Confirm", atlas?.Confirm(profile), face: profile.Confirm);
