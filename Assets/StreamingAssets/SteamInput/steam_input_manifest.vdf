@@ -8,6 +8,7 @@
 		"controller_ps5" { "0" { "path" "ps5.vdf" } }
 		"controller_neptune" { "0" { "path" "neptune.vdf" } }
 		"controller_switch_pro" { "0" { "path" "switch_pro.vdf" } }
+		"controller_mobile_touch" { "0" { "path" "mobile_touch.vdf" } }
 		"controller_generic" { "0" { "path" "generic.vdf" } }
 	}
 	"actions"

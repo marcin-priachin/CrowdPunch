@@ -1,0 +1,562 @@
+"controller_mappings"
+{
+	"version"		"3"
+	"revision"		"19"
+	"title"		"Crowd Punch – Mobile Gyro"
+	"description"		"Move with the left stick, rotate the camera with your phone's gyroscope, and use the on-screen buttons to punch and dash."
+	"controller_type"		"controller_mobile_touch"
+	"controller_caps"		"547658947583"
+	"major_revision"		"0"
+	"minor_revision"		"0"
+	"timestamp"		"0"
+	"touch_layout"		"0ad20110012218080010011d0000703d255555d53d2d0000803f350000803f2218080110011d6666fe3e255555d53d2d0000803f350000803f2218080210011d82ce0e3e25b4cd403f2d0000803f350000803f2204080410002218080c10011df42e133f252e39f13d2d0000803f350000803f2204080d10002204080e10002218080f10011d13a4453f250f63573f2d0000803f350000803f2218081010011dedd5573f250f63573f2d0000803f350000803f2218081c10011d0000713f255555d53d2d0000803f350000803f2204081d10002a000afe0110022218080010011d0000703d255555d53d2d0000803f350000803f2218080110011d6666fe3e255555d53d2d0000803f350000803f2218080210011d0d4e0a3e254e8f473f2d0000803f350000803f2204080410002204080610002218080710011df894ce3d25c7b9f33e2d0000803f350000803f2204080810002204080a10002218080c10011df42e133f252e39f13d2d0000803f350000803f2204080d10002204080e10002218080f10011d29a33c3f25e2e35a3f2d0000803f350000803f2218081010011db7d84f3f25e2e35a3f2d0000803f350000803f2218081c10011d0000713f255555d53d2d0000803f350000803f2204081d10002a00100218042800"
+	"actions"
+	{
+		"Gameplay"
+		{
+			"title"		"#Gameplay"
+			"legacy_set"		"0"
+			"StickPadGyro"
+			{
+				"Move"
+				{
+					"title"		"#Move"
+					"input_mode"		"joystick_move"
+				}
+				"Rotate"
+				{
+					"title"		"#Rotate"
+					"input_mode"		"joystick_move"
+				}
+				"GyroLook"
+				{
+					"title"		"#GyroLook"
+					"input_mode"		"absolute_mouse"
+				}
+			}
+			"AnalogTrigger"
+			{
+				"PunchPressure"		"#PunchPressure"
+				"DashPressure"		"#DashPressure"
+			}
+			"Button"
+			{
+				"Punch"		"#Punch"
+				"Dash"		"#Dash"
+				"Pause"		"#Pause"
+			}
+		}
+		"Menus"
+		{
+			"title"		"#Menus"
+			"legacy_set"		"0"
+			"StickPadGyro"
+			{
+				"Navigate"
+				{
+					"title"		"#Navigate"
+					"input_mode"		"joystick_move"
+				}
+				"NavigateRight"
+				{
+					"title"		"#NavigateRight"
+					"input_mode"		"joystick_move"
+				}
+			}
+			"Button"
+			{
+				"Confirm"		"#Confirm"
+				"Back"		"#Back"
+				"FocusChapters"		"#FocusChapters"
+				"PreviousChapter"		"#PreviousChapter"
+				"NextChapter"		"#NextChapter"
+				"MenuUp"		"#MenuUp"
+				"MenuDown"		"#MenuDown"
+				"MenuLeft"		"#MenuLeft"
+				"MenuRight"		"#MenuRight"
+				"Resume"		"#Resume"
+			}
+		}
+	}
+	"action_layers"
+	{
+	}
+	"localization"
+	{
+		"english"
+		{
+			"Gameplay"		"Gameplay"
+			"Menus"		"Menus"
+			"Punch"		"Punch"
+			"Dash"		"Dash"
+			"Pause"		"Pause"
+			"Confirm"		"Confirm"
+			"Back"		"Back"
+			"FocusChapters"		"Focus chapters"
+			"PreviousChapter"		"Previous chapter"
+			"NextChapter"		"Next chapter"
+			"MenuUp"		"Up"
+			"MenuDown"		"Down"
+			"MenuLeft"		"Left"
+			"MenuRight"		"Right"
+			"Resume"		"Resume / Back"
+			"Move"		"Move"
+			"Rotate"		"Rotate camera"
+			"GyroLook"		"Rotate camera (gyro / touch)"
+			"Navigate"		"Navigate"
+			"NavigateRight"		"Navigate (alternate)"
+			"PunchPressure"		"Punch (analog trigger)"
+			"DashPressure"		"Dash (analog trigger)"
+		}
+	}
+	"group"
+	{
+		"id"		"0"
+		"mode"		"joystick_move"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+		}
+		"settings"
+		{
+			"virtual_mode"		"1"
+		}
+		"gameactions"
+		{
+			"Gameplay"		"Move"
+		}
+	}
+	"group"
+	{
+		"id"		"1"
+		"mode"		"joystick_move"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+		}
+		"settings"
+		{
+			"virtual_mode"		"1"
+		}
+		"gameactions"
+		{
+			"Gameplay"		"Rotate"
+		}
+	}
+	"group"
+	{
+		"id"		"3"
+		"mode"		"trigger"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+		}
+		"settings"
+		{
+			"virtual_mode"		"1"
+		}
+		"gameactions"
+		{
+			"Gameplay"		"DashPressure"
+		}
+	}
+	"group"
+	{
+		"id"		"4"
+		"mode"		"trigger"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+		}
+		"settings"
+		{
+			"virtual_mode"		"1"
+		}
+		"gameactions"
+		{
+			"Gameplay"		"PunchPressure"
+		}
+	}
+	"group"
+	{
+		"id"		"5"
+		"mode"		"joystick_move"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+		}
+		"settings"
+		{
+			"virtual_mode"		"1"
+		}
+		"gameactions"
+		{
+			"Menus"		"Navigate"
+		}
+	}
+	"group"
+	{
+		"id"		"6"
+		"mode"		"joystick_move"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+		}
+		"settings"
+		{
+			"virtual_mode"		"1"
+		}
+		"gameactions"
+		{
+			"Menus"		"NavigateRight"
+		}
+	}
+	"group"
+	{
+		"id"		"8"
+		"mode"		"four_buttons"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+			"button_a"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Menus Confirm, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"button_b"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Menus Back, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"button_y"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Menus FocusChapters, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+	}
+	"group"
+	{
+		"id"		"9"
+		"mode"		"dpad"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+			"dpad_north"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Menus MenuUp, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"dpad_south"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Menus MenuDown, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"dpad_east"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Menus MenuRight, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"dpad_west"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Menus MenuLeft, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+		"settings"
+		{
+			"requires_click"		"0"
+		}
+	}
+	"group"
+	{
+		"id"		"10"
+		"mode"		"trigger"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+		}
+	}
+	"group"
+	{
+		"id"		"11"
+		"mode"		"trigger"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+		}
+	}
+	"group"
+	{
+		"id"		"12"
+		"mode"		"joystick_move"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+		}
+		"settings"
+		{
+			"virtual_mode"		"1"
+		}
+		"gameactions"
+		{
+			"Gameplay"		"Rotate"
+		}
+	}
+	"group"
+	{
+		"id"		"13"
+		"mode"		"absolute_mouse"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+		}
+		"settings"
+		{
+			"virtual_mode"		"1"
+			"mouse_smoothing"		"0"
+		}
+		"gameactions"
+		{
+			"Gameplay"		"GyroLook"
+		}
+	}
+	"group"
+	{
+		"id"		"2"
+		"mode"		"switches"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+			"button_escape"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Gameplay Pause, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"left_bumper"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Gameplay Dash, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"right_bumper"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Gameplay Punch, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+	}
+	"group"
+	{
+		"id"		"7"
+		"mode"		"switches"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+			"button_escape"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Menus Resume, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"left_bumper"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Menus PreviousChapter, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"right_bumper"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Menus NextChapter, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+	}
+	"preset"
+	{
+		"id"		"0"
+		"name"		"Gameplay"
+		"group_source_bindings"
+		{
+			"2"		"switch active"
+			"0"		"joystick active"
+			"1"		"right_joystick active"
+			"3"		"left_trigger active"
+			"4"		"right_trigger active"
+			"12"		"gyro inactive"
+			"13"		"gyro active"
+		}
+	}
+	"preset"
+	{
+		"id"		"1"
+		"name"		"Menus"
+		"group_source_bindings"
+		{
+			"7"		"switch active"
+			"5"		"joystick active"
+			"6"		"right_joystick active"
+			"10"		"left_trigger active"
+			"11"		"right_trigger active"
+			"8"		"button_diamond active"
+			"9"		"dpad active"
+		}
+	}
+	"settings"
+	{
+	}
+}

@@ -73,9 +73,7 @@ namespace CrowdPunch.Mono.Platform
             for (int i = menu ? 4 : 0; i < (menu ? axes.Length : 4); i++)
             {
                 var value = SteamInput.GetAnalogActionData(handle, axes[i]);
-                if (value.bActive == 0) continue;
-                available = true;
-                SetAxis(ref state, i, value);
+                available |= SetAxis(ref state, i, value);
             }
             return available;
         }
@@ -106,18 +104,30 @@ namespace CrowdPunch.Mono.Platform
             }
         }
 
-        internal static void SetAxis(ref SteamPadState state, int index, InputAnalogActionData_t value)
+        internal static bool SetAxis(ref SteamPadState state, int index, InputAnalogActionData_t value)
         {
+            // PLAYER-010: a stale Steam Link layout can send gyro deltas on a
+            // pressure handle. Check the source before clamping, even for short taps.
+            if (index is 2 or 3)
+            {
+                bool valid = value.bActive != 0 && value.eMode == EInputSourceMode.k_EInputSourceMode_Trigger
+                    && float.IsFinite(value.x);
+                float pressure = valid ? Mathf.Clamp01(value.x) : 0f;
+                if (index == 2) state.punchPressure = pressure;
+                else state.dashPressure = pressure;
+                return valid;
+            }
+
             Vector2 v = value.bActive == 0 ? default : new Vector2(value.x, value.y);
             switch (index)
             {
                 case 0: state.move = v; break;
                 case 1: state.rotate = v; break;
-                case 2: state.punchPressure = Mathf.Clamp01(v.x); break;
-                case 3: state.dashPressure = Mathf.Clamp01(v.x); break;
                 case 4: state.navigate = v; break;
                 case 5: state.navigateRight = v; break;
+                default: return false;
             }
+            return value.bActive != 0;
         }
     }
 }

@@ -1,5 +1,6 @@
 using System.IO;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using CrowdPunch.Configuration;
 using CrowdPunch.Mono.Camera;
 using CrowdPunch.Mono.Platform;
@@ -392,6 +393,83 @@ namespace CrowdPunch.Tests.Editor
         }
 
 #if UNITY_EDITOR_WIN
+        [TestCase(2, "Player/Attack")]
+        [TestCase(3, "Player/Dash")]
+        public void Player010_GyroOnPressureHandleCannotCreateButtonEdges(int axis, string actionName)
+        {
+            var bindings = new SteamActionBindings();
+            var handles = (Steamworks.InputAnalogActionHandle_t[])typeof(SteamActionBindings)
+                .GetField("axes", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(bindings);
+            var change = new Steamworks.SteamInputActionEvent_t
+            {
+                eEventType = Steamworks.ESteamInputActionEventType.ESteamInputActionEventType_AnalogAction
+            };
+            change.m_val.analogAction.actionHandle = handles[axis] = new Steamworks.InputAnalogActionHandle_t(3);
+            var state = new SteamPadState();
+            void Queue(Steamworks.EInputSourceMode mode, float x)
+            {
+                change.m_val.analogAction.analogActionData = new Steamworks.InputAnalogActionData_t
+                    { bActive = 1, eMode = mode, x = x };
+                bindings.Apply(ref state, false, change);
+                InputSystem.QueueStateEvent(pad, state);
+            }
+
+            var action = actions[actionName];
+            int presses = 0;
+            action.performed += _ => presses++;
+            // Replay the Steam Link failure. A neutral final poll must not hide a
+            // false press from an earlier event in the same dynamic update.
+            foreach (float x in new[] { .001f, 1f, 0f, -10f, 12.75f, 0f })
+                Queue(Steamworks.EInputSourceMode.k_EInputSourceMode_AbsoluteMouse, x);
+            InputSystem.Update();
+            Assert.That(presses, Is.Zero);
+            Assert.That(action.WasPressedThisFrame(), Is.False);
+
+            Queue(Steamworks.EInputSourceMode.k_EInputSourceMode_Trigger, 1f);
+            Queue(Steamworks.EInputSourceMode.k_EInputSourceMode_Trigger, 0f);
+            InputSystem.Update();
+            Assert.That(presses, Is.EqualTo(1));
+            Assert.That(action.WasPressedThisFrame(), Is.True);
+            Assert.That(action.IsPressed(), Is.False);
+        }
+
+        [TestCase(2)]
+        [TestCase(3)]
+        public void Player010_PressurePreservesTriggerPrecisionAndClearsInvalidSamples(int axis)
+        {
+            var state = new SteamPadState { buttons = 3, gyroLook = -2.25f };
+            var sample = new Steamworks.InputAnalogActionData_t
+                { bActive = 1, eMode = Steamworks.EInputSourceMode.k_EInputSourceMode_Trigger };
+            float Pressure() => axis == 2 ? state.punchPressure : state.dashPressure;
+            foreach (float x in new[] { -1f, 0f, .00001f, .49999f, .5f, .50001f, .99873f, 1f, 1.1f })
+            {
+                sample.x = x;
+                Assert.That(SteamActionBindings.SetAxis(ref state, axis, sample), Is.True);
+                Assert.That(Pressure(), Is.EqualTo(Mathf.Clamp01(x)));
+            }
+            void Reject(Steamworks.InputAnalogActionData_t bad)
+            {
+                SteamActionBindings.SetAxis(ref state, axis, sample);
+                Assert.That(SteamActionBindings.SetAxis(ref state, axis, bad), Is.False);
+                Assert.That(Pressure(), Is.Zero);
+                Assert.That(state.buttons, Is.EqualTo(3u));
+                Assert.That(state.gyroLook, Is.EqualTo(-2.25f));
+            }
+            var invalid = sample;
+            invalid.bActive = 0;
+            Reject(invalid);
+            invalid = sample;
+            invalid.x = float.PositiveInfinity;
+            Reject(invalid);
+            invalid.x = float.NaN;
+            Reject(invalid);
+            invalid = sample;
+            invalid.eMode = Steamworks.EInputSourceMode.k_EInputSourceMode_AbsoluteMouse;
+            Reject(invalid);
+            invalid.eMode = Steamworks.EInputSourceMode.k_EInputSourceMode_JoystickMove;
+            Reject(invalid);
+        }
+
         [Test]
         public void Player010_GyroIgnoresInactiveVerticalInvalidAndRateInputs()
         {
@@ -424,12 +502,32 @@ namespace CrowdPunch.Tests.Editor
                 StringAssert.Contains(Path.GetFileName(file), manifest);
                 string layout = File.ReadAllText(file);
                 StringAssert.DoesNotContain("xinput_button", layout);
-                StringAssert.DoesNotContain(SteamActionBindings.GyroAction, layout);
+                bool mobile = Path.GetFileName(file) == "mobile_touch.vdf";
+                if (!mobile) StringAssert.DoesNotContain(SteamActionBindings.GyroAction, layout);
+                // Steam's exported button bindings include comma-separated options.
                 foreach (string button in SteamActionBindings.Buttons)
-                    StringAssert.Contains(" " + button + "\"", layout);
+                    StringAssert.Contains(" " + button + (mobile ? "," : "\""), layout);
                 foreach (string axis in SteamActionBindings.Axes)
                     StringAssert.Contains("\"" + axis + "\"", layout);
             }
+        }
+
+        [Test]
+        public void Player010_MobileTouchUsesExportedPositionsAndGameplayGyro()
+        {
+            string root = Path.Combine(Application.streamingAssetsPath, "SteamInput");
+            string manifest = File.ReadAllText(Path.Combine(root, "steam_input_manifest.vdf"));
+            StringAssert.Contains("\"controller_mobile_touch\" { \"0\" { \"path\" \"mobile_touch.vdf\" } }", manifest);
+            string layout = File.ReadAllText(Path.Combine(root, "mobile_touch.vdf"));
+            StringAssert.IsMatch(@"""controller_type""\s+""controller_mobile_touch""", layout);
+            StringAssert.IsMatch(@"""touch_layout""\s+""(?:[a-fA-F0-9]{2})+""", layout);
+            StringAssert.DoesNotContain("autosave://", layout);
+            // The export retains an inactive gyro group too. Verify which one is enabled.
+            var gyro = Regex.Match(layout, @"""id""\s+""(\d+)""\s+""mode""\s+""absolute_mouse""");
+            Assert.That(gyro.Success, Is.True);
+            StringAssert.IsMatch(@"""Gameplay""\s+""GyroLook""", layout);
+            StringAssert.IsMatch(@"""name""\s+""Gameplay""\s+""group_source_bindings""\s*\{[^}]*"""
+                + gyro.Groups[1].Value + @"""\s+""gyro active""", layout);
         }
 #endif
     }

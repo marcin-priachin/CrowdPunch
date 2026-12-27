@@ -5822,9 +5822,16 @@ Gamepad controls neutral. Dedicated bindings in InputSystem_Actions feed the sam
 stick processors, custom dead zones, camera sampling, punch edges and dash callbacks as direct
 gamepads. The player bridge and ECS receive no platform data. OQ-017 remains open.
 
+For PLAYER-010, both ordered events and the final poll accept PunchPressure and DashPressure
+only from active Trigger samples with a finite horizontal value. Steam Link can deliver camera
+deltas on a pressure handle when a layout and manifest disagree. Invalid samples clear only
+that pressure channel. Valid samples keep the existing 0-1 clamp and Unity button thresholds.
+
 The optional Gameplay action `GyroLook` uses Steam's `absolute_mouse` mode with no OS mouse
-output. Bundled layouts leave it unbound. Bind a gyro or touch surface to "Rotate camera
-(gyro / touch)" for precision turns. Missing gyro handles leave the other actions available.
+output. The default Remote Play Touch Controller layout (`mobile_touch.vdf`) preserves the
+exported touchscreen positions and binds the gyro to GyroLook during Gameplay. Menus use
+their own preset. The seven physical controller layouts leave GyroLook unbound by default.
+Missing gyro handles leave the other actions available.
 SteamActionSource polls the horizontal delta once per dynamic update, outside the ordered
 button replay. It discards deltas in menus and on focus, overlay or action-set transitions.
 A dedicated Player/GyroLook axis bypasses stick processing and competition with Player/Look.
