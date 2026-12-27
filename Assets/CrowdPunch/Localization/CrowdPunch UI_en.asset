@@ -888,6 +888,42 @@ MonoBehaviour:
     m_Localized: Demo progress resets when you exit.
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: HDR Brightness (nits)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "UI Brightness (nits)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "Peak Brightness (nits)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "HDR Calibration"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "Start at the display peak. Check the + for highlight detail."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "Windows SDR white  {0} nits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "Display peak  {0} nits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "Adjust HDR brightness until you can see the arena clearly."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "Little room for highlights. Lower HDR brightness for more contrast."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -91,6 +91,7 @@ namespace CrowdPunch.Mono.Platform
         private static void ResetSession()
         {
             Current = null;
+            PlayerDisplayPreferences.ConfirmingDisplay = false;
 #if UNITY_EDITOR
             const string testKey = "CrowdPunch.Tests.DemoScenes";
             var paths = UnityEditor.SessionState.GetString(testKey, "");
@@ -109,6 +110,8 @@ namespace CrowdPunch.Mono.Platform
             Current.Initialize();
             // BeforeSceneLoad callbacks have no guaranteed order. Resolve the display after hardware detection.
             PlayerDisplayPreferences.ApplySaved(Current.steam?.IsSteamDeck == true);
+            if (!Application.isEditor)
+                Current.StartCoroutine(PlayerDisplayPreferences.CheckStartupHdr());
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -186,6 +189,8 @@ namespace CrowdPunch.Mono.Platform
 
         private void Update()
         {
+            if (Debug.isDebugBuild && !Application.isEditor && !BlocksInput && Keyboard.current?.f10Key.wasPressedThisFrame == true)
+                PlayerDisplayPreferences.ToggleDevelopmentHdr();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             var keyboard = Keyboard.current;
             if (keyboard?.f9Key.wasPressedThisFrame == true) showPanel = !showPanel;

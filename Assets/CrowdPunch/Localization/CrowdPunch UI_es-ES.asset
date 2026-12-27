@@ -886,6 +886,42 @@ MonoBehaviour:
     m_Localized: El progreso de la demo se reinicia al salir.
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: Brillo HDR (nits)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "Brillo de la interfaz (nits)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "Brillo m\u00E1ximo (nits)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "Calibraci\u00F3n HDR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "Empieza con el m\u00E1ximo de la pantalla. Comprueba si distingues el + en las zonas brillantes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "Blanco SDR de Windows  {0} nits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "M\u00E1ximo de pantalla  {0} nits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "Ajusta el brillo HDR hasta ver bien la arena."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "Poco margen para las luces. Baja el brillo HDR para aumentar el contraste."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

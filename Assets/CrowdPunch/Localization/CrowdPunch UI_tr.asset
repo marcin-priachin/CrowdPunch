@@ -886,6 +886,42 @@ MonoBehaviour:
     m_Localized: "\xC7\u0131k\u0131\u015F yapt\u0131\u011F\u0131nda demo ilerlemen s\u0131f\u0131rlan\u0131r."
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: "HDR parlakl\u0131\u011F\u0131 (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "Aray\u00FCz parlakl\u0131\u011F\u0131 (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "Tepe parlakl\u0131\u011F\u0131 (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "HDR kalibrasyonu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "Ekran\u0131n tepe de\u011Ferinden ba\u015Fla. Parlak alanlarda + i\u015Faretini kontrol et."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "Windows SDR beyaz\u0131  {0} nit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "Ekran tepe de\u011Feri  {0} nit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "Arenay\u0131 net g\u00F6rene kadar HDR parlakl\u0131\u011F\u0131n\u0131 ayarla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "Parlak alanlar i\u00E7in az pay kald\u0131. Kontrast\u0131 art\u0131rmak i\u00E7in HDR parlakl\u0131\u011F\u0131n\u0131 azalt."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

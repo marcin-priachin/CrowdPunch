@@ -48,6 +48,7 @@ Shader "Hidden/CrowdPunch/Suncrest"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #include_with_pragmas "Assets/CrowdPunch/Shaders/Cel/SceneryHighlights.hlsl"
             #pragma target 4.5
             #pragma editor_sync_compilation
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
@@ -76,7 +77,7 @@ Shader "Hidden/CrowdPunch/Suncrest"
                 }
                 float shafts=pow(saturate(.5+.5*cos(az*106.814+.38*t)),8);
                 sky+=float3(.15,.128,.081)*shafts*(1-smoothstep(.12,.58,ray.y));
-                return sky+float3(.94,.508,.129)*exp2(-disc*9)+float3(1.5,1.2,.65)*(1-smoothstep(.081,.085,disc));
+                return sky+float3(.94,.508,.129)*exp2(-disc*9)+SCENERY_LIGHT(float3(1.5,1.2,.65), 1.63)*(1-smoothstep(.081,.085,disc));
             }
 
             // The same wing-and-star inlay on the inner coping and the outer row of marble.
@@ -194,7 +195,7 @@ Shader "Hidden/CrowdPunch/Suncrest"
                         float h=y-3.3;
                         float3 pane=lerp(Lapis*.23,float3(.046,.313,.668),saturate(.61+h*.21));
                         float glint=Band(h-.67*x+.84,.24,aa)+Band(h-.67*x+.31,.068,aa);
-                        return pane+glint*float3(.064,.087,.139);
+                        return pane+glint*SCENERY_LIGHT(float3(.064,.087,.139), 2.1);
                     }
                     return lerp(wall,Lapis,Band(y-.035,.365,aa));
                 }
@@ -255,6 +256,7 @@ Shader "Hidden/CrowdPunch/Suncrest"
             #pragma editor_sync_compilation
             #pragma vertex Swing
             #pragma fragment Pigment
+            #include_with_pragmas "Assets/CrowdPunch/Shaders/Cel/SceneryHighlights.hlsl"
             #include "Assets/CrowdPunch/Shaders/Cel/SceneryCutaway.hlsl"
             struct Vertex { float3 position : POSITION; float4 data : TEXCOORD0; };
             struct Surface { float4 clipPos : SV_POSITION; float3 world : TEXCOORD0; float4 data : TEXCOORD1; };
@@ -290,7 +292,7 @@ Shader "Hidden/CrowdPunch/Suncrest"
                 float key=dot(n,float3(-.69,.55,-.46));
                 float3 c;
                 if (i.data.w>0)
-                    c=Gold*(.58+.46*step(-.28,key)+.87*step(.47,key));
+                    c=SCENERY_LIGHT(Gold, 1 + .32 * step(.47,key))*(.58+.46*step(-.28,key)+.87*step(.47,key));
                 else
                 {
                     float lip=Band(i.data.y-.224,.077,aa);

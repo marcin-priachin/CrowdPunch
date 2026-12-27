@@ -886,6 +886,42 @@ MonoBehaviour:
     m_Localized: "O progresso na demonstra\xE7\xE3o \xE9 apagado ao sair."
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: Brilho HDR (nits)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "Brilho da interface (nits)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "Brilho m\u00E1ximo (nits)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "Calibra\u00E7\u00E3o HDR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "Come\u00E7a pelo pico do ecr\u00E3. Verifica se distingues o + nas zonas claras."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "Branco SDR do Windows  {0} nits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "Pico do ecr\u00E3  {0} nits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "Ajusta o brilho HDR at\u00E9 veres a arena com clareza."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "Pouca margem para realces. Reduz o brilho HDR para aumentar o contraste."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

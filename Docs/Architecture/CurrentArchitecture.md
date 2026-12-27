@@ -646,6 +646,13 @@ avatar's head and hip pose move the core clear of the player's silhouette. The b
 punches first and fills the remaining frame budget with background contacts. These
 effects reuse the campaign bloom pass.
 
+For active HDR display output only, `GameplayGraphics` enables extra combat highlights
+unless Reduced Flashes is on (VISION-005/006). The batched punch, collision and blast
+cores, chain sparks, blast ring, main link strand and finale vulnerability ring use
+this flag. Projectile cores and ribbons, beam and flame centers, spike tips and bomb
+stripes read the matching shader global. These accents change RGB only. SDR retains
+the original internal HDR rendering, bloom, attack timing, silhouettes and ownership tints.
+
 `CombatCameraFeedback` uses a damped directional spring and additive, decaying trauma
 with squared shake strength. The existing remove/apply offset boundary still keeps
 feedback out of camera follow history and never rotates aim. Resources settings now use
@@ -3363,6 +3370,45 @@ Clear Save Data on cancellation or a failed write. A successful reset uses the e
 The Save Data tab is hidden in Editor Preview.
 
 `GameplayGraphics` owns the session's URP pipeline copy. `BakedShadowLighting` registers its level-owned copies so render scale applies on entry and when changed from Pause. `GameplayGraphics` applies the selected post-process anti-aliasing mode to the gameplay camera. Reduced Effects caps decorative particle overlap and omits launch departure puffs and extra impact stars in the existing pools. Aim, launch trails and threat cues continue through their existing presentation paths (LOOP-007, VISION-005/006, INFO-005).
+
+For LOOP-007 the Display tab previews HDR calibration only while HDR output is active.
+`GameplayGraphics` reads Windows SDR white on activation, monitor change, focus return
+and reset, falling back to 300 nits. Scene white (100–500 nits) and UI white (50–500
+nits) start at this value and can be adjusted independently. The runtime volume above
+the chapter profiles keeps the chapter tone curves. Peak brightness defaults to
+automatic detection. The manual ceiling (250–5000 nits, above scene white) keeps the
+display's reported black level. Reset to defaults within calibration restores all three
+automatic values without changing window mode or the monitor's HDR on/off choice.
+
+For LOOP-007, `HdrDisplayPreferences` stores the confirmed HDR switch and manual
+scene, UI and peak values in local PlayerPrefs under a hash of the monitor device
+path. Windows identifies the target from the game window via DisplayConfig. A
+different port or driver can yield a new path. Other platforms use a unique display
+name when available. An unidentified display gets no shared persistent profile.
+The campaign save and Steam Cloud payload contain no HDR preferences.
+
+The Display confirmation saves HDR on Keep. A timed-out preview and F10 never
+save the switch. Startup still requests HDR on supported displays without a saved
+preference. Moving to a known monitor restores its settings, while an unconfigured
+monitor inherits the current output mode. The game saves slider overrides on
+pointer release or accepted edits. Missing or invalid values follow automatic
+detection independently. Switching monitors discards pending calibration edits.
+In SDR the HDR volume is disabled and the overlay pass is skipped.
+
+The HDR calibration panel leaves the current camera view untinted beside the sliders
+without changing pause state. Windows SDR white and display peak show reported nits
+independently of the chosen values, with "?" for missing readings. A warning appears
+when scene white reaches 80% of the effective peak. It never changes the settings.
+
+`HdrUiPass` runs before post-processing on the HDR game camera when UI and scene
+white differ or the calibration strip is visible. It rescales only the premultiplied
+overlay RGB in a floating-point target. URP still handles UI composition and output
+encoding. The reference patches show scene white, UI white and peak white with a
+90% cross, plus near-black steps of 0, 0.05, 0.25 and 1 nit. SDR skips the pass.
+In standalone development builds F10 requests a direct HDR toggle for comparisons.
+The shortcut waits for an idle switchable display and ignores input during the
+Steam overlay or display confirmation. The regular menu retains its 15-second rollback.
+
 `LevelClearFixedStepSystem` scales the ECS timestep by the clear slowdown multiplier before
 the fixed group runs. This preserves its real-time update cadence during the shot and restores
 its prior timestep when the shot pauses or a transition starts.
@@ -5056,7 +5102,14 @@ transparents. Characters use the full-strength grade and Local Color edges at
 0.5. Outside Chapter One the character shader reads stencil bit 4 without
 consuming it, so the dragon flame silhouette can still use it. Chapters Two and Three
 fill the complementary pixels with Emberworks and Jade Falls respectively.
-Later chapters retain their opaque scenery.
+Later chapters and the finale also supply their own background and scenery shaders.
+
+For VISION-005/006, `HarvestPrintPass` selects a local HDR scenery variant on the
+current chapter material only when `GameplayGraphics` permits highlights and URP
+reports active HDR output for that camera. Reduced Flashes, SDR and offscreen
+captures use the original shading. The chapter shaders scale selected light sources
+inside existing masks, before haze and occlusion. No extra pass, exposure change,
+character grade or modification to the authored materials is required.
 
 For the first chapter in `CampaignCatalog`, the pass also treats the environment,
 with painted paving, border, sunlight, cloud shadows, haze and moving

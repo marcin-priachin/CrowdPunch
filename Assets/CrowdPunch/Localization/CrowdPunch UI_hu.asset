@@ -886,6 +886,42 @@ MonoBehaviour:
     m_Localized: "Kil\xE9p\xE9skor a dem\xF3ban el\xE9rt halad\xE1s t\xF6rl\u0151dik."
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: "HDR f\u00E9nyer\u0151 (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "Kezel\u0151fel\u00FClet f\u00E9nyereje (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "Cs\u00FAcsf\u00E9nyer\u0151 (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "HDR-kalibr\u00E1l\u00E1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "Kezdd a kijelz\u0151 cs\u00FAcs\u00E9rt\u00E9k\u00E9n. Ellen\u0151rizd, hogy l\u00E1tszik-e a + a vil\u00E1gos r\u00E9szeken."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "Windows SDR-feh\u00E9r  {0} nit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "Kijelz\u0151 cs\u00FAcs\u00E9rt\u00E9ke  {0} nit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "\u00C1ll\u00EDtsd be a HDR f\u00E9nyerej\u00E9t, hogy j\u00F3l l\u00E1sd az ar\u00E9n\u00E1t."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "Kev\u00E9s t\u00E9r marad a cs\u00FAcsf\u00E9nyeknek. Cs\u00F6kkentsd a HDR f\u00E9nyerej\u00E9t a nagyobb kontraszthoz."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -95,7 +95,7 @@ namespace CrowdPunch.Mono.Player
             if (visuals == null) return;
             if (FeedbackTimeController.IsSuspended) { Clear(); return; }
             bool reducedFlashes = settings != null && settings.UseReducedFlashes;
-            float gain = reducedFlashes ? .19f : 1f;
+            float gain = reducedFlashes ? .19f : Camera.GameplayGraphics.HdrHighlights ? 1.15f : 1f;
             var mesh = reducedFlashes || PlayerPreferences.Enabled(PlayerPreference.ReducedEffects) ? singleRing : ring;
             foreach (var visual in visuals)
             {

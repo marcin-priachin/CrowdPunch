@@ -17,6 +17,7 @@ Shader "CrowdPunch/Alien Spike Projectile"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Assets/CrowdPunch/Shaders/CombatHighlights.hlsl"
 
             TEXTURE2D(_Gradient);
             SAMPLER(sampler_Gradient);
@@ -53,7 +54,7 @@ Shader "CrowdPunch/Alien Spike Projectile"
                 half3 tint = lerp(authored, value * _BaseColor.rgb, _PlayerOwned);
                 half tip = 1 - smoothstep(.08, .42, input.gradientPosition);
                 half3 tipEmission = lerp(authored, _BaseColor.rgb, _PlayerOwned) * (1.35h * tip * tip);
-                return half4(tint * (1 + 2.5 * tip) + tipEmission, 1);
+                return half4(tint * (1 + 2.5 * tip) + tipEmission * CombatHighlight(.85h), 1);
             }
             ENDHLSL
         }

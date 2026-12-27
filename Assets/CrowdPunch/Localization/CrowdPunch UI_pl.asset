@@ -886,6 +886,42 @@ MonoBehaviour:
     m_Localized: "Po wyj\u015Bciu post\u0119py w demie zostan\u0105 wyzerowane."
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: "Jasno\u015B\u0107 HDR (nity)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "Jasno\u015B\u0107 interfejsu (nity)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "Jasno\u015B\u0107 szczytowa (nity)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "Kalibracja HDR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "Zacznij od maksymalnej jasno\u015Bci ekranu. Sprawd\u017A widoczno\u015B\u0107 znaku + w jasnych partiach."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "Biel SDR w Windows  {0} nit\u00F3w"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "Szczyt ekranu  {0} nit\u00F3w"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "Dostosuj jasno\u015B\u0107 HDR tak, aby wyra\u017Anie widzie\u0107 aren\u0119."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "Ma\u0142o miejsca na rozb\u0142yski. Zmniejsz jasno\u015B\u0107 HDR, aby zwi\u0119kszy\u0107 kontrast."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

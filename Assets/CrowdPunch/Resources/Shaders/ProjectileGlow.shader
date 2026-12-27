@@ -17,6 +17,7 @@ Shader "CrowdPunch/VFX/Projectile Glow"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Assets/CrowdPunch/Shaders/CombatHighlights.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 float _Halo;
@@ -53,6 +54,7 @@ Shader "CrowdPunch/VFX/Projectile Glow"
                     half falloff = 1 - smoothstep(.23, 1, radius);
                     half inner = 1 - smoothstep(.15, .63, radius);
                     half alpha = falloff * input.color.a;
+                    light += hue * (.65h * _CrowdPunchHdrHighlights);
                     return half4(lerp(hue * 1.35, light * 1.55, inner) * alpha, alpha);
                 }
 
@@ -73,6 +75,7 @@ Shader "CrowdPunch/VFX/Projectile Glow"
                     half spine = 1 - smoothstep(.15-featherWidth,.15+featherWidth,abs(crossTrail+.09));
                     half alpha = plume * emerge * fade * input.color.a * lerp(.66, .90, highlight);
                     half3 paint = lerp(hue * 1.35, light * 1.48, spine * lerp(.31, .75, highlight));
+                    paint += hue * (.6h * spine * highlight * _CrowdPunchHdrHighlights);
                     return half4(paint * alpha, alpha);
                 }
 
@@ -86,6 +89,7 @@ Shader "CrowdPunch/VFX/Projectile Glow"
                 half edgeAlpha = feather * .36 * opacity;
                 half bandAlpha = band * .94 * opacity;
                 half3 paint = lerp(hue * 1.28, light * 1.8, stripe * (.9 - .35 * input.uv.x));
+                paint += hue * (.5h * stripe * fade * _CrowdPunchHdrHighlights);
                 return half4(paint * bandAlpha + hue * 1.3 * edgeAlpha * (1 - bandAlpha),
                     bandAlpha + edgeAlpha * (1 - bandAlpha));
             }

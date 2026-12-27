@@ -48,6 +48,7 @@ Shader "Hidden/CrowdPunch/PolarLight"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #include_with_pragmas "Assets/CrowdPunch/Shaders/Cel/SceneryHighlights.hlsl"
             #pragma target 4.5
             #pragma editor_sync_compilation
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
@@ -56,7 +57,7 @@ Shader "Hidden/CrowdPunch/PolarLight"
             float4 _VaultHalf, _Rocks[9];
             int _RockCount;
             static const float3 Brass=float3(.99,.52,.153);
-            static const float3 Lamp=float3(1.65,.673,.147);
+            static const float3 Lamp=SCENERY_LIGHT(float3(1.65,.673,.147), 1.29);
 
             float3 Curtain(float u, float v)
             {
@@ -66,7 +67,7 @@ Shader "Hidden/CrowdPunch/PolarLight"
                 float ray=Noise(float2(u*19+.98*t,.15*t));
                 float glow=smoothstep(-.03,.024,y)*(1-smoothstep(.024,.27+.19*ray,y));
                 float3 silk=lerp(float3(.098,.93,.668),float3(.478,.106,.855),smoothstep(.01,.29,y));
-                return silk*(glow*(.42+.41*ray)+.21*Band(y-.017,.011,.014));
+                return SCENERY_LIGHT(silk, 1 + .65 * glow * ray)*(glow*(.42+.41*ray)+.21*Band(y-.017,.011,.014));
             }
 
             float3 Sky(float3 ray)
@@ -77,7 +78,7 @@ Shader "Hidden/CrowdPunch/PolarLight"
                 float2 cell=q*41;
                 float2 pos=.23+.54*float2(Hash(floor(cell)),Hash(floor(cell)+7));
                 float star=Band(length(frac(cell)-pos),.047,.042)*step(.82,Hash(floor(cell)-3));
-                c+=star*float3(.81,1,1)*smoothstep(.21,.5,ray.y);
+                c+=star*SCENERY_LIGHT(float3(.81,1,1), 1.52)*smoothstep(.21,.5,ray.y);
                 float u=atan2(ray.x,ray.z)*3.14;
                 c+=Curtain(u,ray.y-.21);
                 c+=Curtain(u*1.6-2,ray.y-.44)*.42;
@@ -361,6 +362,7 @@ Shader "Hidden/CrowdPunch/PolarLight"
             #pragma editor_sync_compilation
             #pragma vertex Spin
             #pragma fragment Gem
+            #include_with_pragmas "Assets/CrowdPunch/Shaders/Cel/SceneryHighlights.hlsl"
             #include "Assets/CrowdPunch/Shaders/Cel/SceneryCutaway.hlsl"
             struct Vertex { float3 position : POSITION; float4 motion : TEXCOORD0; half4 color : COLOR; };
             struct Surface { float4 clipPos : SV_POSITION; float3 world : TEXCOORD0; half4 color : COLOR; };
@@ -394,7 +396,7 @@ Shader "Hidden/CrowdPunch/PolarLight"
                 if (i.color.a>.5)
                 {
                     float glint=smoothstep(.86,.95,dot(n,normalize(eye+float3(-.42,.39,0))));
-                    c+=float3(.37,.54,.697)*glint+.186*step(dot(n,eye),.44);
+                    c+=SCENERY_LIGHT(float3(.37,.54,.697), 1.78)*glint+.186*step(dot(n,eye),.44);
                 }
                 float along;
                 if (_Polar.x>0) c=Veil(c,i.world,-Boundary(i.world.xz,along));

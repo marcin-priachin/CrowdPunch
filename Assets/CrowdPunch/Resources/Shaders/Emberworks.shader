@@ -11,6 +11,7 @@ Shader "Hidden/CrowdPunch/Emberworks"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #include_with_pragmas "Assets/CrowdPunch/Shaders/Cel/SceneryHighlights.hlsl"
             #pragma target 4.5
             #pragma editor_sync_compilation
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -142,7 +143,7 @@ Shader "Hidden/CrowdPunch/Emberworks"
                 // Warm the bright, straw-coloured panes, keeping the dark mullions.
                 float glass = smoothstep(.125,.22,gray)*(1-smoothstep(.024,.071,abs(c.r-c.g)))
                     *smoothstep(.006,.036,c.g-c.b)*smoothstep(1.7,2.4,p.y);
-                paint += float3(1.4,.51,.063)*glass*heat;
+                paint += SCENERY_LIGHT(float3(1.4,.51,.063), 1.52)*glass*heat;
                 float air = smoothstep(2,63,outside);
                 float soot = 1-smoothstep(.3,8,p.y);
                 return lerp(paint,lerp(float3(.29,.49,.66),float3(.74,.45,.28),soot),
@@ -187,6 +188,7 @@ Shader "Hidden/CrowdPunch/Emberworks"
             HLSLPROGRAM
             #pragma vertex SceneryVertex
             #pragma fragment SceneryFragment
+            #include_with_pragmas "Assets/CrowdPunch/Shaders/Cel/SceneryHighlights.hlsl"
             #pragma target 4.5
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Assets/CrowdPunch/Shaders/Cel/SceneryCutaway.hlsl"
@@ -247,7 +249,7 @@ Shader "Hidden/CrowdPunch/Emberworks"
                 else
                 {
                     pigment *= .48+.53*smoothstep(-.28,-.11,key)+.48*smoothstep(.51,.61,key);
-                    pigment += half3(.28,.14,.054)*smoothstep(.68,.70,key);
+                    pigment += SCENERY_LIGHT(half3(.28,.14,.054), 1.65)*smoothstep(.68,.70,key);
                 }
                 return half4(pigment,_Works.w*input.color.a);
             }

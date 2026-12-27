@@ -221,6 +221,7 @@ Shader "Hidden/CrowdPunch/HarvestPrint"
             HLSLPROGRAM
             #pragma vertex SceneryVertex
             #pragma fragment SceneryFragment
+            #include_with_pragmas "Assets/CrowdPunch/Shaders/Cel/SceneryHighlights.hlsl"
             #pragma target 4.5
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Assets/CrowdPunch/Shaders/Cel/SceneryCutaway.hlsl"
@@ -270,7 +271,7 @@ Shader "Hidden/CrowdPunch/HarvestPrint"
                 {
                     float aa = max(.004,fwidth(input.detail.x)*.5);
                     float trim = 1-smoothstep(.043-aa,.043+aa,abs(input.detail.x-.18));
-                    pigment = lerp(pigment,half3(1.3,1.07,.62),trim);
+                    pigment = lerp(pigment,SCENERY_LIGHT(half3(1.3,1.07,.62), 1 + .21 * smoothstep(.44,.68,key)),trim);
                 }
                 pigment *= .74 + .28*smoothstep(-.21,.12,key) + .21*smoothstep(.58,.68,key);
                 pigment = lerp(pigment,half3(.42,.56,.63),.28*smoothstep(35,90,length(view)));

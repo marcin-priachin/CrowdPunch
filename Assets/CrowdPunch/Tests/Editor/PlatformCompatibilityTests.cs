@@ -3,6 +3,7 @@ using System.IO;
 using System.Reflection;
 using CrowdPunch.Configuration;
 using CrowdPunch.Editor;
+using CrowdPunch.Mono.Camera;
 using CrowdPunch.Mono.Levels;
 using CrowdPunch.Mono.UI;
 using NUnit.Framework;
@@ -19,6 +20,164 @@ namespace CrowdPunch.Tests.Editor
     {
         private static readonly Vector2Int Desktop = new Vector2Int(1920, 1080);
         private static readonly Mode Client = new Mode(FullScreenMode.Windowed, 1366, 768);
+
+        [TestCase(0u, 300)]
+        [TestCase(1000u, 100)]
+        [TestCase(2500u, 200)]
+        [TestCase(6000u, 480)]
+        [TestCase(7500u, 500)]
+        public void Loop007_WindowsWhiteUsesDisplayUnitsAndSliderLimits(uint raw, int expected)
+        {
+            Assert.That(GameplayGraphics.ResolvePaperWhite(WindowsSdrWhite.ToNits(raw)), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Loop007_ManualBrightnessCanReturnToTheDisplayDefault()
+        {
+            bool automatic = GameplayGraphics.AutomaticPaperWhite;
+            int original = GameplayGraphics.PaperWhiteNits;
+            try
+            {
+                GameplayGraphics.UseAutomaticPaperWhite();
+                int baseline = GameplayGraphics.PaperWhiteNits;
+                GameplayGraphics.SetPaperWhite(480);
+                Assert.That(GameplayGraphics.AutomaticPaperWhite, Is.False);
+                Assert.That(GameplayGraphics.PaperWhiteNits, Is.EqualTo(480));
+                GameplayGraphics.UseAutomaticPaperWhite();
+                Assert.That(GameplayGraphics.AutomaticPaperWhite, Is.True);
+                Assert.That(GameplayGraphics.PaperWhiteNits, Is.EqualTo(baseline));
+            }
+            finally
+            {
+                if (automatic) GameplayGraphics.UseAutomaticPaperWhite();
+                else GameplayGraphics.SetPaperWhite(original);
+            }
+        }
+
+        [Test]
+        public void Loop007_HdrProfilesIsolateMatchingModelsAndRetainAutomaticChannels()
+        {
+            string path = "DISPLAY#SameModel#" + Guid.NewGuid().ToString("N");
+            string a = HdrDisplayPreferences.KeyFor(path + "#1");
+            string b = HdrDisplayPreferences.KeyFor(path + "#2");
+            Assert.That(a, Is.Not.EqualTo(b));
+            Assert.That(HdrDisplayPreferences.KeyFor(path.ToLowerInvariant() + "#1"), Is.EqualTo(a));
+            Assert.That(HdrDisplayPreferences.KeyFor("  "), Is.Null);
+            try
+            {
+                Assert.That(HdrDisplayPreferences.Enabled(a), Is.Null);
+                HdrDisplayPreferences.SaveEnabled(a, false);
+                HdrDisplayPreferences.SaveCalibration(a, 287, 259, 386);
+                HdrDisplayPreferences.SaveEnabled(b, true);
+                HdrDisplayPreferences.SaveCalibration(b, null, 200, null);
+                Assert.That(HdrDisplayPreferences.Enabled(a), Is.False);
+                Assert.That(HdrDisplayPreferences.Enabled(b), Is.True);
+                Assert.That(HdrDisplayPreferences.LoadCalibration(a), Is.EqualTo(((int?)287, (int?)259, (int?)386)));
+                HdrDisplayPreferences.SaveCalibration(a, null, null, null);
+                Assert.That(HdrDisplayPreferences.Enabled(a), Is.False);
+                Assert.That(HdrDisplayPreferences.LoadCalibration(a), Is.EqualTo(HdrDisplayPreferences.LoadCalibration(null)));
+                var other = HdrDisplayPreferences.LoadCalibration(b);
+                Assert.That(other.scene, Is.Null);
+                Assert.That(other.ui, Is.EqualTo(200));
+                Assert.That(other.peak, Is.Null);
+            }
+            finally
+            {
+                foreach (string key in new[] { a, b })
+                {
+                    HdrDisplayPreferences.SaveCalibration(key, null, null, null);
+                    HdrDisplayPreferences.SaveEnabled(key, null);
+                }
+            }
+        }
+
+        [Test]
+        public void Loop007_InvalidLocalHdrValuesFallBackIndependently()
+        {
+            string key = HdrDisplayPreferences.KeyFor(Guid.NewGuid().ToString());
+            try
+            {
+                HdrDisplayPreferences.SaveCalibration(key, 99, 500, 5001);
+                var loaded = HdrDisplayPreferences.LoadCalibration(key);
+                Assert.That(loaded.scene, Is.Null);
+                Assert.That(loaded.ui, Is.EqualTo(500));
+                Assert.That(loaded.peak, Is.Null);
+            }
+            finally { HdrDisplayPreferences.SaveCalibration(key, null, null, null); }
+        }
+
+        [Test]
+        public void Loop007_CalibrationSeparatesSceneUiAndPeakAndRestoresAutomaticValues()
+        {
+            int? paper = GameplayGraphics.AutomaticPaperWhite ? null : GameplayGraphics.PaperWhiteNits;
+            int? ui = GameplayGraphics.AutomaticUiWhite ? null : GameplayGraphics.UiWhiteNits;
+            int? peak = GameplayGraphics.AutomaticPeak ? null : GameplayGraphics.PeakNits;
+            try
+            {
+                GameplayGraphics.ResetCalibration();
+                int baseline = GameplayGraphics.PaperWhiteNits;
+                int detected = GameplayGraphics.PeakNits;
+                GameplayGraphics.SetPaperWhite(200);
+                Assert.That(GameplayGraphics.UiWhiteNits, Is.EqualTo(baseline));
+                GameplayGraphics.SetUiWhite(400);
+                GameplayGraphics.SetPeak(1200);
+                Assert.That(GameplayGraphics.PaperWhiteNits, Is.EqualTo(200));
+                Assert.That(GameplayGraphics.UiWhiteNits, Is.EqualTo(400));
+                Assert.That(GameplayGraphics.PeakNits, Is.EqualTo(1200));
+                Assert.That(HdrUiPass.LevelsFor(200, 400, 1200), Is.EqualTo(new Vector4(2, 6, .005f, 0)));
+                GameplayGraphics.SetUiWhite(0);
+                Assert.That(GameplayGraphics.UiWhiteNits, Is.EqualTo(50));
+                GameplayGraphics.SetPeak(250);
+                GameplayGraphics.SetPaperWhite(480);
+                Assert.That(GameplayGraphics.PeakNits, Is.GreaterThan(GameplayGraphics.PaperWhiteNits));
+                GameplayGraphics.ResetCalibration();
+                Assert.That(GameplayGraphics.AutomaticPaperWhite && GameplayGraphics.AutomaticUiWhite
+                    && GameplayGraphics.AutomaticPeak, Is.True);
+                Assert.That(GameplayGraphics.PaperWhiteNits, Is.EqualTo(baseline));
+                Assert.That(GameplayGraphics.UiWhiteNits, Is.EqualTo(baseline));
+                Assert.That(GameplayGraphics.PeakNits, Is.EqualTo(detected));
+            }
+            finally
+            {
+                GameplayGraphics.ResetCalibration();
+                if (paper.HasValue) GameplayGraphics.SetPaperWhite(paper.Value);
+                if (ui.HasValue) GameplayGraphics.SetUiWhite(ui.Value);
+                if (peak.HasValue) GameplayGraphics.SetPeak(peak.Value);
+            }
+        }
+
+        [Test]
+        public void Loop007_DevelopmentShortcutWaitsForRuntimeSupportAndAnIdleDisplay()
+        {
+            const HDRDisplaySupportFlags flags = HDRDisplaySupportFlags.Supported | HDRDisplaySupportFlags.RuntimeSwitchable;
+            Assert.That(PlayerDisplayPreferences.CanSwitchHdr(true, false, flags, false), Is.True);
+            Assert.That(PlayerDisplayPreferences.CanSwitchHdr(false, false, flags, false), Is.False);
+            Assert.That(PlayerDisplayPreferences.CanSwitchHdr(true, true, flags, false), Is.False);
+            Assert.That(PlayerDisplayPreferences.CanSwitchHdr(true, false, flags, true), Is.False);
+            Assert.That(PlayerDisplayPreferences.CanSwitchHdr(true, false, HDRDisplaySupportFlags.Supported, false), Is.False);
+        }
+
+        [TestCase(480, 486, true)]
+        [TestCase(287, 386, false)]
+        [TestCase(400, 500, true)]
+        [TestCase(399, 500, false)]
+        public void Loop007_HighlightWarningUsesSceneWhiteAndPeak(int white, int peak, bool warn)
+        {
+            Assert.That(HdrCalibrationPanel.LowHeadroom(white, peak), Is.EqualTo(warn));
+        }
+
+        [Test]
+        public void Loop007_CalibrationShaderAndLabelsAreAvailable()
+        {
+            var shader = Resources.Load<Shader>("Shaders/HdrUi");
+            Assert.That(shader != null && shader.isSupported && !ShaderUtil.ShaderHasError(shader), Is.True);
+            var collection = LocalizationEditorSettings.GetStringTableCollection(GameText.TableName);
+            foreach (var table in collection.StringTables)
+                foreach (string key in new[] { "UI Brightness (nits)", "Peak Brightness (nits)", "HDR Calibration",
+                             HdrCalibrationPanel.SceneHint, HdrCalibrationPanel.PeakHint, HdrCalibrationPanel.Warning,
+                             HdrCalibrationPanel.WindowsWhite, HdrCalibrationPanel.DisplayPeak })
+                    Assert.That(table.GetEntry(key)?.LocalizedValue, Is.Not.Null.And.Not.Empty, table.LocaleIdentifier + " " + key);
+        }
 
         [Test]
         public void Loop006_RequirePatchedLoaderForWin64Releases()

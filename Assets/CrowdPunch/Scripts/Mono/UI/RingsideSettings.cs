@@ -14,6 +14,9 @@ namespace CrowdPunch.Mono.UI
     internal sealed class RingsideSettings
     {
         private const int SaveDataTab = 4;
+        private const string SceneWhite = "HDR Brightness (nits)";
+        private const string UiWhite = "UI Brightness (nits)";
+        private const string Peak = "Peak Brightness (nits)";
         private const string ClearSaveLabel = "Clear Save Data";
         private const string ClearSaveDescription = "This clears saved level completion, best scores and chapter unlocks.";
         private static readonly string[] PreferenceTabs = { "Controls", "Audio", "Accessibility", "Display" };
@@ -51,6 +54,13 @@ namespace CrowdPunch.Mono.UI
         private Action dismissModal;
         private DisplayMode? displayDraft;
         private DisplayMode observedMode, previousMode;
+        private bool? hdrDraft;
+        private bool observedHdr, previousHdr, hdrAvailable;
+        private int observedPaperWhite, observedUiWhite, observedPeak, calibrationRow;
+        private int observedWindowsWhite, observedDisplayPeak;
+        private string observedMonitor;
+        private Action<int> syncPeak;
+        private bool calibrating;
         private DisplayInfo observedDisplay;
         private double confirmUntil, nextDisplayCheck;
         private int modeChangedFrame;
@@ -90,7 +100,24 @@ namespace CrowdPunch.Mono.UI
             view.Fit();
             if (capturing && captureSeconds != bindings.SecondsRemaining)
                 view.ModalText(CaptureCountdown());
+            if (tab == 3 && observedMonitor != GameplayGraphics.MonitorKey)
+            {
+                // Discard the old panel's preview without applying its cancel value to the new display.
+                if (confirmUntil > 0)
+                {
+                    FinishDisplay(false);
+                    return;
+                }
+                FinishEdit(false);
+                hdrDraft = null;
+                Build(0);
+            }
             if (editing != null && EventSystem.current?.currentSelectedGameObject != editing.gameObject) FinishEdit(true);
+            if (observedHdr && tab == 3 && !HdrActive && confirmUntil == 0)
+            {
+                FinishEdit(true);
+                Build(0);
+            }
             if (glyphs.IsGamepad && !view.HasModal && EventSystem.current?.currentSelectedGameObject == null) view.First.Select();
             if (confirmUntil > 0)
             {
@@ -128,6 +155,11 @@ namespace CrowdPunch.Mono.UI
                 UpdatePrompts();
                 if (EventSystem.current?.currentSelectedGameObject == row.gameObject) view.RevealRow(row);
             }
+            else if (calibrating)
+            {
+                calibrating = false;
+                Build(calibrationRow);
+            }
             else if (bindingAction >= 0) CloseBindings();
             else close();
         }
@@ -137,7 +169,12 @@ namespace CrowdPunch.Mono.UI
             if (capturing) bindings.Cancel();
             if (capturedFrame >= 0 && EventSystem.current != null)
                 EventSystem.current.sendNavigationEvents = navigationWasEnabled;
-            if (confirmUntil > 0) RevertDisplay();
+            if (confirmUntil > 0)
+            {
+                PlayerDisplayPreferences.ConfirmingDisplay = false;
+                RevertDisplay();
+            }
+            if (calibrating) GameplayGraphics.CalibrationStrip = null;
             FinishEdit(true);
             PlayerPreferences.Save();
         }
@@ -145,14 +182,18 @@ namespace CrowdPunch.Mono.UI
         private void SelectTab(int index, bool focusRows)
         {
             FinishEdit(true);
+            calibrating = false;
             pendingPreview = null;
             tab = index;
+            if (tab == 3) PlayerDisplayPreferences.LogHdr("Display settings opened");
             bindingAction = -1;
             Build(focusRows ? 0 : -1);
         }
 
         private void Build(int focusRow = -1)
         {
+            GameplayGraphics.CalibrationStrip = null;
+            syncPeak = null;
             view.BeginTab(tab);
             switch (tab)
             {
@@ -165,12 +206,15 @@ namespace CrowdPunch.Mono.UI
                     view.AddDestructiveRow(ClearSaveLabel, ConfirmClearSaveData);
                     break;
             }
-            if (bindingAction < 0 && tab < SaveDataTab)
+            if (calibrating)
+                view.AddFooter("Reset to defaults", 527, 242, ResetCalibration);
+            else if (bindingAction < 0 && tab < SaveDataTab)
             {
                 view.AddFooter("Reset " + PreferenceTabs[tab], 527, 219, tab == 0 ? ConfirmResetControls : ResetTab);
                 if (tab == 3 && HasPendingDisplay()) view.AddFooter("Apply", 761, 207, ApplyDisplay, true);
             }
-            view.AddFooter("Back", 1001, 184, Back);
+            if (calibrating) view.AddFooter("Back", 781, 129, Back);
+            else view.AddFooter("Back", 1001, 184, Back);
             view.Link(focusRow >= 0 ? view.RowAt(focusRow) : null);
             UpdatePrompts();
         }
@@ -326,15 +370,32 @@ namespace CrowdPunch.Mono.UI
             if (Time.unscaledTimeAsDouble < nextDisplayCheck && observedMode.Matches(DisplayMode.Current)) return;
             nextDisplayCheck = Time.unscaledTimeAsDouble + .25;
             var display = Screen.mainWindowDisplayInfo;
-            if (observedMode.Matches(DisplayMode.Current) && display.Equals(observedDisplay)) return;
+            if (observedMode.Matches(DisplayMode.Current) && display.Equals(observedDisplay)
+                && observedHdr == HdrActive && hdrAvailable == HdrAvailable
+                && (!calibrating || (observedWindowsWhite == GameplayGraphics.WindowsWhiteNits
+                    && observedDisplayPeak == GameplayGraphics.DisplayPeakNits))
+                && (!observedHdr || (observedPaperWhite == GameplayGraphics.PaperWhiteNits
+                    && observedUiWhite == GameplayGraphics.UiWhiteNits && observedPeak == GameplayGraphics.PeakNits))) return;
+            if (observedHdr != HdrActive || hdrAvailable != HdrAvailable)
+                PlayerDisplayPreferences.LogHdr("Output changed");
             var selected = EventSystem.current?.currentSelectedGameObject?.GetComponent<Button>();
             Build(view.RowIndex(selected));
         }
 
         private void BuildDisplay()
         {
+            observedMonitor = GameplayGraphics.MonitorKey;
             observedDisplay = Screen.mainWindowDisplayInfo;
             observedMode = DisplayMode.Current;
+            observedHdr = HdrActive;
+            hdrAvailable = HdrAvailable;
+            calibrating &= observedHdr;
+            if (calibrating)
+            {
+                BuildCalibration();
+                return;
+            }
+            hdrDraft = ReconcileHdr(hdrDraft, observedHdr, hdrAvailable);
             var desktop = PlayerDisplayPreferences.DesktopSize(observedDisplay);
             displayDraft = ReconcileDisplay(displayDraft, observedMode, desktop);
             var pendingMode = displayDraft ?? observedMode;
@@ -365,6 +426,28 @@ namespace CrowdPunch.Mono.UI
                     }, unsetLabel: "Custom");
             }
 
+            if (hdrAvailable)
+            {
+                int hdrRow = view.RowCount;
+                Choice("HDR", ToggleValues, (hdrDraft ?? observedHdr) ? 1 : 0, index =>
+                {
+                    hdrDraft = ReconcileHdr(index == 1, HdrActive, HdrAvailable);
+                    Build(hdrRow);
+                });
+                if (observedHdr)
+                {
+                    BrightnessRows();
+                    calibrationRow = view.RowCount;
+                    view.AddRow("HDR Calibration", ">", () =>
+                    {
+                        FinishEdit(true);
+                        calibrating = true;
+                        Build(0);
+                    }, out _);
+                }
+            }
+            else view.AddNote("HDR: " + GameText.Get("Unavailable"));
+
             Choice("VSync", new[] { "Off", "On" }, PlayerPreferences.Get(PlayerPreference.VSync), value =>
             {
                 Save(PlayerPreference.VSync, value);
@@ -378,6 +461,53 @@ namespace CrowdPunch.Mono.UI
                 });
             view.AddNote("VSync takes priority over the frame rate limit.");
             BuildGraphics();
+        }
+
+        private void BrightnessRows()
+        {
+            observedPaperWhite = GameplayGraphics.PaperWhiteNits;
+            observedUiWhite = GameplayGraphics.UiWhiteNits;
+            observedPeak = GameplayGraphics.PeakNits;
+            SliderRow(SceneWhite, GameplayGraphics.MinPaperWhite, GameplayGraphics.MaxPaperWhite,
+                observedPaperWhite, 10, "", value =>
+                {
+                    GameplayGraphics.SetPaperWhite(observedPaperWhite = value);
+                    // A manual peak follows scene white if it would otherwise fall below it.
+                    observedPeak = GameplayGraphics.PeakNits;
+                    syncPeak?.Invoke(observedPeak);
+                    view.UpdateHeadroom(observedPaperWhite, observedPeak);
+                },
+                captureCalibrationCancel: () => GameplayGraphics.AutomaticPaperWhite ? GameplayGraphics.UseAutomaticPaperWhite : null);
+            SliderRow(UiWhite, GameplayGraphics.MinUiWhite, GameplayGraphics.MaxPaperWhite,
+                observedUiWhite, 10, "", value => GameplayGraphics.SetUiWhite(observedUiWhite = value),
+                captureCalibrationCancel: () => GameplayGraphics.AutomaticUiWhite ? GameplayGraphics.UseAutomaticUiWhite : null);
+        }
+
+        private void BuildCalibration()
+        {
+            observedWindowsWhite = GameplayGraphics.WindowsWhiteNits;
+            observedDisplayPeak = GameplayGraphics.DisplayPeakNits;
+            GameplayGraphics.CalibrationStrip = view.AddCalibrationStrip(SceneWhite, UiWhite, Peak,
+                observedWindowsWhite, observedDisplayPeak);
+            BrightnessRows();
+            syncPeak = SliderRow(Peak, GameplayGraphics.MinPeak, GameplayGraphics.MaxPeak, observedPeak, 25, "",
+                value =>
+                {
+                    GameplayGraphics.SetPeak(observedPeak = value);
+                    view.UpdateHeadroom(observedPaperWhite, observedPeak);
+                },
+                captureCalibrationCancel: () => GameplayGraphics.AutomaticPeak ? GameplayGraphics.UseAutomaticPeak : null,
+                constrain: GameplayGraphics.ClampPeak);
+            view.UpdateHeadroom(observedPaperWhite, observedPeak);
+        }
+
+        private void ResetCalibration()
+        {
+            FinishEdit(true);
+            if (observedMonitor != GameplayGraphics.MonitorKey) return;
+            GameplayGraphics.ResetCalibration();
+            GameplayGraphics.SaveCalibration(observedMonitor);
+            Build(0);
         }
 
         private void BuildGraphics()
@@ -434,9 +564,16 @@ namespace CrowdPunch.Mono.UI
             return choice.Matches(actual) ? null : choice;
         }
 
-        private bool HasPendingDisplay() => displayDraft.HasValue;
+        // The Editor shares the desktop output. Only switch the standalone player's swap chain.
+        private static bool HdrAvailable => !Application.isEditor && HDROutputSettings.main.available;
+        private static bool HdrActive => HdrAvailable && HDROutputSettings.main.active;
 
-        private static string ConfirmationText(DisplayMode mode, int seconds)
+        internal static bool? ReconcileHdr(bool? draft, bool active, bool available) =>
+            !available || draft == active ? null : draft;
+
+        private bool HasPendingDisplay() => displayDraft.HasValue || hdrDraft.HasValue;
+
+        private string ConfirmationText(DisplayMode mode, int seconds)
         {
             string label = mode.Window switch
             {
@@ -445,35 +582,57 @@ namespace CrowdPunch.Mono.UI
                 _ => "Custom"
             };
             return GameText.Format("KEEP CHANGES?\nReverting in {0} seconds", seconds)
-                + $"\n{GameText.Get(label)}  {mode.Width} x {mode.Height}";
+                + $"\n{GameText.Get(label)}  {mode.Width} x {mode.Height}"
+                + (hdrDraft.HasValue ? $"   HDR: {GameText.Get(observedHdr ? "On" : "Off")}" : "");
         }
 
         private void ApplyDisplay()
         {
             previousMode = DisplayMode.Current;
+            previousHdr = HdrActive;
+            hdrDraft = ReconcileHdr(hdrDraft, previousHdr, HdrAvailable);
             displayDraft = ReconcileDisplay(displayDraft, previousMode, PlayerDisplayPreferences.DesktopSize(Screen.mainWindowDisplayInfo));
-            if (!displayDraft.HasValue) { Build(0); return; }
+            if (!HasPendingDisplay()) { Build(0); return; }
             observedMode = previousMode;
+            observedHdr = previousHdr;
             modeChangedFrame = Time.frameCount;
-            displayDraft.Value.Apply();
+            displayDraft?.Apply();
+            if (hdrDraft.HasValue)
+            {
+                PlayerDisplayPreferences.LogHdr($"Request HDR={hdrDraft.Value}");
+                HDROutputSettings.main.RequestHDRModeChange(hdrDraft.Value);
+            }
             confirmUntil = Time.unscaledTimeAsDouble + 15;
+            PlayerDisplayPreferences.ConfirmingDisplay = true;
             dismissModal = () => FinishDisplay(false);
-            view.ShowModal(ConfirmationText(displayDraft.Value, 15), "Keep", () => FinishDisplay(true), () => FinishDisplay(false));
+            view.ShowModal(ConfirmationText(displayDraft ?? previousMode, 15), "Keep", () => FinishDisplay(true), () => FinishDisplay(false));
             view.EnableConfirmation(false);
         }
 
         private void ObserveConfirmation(DisplayMode actual)
         {
-            if (observedMode.Matches(actual)) return;
+            bool active = HdrActive;
+            if (observedMode.Matches(actual) && observedHdr == active) return;
             observedMode = actual;
+            observedHdr = active;
             modeChangedFrame = Time.frameCount;
         }
 
-        private void RevertDisplay() =>
-            previousMode.ForDesktop(PlayerDisplayPreferences.DesktopSize(Screen.mainWindowDisplayInfo)).Apply();
+        private void RevertDisplay()
+        {
+            if (displayDraft.HasValue)
+                previousMode.ForDesktop(PlayerDisplayPreferences.DesktopSize(Screen.mainWindowDisplayInfo)).Apply();
+            if (hdrDraft.HasValue && HdrAvailable && observedMonitor == GameplayGraphics.MonitorKey)
+            {
+                PlayerDisplayPreferences.LogHdr($"Revert to HDR={previousHdr}");
+                HDROutputSettings.main.RequestHDRModeChange(previousHdr);
+            }
+        }
 
         private bool CanKeepDisplay() => Time.frameCount > modeChangedFrame + 1
-            && !observedMode.Matches(previousMode)
+            && observedMonitor == GameplayGraphics.MonitorKey
+            && (!displayDraft.HasValue || !observedMode.Matches(previousMode))
+            && (!hdrDraft.HasValue || (HdrAvailable && observedHdr == hdrDraft && !HDROutputSettings.main.HDRModeChangeRequested))
             && observedMode.CanKeep(PlayerDisplayPreferences.DesktopSize(Screen.mainWindowDisplayInfo));
 
         private void FinishDisplay(bool keep)
@@ -486,19 +645,29 @@ namespace CrowdPunch.Mono.UI
                 else if (!CanKeepDisplay()) return;
             }
             confirmUntil = 0;
+            PlayerDisplayPreferences.ConfirmingDisplay = false;
+            if (hdrDraft.HasValue) PlayerDisplayPreferences.LogHdr(keep ? "Kept" : "Cancelled or timed out");
             dismissModal = null;
             view.CloseModal();
             if (keep && resetDisplayMode)
             {
+                if (HdrAvailable)
+                {
+                    GameplayGraphics.ResetCalibration();
+                    GameplayGraphics.SaveCalibration(observedMonitor);
+                }
                 Save(PlayerPreference.WindowMode, -1);
                 Save(PlayerPreference.Width, 0);
                 Save(PlayerPreference.Height, 0);
                 Save(PlayerPreference.CustomBorderless, 0);
             }
-            else if (keep) observedMode.Save(PlayerDisplayPreferences.DesktopSize(Screen.mainWindowDisplayInfo));
-            else RevertDisplay();
+            else if (!keep) RevertDisplay();
+            else if (displayDraft.HasValue) observedMode.Save(PlayerDisplayPreferences.DesktopSize(Screen.mainWindowDisplayInfo));
+            if (keep && HdrAvailable && (hdrDraft.HasValue || resetDisplayMode))
+                HdrDisplayPreferences.SaveEnabled(observedMonitor, HdrActive);
             resetDisplayMode = false;
             displayDraft = null;
+            hdrDraft = null;
             Build(0);
         }
 
@@ -522,6 +691,7 @@ namespace CrowdPunch.Mono.UI
                     PlayerDisplayPreferences.ApplyTiming();
                     GameplayGraphics.Refresh();
                     displayDraft = PlayerDisplayPreferences.Native(PlayerDisplayPreferences.DesktopSize(Screen.mainWindowDisplayInfo));
+                    hdrDraft = false;
                     resetDisplayMode = true;
                     break;
             }
@@ -551,15 +721,14 @@ namespace CrowdPunch.Mono.UI
 
         private void Range(string name, PlayerPreference option, int min, int max, bool audio = false)
         {
-            Text label = null;
-            Slider slider = null;
-            int original = 0;
+            int step = option == PlayerPreference.StickDeadZone ? 1 : 5;
+            SliderRow(name, min, max, PlayerPreferences.Get(option), step, "%", Change, PlayerPreferences.Save,
+                nested: option == PlayerPreference.CrowdImpacts);
+
             void Change(int value)
             {
                 int previous = PlayerPreferences.Get(option);
                 PlayerPreferences.Set(option, value);
-                label.text = value + "%";
-                slider.SetValueWithoutNotify(value);
                 if (audio && previous != value)
                 {
                     if ((option is PlayerPreference.Master or PlayerPreference.Effects) && (previous == 0 || value == 0))
@@ -569,20 +738,54 @@ namespace CrowdPunch.Mono.UI
                     else pendingPreview = option;
                 }
             }
+        }
+
+        private Action<int> SliderRow(string name, int min, int max, int current, int step, string suffix,
+            Action<int> previewValue, Action save = null, bool nested = false, Func<Action> captureCalibrationCancel = null,
+            Func<int, int> constrain = null)
+        {
+            Text label = null;
+            Slider slider = null;
+            bool calibration = captureCalibrationCancel != null;
+            string monitor = observedMonitor;
+            if (calibration) save = () => GameplayGraphics.SaveCalibration(monitor);
+            void Show(int value)
+            {
+                current = value;
+                label.text = current + suffix;
+                slider.SetValueWithoutNotify(current);
+            }
+            void Change(int value)
+            {
+                if (calibration && monitor != GameplayGraphics.MonitorKey) return;
+                Show(constrain != null ? constrain(value) : Mathf.Clamp(value, min, max));
+                previewValue(current);
+            }
+
             Button row = null;
-            row = view.AddRow(name, PlayerPreferences.Get(option) + "%", () =>
+            row = view.AddRow(name, current + suffix, () =>
             {
                 if (editing == row) { FinishEdit(true); return; }
-                original = PlayerPreferences.Get(option);
+                int original = current;
+                var restore = captureCalibrationCancel?.Invoke();
                 Edit(row, accept =>
                 {
-                    if (!accept) Change(original);
-                    PlayerPreferences.Save();
+                    if (calibration && monitor != GameplayGraphics.MonitorKey) return;
+                    if (!accept)
+                    {
+                        Change(original);
+                        restore?.Invoke();
+                    }
+                    if (accept || !calibration) save?.Invoke();
                 });
-            }, out label, new[] { min + "%", max + "%" }, slider: true, nested: option == PlayerPreference.CrowdImpacts);
-            slider = view.AddSlider(row, min, max, PlayerPreferences.Get(option), value => Change((int)value));
-            RingsideSettingsLayout.Hook(slider, EventTriggerType.PointerUp, _ => PlayerPreferences.Save());
-            EditArrows(row, step => Change(Mathf.Clamp(PlayerPreferences.Get(option) + step * (option == PlayerPreference.StickDeadZone ? 1 : 5), min, max)));
+            }, out label, new[] { min + suffix, max + suffix }, slider: true, nested: nested);
+            slider = view.AddSlider(row, min, max, current, value => Change((int)value));
+            if (save != null) RingsideSettingsLayout.Hook(slider, EventTriggerType.PointerUp, _ =>
+            {
+                if (editing != row || !calibration) save();
+            });
+            EditArrows(row, direction => Change(current + direction * step));
+            return Show;
         }
 
         private void Choice(string name, string[] options, int initial, Action<int> commit, string unsetLabel = null)

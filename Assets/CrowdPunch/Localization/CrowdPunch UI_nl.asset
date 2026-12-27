@@ -888,6 +888,42 @@ MonoBehaviour:
     m_Localized: Je voortgang in de demo wordt gewist bij afsluiten.
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: HDR-helderheid (nits)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "Helderheid interface (nits)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "Piekhelderheid (nits)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "HDR-kalibratie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "Begin bij de schermpiek. Kijk of de + zichtbaar is in de heldere delen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "Windows SDR-wit  {0} nits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "Schermpiek  {0} nits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "Pas de HDR-helderheid aan tot je de arena goed ziet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "Weinig ruimte voor hooglichten. Verlaag de HDR-helderheid voor meer contrast."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

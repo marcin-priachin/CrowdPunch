@@ -12,6 +12,7 @@ Shader "CrowdPunch/VFX/Mushroom Beam Glow"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Assets/CrowdPunch/Shaders/CombatHighlights.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; half4 color : COLOR; };
             struct Varyings { float4 positionCS : SV_POSITION; float across : TEXCOORD0; half4 color : COLOR; };
@@ -40,6 +41,7 @@ Shader "CrowdPunch/VFX/Mushroom Beam Glow"
                 half3 hue = input.color.rgb;
                 half3 highlight = lerp(hue, half3(1, .97, .91), .82);
                 half3 paint = lerp(hue * 1.55, highlight * lerp(1.55, 2.35, input.color.a), core);
+                paint += hue * (.55h * core * _CrowdPunchHdrHighlights);
                 return half4(paint * bodyAlpha + hue * 1.38 * halo * (1 - bodyAlpha),
                     bodyAlpha + halo * (1 - bodyAlpha));
             }

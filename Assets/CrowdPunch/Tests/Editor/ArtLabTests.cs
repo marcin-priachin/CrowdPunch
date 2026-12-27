@@ -16,6 +16,45 @@ namespace CrowdPunch.Tests
 {
     public sealed class ArtLabTests
     {
+        [TestCase("HarvestPrint")]
+        [TestCase("Emberworks")]
+        [TestCase("JadeFalls")]
+        [TestCase("Starbloom")]
+        [TestCase("Ghostlight")]
+        [TestCase("HighNoon")]
+        [TestCase("PolarLight")]
+        [TestCase("EmberCrown")]
+        [TestCase("Suncrest")]
+        public void Vision006_SceneryHighlightsRequireHdrOutputAndRevertOnTheSameMaterial(string chapter)
+        {
+            var shader = Resources.Load<Shader>("Shaders/" + chapter);
+            Assert.That(shader, Is.Not.Null);
+            const string keyword = HarvestPrintPass.HdrSceneryKeyword;
+            var variant = shader.keywordSpace.FindKeyword(keyword);
+            Assert.That(variant.isValid && !variant.isOverridable, Is.True, chapter);
+            var scenery = new Material(shader);
+            var print = new Material(Resources.Load<Shader>("Shaders/HarvestPrint"));
+            try
+            {
+                var pass = chapter == "HarvestPrint" ? new HarvestPrintPass(scenery)
+                    : new HarvestPrintPass(print) { Background = scenery };
+                Assert.That(scenery.IsKeywordEnabled(keyword), Is.False);
+                pass.SetSceneryHighlights(true, true);
+                Assert.That(scenery.IsKeywordEnabled(keyword), Is.True);
+                Assert.That(print.IsKeywordEnabled(keyword), Is.False);
+                pass.SetSceneryHighlights(false, true);
+                Assert.That(scenery.IsKeywordEnabled(keyword), Is.False);
+                pass.SetSceneryHighlights(true, true);
+                pass.SetSceneryHighlights(true, false);
+                Assert.That(scenery.IsKeywordEnabled(keyword), Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(scenery);
+                Object.DestroyImmediate(print);
+            }
+        }
+
         [TestCase(CombatImpactKind.Punch)]
         [TestCase(CombatImpactKind.EnemyCollision)]
         [TestCase(CombatImpactKind.Obstacle)]

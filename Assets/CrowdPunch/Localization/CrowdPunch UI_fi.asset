@@ -886,6 +886,42 @@ MonoBehaviour:
     m_Localized: Demon edistyminen nollautuu, kun lopetat.
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: "HDR-kirkkaus (niti\u00E4)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "K\u00E4ytt\u00F6liittym\u00E4n kirkkaus (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "Huippukirkkaus (nit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "HDR-kalibrointi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "Aloita n\u00E4yt\u00F6n huippukirkkaudesta. Tarkista, erottuuko + kirkkaista kohdista."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "Windowsin SDR-valkoinen  {0} niti\u00E4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "N\u00E4yt\u00F6n huippu  {0} niti\u00E4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "S\u00E4\u00E4d\u00E4 HDR-kirkkautta, kunnes n\u00E4et areenan selv\u00E4sti."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "Kirkkaille s\u00E4vyille j\u00E4\u00E4 v\u00E4h\u00E4n tilaa. Lis\u00E4\u00E4 kontrastia laskemalla HDR-kirkkautta."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

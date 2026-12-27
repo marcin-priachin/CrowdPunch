@@ -837,6 +837,57 @@ namespace CrowdPunch.Tests
             }
         }
 
+        [TestCase(CombatImpactKind.Punch)]
+        [TestCase(CombatImpactKind.EnemyCollision)]
+        public void Vision006_HdrOnlyChangesImpactLightAndRevertsOnTheSameMesh(CombatImpactKind kind)
+        {
+            var settings = ScriptableObject.CreateInstance<CombatFeedbackSettings>();
+            var go = new GameObject("HDR impact test");
+            var view = go.AddComponent<Camera>();
+            var material = new Material(Resources.Load<Shader>("Shaders/CombatFeedback"));
+            var pool = new ComicImpactPool(go.transform, settings, material);
+            try
+            {
+                var mesh = go.GetComponentInChildren<MeshFilter>().sharedMesh;
+                pool.Show(kind, Vector3.forward * 3f, Vector3.right, 1f, brightFlash: true, playerChainDepth: 4);
+                GameplayGraphics.UpdateHighlights(false, settings);
+                pool.Tick(0, view);
+                var sdr = mesh.colors;
+                var positions = mesh.vertices;
+                Assert.That(sdr, Is.Not.Empty);
+                GameplayGraphics.UpdateHighlights(true, settings);
+                pool.Tick(0, view);
+                var hdr = mesh.colors;
+                Assert.That(mesh.vertices, Is.EqualTo(positions));
+                Assert.That(Shader.GetGlobalFloat("_CrowdPunchHdrHighlights"), Is.EqualTo(1f));
+                bool brighter = false;
+                for (int i = 0; i < sdr.Length; ++i)
+                {
+                    Assert.That(hdr[i].a, Is.EqualTo(sdr[i].a));
+                    brighter |= hdr[i].maxColorComponent > sdr[i].maxColorComponent;
+                }
+                Assert.That(brighter, Is.True);
+                GameplayGraphics.UpdateHighlights(false, settings);
+                pool.Tick(0, view);
+                Assert.That(mesh.colors, Is.EqualTo(sdr));
+                Assert.That(Shader.GetGlobalFloat("_CrowdPunchHdrHighlights"), Is.Zero);
+
+                GameplayGraphics.UpdateHighlights(true, settings);
+                settings.ReduceFlashes = true;
+                GameplayGraphics.UpdateHighlights(true, settings);
+                Assert.That(GameplayGraphics.HdrHighlights, Is.False);
+                Assert.That(Shader.GetGlobalFloat("_CrowdPunchHdrHighlights"), Is.Zero);
+            }
+            finally
+            {
+                GameplayGraphics.UpdateHighlights(false, settings);
+                pool.Dispose();
+                Object.DestroyImmediate(go);
+                Object.DestroyImmediate(material);
+                Object.DestroyImmediate(settings);
+            }
+        }
+
         [Test]
         public void Vision006BrightImpactCoresAreBriefAndRespectReducedFlashes()
         {

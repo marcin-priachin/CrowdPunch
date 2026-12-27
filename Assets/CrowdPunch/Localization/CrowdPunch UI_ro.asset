@@ -886,6 +886,42 @@ MonoBehaviour:
     m_Localized: "Progresul din demo se reseteaz\u0103 la ie\u0219ire."
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: "Luminozitate HDR (ni\u021Bi)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "Luminozitate interfa\u021B\u0103 (ni\u021Bi)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "Luminozitate maxim\u0103 (ni\u021Bi)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "Calibrare HDR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "\u00CEncepe de la maximul ecranului. Verific\u0103 dac\u0103 vezi + \u00EEn zonele luminoase."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "Alb SDR \u00EEn Windows  {0} ni\u021Bi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "Maxim ecran  {0} ni\u021Bi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "Regleaz\u0103 luminozitatea HDR p\u00E2n\u0103 c\u00E2nd vezi clar arena."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "Spa\u021Biu redus pentru zonele luminoase. Redu luminozitatea HDR pentru mai mult contrast."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

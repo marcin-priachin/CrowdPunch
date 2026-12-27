@@ -888,6 +888,42 @@ MonoBehaviour:
     m_Localized: "Votre progression dans la d\xE9mo est effac\xE9e en quittant le jeu."
     m_Metadata:
       m_Items: []
+  - m_Id: 5165539113074693
+    m_Localized: "Luminosit\u00E9 HDR (nits)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074694
+    m_Localized: "Luminosit\u00E9 de l\u2019interface (nits)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074695
+    m_Localized: "Luminosit\u00E9 maximale (nits)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074696
+    m_Localized: "\u00C9talonnage HDR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074697
+    m_Localized: "Partez du pic de l\u2019\u00E9cran. V\u00E9rifiez que le + se distingue dans les hautes lumi\u00E8res."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074698
+    m_Localized: "Blanc SDR Windows  {0} nits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074699
+    m_Localized: "Pic de l\u2019\u00E9cran  {0} nits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074700
+    m_Localized: "R\u00E9glez la luminosit\u00E9 HDR pour bien voir l\u2019ar\u00E8ne."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165539113074701
+    m_Localized: "Peu de marge pour les hautes lumi\u00E8res. Baissez la luminosit\u00E9 HDR pour plus de contraste."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

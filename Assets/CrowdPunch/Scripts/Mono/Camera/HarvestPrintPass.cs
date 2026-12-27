@@ -8,6 +8,7 @@ namespace CrowdPunch.Mono.Camera
     // Work on opaque color only. Contact discs, telegraphs, particles and UI render afterwards.
     internal sealed class HarvestPrintPass : ScriptableRenderPass
     {
+        internal const string HdrSceneryKeyword = "CROWD_PUNCH_HDR_SCENERY";
         private readonly Material material;
         private readonly string passName;
         internal Material Background { get; set; }
@@ -27,6 +28,16 @@ namespace CrowdPunch.Mono.Camera
             ? ScriptableRenderPassInput.Depth | ScriptableRenderPassInput.Normal
             : ScriptableRenderPassInput.Depth);
 
+        internal void SetSceneryHighlights(bool hdrOutput, bool highlightsAllowed)
+        {
+            // Chapter One draws its bunting with the print material. Other chapters
+            // share one material between their background and animated props.
+            var scenery = Background ?? material;
+            bool enabled = hdrOutput && highlightsAllowed;
+            if (scenery.IsKeywordEnabled(HdrSceneryKeyword) != enabled)
+                CoreUtils.SetKeyword(scenery, HdrSceneryKeyword, enabled);
+        }
+
         private sealed class PassData
         {
             public TextureHandle source;
@@ -40,6 +51,9 @@ namespace CrowdPunch.Mono.Camera
         {
             var resources = frameData.Get<UniversalResourceData>();
             if (resources.isActiveTargetBackBuffer || !resources.cameraDepthTexture.IsValid()) return;
+
+            // VISION-005/006. An HDR intermediate texture can still resolve to an SDR target.
+            SetSceneryHighlights(frameData.Get<UniversalCameraData>().isHDROutputActive, GameplayGraphics.HdrHighlights);
 
             var source = resources.activeColorTexture;
             var desc = graph.GetTextureDesc(source);

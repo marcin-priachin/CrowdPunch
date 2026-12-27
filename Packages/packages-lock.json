@@ -115,9 +115,9 @@
       "dependencies": {}
     },
     "com.unity.entities": {
-      "version": "file:com.unity.entities",
-      "depth": 0,
-      "source": "embedded",
+      "version": "6.6.0",
+      "depth": 1,
+      "source": "builtin",
       "dependencies": {
         "com.unity.burst": "1.8.25",
         "com.unity.collections": "6.6.0",
@@ -310,7 +310,7 @@
     },
     "com.unity.profiling.core": {
       "version": "1.0.3",
-      "depth": 1,
+      "depth": 2,
       "source": "registry",
       "dependencies": {},
       "url": "https://packages.unity.com"
@@ -346,7 +346,7 @@
     },
     "com.unity.scriptablebuildpipeline": {
       "version": "3.0.3",
-      "depth": 1,
+      "depth": 2,
       "source": "registry",
       "dependencies": {
         "com.unity.test-framework": "1.4.5",
@@ -401,7 +401,7 @@
     },
     "com.unity.test-framework.performance": {
       "version": "6.6.0",
-      "depth": 1,
+      "depth": 2,
       "source": "builtin",
       "dependencies": {
         "com.unity.test-framework": "1.1.33",
@@ -533,7 +533,7 @@
     },
     "com.unity.modules.hierarchy": {
       "version": "1.0.0",
-      "depth": 1,
+      "depth": 2,
       "source": "builtin",
       "dependencies": {
         "com.unity.modules.hierarchycore": "1.0.0",
