@@ -59,6 +59,18 @@ namespace CrowdPunch.Editor.Marketing
             art.supersample = EditorGUILayout.Toggle(new GUIContent("Supersample", "Four subpixel samples on each model, in previews and exports."), art.supersample);
             EditorGUILayout.HelpBox("The camera frames all 3D layers. Text and images stay on the canvas.", MessageType.None);
 
+            Lights(art);
+
+            Heading("Backdrop");
+            art.core = Swatch("Centre", art.core);
+            art.edge = Swatch("Edge", art.edge);
+            art.focus = EditorGUILayout.Vector2Field("Origin", art.focus);
+            art.rays = EditorGUILayout.Slider("Rays", art.rays, 0, 1);
+            art.dots = EditorGUILayout.Slider("Halftone", art.dots, 0, 1);
+        }
+
+        internal static void Lights(MarketingComposition art)
+        {
             Heading("Studio lights");
             art.lightAngle = EditorGUILayout.Vector2Field("Key pitch / yaw", art.lightAngle);
             art.keyColor = Swatch("Key", art.keyColor);
@@ -89,13 +101,6 @@ namespace CrowdPunch.Editor.Marketing
                     if (!art.matteCartoon) art.highlights = EditorGUILayout.Slider("Highlights", art.highlights, 0, 1);
                 }
             }
-
-            Heading("Backdrop");
-            art.core = Swatch("Centre", art.core);
-            art.edge = Swatch("Edge", art.edge);
-            art.focus = EditorGUILayout.Vector2Field("Origin", art.focus);
-            art.rays = EditorGUILayout.Slider("Rays", art.rays, 0, 1);
-            art.dots = EditorGUILayout.Slider("Halftone", art.dots, 0, 1);
         }
 
         public static void Layer(ArtLayer item, Output output)
@@ -160,20 +165,8 @@ namespace CrowdPunch.Editor.Marketing
             item.shadow = EditorGUILayout.Slider("Shadow", item.shadow, 0, .15f);
         }
 
-        static void Model(ArtLayer item)
+        internal static void Finish(ArtLayer item)
         {
-            var source = Asset("Prefab / model", item.model);
-            if (source != item.model)
-            {
-                item.model = source;
-                item.bones.Clear();
-                item.clip = null;
-                item.fighterFinish = item.correctPose = item.subdivide = false;
-            }
-            item.clip = Asset("Pose clip", item.clip);
-            if (item.clip)
-                item.time = EditorGUILayout.Slider("Pose time", item.time, 0, 1);
-            if (!item.model) return;
             if (item.model.GetComponentInChildren<SkinnedMeshRenderer>(true))
             {
                 item.smoothNormals = EditorGUILayout.Slider("Smooth normals", item.smoothNormals, 0, 1);
@@ -198,6 +191,23 @@ namespace CrowdPunch.Editor.Marketing
                     }
                 }
             }
+        }
+
+        static void Model(ArtLayer item)
+        {
+            var source = Asset("Prefab / model", item.model);
+            if (source != item.model)
+            {
+                item.model = source;
+                item.bones.Clear();
+                item.clip = null;
+                item.fighterFinish = item.correctPose = item.subdivide = false;
+            }
+            item.clip = Asset("Pose clip", item.clip);
+            if (item.clip)
+                item.time = EditorGUILayout.Slider("Pose time", item.time, 0, 1);
+            if (!item.model) return;
+            Finish(item);
             var paths = item.model.GetComponentsInChildren<Transform>(true).Skip(1)
                 .Select(t => AnimationUtility.CalculateTransformPath(t, item.model.transform)).ToArray();
             if (paths.Length == 0) return;

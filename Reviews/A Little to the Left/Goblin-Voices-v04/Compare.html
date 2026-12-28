@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goblin auditions · Crowd Punch</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172538;--paper:#fff9eb;--lime:#c8ed70;--orange:#ffab65;--blue:#8fd7ea}
+body{margin:0;background:#f6efd9;color:var(--ink);font:16px/1.35 "Segoe UI",sans-serif}
+main{width:min(1020px,94%);margin:clamp(16px,5vh,58px) auto;display:grid;grid-template-columns: minmax(0, .56fr) minmax(510px,1fr);gap:clamp(20px,4vw,60px);align-items:start}
+section{min-width:0}figure{margin:0;position:sticky;top:24px}
+video{display:block;width:100%;aspect-ratio:9/16;background:#172538;object-fit:contain;border:3px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink)}
+h1{font:italic 950 clamp(34px,4.7vw,65px)/1.04 "Arial Black","Segoe UI",sans-serif;letter-spacing:-.055em;margin:8px 0 12px}
+h1 span{display:inline-block}p{margin:0 0 20px}
+small,.label{font:800 12px/1.4 "Segoe UI",sans-serif;letter-spacing:.13em;text-transform:uppercase}
+#status{display:block;font-weight:700;margin:16px 0 8px;min-height:1.5em}
+a{color:inherit;text-underline-offset:3px;font-weight:650}
+button{color:var(--ink);font:inherit;font-weight:750;border:1.5px solid var(--ink);background:var(--paper);border-radius:10px;cursor:pointer;min-height:38px;transition:box-shadow .12s, transform .12s}
+button:hover{box-shadow:2px 2px var(--ink);transform:translate(-1px,-1px)}
+button:focus-visible{outline:3px solid #cc4915;outline-offset:3px}
+button.live{background:var(--ink)!important;color:white;box-shadow:0 0 0 2px #f19248}
+table{width:100%;table-layout:fixed;border-spacing:5px 7px;margin:0 -5px 10px;width:calc(100% + 10px)}
+th{text-align:left;font-size:15px}th:first-child{width:22%}th:last-child{width:13%}
+td,th{padding:0}td button{width:100%;font-size:14px}
+tr:nth-child(-n+2) td:nth-child(2) button,thead th:nth-child(2) strong{background:var(--lime)}
+tr:nth-child(-n+2) td:nth-child(3) button,thead th:nth-child(3) strong{background:var(--orange)}
+tr:nth-child(-n+2) td:nth-child(4) button,thead th:nth-child(4) strong{background:var(--blue)}
+thead th{vertical-align:bottom;font-size:13px;font-weight:700;text-align:center;padding-bottom:4px}
+thead th strong{font:italic 900 23px/36px "Arial Black",sans-serif;display:block;width:40px;height:40px;border:2px solid var(--ink);border-radius:50%;margin:0 auto 6px}
+tr:nth-child(3)>*{border-top:1px solid #17253855;padding-top:13px}
+td:last-child button{background:transparent;border-color:#17253855}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
+.row button{padding:6px 12px;font-size:14px}.note{font-size:13px;color:#445064;margin:12px 0}
+progress{display:block;width:100%;height:7px;accent-color:var(--ink);margin-bottom:14px}
+@media(max-width:810px){main{display:flex;flex-direction:column;align-items:center;gap:16px}figure{position:static;width:min(55vw,215px)}section{width:min(100%,590px)}figcaption{display:none}h1{font-size:38px}p{font-size:14px;margin-bottom:12px}}
+@media(max-width:520px){table{border-spacing:3px 6px;margin-left:-3px;width:calc(100% + 6px)}thead th{font-size:11px}th{font-size:12px}th:first-child{width:21%}th:last-child{width:14%}td button{font-size:12px;padding:3px}h1{font-size:34px}}
+</style>
+<main>
+<figure><video id="screen" controls playsinline preload="metadata" poster="../Panel-01-Standoff-v01.png" src="Panel-01-A.mp4"></video>
+<figcaption><div id="status" role="status">A · Squeaky troublemaker</div><progress id="meter" value="0" max="1"></progress>
+<div class="row"><a href="../Panel-01-Standoff-v03-stripped.mp4">Previous mix · v03</a><a href="../Panel-01-Standoff-v01.png">Frame 68</a></div></figcaption></figure>
+<section>
+<div class="label">Crowd Punch &nbsp; / &nbsp; Standoff &nbsp; / &nbsp; Panel 01</div>
+<h1>Goblin auditions</h1>
+<p>Start with <b>Panel 1</b> to hear each flinch in the shot. Use <b>All</b> to compare one reaction across A, C and D in order.</p>
+<table><thead><tr><th></th><th><strong>A</strong>Squeaky<br>troublemaker</th><th><strong>C</strong>Cartoon<br>imp</th><th><strong>D</strong>Tiny<br>gremlin</th><th>Compare</th></tr></thead><tbody id="choices"></tbody></table>
+<div class="row"><button id="stop">■ &nbsp; Stop</button><a href="Goblin-clips.zip" download>18 individual WAVs ↓</a></div>
+<p class="note">The picture and movement sounds are identical in all three previews. B is unavailable. The Unity Timeline still uses v03.</p>
+</section>
+</main>
+<script>
+const video=document.querySelector('#screen'),statusLine=document.querySelector('#status'),meter=document.querySelector('#meter');
+const letters=['A','C','D'],names=['Squeaky troublemaker','Cartoon imp','Tiny gremlin'];
+const rows=['Panel 1','Full reel','Startled','Confused','Nervous','Amused','Proud','Terrified'];
+let current=null,serial=0,timer,frame;
+function clear(){
+  serial++;clearTimeout(timer);cancelAnimationFrame(frame);
+  if(current){current.onended=null;current.pause()}
+  video.pause();current=null;meter.value=0;
+  document.querySelectorAll('.live').forEach(el=>el.classList.remove('live'));
+}
+function stop(){clear();statusLine.textContent='Stopped'}
+function play(r,i,all=false){
+  clear();let id=serial,letter=letters[i],row=rows[r];
+  let url=r===0?'Panel-01-'+letter+'.mp4':r===1?letter+'.wav':'Clips/'+letter+'-0'+(r-1)+'-'+row+'.wav';
+  if(r===0){video.src=url;current=video}else{current=new Audio(url);video.load()}
+  let who=letter+' · '+names[i];
+  let mark=(j)=>document.getElementById('b'+r+j).classList.add('live');
+  mark(i);if(all)mark(3);
+  const el=current;
+  function show(){
+    if(serial!==id)return;
+    meter.value=el.duration?el.currentTime/el.duration:0;
+    statusLine.textContent=who+' / '+(r===1?rows[Math.min(7,2+Math.floor(el.currentTime/1.5))]:row);
+    frame=requestAnimationFrame(show)
+  }
+  show();
+  el.onended=()=>{
+    if(id!==serial)return;
+    cancelAnimationFrame(frame);
+    if(all&&i<2)timer=setTimeout(()=>play(r,i+1,true),r===0?250:420);
+    else{clear();statusLine.textContent=who+' / '+row}
+  };
+  el.play().catch(()=>{if(id===serial){clear();statusLine.textContent='Playback unavailable. Open the media file directly.'}})
+}
+rows.forEach((name,r)=>{
+  let tr=document.querySelector('#choices').insertRow(),th=document.createElement('th');
+  th.scope='row';th.textContent=name;tr.append(th);
+  [...letters,'All'].forEach((letter,i)=>{
+    let b=document.createElement('button');b.textContent=(i===3?'':'▶  ')+letter;
+    b.id='b'+r+i;b.setAttribute('aria-label',name+' · '+(names[i]||'All voices'));
+    b.onclick=()=>play(r,i%3,i===3);tr.insertCell().append(b);
+  });
+});
+video.addEventListener('play',()=>{if(current!==video){if(current)current.pause();serial++;clearTimeout(timer);cancelAnimationFrame(frame);document.querySelectorAll('.live').forEach(el=>el.classList.remove('live'));current=video;statusLine.textContent=video.getAttribute('src').slice(9,10)+' · Panel 1';meter.value=0}});
+document.querySelector('#stop').onclick=stop;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')stop()});
+</script></html>

@@ -30,8 +30,9 @@ namespace CrowdPunch.Editor.Marketing
         public readonly List<Part> parts = new();
         public Bounds bounds;
 
-        public StudioGeometry()
+        public StudioGeometry(bool createStage = true)
         {
+            if (!createStage) return;
             scene = EditorSceneManager.NewPreviewScene();
             stage = EditorUtility.CreateGameObjectWithHideFlags("Marketing stage", HideFlags.HideAndDontSave);
             stage.SetActive(false);
@@ -40,8 +41,15 @@ namespace CrowdPunch.Editor.Marketing
 
         public void Dispose()
         {
+            Clear();
+            if (scene.IsValid()) EditorSceneManager.ClosePreviewScene(scene);
+        }
+
+        void Clear()
+        {
             foreach (var mesh in temporary) Object.DestroyImmediate(mesh);
-            EditorSceneManager.ClosePreviewScene(scene);
+            temporary.Clear();
+            parts.Clear();
         }
 
         Mesh NewMesh()
@@ -53,7 +61,6 @@ namespace CrowdPunch.Editor.Marketing
 
         public void Pose(ArtLayer layer)
         {
-            parts.Clear();
             // The inactive parent prevents prefab scripts, cameras and physics from starting.
             var copy = Object.Instantiate(layer.model, stage.transform, false);
             var root = copy.transform;
@@ -69,7 +76,14 @@ namespace CrowdPunch.Editor.Marketing
                 if (joint) joint.localRotation *= Quaternion.Euler(edit.offset);
             }
 
-            foreach (var renderer in copy.GetComponentsInChildren<Renderer>(true))
+            Capture(layer, root);
+        }
+
+        // Snapshot an already posed hierarchy without sampling a clip over the current pose.
+        internal void Capture(ArtLayer layer, Transform root)
+        {
+            Clear();
+            foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
             {
                 if (!renderer.enabled || !Visible(renderer.transform, root)) continue;
                 Mesh mesh;
@@ -85,7 +99,11 @@ namespace CrowdPunch.Editor.Marketing
                     mesh = filter.sharedMesh;
                 else continue;
                 if (!mesh || mesh.vertexCount == 0) continue;
-                var matrix = renderer.localToWorldMatrix;
+                // BakeMesh already includes the scene hierarchy scale. Poster models use
+                // their existing stage transform and layout-based framing.
+                var matrix = !stage && renderer is SkinnedMeshRenderer
+                    ? Matrix4x4.TRS(renderer.transform.position, renderer.transform.rotation, Vector3.one)
+                    : renderer.localToWorldMatrix;
                 var b = mesh.bounds;
                 for (int i = 0; i < 8; i++)
                 {

@@ -22,11 +22,18 @@ namespace CrowdPunch.Editor.Marketing
             return Draw(art, output, scale, transparent, uploadForPreview);
         }
 
-        static Texture2D Draw(MarketingComposition art, Output output, int scale, bool transparent, bool uploadForPreview)
+        // A live shot supplies one posed hierarchy per model layer and a camera-rendered plate.
+        internal static Texture2D Draw(MarketingComposition art, Output output, int scale, bool transparent,
+            bool uploadForPreview, Camera camera = null, StudioGeometry[] poses = null)
         {
             bool logo = output.Key == Format.LibraryLogo;
             if (output.IsLibrary) transparent = logo;
             int width = output.Width * scale, height = output.Height * scale;
+            if (camera)
+            {
+                width = art.layers[0].image.width;
+                height = art.layers[0].image.height;
+            }
             if (scale < 1 || scale > 4 || Mathf.Max(width, height) > SystemInfo.maxTextureSize)
                 throw new ArgumentOutOfRangeException(nameof(scale), "Unsupported output resolution.");
             var shader = AssetDatabase.LoadAssetAtPath<Shader>(MarketingComposition.Folder + "/Studio.shader");
@@ -62,7 +69,7 @@ namespace CrowdPunch.Editor.Marketing
                     Graphics.Blit(null, canvas, material, 0);
                 }
 
-                using var geometry = new StudioGeometry();
+                using var stage = new StudioGeometry(!camera);
                 var frame = art.Frame(output.Key);
                 var light = Quaternion.Euler(art.lightAngle.x, -art.lightAngle.y, 0) * Vector3.back;
                 material.SetFloat("_Crisp", art.crispLighting ? 1 : 0);
@@ -78,6 +85,7 @@ namespace CrowdPunch.Editor.Marketing
                 if (!logo && art.crispLighting && art.shadowStrength > 0)
                 {
                     int side = portrait ? Mathf.Min(4096, SystemInfo.maxTextureSize) : 2048;
+                    if (camera && height < 1920) side = Mathf.Min(side, 1024);
                     shadowMap = RenderTexture.GetTemporary(side, side, 0, RenderTextureFormat.RFloat, RenderTextureReadWrite.Linear);
                     shadowMap.filterMode = FilterMode.Point;
                     shadowMap.wrapMode = TextureWrapMode.Clamp;
@@ -86,8 +94,10 @@ namespace CrowdPunch.Editor.Marketing
                 material.SetVector("_Key", art.keyColor * art.power);
                 material.SetVector("_Fill", (portrait ? art.fillColor : Color.white) * art.fill);
                 material.SetVector("_Rim", art.rimColor * art.rim);
-                foreach (var item in art.layers)
+                for (int index = 0; index < art.layers.Count; index++)
                 {
+                    var item = art.layers[index];
+                    var geometry = camera && item.kind == LayerKind.Model ? poses[index] : stage;
                     if (!SteamLibrary.Includes(item, output)) continue;
                     var p = item.At(output);
                     if (!p.visible || item.tint.a <= 0) continue;
@@ -103,17 +113,34 @@ namespace CrowdPunch.Editor.Marketing
                     material.SetVector("_Style", new Vector4(item.outline * size, item.shadow * size, 0, 0));
                     if (model)
                     {
-                        RequireProjectAsset(item.model, item.label);
-                        if (item.clip) RequireProjectAsset(item.clip, item.label);
-                        geometry.Pose(item);
+                        Quaternion rotation;
+                        Matrix4x4 projection;
+                        if (camera)
+                        {
+                            if (geometry == null) continue;
+                            rotation = Quaternion.Inverse(camera.transform.rotation);
+                            projection = GL.GetGPUProjectionMatrix(camera.projectionMatrix, true) * camera.worldToCameraMatrix;
+                            // Keep ink proportional to the on-screen height of each character.
+                            var b = geometry.bounds;
+                            var half = Vector3.up * b.extents.y;
+                            size = height * Mathf.Abs(camera.WorldToViewportPoint(b.center + half).y
+                                - camera.WorldToViewportPoint(b.center - half).y);
+                            material.SetVector("_Style", new Vector4(item.outline * size, item.shadow * size, 0, 0));
+                        }
+                        else
+                        {
+                            RequireProjectAsset(item.model, item.label);
+                            if (item.clip) RequireProjectAsset(item.clip, item.label);
+                            geometry.Pose(item);
+                            rotation = Quaternion.Inverse(Quaternion.Euler(frame.angle.x, frame.angle.y, 0)) * Quaternion.Euler(p.rotation);
+                            projection = Project(geometry.bounds, center, size, p.tilt, width, height, rotation, frame.fieldOfView);
+                            if (art.crispLighting)
+                                rotation = Quaternion.Euler(0, 0, p.tilt) * rotation;
+                        }
                         bool fighter = item.fighterFinish && StudioPortrait.IsFighter(item.model);
                         material.SetFloat("_Fighter", fighter ? 1 : 0);
                         bool useSourceAtlas = portrait && art.matteCartoon && fighter;
                         material.SetVector("_Eyes", new Vector4(item.gaze.x, item.gaze.y, item.eyeLight, 0));
-                        var rotation = Quaternion.Inverse(Quaternion.Euler(frame.angle.x, frame.angle.y, 0)) * Quaternion.Euler(p.rotation);
-                        var projection = Project(geometry.bounds, center, size, p.tilt, width, height, rotation, frame.fieldOfView);
-                        if (art.crispLighting)
-                            rotation = Quaternion.Euler(0, 0, p.tilt) * rotation;
                         if (shadowMap)
                         {
                             // Fit the light to the posed mesh, independently of the canvas crop.
@@ -154,11 +181,13 @@ namespace CrowdPunch.Editor.Marketing
                     else
                     {
                         if (item.kind == LayerKind.Text && string.IsNullOrWhiteSpace(item.text)) continue;
-                        RequireProjectAsset(item.kind == LayerKind.Text ? item.font : (Object)item.image, item.label);
+                        if (!camera) RequireProjectAsset(item.kind == LayerKind.Text ? item.font : (Object)item.image, item.label);
                         var mesh = geometry.Graphic(item, Mathf.RoundToInt(size), out var map);
                         material.SetTexture("_MainTex", map);
                         material.SetFloat("_Glyph", item.kind == LayerKind.Text ? 1 : 0);
-                        material.SetFloat("_Defocus", item.kind == LayerKind.Image ? item.defocus : 0);
+                        // Unlike a fixed poster image the shot plate shrinks with the preview.
+                        float bias = camera ? Mathf.Log((float)height / output.Height, 2) : 0;
+                        material.SetFloat("_Defocus", item.kind == LayerKind.Image ? item.defocus + bias : 0);
                         material.SetFloat("_RedAsAlpha", item.kind == LayerKind.Image && item.redAsAlpha ? 1 : 0);
                         material.SetMatrix("_Clip", Project(geometry.bounds, center, size, p.tilt, width, height,
                             Quaternion.identity, 0, item.stretch));
