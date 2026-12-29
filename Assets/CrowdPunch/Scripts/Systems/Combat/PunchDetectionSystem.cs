@@ -90,7 +90,7 @@ namespace CrowdPunch.Systems.Combat
                     punchRequest.HitEnemy = true;
                     punchRequest.HitEnemyBody = true;
                     if (SystemAPI.HasComponent<EnemyArmor>(enemy))
-                        RecordArmorBlock(ref punchRequest, pose.Position, pose.Position + math.up() * .85f);
+                        RecordArmorBlock(ref punchRequest, pose.Position, pose.Position + math.up() * .85f, trooper: true);
                     RecordContactApproach(state.EntityManager, enemy, pose, playerPosition,
                         ref punchRequest, ref closestApproach);
                     continue;
@@ -210,12 +210,13 @@ namespace CrowdPunch.Systems.Combat
                 RecordArmorBlock(ref request, bossContact, bossContact);
         }
 
-        private static void RecordArmorBlock(ref PunchRequest request, float3 soundContact, float3 effectContact)
+        private static void RecordArmorBlock(ref PunchRequest request, float3 soundContact, float3 effectContact, bool trooper = false)
         {
             request.HitEnemy = true;
             request.HitEnemyBody = true;
             if (request.HitArmor) return;
             request.HitArmor = true;
+            request.HitTrooperArmor = trooper;
             request.ArmorContact = soundContact;
             request.ShowBlock = true;
             request.BlockContact = effectContact;

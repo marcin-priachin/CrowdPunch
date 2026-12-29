@@ -26,7 +26,7 @@ namespace CrowdPunch.Systems.Presentation
         private struct DeferredImpact
         {
             public CombatFeedbackMessage Message;
-            public bool GoblinGrunt;
+            public GameplaySfxCue? Reaction;
         }
         private EntityQuery visuals;
         public void OnCreate(ref SystemState state)
@@ -155,11 +155,21 @@ namespace CrowdPunch.Systems.Presentation
                                 Message = new CombatFeedbackMessage { Kind = f.Kind, Position = f.Position,
                                     FirstWallBank = firstBank && f.Kind == CombatImpactKind.Obstacle,
                                     Direction = f.Direction, Intensity = intensity, ChainDepth = f.ChainDepth, PlayerOwned = f.PlayerOwned != 0 },
-                                GoblinGrunt = (punch || f.Kind == CombatImpactKind.EnemyCollision)
-                                    && !SystemAPI.HasComponent<SnakeSegment>(entity)
-                                    && SystemAPI.HasComponent<EnemyArchetype>(entity)
-                                    && IsSmallGoblin(SystemAPI.GetComponent<EnemyArchetype>(entity).Value)
                             };
+                            if (!SystemAPI.HasComponent<SnakeSegment>(entity) && SystemAPI.HasComponent<EnemyArchetype>(entity))
+                            {
+                                var kind = SystemAPI.GetComponent<EnemyArchetype>(entity).Value;
+                                if (kind == EnemyArchetypeKind.LinkedPair && punch && SystemAPI.HasComponent<LinkedPairEndpoint>(entity))
+                                {
+                                    var record = SystemAPI.GetComponent<LinkedPairEndpoint>(entity).Pair;
+                                    if (SystemAPI.HasComponent<LinkedPair>(record))
+                                        impact.Reaction = SystemAPI.GetComponent<LinkedPair>(record).A == entity
+                                            ? GameplaySfxCue.PairHitA : GameplaySfxCue.PairHitB;
+                                }
+                                else if (kind != EnemyArchetypeKind.Armored || !SystemAPI.HasComponent<EnemyArmor>(entity)
+                                    || SystemAPI.GetComponent<EnemyArmor>(entity).Stages == 0)
+                                    impact.Reaction = HitReaction(kind, impact.Message);
+                            }
                             if (punch)
                             {
                                 Publish(bridge, impact);
@@ -205,7 +215,16 @@ namespace CrowdPunch.Systems.Presentation
                     f.LaunchPivot = poseBounds.ContainsKey(entity) ? centre : transform.ValueRO.Position;
                     if (newLaunch && !trailsOnly && (settings.LaunchDeparturePuff || bridge.GameplayAudio != null)
                         && departures++ < settings.MaximumImpactsPerFrame)
+                    {
                         bridge.ReceiveLaunch(centre, f.LaunchDirection, size);
+                        if (bridge.GameplayAudio != null && !SystemAPI.HasComponent<SnakeSegment>(entity)
+                            && SystemAPI.HasComponent<EnemyArchetype>(entity))
+                        {
+                            var cue = LaunchReaction(SystemAPI.GetComponent<EnemyArchetype>(entity).Value,
+                                launch.ValueRO, settings.ExceptionalChainDepth);
+                            if (cue.HasValue) bridge.ReceiveGameplaySfx(cue.Value, centre);
+                        }
+                    }
                 }
                 if (launch.ValueRO.Phase == EnemyLaunchPhase.Launched && speed >= settings.TrailMinimumSpeed
                     && trails++ < settings.MaximumTrails)
@@ -296,10 +315,36 @@ namespace CrowdPunch.Systems.Presentation
         private static void Publish(PlayerEcsBridge bridge, DeferredImpact impact)
         {
             bridge.ReceiveImpact(impact.Message);
-            if (impact.GoblinGrunt) bridge.ReceiveGameplaySfx(GameplaySfxCue.GoblinGrunt, impact.Message.Position);
+            if (impact.Reaction.HasValue) bridge.ReceiveGameplaySfx(impact.Reaction.Value, impact.Message.Position);
         }
 
-        private static bool IsSmallGoblin(EnemyArchetypeKind kind) => kind is EnemyArchetypeKind.Baseline
-            or EnemyArchetypeKind.Dasher or EnemyArchetypeKind.Ranged or EnemyArchetypeKind.LinkedPair;
+        private static GameplaySfxCue? HitReaction(EnemyArchetypeKind kind, in CombatFeedbackMessage impact)
+        {
+            bool punch = impact.Kind == CombatImpactKind.Punch;
+            bool bump = impact.Kind == CombatImpactKind.EnemyCollision;
+            if (kind == EnemyArchetypeKind.Dasher)
+                return punch || bump ? GameplaySfxCue.GoblinGrunt : null;
+            if (kind is not (EnemyArchetypeKind.Baseline or EnemyArchetypeKind.Ranged
+                or EnemyArchetypeKind.Armored or EnemyArchetypeKind.LinkedPair)) return null;
+            if (GameplaySfx.IsAudibleBank(impact)) return GameplaySfxCue.TrooperBank;
+            if (bump) return GameplaySfxCue.TrooperBump;
+            if (!punch) return null;
+            return kind switch
+            {
+                EnemyArchetypeKind.Ranged => GameplaySfxCue.RangerHit,
+                EnemyArchetypeKind.Armored => GameplaySfxCue.UnarmoredHit,
+                _ => GameplaySfxCue.TrooperPunch
+            };
+        }
+
+        internal static GameplaySfxCue? LaunchReaction(EnemyArchetypeKind kind, in EnemyLaunchState launch, int exceptional)
+        {
+            // The longer Ranged, Armored and paired reactions already cover a direct punch flight.
+            if (kind is not (EnemyArchetypeKind.Baseline or EnemyArchetypeKind.Ranged
+                or EnemyArchetypeKind.Armored or EnemyArchetypeKind.LinkedPair)) return null;
+            if (launch.LastCause == EnemyLaunchCause.PlayerPunch && kind != EnemyArchetypeKind.Baseline) return null;
+            return launch.Owner == EnemyLaunchOwner.Player && launch.FeedbackChainDepth >= exceptional
+                ? GameplaySfxCue.TrooperLongLaunch : GameplaySfxCue.TrooperLaunch;
+        }
     }
 }

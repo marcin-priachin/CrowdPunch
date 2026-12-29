@@ -25,6 +25,7 @@ namespace CrowdPunch.Components
         public bool HitEnemy;
         public bool HitEnemyBody;
         public bool HitArmor;
+        public bool HitTrooperArmor;
         public float3 ArmorContact;
         public bool ShowBlock;
         public float3 BlockContact;

@@ -143,7 +143,9 @@ namespace CrowdPunch.Systems.Presentation
                                 Kind = CombatImpactKind.PunchBlocked, Position = punch.BlockContact,
                                 Direction = -punch.Direction, Intensity = 1f
                             });
-                        if (punch.HitArmor) bridge.ReceiveGameplaySfx(GameplaySfxCue.ArmorBlock, punch.ArmorContact);
+                        if (punch.HitArmor)
+                            bridge.ReceiveGameplaySfx(punch.HitTrooperArmor ? GameplaySfxCue.TrooperBlock
+                                : GameplaySfxCue.ArmorBlock, punch.ArmorContact);
                         if (punch.RedirectedProjectile)
                             bridge.ReceiveGameplaySfx(GameplaySfxCue.GoblinWizardProjectileRedirect, punch.ProjectileRedirectContact);
                     }

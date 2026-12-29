@@ -33,7 +33,8 @@ namespace CrowdPunch.Configuration
         public AudioClip[] PlayerHurt;
 
         [Header("Goblins")]
-        [Tooltip("Hit reaction shared by Baseline, Dasher, Ranged and Linked Pair.")]
+        public GoblinTrooperSounds Trooper;
+        [Tooltip("Dasher hit reaction. Also used by legacy profiles without trooper voices.")]
         public AudioClip[] GoblinGrunt;
         public AudioClip[] LinkedPairShock;
         public AudioClip[] EliteLaunch;
@@ -43,6 +44,7 @@ namespace CrowdPunch.Configuration
         public AudioClip[] ArmorBreak;
 
         [Header("Spells and creature effects")]
+        public AudioClip[] RangerCharge;
         public AudioClip[] RangerCast;
         public AudioClip[] RangerImpact;
         public AudioClip[] FlowerWindup;

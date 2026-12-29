@@ -22,6 +22,8 @@ namespace CrowdPunch.Mono.Player
         private WorldLoopAudioPool finaleFlight, finaleWarning, fuses;
         private ExplosionAudio explosions;
         private GameplaySfxPlayback playback;
+        private GoblinVoicePool troopers;
+        private Vector3 interruptedRanger;
         private Transform audioCamera;
         private int nextCrowdVoice;
         private int accentSlot = -1;
@@ -49,6 +51,9 @@ namespace CrowdPunch.Mono.Player
             if (profiles == null || profiles.Default == null) return;
             profile = profiles.Default;
             playback = new GameplaySfxPlayback(profile);
+            if (profile.Trooper?.Punch?.Length > 0)
+                troopers = new GoblinVoicePool(playback, profile.Trooper, MakeVoice("Goblin voice", false),
+                    MakeVoice("Goblin voice", false), MakeVoice("Goblin voice", false));
             bridge = player;
             levelSequence = sequence;
             controller = player.GetComponent<PlayerController>();
@@ -306,6 +311,7 @@ namespace CrowdPunch.Mono.Player
             heartVoice.Stop();
             dashVoice.Stop();
             explosions.Clear();
+            troopers?.Clear();
             fuses?.Clear();
             if (!preserveDischarge) projectileDischargeVoice?.Stop();
             dasherRolls?.Clear();
@@ -544,10 +550,64 @@ namespace CrowdPunch.Mono.Player
 
         private readonly double[] nextCue = new double[(int)GameplaySfxCue.Count];
 
+        private void PlayTrooperCue(GameplaySfxCue cue, Vector3 position, double now)
+        {
+            float gain = CrowdImpactGain(position);
+            if (gain <= 0f) return;
+            // The interruption is observed before the punch mailbox in the same presentation pass.
+            if (cue == GameplaySfxCue.RangerInterrupted) interruptedRanger = position;
+            if (cue == GameplaySfxCue.RangerHit && now < nextCue[(int)GameplaySfxCue.RangerInterrupted]
+                && (position - interruptedRanger).sqrMagnitude < 1f) return;
+            if (cue is GameplaySfxCue.TrooperBump or GameplaySfxCue.TrooperBank
+                or GameplaySfxCue.TrooperLaunch or GameplaySfxCue.TrooperLongLaunch)
+                gain *= PlayerPreferences.Gain(PlayerPreference.CrowdImpacts);
+            if (cue == GameplaySfxCue.RangerWindup)
+                PlayWorld(profile.RangerCharge, position, .40f, 3f, playerRelative: true);
+            troopers.React(cue, now, gain, PlayerRelativePan(position));
+            var s = profile.Trooper;
+            var effect = cue switch
+            {
+                GameplaySfxCue.RangerCast => profile.RangerCast,
+                GameplaySfxCue.RangerImpact => profile.RangerImpact,
+                GameplaySfxCue.TrooperBlock => s.ShieldKnock,
+                GameplaySfxCue.HelmetLost => s.HelmetDrop,
+                GameplaySfxCue.ShieldLost => s.ShieldSplit,
+                GameplaySfxCue.PairSwingA or GameplaySfxCue.PairSwingB => s.Taut,
+                GameplaySfxCue.LinkedPairEnemyShock => s.Shock,
+                GameplaySfxCue.PairSurvivor or GameplaySfxCue.PairSevered => s.Snap,
+                _ => null
+            };
+            if (effect != null) PlayWorld(effect, position, .59f, 2f, playerRelative: true);
+            nextCue[(int)cue] = now + (cue == GameplaySfxCue.TrooperBump ? .08 : .17);
+        }
+
         private void OnWorldCue(GameplaySfxCue cue, Vector3 position)
         {
             double now = Time.unscaledTimeAsDouble;
+            if (cue == GameplaySfxCue.RangerInterrupted && profile.RangerCharge?.Length > 0)
+            {
+                foreach (var voice in worldVoices)
+                    if (voice.clip != null && System.Array.IndexOf(profile.RangerCharge, voice.clip) >= 0
+                        && (voice.transform.position - position).sqrMagnitude < 1f)
+                        voice.Stop();
+            }
+            if (troopers == null)
+                cue = cue switch
+                {
+                    GameplaySfxCue.TrooperBlock => GameplaySfxCue.ArmorBlock,
+                    GameplaySfxCue.HelmetLost or GameplaySfxCue.ShieldLost => GameplaySfxCue.ArmorBreak,
+                    GameplaySfxCue.TrooperPunch or GameplaySfxCue.TrooperBump or GameplaySfxCue.PairHitA
+                        or GameplaySfxCue.PairHitB or GameplaySfxCue.RangerHit => GameplaySfxCue.GoblinGrunt,
+                    _ => cue
+                };
             if (!CanPlay || now < nextCue[(int)cue]) return;
+            if (troopers != null && (cue is >= GameplaySfxCue.TrooperPunch and <= GameplaySfxCue.PairSurvivor
+                or GameplaySfxCue.RangerCast
+                or GameplaySfxCue.RangerImpact or GameplaySfxCue.LinkedPairEnemyShock))
+            {
+                PlayTrooperCue(cue, position, now);
+                return;
+            }
             if (cue == GameplaySfxCue.LoveHeartSpawn)
             {
                 heartVoice.panStereo = PlayerRelativePan(position);

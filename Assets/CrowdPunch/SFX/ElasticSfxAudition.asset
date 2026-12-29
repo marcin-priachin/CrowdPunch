@@ -60,6 +60,72 @@ MonoBehaviour:
   PlayerHurt:
   - {fileID: 8300000, guid: 0b815b8613e1e9f4da7deb0fd851b1ad, type: 3}
   - {fileID: 8300000, guid: 7582391a731a6d94383b7af825e4e390, type: 3}
+  Trooper:
+    Punch:
+    - {fileID: 8300000, guid: ea7fa3e1ce3a4e36acfe8d0acccb5a61, type: 3}
+    - {fileID: 8300000, guid: bec6140e22d8495a90a6f65b044b98ea, type: 3}
+    - {fileID: 8300000, guid: 36a96bfcb19546aeb76ffe5fc6d3d121, type: 3}
+    - {fileID: 8300000, guid: f3b01a569aaa43f0bd6a6a015b06b776, type: 3}
+    - {fileID: 8300000, guid: b41676ebe5024f639fa888ae69679cb9, type: 3}
+    Bump:
+    - {fileID: 8300000, guid: 22d2b58cb0e84f29b0e70a6b57872051, type: 3}
+    - {fileID: 8300000, guid: 6a51be04975740a18d697267e3c4bc36, type: 3}
+    - {fileID: 8300000, guid: 81823b2ddc914ee1b8cff09b92e78af9, type: 3}
+    Bank:
+    - {fileID: 8300000, guid: 6e6a0655fb7c46a198cc56f323ae0eed, type: 3}
+    CartoonLaunch:
+    - {fileID: 8300000, guid: 564b8c0ad79641cd829cda79a2d29a02, type: 3}
+    - {fileID: 8300000, guid: 07f122203d074bc0a3a700382fb52462, type: 3}
+    - {fileID: 8300000, guid: 8bfe5acab2b0475a98827d3e8aae6195, type: 3}
+    - {fileID: 8300000, guid: db48153c1cc8498081938f662d07a93d, type: 3}
+    LongLaunch:
+    - {fileID: 8300000, guid: bb7acdbb118745e68352be4167ee5136, type: 3}
+    Windup:
+    - {fileID: 8300000, guid: ac4fc5a78b9547dfbac709e40e146041, type: 3}
+    Cast:
+    - {fileID: 8300000, guid: f5db1f476d8d46dd9325146ad9d4c912, type: 3}
+    - {fileID: 8300000, guid: 76a1810b782243b9aead4ce3736bddcc, type: 3}
+    Surprise:
+    - {fileID: 8300000, guid: 922f4ad0fd0c40869b370835f43ddabf, type: 3}
+    Indignant:
+    - {fileID: 8300000, guid: 9f67199b0b8a42b0bb42e89cf20a8a7b, type: 3}
+    Block:
+    - {fileID: 8300000, guid: 7c646fccd1ac468f90d90c32466f3696, type: 3}
+    Taunt:
+    - {fileID: 8300000, guid: b447ec5f50d8495da767d6e781678e9b, type: 3}
+    HelmetLost:
+    - {fileID: 8300000, guid: 683711d1bfa445898ef8e1c10454cc1a, type: 3}
+    ShieldLost:
+    - {fileID: 8300000, guid: 06a13dbb0cd843dc999dd709f3dd4264, type: 3}
+    Panic:
+    - {fileID: 8300000, guid: 4bbfb362fd054a75859520c789cd914c, type: 3}
+    ShieldKnock:
+    - {fileID: 8300000, guid: f70fff99c8424cd399c621f9da967e40, type: 3}
+    HelmetDrop:
+    - {fileID: 8300000, guid: 521bc224a56c4667bee07f336c55fe29, type: 3}
+    ShieldSplit:
+    - {fileID: 8300000, guid: 01b0b1222de549f49ae86f8bb975e275, type: 3}
+    HitA:
+    - {fileID: 8300000, guid: fce5696805064decb2d8ea31b9254b5b, type: 3}
+    HitB:
+    - {fileID: 8300000, guid: 8da557d9b6c84dff83e7780220da7553, type: 3}
+    SwingA:
+    - {fileID: 8300000, guid: ef2ba8fd699b492da0b93f3fa27132bb, type: 3}
+    - {fileID: 8300000, guid: 558469cc7e684be3beba17bdf46a961f, type: 3}
+    SwingB:
+    - {fileID: 8300000, guid: 66e0a295cd5047bca9e68e78770cda6a, type: 3}
+    ReplyA:
+    - {fileID: 8300000, guid: 2ad26856cf664556a13a015861114b7a, type: 3}
+    ReplyB:
+    - {fileID: 8300000, guid: f861a51a8c4b4a798a1fbfea911afb12, type: 3}
+    Survivor:
+    - {fileID: 8300000, guid: 223be69bb60545e68ce8a571a04b479b, type: 3}
+    Taut:
+    - {fileID: 8300000, guid: f011efaf43ac46278fb53c0b51dea250, type: 3}
+    Shock:
+    - {fileID: 8300000, guid: 652d3a1f5fcc4505b050a854dc101612, type: 3}
+    Snap:
+    - {fileID: 8300000, guid: ae366186db5543a6a38008dfc2004921, type: 3}
   GoblinGrunt:
   - {fileID: 8300000, guid: 8b1d2e21066107a47b80702ffde7ac21, type: 3}
   - {fileID: 8300000, guid: 5429636950963a24c9bc61e27f1c250c, type: 3}
@@ -75,11 +141,12 @@ MonoBehaviour:
   ArmorBreak:
   - {fileID: 8300000, guid: 37d44d45f1d73a34ebd8b0301666bb24, type: 3}
   - {fileID: 8300000, guid: defc22b611ff1344896b7cbe14c18ea0, type: 3}
+  RangerCharge:
+  - {fileID: 8300000, guid: 1d117a343bc14846992da1b43dcff7c8, type: 3}
   RangerCast:
-  - {fileID: 8300000, guid: 18e214f8d341ce24087d9564838bb6e5, type: 3}
-  - {fileID: 8300000, guid: d9e6852e8eca54a4dad2b4bf594d823c, type: 3}
+  - {fileID: 8300000, guid: 80332201483e471f8d77102e73538a13, type: 3}
   RangerImpact:
-  - {fileID: 8300000, guid: 4624e05bfb2bdc044ba1d9ee704964d0, type: 3}
+  - {fileID: 8300000, guid: 21b29a85948b437ca8efcfe128e42147, type: 3}
   FlowerWindup:
   - {fileID: 8300000, guid: a9c9fb01d685f2241bff89c2cc829db6, type: 3}
   - {fileID: 8300000, guid: 560ad103f769b9c47a4c272a4c69a7c8, type: 3}

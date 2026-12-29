@@ -304,10 +304,20 @@ across callbacks. This is a safeguard for overlapping peaks, not true-peak meter
 Boss impact and defeat cues keep their own presentation triggers. World cues use eight pooled voices, range
 attenuation and per-cue throttling. Crowd collisions and exceptional chains use two dedicated
 voices with player-relative distance falloff and camera-relative stereo pan. They keep the
-strongest audible contact per presentation frame and share a playback cadence. Baseline, Dasher,
-Ranged and Linked Pair share squeaky reactions on confirmed punches and qualifying crowd hits.
-Linked Pair chain damage plays an electric zap through the player hurt voice or at the
-nearest enemy contact per presentation frame (LINK-003/004).
+strongest audible contact per presentation frame and share a playback cadence.
+
+Elastic assigns the Baseline, Ranged, Armored and Linked Pair clips in the Trooper section
+and the orb effects in Ranger Cast and Ranger Impact (ENEMY-002/003/014, LINK-002/005).
+Combat feedback routes confirmed hits by archetype and observes new launch sequences.
+The shared flight calls use the five original cartoon takes. Direct Ranged, unarmored
+and paired punches use their own reactions. Dasher retains Goblin Grunt and its roll loop.
+Three pooled voices reserve delayed replies and favor direct punches over secondary bumps.
+Suspension and restart stop pending calls. GameplaySfxBridgeSystem observes ranged wind-ups,
+interruptions, armor stage changes and swings. PunchRequest distinguishes trooper blocks
+from boss armor contacts. LinkedPairLifecycleSystem records a defeat-driven break in
+the bounded enemy audio buffer before destroying the pair. The survivor answers only
+when one endpoint remains. Enemy shocks use the new link effect while player shocks
+retain the dedicated hurt voice and original recording (LINK-003/004).
 Dragon flame starts with a positional whoosh and sustains a quiet loop at the sampled mouth.
 The loop continues through launches that extend an active flame and fades when emission ends
 (DRAGON-001/002).

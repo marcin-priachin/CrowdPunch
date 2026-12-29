@@ -35,7 +35,7 @@ namespace CrowdPunch.Mono.Player
             return clip;
         }
 
-        internal bool Play(AudioSource source, AudioClip[] clips, float volume)
+        internal bool Play(AudioSource source, AudioClip[] clips, float volume, float delay = 0f)
         {
             var clip = Pick(clips);
             if (clip == null) return false;
@@ -55,7 +55,8 @@ namespace CrowdPunch.Mono.Player
             if (offset > 0f && offset < clip.length)
                 source.timeSamples = Mathf.RoundToInt(offset * clip.frequency);
             source.volume = volume * PlayerPreferences.Gain(PlayerPreference.Effects);
-            source.Play();
+            if (delay > 0f) source.PlayDelayed(delay);
+            else source.Play();
             return true;
         }
 

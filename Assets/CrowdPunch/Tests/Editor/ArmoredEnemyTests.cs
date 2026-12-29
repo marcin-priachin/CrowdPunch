@@ -138,6 +138,7 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<PunchRequest>(player).HitEnemy, Is.True);
             Assert.That(em.GetComponentData<PunchRequest>(player).IsResolved, Is.True);
             Assert.That(em.GetComponentData<PunchRequest>(player).ShowBlock, Is.True, "ENEMY-014");
+            Assert.That(em.GetComponentData<PunchRequest>(player).HitTrooperArmor, Is.True, "ENEMY-014");
             Assert.That(em.IsComponentEnabled<ExternalImpulse>(armored), Is.False);
             Assert.That(em.IsComponentEnabled<DamageRequest>(armored), Is.False);
             Assert.That(em.GetComponentData<EnemyLaunchState>(armored).LaunchSequence, Is.Zero);

@@ -16,6 +16,11 @@ namespace CrowdPunch.Mono.Player
         AlienSpikeWindup, AlienSpikeVolley, AlienSpikeBurst, AlienSpikeImpact,
         MushroomWindup, MushroomFire,
         SporellaWindup, SporellaFire, SporellaImpactFire, FungalShotImpact,
-        LoveHeartSpawn, Count
+        LoveHeartSpawn,
+        TrooperPunch, TrooperBump, TrooperBank, TrooperLaunch, TrooperLongLaunch,
+        RangerWindup, RangerInterrupted, RangerHit,
+        TrooperBlock, HelmetLost, ShieldLost, UnarmoredHit,
+        PairHitA, PairHitB, PairSwingA, PairSwingB, PairReplyA, PairReplyB, PairSevered, PairSurvivor,
+        Count
     }
 }

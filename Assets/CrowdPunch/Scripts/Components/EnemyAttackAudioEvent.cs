@@ -7,7 +7,8 @@ namespace CrowdPunch.Components
     {
         AlienSpikeWindup, AlienSpikeVolley, AlienSpikeBurst,
         MushroomWindup, MushroomFire,
-        SporellaWindup, SporellaFire, SporellaImpactFire
+        SporellaWindup, SporellaFire, SporellaImpactFire,
+        PairSevered, PairSurvivor
     }
 
     [InternalBufferCapacity(EnemyAttackAudioEvent.Capacity)]

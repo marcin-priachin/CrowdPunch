@@ -268,8 +268,19 @@ namespace CrowdPunch.Tests
             Assert.That(em.Exists(pair), Is.False); Assert.That(em.GetComponentData<EnemyLaunchState>(a).Phase, Is.EqualTo(EnemyLaunchPhase.Defeated));
             Assert.That(em.GetComponentData<LinkedPairEndpoint>(b).Pair, Is.EqualTo(Entity.Null)); Assert.That(em.GetComponentData<Health>(b).Current, Is.EqualTo(100));
         }
+        [Test] public void Link005_OnlyRealDefeatRecordsOneSurvivorAtItsOwnPosition() {
+            var audio = em.CreateEntity(typeof(EnemyAttackAudioEvent));
+            em.SetComponentData(a, new EnemyLaunchState { Phase = EnemyLaunchPhase.Defeated });
+            Lifecycle();
+            var events = em.GetBuffer<EnemyAttackAudioEvent>(audio);
+            Assert.That(events.Length, Is.EqualTo(1));
+            Assert.That(events[0].Kind, Is.EqualTo(EnemyAttackAudioKind.PairSurvivor));
+            Assert.That(events[0].Position, Is.EqualTo(em.GetComponentData<LocalTransform>(b).Position));
+        }
         [Test] public void Link007_MissingEndpointClearsRecordAndSurvivor() {
-            em.DestroyEntity(a); Lifecycle(); Assert.That(em.Exists(pair), Is.False); Assert.That(em.GetComponentData<LinkedPairEndpoint>(b).Pair, Is.EqualTo(Entity.Null));
+            var audio = em.CreateEntity(typeof(EnemyAttackAudioEvent));
+            em.DestroyEntity(a); Lifecycle(); Assert.That(em.Exists(pair), Is.False);
+            Assert.That(em.GetBuffer<EnemyAttackAudioEvent>(audio).Length, Is.Zero); Assert.That(em.GetComponentData<LinkedPairEndpoint>(b).Pair, Is.EqualTo(Entity.Null));
         }
         [Test] public void Link007_WarningsActivateBothEndpointsOnlyWhenBothAreClear() {
             em.AddComponentData(a, new EnemySpawnWarning { Position = new float3(-2, 0, 0), Radius = .5f });

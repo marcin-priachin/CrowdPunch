@@ -58,6 +58,8 @@ namespace CrowdPunch.Systems.Presentation
 
         private static GameplaySfxCue AttackCue(EnemyAttackAudioKind kind) => kind switch
         {
+            EnemyAttackAudioKind.PairSevered => GameplaySfxCue.PairSevered,
+            EnemyAttackAudioKind.PairSurvivor => GameplaySfxCue.PairSurvivor,
             EnemyAttackAudioKind.AlienSpikeWindup => GameplaySfxCue.AlienSpikeWindup,
             EnemyAttackAudioKind.AlienSpikeVolley => GameplaySfxCue.AlienSpikeVolley,
             EnemyAttackAudioKind.AlienSpikeBurst => GameplaySfxCue.AlienSpikeBurst,
@@ -68,6 +70,46 @@ namespace CrowdPunch.Systems.Presentation
             EnemyAttackAudioKind.SporellaImpactFire => GameplaySfxCue.SporellaImpactFire,
             _ => throw new System.ArgumentOutOfRangeException(nameof(kind))
         };
+
+        private void ObserveRangers()
+        {
+            float nearest = float.PositiveInfinity;
+            float3 listener = bridge.transform.position;
+            float3 windup = default;
+            foreach (var (attack, pose, role, entity) in SystemAPI.Query<RefRO<RangedAttackState>, RefRO<LocalTransform>,
+                         RefRO<EnemyArchetype>>().WithNone<RespawnRequest>().WithEntityAccess())
+            {
+                if (role.ValueRO.Value != EnemyArchetypeKind.Ranged) continue;
+                var position = pose.ValueRO.Position;
+                Observe(entity, GameplaySfxCue.RangerInterrupted, attack.ValueRO.CancelledWindUps, position);
+                if (!Changed(entity, GameplaySfxCue.RangerWindup,
+                        attack.ValueRO.Phase == RangedAttackPhase.WindUp ? 1u : 0u, true)) continue;
+                float distance = math.distancesq(position.xz, listener.xz);
+                if (distance >= nearest) continue;
+                nearest = distance;
+                windup = position;
+            }
+            if (math.isfinite(nearest)) bridge.ReceiveGameplaySfx(GameplaySfxCue.RangerWindup, windup);
+        }
+
+        private void ObserveSwings()
+        {
+            foreach (var pairRef in SystemAPI.Query<RefRO<LinkedPair>>())
+            {
+                var pair = pairRef.ValueRO;
+                var swing = pair.Swing;
+                if (swing.Endpoint == Entity.Null) continue;
+                bool first = swing.Endpoint == pair.A;
+                Entity partner = first ? pair.B : pair.A;
+                var cue = first ? GameplaySfxCue.PairSwingA : GameplaySfxCue.PairSwingB;
+                if (!Changed(swing.Endpoint, cue, swing.LaunchSequence, true)
+                    || !SystemAPI.HasComponent<LocalTransform>(swing.Endpoint)
+                    || !SystemAPI.HasComponent<LocalTransform>(partner)) continue;
+                bridge.ReceiveGameplaySfx(cue, SystemAPI.GetComponent<LocalTransform>(swing.Endpoint).Position);
+                bridge.ReceiveGameplaySfx(first ? GameplaySfxCue.PairReplyB : GameplaySfxCue.PairReplyA,
+                    SystemAPI.GetComponent<LocalTransform>(partner).Position);
+            }
+        }
 
         private void ObserveEnemies()
         {
@@ -80,7 +122,15 @@ namespace CrowdPunch.Systems.Presentation
 
             foreach (var (armor, pose, entity) in SystemAPI.Query<RefRO<EnemyArmor>, RefRO<LocalTransform>>()
                          .WithNone<RespawnRequest>().WithEntityAccess())
-                Observe(entity, GameplaySfxCue.ArmorBreak, armor.ValueRO.HitSequence, pose.ValueRO.Position);
+            {
+                var stage = armor.ValueRO;
+                if (Changed(entity, GameplaySfxCue.ArmorBreak, stage.HitSequence))
+                    bridge.ReceiveGameplaySfx(stage.Stages == 1 ? GameplaySfxCue.HelmetLost : GameplaySfxCue.ShieldLost,
+                        pose.ValueRO.Position);
+            }
+
+            ObserveRangers();
+            ObserveSwings();
 
             foreach (var (shot, entity) in SystemAPI.Query<RefRO<RangedProjectile>>().WithEntityAccess())
                 Observe(entity, GameplaySfxCue.RangerCast, 1u, shot.ValueRO.Start, playFirst: true);
@@ -302,10 +352,15 @@ namespace CrowdPunch.Systems.Presentation
 
         private void Observe(Entity entity, GameplaySfxCue cue, uint value, float3 position, bool playFirst = false)
         {
+            if (Changed(entity, cue, value, playFirst)) bridge.ReceiveGameplaySfx(cue, position);
+        }
+
+        private bool Changed(Entity entity, GameplaySfxCue cue, uint value, bool playFirst = false)
+        {
             var key = (entity, cue);
             current[key] = value;
             bool changed = previous.TryGetValue(key, out uint last) ? value != last : playFirst;
-            if (value != 0 && changed) bridge.ReceiveGameplaySfx(cue, position);
+            return value != 0 && changed;
         }
     }
 }
