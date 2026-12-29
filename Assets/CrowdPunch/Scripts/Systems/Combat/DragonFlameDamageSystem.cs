@@ -11,7 +11,7 @@ using Unity.Profiling;
 
 namespace CrowdPunch.Systems.Combat
 {
-    [BurstCompile, UpdateInGroup(typeof(GamePostPhysicsGroup)), UpdateAfter(typeof(EnemyFacingSystem))]
+    [BurstCompile, UpdateInGroup(typeof(GamePostPhysicsGroup)), UpdateBefore(typeof(EnemyAttackDetonationSystem))]
     public partial struct DragonFlameDamageSystem : ISystem
     {
         private static readonly ProfilerMarker Marker = new ProfilerMarker("CrowdPunch.DragonFlameDamage");

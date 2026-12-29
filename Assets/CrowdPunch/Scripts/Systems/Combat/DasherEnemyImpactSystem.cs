@@ -13,26 +13,41 @@ namespace CrowdPunch.Systems.Combat
     /// <summary>Resolves swept Dasher overlaps without using solver contacts against ordinary enemies.</summary>
     [BurstCompile]
     [UpdateInGroup(typeof(GamePostPhysicsGroup))]
+    // Physical launches already confirmed by the solver take precedence over swept-only contacts.
+    [UpdateAfter(typeof(EnemyLaunchCollisionSystem))]
     [UpdateBefore(typeof(ExplosionResolutionSystem))]
     [UpdateBefore(typeof(Physics.EnemyRecoverySystem))]
     public partial struct DasherEnemyImpactSystem : ISystem
     {
+        private struct SweepHit : System.IComparable<SweepHit>
+        {
+            public Entity Source, Target;
+            public float3 End, Incoming, Normal;
+            public float VelocityScale;
+            public ImpactPriority Priority;
+            public int CompareTo(SweepHit other) => Priority.CompareTo(other.Priority);
+        }
+
         // Boss parts retain solver collision (category 8). They are intentionally excluded from the
         // ordinary swept query, which would otherwise hit a head through its shielding hand.
         internal static bool ResolveBossContact(EntityManager em, Entity source, Entity part,
             float impulse, float minimumImpulse, double now, float3 point, float3 normal)
         {
-            if (impulse < minimumImpulse) return false;
-            return BossImpactResolution.TryHit(em, source, part, impulse,
-                em.GetComponentData<DasherSettings>(source).BossDamage, now, point, normal);
+            float damage = BossContactDamage(em, source, impulse, minimumImpulse);
+            return damage > 0f && BossImpactResolution.TryHit(em, source, part, impulse, damage, now, point, normal);
         }
+
+        internal static float BossContactDamage(EntityManager em, Entity source, float impulse, float minimumImpulse) =>
+            impulse >= minimumImpulse ? em.GetComponentData<DasherSettings>(source).BossDamage : 0f;
+
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
             EntityQuery targetQuery = SystemAPI.QueryBuilder()
                 .WithAll<Enemy, LocalTransform, EnemyContactDamageSettings, EnemyLaunchState, KnockbackResponse>()
                 .WithNone<RespawnRequest>().Build();
-            NativeArray<Entity> targets = targetQuery.ToEntityArray(Allocator.Temp);
+            using var targets = targetQuery.ToEntityArray(Allocator.Temp);
+            using var hits = new NativeList<SweepHit>(Allocator.Temp);
             using var shooterWalls = SystemAPI.QueryBuilder()
                 .WithAll<LocalTransform, EnemyContactDamageSettings, EnemyLaunchState, KnockbackResponse>()
                 .WithAny<MushroomBodyHit, SporellaSettings>()
@@ -63,12 +78,13 @@ namespace CrowdPunch.Systems.Combat
             ComponentLookup<ExplosiveDetonationRequest> detonationRequests =
                 SystemAPI.GetComponentLookup<ExplosiveDetonationRequest>();
 
-            foreach ((RefRO<DasherSettings> settings, RefRW<DasherState> dash,
+            foreach ((RefRW<DasherState> dash,
                          RefRO<EnemyLaunchState> sourceLaunch, RefRW<LocalTransform> sourceTransform,
-                         RefRO<EnemyContactDamageSettings> sourceRadius, DynamicBuffer<DasherHitHistory> history,
+                         RefRO<EnemyContactDamageSettings> sourceRadius,
                          Entity source) in
-                     SystemAPI.Query<RefRO<DasherSettings>, RefRW<DasherState>, RefRO<EnemyLaunchState>,
-                             RefRW<LocalTransform>, RefRO<EnemyContactDamageSettings>, DynamicBuffer<DasherHitHistory>>()
+                     SystemAPI.Query<RefRW<DasherState>, RefRO<EnemyLaunchState>,
+                             RefRW<LocalTransform>, RefRO<EnemyContactDamageSettings>>()
+                         .WithAll<DasherSettings, DasherHitHistory>()
                          .WithNone<RespawnRequest>().WithEntityAccess())
             {
                 if (sourceLaunch.ValueRO.Phase != EnemyLaunchPhase.Launched) continue;
@@ -119,14 +135,25 @@ namespace CrowdPunch.Systems.Combat
                     if (SnakeHitRules.Protected(state.EntityManager, target)) continue;
                     float combinedRadius = math.max(0f, sourceRadius.ValueRO.ContactRadius)
                         + math.max(0f, radii[target].ContactRadius);
-                    var targetPose = transforms[target];
-                    if (target != wall && DistanceSqToSegment(targetPose.Position, start, end) > combinedRadius * combinedRadius) continue;
-                    ResolveImpact(em, source, target, end, incoming, target == wall ? normal : float3.zero,
-                        hasIncomingVelocity ? 1f : inverseStep, targetPose, dash.ValueRO, settings.ValueRO, history,
-                        ref launches, ref tiers, ref enemyTiers, ref health, ref damageRequests, ref impulses,
-                        ref explosiveStates, ref detonationRequests, ref feedbacks, elapsed,
-                        ref armors, ref armorSettings, ref armorHistory, ref velocities, launchSettings, ref commitments,
-                        stationaryMushrooms, mushroomImpacts, spikeBursts, spikeHistory);
+                    float3 center = transforms[target].Position;
+                    center.y = start.y;
+                    float entry = fraction;
+                    if (target != wall && (!MushroomShotGeometry.SweepPlayer(start, travel, center, combinedRadius,
+                        out entry) || entry > fraction)) continue;
+
+                    var launch = sourceLaunch.ValueRO;
+                    hits.Add(new SweepHit
+                    {
+                        Source = source, Target = target, End = end, Incoming = incoming,
+                        Normal = target == wall ? normal : default,
+                        VelocityScale = hasIncomingVelocity ? 1f : inverseStep,
+                        Priority = new ImpactPriority
+                        {
+                            Fraction = entry, Strength = math.lengthsq(dash.ValueRO.PreservedLaunchedVelocity.xz),
+                            Damage = launch.LaunchDamage, Owner = launch.Owner, Punch = launch.OriginatingPunchSequence,
+                            Depth = launch.FeedbackChainDepth, Position = start, Direction = dash.ValueRO.PreservedLaunchedVelocity
+                        }
+                    });
                 }
                 if (wall != Entity.Null && velocities.TryGetComponent(source, out var velocity))
                 {
@@ -141,12 +168,24 @@ namespace CrowdPunch.Systems.Combat
                     AuthoritativeLaunchPlan.Release(em, source);
                 }
             }
-            targets.Dispose();
+            // ENEMY-007: resolve after all paths are known. Retain the pre-rebound velocity
+            // and let the existing per-launch history and target gates reject ineligible sweeps.
+            if (hits.Length > 1) hits.AsArray().Sort();
+            foreach (var hit in hits)
+            {
+                ResolveImpact(state.EntityManager, hit.Source, hit.Target, hit.End, hit.Incoming, hit.Normal,
+                    hit.VelocityScale, transforms[hit.Target], hit.Priority.Direction,
+                    SystemAPI.GetComponent<DasherSettings>(hit.Source), SystemAPI.GetBuffer<DasherHitHistory>(hit.Source),
+                    ref launches, ref tiers, ref enemyTiers, ref health, ref damageRequests, ref impulses,
+                    ref explosiveStates, ref detonationRequests, ref feedbacks, elapsed,
+                    ref armors, ref armorSettings, ref armorHistory, ref velocities, launchSettings, ref commitments,
+                    stationaryMushrooms, mushroomImpacts, spikeBursts, spikeHistory);
+            }
         }
 
         private static void ResolveImpact(EntityManager em, Entity source, Entity target,
             float3 sourcePosition, float3 incoming, float3 contactNormal, float incomingToVelocity,
-            in LocalTransform targetPose, DasherState dash,
+            in LocalTransform targetPose, float3 preservedVelocity,
             DasherSettings settings, DynamicBuffer<DasherHitHistory> history,
             ref ComponentLookup<EnemyLaunchState> launches, ref ComponentLookup<KnockbackResponse> tiers,
             ref ComponentLookup<EnemyTier> enemyTiers,
@@ -163,13 +202,23 @@ namespace CrowdPunch.Systems.Combat
         {
             float3 targetPosition = targetPose.Position;
             EnemyLaunchState targetLaunch = launches[target];
+            // The sweep is already clipped by blocking shooters. Two flying bodies can
+            // trigger an explosion, but never spend an ordinary damage receipt.
+            if (targetLaunch.Phase == EnemyLaunchPhase.Defeated) return;
+            if (explosiveStates.TryGetComponent(target, out var bomb) && bomb.HasExploded == 0
+                && detonationRequests.HasComponent(target))
+            {
+                Entity trigger = EnemyLaunchTransition.UseOtherTrigger(targetLaunch, launches[source]) ? source : target;
+                ExplosionResolutionSystem.RequestDetonation(ref detonationRequests, target,
+                    EnemyLaunchTransition.CaptureChain(em, trigger, launches[trigger]));
+            }
             if (targetLaunch.Phase != EnemyLaunchPhase.Active && targetLaunch.Phase != EnemyLaunchPhase.Recovering) return;
             uint sequence = launches[source].LaunchSequence;
             const byte actionKind = 1;
             for (int i = 0; i < history.Length; i++)
                 if (history[i].Target == target && history[i].Sequence == sequence && history[i].ActionKind == actionKind) return;
             history.Add(new DasherHitHistory { Target = target, Sequence = sequence, ActionKind = actionKind });
-            if (math.length(dash.PreservedLaunchedVelocity) >= math.max(.01f, launchSettings.UsefulMomentumSpeed))
+            if (math.length(preservedVelocity) >= math.max(.01f, launchSettings.UsefulMomentumSpeed))
             {
                 var incomingLaunch = launches[source];
                 LaunchAimPrediction.StopHoming(ref incomingLaunch);
@@ -183,14 +232,6 @@ namespace CrowdPunch.Systems.Combat
                 launches[source] = incomingLaunch;
             }
 
-            if (explosiveStates.HasComponent(target)
-                && explosiveStates[target].HasExploded == 0
-                && detonationRequests.HasComponent(target))
-            {
-                var trigger = EnemyLaunchTransition.CaptureChain(em, source, launches[source]);
-                ExplosionResolutionSystem.RequestDetonation(ref detonationRequests, target, trigger);
-            }
-
             KnockbackResponseTier tier = tiers[target].Tier;
             float damage = tier == KnockbackResponseTier.Boss ? settings.BossDamage
                 : tier == KnockbackResponseTier.PlayerElite ? settings.EliteDamage
@@ -202,7 +243,7 @@ namespace CrowdPunch.Systems.Combat
             if (armors.HasComponent(target))
             {
                 var armor = armors[target];
-                if (armor.Stages > 0 && math.length(dash.PreservedLaunchedVelocity) < math.max(.01f, launchSettings.UsefulMomentumSpeed)) return;
+                if (armor.Stages > 0 && math.length(preservedVelocity) < math.max(.01f, launchSettings.UsefulMomentumSpeed)) return;
                 var outcome = ArmorHitResolution.Resolve(ref armor, armorSettings[target], armorHistory[target],
                     source, sequence, elapsed, damage);
                 armors[target] = armor;
@@ -210,7 +251,7 @@ namespace CrowdPunch.Systems.Combat
                 if (outcome == ArmorHitOutcome.Absorbed)
                 {
                     var velocity = velocities[target];
-                    velocity.Linear.xz = math.normalizesafe(dash.PreservedLaunchedVelocity.xz, new float2(0, 1))
+                    velocity.Linear.xz = math.normalizesafe(preservedVelocity.xz, new float2(0, 1))
                         * armorSettings[target].KnockbackSpeed;
                     velocities[target] = velocity;
                     return;
@@ -275,8 +316,8 @@ namespace CrowdPunch.Systems.Combat
                 var significance = launches[source];
                 significance.FeedbackChainDepth = math.min(64, significance.FeedbackChainDepth + 1);
                 ImpactFeedbackRecording.Record(ref feedback, CombatImpactKind.EnemyCollision,
-                    (sourcePosition + targetPosition) * .5f, dash.PreservedLaunchedVelocity,
-                    math.length(dash.PreservedLaunchedVelocity), knockback, significance, elapsed);
+                    (sourcePosition + targetPosition) * .5f, preservedVelocity,
+                    math.length(preservedVelocity), knockback, significance, elapsed);
                 feedbacks[target] = feedback;
             }
             if (damage > 0f && health.HasComponent(target) && damageRequests.HasComponent(target)
@@ -290,7 +331,7 @@ namespace CrowdPunch.Systems.Combat
             }
             if (!firesInPlace && knockback > 0f && tier != KnockbackResponseTier.PlayerElite)
             {
-                float3 travelDirection = math.normalizesafe(dash.PreservedLaunchedVelocity);
+                float3 travelDirection = math.normalizesafe(preservedVelocity);
                 travelDirection.y = 0f;
                 travelDirection = math.normalizesafe(travelDirection, new float3(0f, 0f, 1f));
                 float3 hitSideDirection = targetPosition - sourcePosition;
@@ -303,15 +344,6 @@ namespace CrowdPunch.Systems.Combat
                 impulses[target] = new ExternalImpulse { Value = direction * knockback };
                 impulses.SetComponentEnabled(target, true);
             }
-        }
-
-        private static float DistanceSqToSegment(float3 point, float3 start, float3 end)
-        {
-            point.y = start.y;
-            float3 segment = end - start;
-            float lengthSq = math.lengthsq(segment);
-            float t = lengthSq <= 0.0001f ? 0f : math.saturate(math.dot(point - start, segment) / lengthSq);
-            return math.lengthsq(point - (start + segment * t));
         }
     }
 }

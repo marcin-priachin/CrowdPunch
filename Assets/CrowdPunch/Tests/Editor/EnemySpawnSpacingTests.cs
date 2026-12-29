@@ -167,27 +167,75 @@ namespace CrowdPunch.Tests
             Assert.That(math.distance(velocity, math.normalize(direction) * 2f), Is.LessThan(.001f));
         }
 
-        [Test]
-        public void Loop002Loop009_CampaignWavesUseTheirAuthoredFiniteCadence()
+        // LOOP-011. The introduction check is on the outgoing transition, not
+        // every later phase that happens to include the introduced archetype.
+        private static bool Checkpoint(int level, int phase) => level switch
         {
-            var waves = AssetDatabase.FindAssets("t:EnemyWaveSettings", new[] { "Assets/CrowdPunch/Data/Campaign/Waves" })
-                .Select(g => AssetDatabase.LoadAssetAtPath<EnemyWaveSettings>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
-            Assert.Greater(waves.Length, 160);
-            foreach (var wave in waves)
+            1 or 3 or 5 or 22 or 24 or 34 or 42 or 56 or 62 or 74 => true,
+            11 or 14 or 15 or 21 or 23 or 31 or 33 or 41 or 43 or 52 or 61 or 71 => phase == 1,
+            28 or 38 => phase == 2,
+            48 or 58 or 68 or 78 => phase == 3,
+            _ => false
+        };
+
+        // CP25 is the first 56 m court with expanded batches (50 m spacing bounds).
+        // Wide courts still need a sustained phase, never the isolated introduction.
+        private static bool AllowedBatch(int count, float interval, float span, bool sustained) =>
+            count > 0 && interval > 0 && (count <= 8 ||
+                sustained && span >= 50 && count <= 12 && interval >= 4 && interval <= 6);
+
+        [TestCase(12, 32, true, false), TestCase(12, 50, true, true)]
+        [TestCase(9, 70, false, false), TestCase(13, 90, true, false)]
+        public void MediumAudit_Loop011_ExpandedBatchesNeedAnEligibleRoom(int batch, float size,
+            bool sustained, bool accepted) =>
+            Assert.AreEqual(accepted, AllowedBatch(batch, 4, size, sustained));
+
+        private static System.Collections.Generic.IEnumerable<TestCaseData> CampaignPhases()
+        {
+            var paths = AssetDatabase.FindAssets("t:EnemyWaveSettings", new[] { "Assets/CrowdPunch/Data/Campaign/Waves" })
+                .Select(AssetDatabase.GUIDToAssetPath).OrderBy(p => p).ToArray();
+            foreach (var group in paths.GroupBy(p => int.Parse(System.IO.Path.GetFileName(p).Substring(2, 2))))
             {
-                if (wave.LinkedPairCount > 0 || wave.Enemies.Any(e => e.Settings != null &&
-                    (e.Settings.Archetype == CrowdPunch.Configuration.EnemyArchetype.Dragon
-                    || e.Settings.Archetype == CrowdPunch.Configuration.EnemyArchetype.Ninja
-                    || e.Settings.EnemyPrefab.GetComponent<SnakeAuthoring>() != null)))
-                {
-                    Assert.AreEqual(EnemyWaveSpawnMode.AllAtOnce, wave.SpawnMode, wave.name);
-                    Assert.AreEqual(EnemyWaveActivationMode.AllCurrentAndPreviousEnemiesDefeated, wave.ActivationMode, wave.name);
-                    continue;
-                }
-                Assert.AreEqual(EnemyWaveSpawnMode.Batched, wave.SpawnMode, wave.name);
-                Assert.Greater(wave.BatchInterval, 0, wave.name);
-                Assert.That(wave.BatchSize, Is.InRange(1, 8), wave.name);
+                int phase = 0;
+                foreach (string path in group)
+                    yield return new TestCaseData(path, group.Key, ++phase, group.Count())
+                        .SetName("Loop011_" + System.IO.Path.GetFileNameWithoutExtension(path));
             }
+        }
+
+        [Test]
+        public void Loop011_AllCampaignPhaseBanksArePresent()
+        {
+            var phases = CampaignPhases().ToArray();
+            Assert.That(phases.Length, Is.GreaterThanOrEqualTo(219));
+            CollectionAssert.AreEquivalent(Enumerable.Range(1, 80), phases.Select(p => (int)p.Arguments[1]).Distinct());
+        }
+
+        [TestCaseSource(nameof(CampaignPhases))]
+        public void Loop002Loop009_CampaignWavesUseTheirAuthoredFiniteCadence(string path, int level, int phase, int total)
+        {
+            var wave = AssetDatabase.LoadAssetAtPath<EnemyWaveSettings>(path);
+            bool clear = phase == total || Checkpoint(level, phase);
+            Assert.AreEqual(clear ? EnemyWaveActivationMode.AllCurrentAndPreviousEnemiesDefeated
+                : EnemyWaveActivationMode.DurationElapsed, wave.ActivationMode, path);
+            Assert.AreEqual(EnemyWaveSpawnMode.Batched, wave.SpawnMode, path);
+            if (!clear) Assert.That(wave.Duration, Is.GreaterThanOrEqualTo(0), path);
+            float span = 0;
+            if (wave.BatchSize > 8)
+            {
+                var scene = EditorSceneManager.OpenPreviewScene(
+                    $"Assets/CrowdPunch/Scenes/Campaign/Campaign_{level:00}/Campaign_{level:00} Sub Scene.unity");
+                try
+                {
+                    var arena = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<ArenaAuthoring>()).Single();
+                    span = math.cmin(arena.SpacingSize.xz);
+                }
+                finally { EditorSceneManager.ClosePreviewScene(scene); }
+            }
+            bool sustained = total > 1 && !(phase == 1 && Checkpoint(level, phase))
+                && wave.TotalEnemyCount >= wave.BatchSize;
+            Assert.IsTrue(AllowedBatch(wave.BatchSize, wave.BatchInterval, span, sustained),
+                $"{path} phase {phase}, batch {wave.BatchSize} every {wave.BatchInterval}s, spacing {span}");
         }
 
         [Test]

@@ -29,6 +29,7 @@ namespace CrowdPunch.Bakers
                 PlayerOwnedAttacksDamagePlayer = authoring.Settings.PlayerOwnedAttacksDamagePlayer
             });
             AddComponent<PlayerHealthSnapshot>(entity);
+            AddBuffer<PlayerMotionSample>(entity);
             AddComponent(entity, authoring.Settings.CrowdPressure);
             AddComponent(entity, new ObjectiveDamageSettings
             {

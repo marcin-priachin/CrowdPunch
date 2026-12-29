@@ -166,6 +166,36 @@ namespace CrowdPunch.Tests
             Move(target, new float3(0, 0, 8));
         }
 
+        [Test]
+        public void MediumAudit_Dragon004_SortedGroupDrainsLethalFlameBeforeMovement()
+        {
+            MakeExploder(5);
+            var launch = em.GetComponentData<EnemyLaunchState>(source);
+            launch.OriginatingPunchSequence = 42;
+            em.SetComponentData(source, launch);
+            var nearby = Enemy(new float3(6.9f, 0, 8));
+            em.AddComponent<ExternalImpulse>(nearby);
+            em.SetComponentEnabled<ExternalImpulse>(nearby, false);
+            var group = world.GetOrCreateSystemManaged<CrowdPunch.Systems.Groups.GamePostPhysicsGroup>();
+            group.AddSystemToUpdateList(world.GetOrCreateSystemManaged<EnemyAttackDetonationSystem>());
+            group.AddSystemToUpdateList(world.GetOrCreateSystem<DragonFlameDamageSystem>());
+            group.AddSystemToUpdateList(world.GetOrCreateSystem<DragonFacingSystem>());
+            group.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ExplosionResolutionSystem>());
+            group.SortSystems();
+            group.Update();
+            em.CompleteAllTrackedJobs();
+            Assert.IsFalse(em.IsComponentEnabled<ExplosiveDetonationRequest>(target));
+            Assert.AreEqual(1, em.GetComponentData<ExplosiveEnemyState>(target).HasExploded);
+            Assert.AreEqual(EnemyLaunchPhase.Defeated, em.GetComponentData<EnemyLaunchState>(target).Phase);
+            Assert.AreEqual(42, em.GetComponentData<EnemyLaunchState>(nearby).OriginatingPunchSequence);
+            Move(nearby, new float3(7.1f, 0, 8));
+            world.SetTime(new TimeData(.05, .05f));
+            group.Update();
+            em.CompleteAllTrackedJobs();
+            Assert.AreEqual(1, em.GetComponentData<EnemyLaunchState>(nearby).LaunchSequence);
+            Assert.AreEqual(20, em.GetComponentData<DamageRequest>(nearby).Amount);
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void Dragon004_Enemy013_LethalPlayerFlameDetonatesOnceWithPunchCredit(bool pendingBossDetonation)
@@ -520,7 +550,7 @@ namespace CrowdPunch.Tests
         {
             SourceLaunch(EnemyLaunchPhase.Active, EnemyLaunchOwner.None); em.SetComponentData(source, new DragonFlameState { Phase = phase });
             em.SetComponentData(player, new PlayerSnapshot { IsAvailable = true, Position = new float3(10, 0, 0) });
-            world.GetOrCreateSystem<EnemyFacingSystem>().Update(world.Unmanaged); em.CompleteAllTrackedJobs();
+            world.GetOrCreateSystem<DragonFacingSystem>().Update(world.Unmanaged); em.CompleteAllTrackedJobs();
             float3 forward = math.forward(em.GetComponentData<LocalTransform>(source).Rotation);
             Assert.That(math.degrees(math.atan2(forward.x, forward.z)), Is.EqualTo(tuning.TurnDegreesPerSecond * .05f).Within(.001));
         }

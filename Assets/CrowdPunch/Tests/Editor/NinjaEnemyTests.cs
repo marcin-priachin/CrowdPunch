@@ -302,6 +302,38 @@ namespace CrowdPunch.Tests
             finally { physics.Dispose(); }
         }
 
+        [TestCase(30, 4), TestCase(60, 7), TestCase(120, 13)]
+        public void MediumAudit_Ninja001_SavedDashTraversesFiveMetersThenRecovers(int hz, int steps)
+        {
+            var physics = new PhysicsWorld(0, 0, 0);
+            try
+            {
+                float dt = 1f / hz;
+                physics.CollisionWorld.BuildBroadphase(ref physics, dt, float3.zero, true);
+                em.AddComponentData(em.CreateEntity(), new PhysicsWorldSingleton { PhysicsWorld = physics });
+                var e = Ninja(math.right() * 10);
+                var n = State(e);
+                n.Phase = NinjaPhase.Dashing;
+                n.LockedDirection = math.forward();
+                em.SetComponentData(e, n);
+                for (int i = 1; i <= steps; i++)
+                {
+                    Time(i * dt, dt);
+                    world.GetOrCreateSystem<NinjaMovementSystem>().Update(world.Unmanaged);
+                    var pose = em.GetComponentData<LocalTransform>(e);
+                    pose.Position += em.GetComponentData<PhysicsVelocity>(e).Linear * dt;
+                    em.SetComponentData(e, pose);
+                    world.GetOrCreateSystem<NinjaPlayerImpactSystem>().Update(world.Unmanaged);
+                    Assert.That(pose.Position.z, Is.EqualTo(math.min(5f, i * dt * 48f)).Within(.0001f));
+                    Assert.AreEqual(i == steps ? NinjaPhase.Recovering : NinjaPhase.Dashing, State(e).Phase);
+                }
+                Assert.That(State(e).SecondsRemaining, Is.EqualTo(1.6f));
+                Assert.That(State(e).ReadyAt, Is.GreaterThanOrEqualTo(steps * dt + 6 - .0001));
+                Assert.AreEqual(float2.zero, em.GetComponentData<PhysicsVelocity>(e).Linear.xz);
+            }
+            finally { physics.Dispose(); }
+        }
+
         [Test]
         public void Ninja003_DashLocksDirectionTruncatesLastStepAndStopsAtStaticWall()
         {

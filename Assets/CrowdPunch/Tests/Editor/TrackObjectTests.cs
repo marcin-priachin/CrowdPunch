@@ -44,6 +44,48 @@ namespace CrowdPunch.Tests
         private bool Hit(Entity source, float3 direction, bool explosion = false, uint sequence = 1)
             => TrackObjectHitResolution.TryHit(em, target, source, sequence, direction, explosion, 0, default);
 
+        [TestCase(0, false), TestCase(0, true), TestCase(2, false), TestCase(2, true)]
+        [TestCase(5, false), TestCase(5, true)]
+        public void MediumAudit_Track003_OppositesCancelWithoutSpendingCredit(int start, bool reverse)
+        {
+            var state = new TrackObjectState { TargetStep = start, Distance = start * 2f, PushPunch = 17 };
+            if (start == 2) { state.Moving = 1; state.Elapsed = .15f; state.Distance = 3; }
+            em.SetComponentData(target, state);
+            em.AddBuffer<TrackStepCredit>(target);
+            var a = Source(); var b = Source();
+            using var batch = new NativeList<TrackObjectHitResolution.Impact>(Allocator.Temp);
+            foreach (var e in reverse ? new[] { b, a } : new[] { a, b })
+                TrackObjectHitResolution.Collect(em, batch, target, e, 1, e == a ? track.Direction : -track.Direction,
+                    e == b, default, e == a ? 12u : 42u);
+            Assert.IsFalse(TrackObjectHitResolution.Resolve(em, batch, 0));
+            Assert.AreEqual(state, em.GetComponentData<TrackObjectState>(target));
+            Assert.AreEqual(0, em.GetBuffer<BarricadeHitHistory>(target).Length);
+            Assert.AreEqual(0, em.GetBuffer<TrackStepCredit>(target).Length);
+            track.ConsumeNonMovingHits = 1;
+            em.SetComponentData(target, track);
+            Assert.IsFalse(TrackObjectHitResolution.Resolve(em, batch, 0));
+            Assert.AreEqual(2, em.GetBuffer<BarricadeHitHistory>(target).Length);
+        }
+
+        [TestCase(false), TestCase(true)]
+        public void MediumAudit_Track003_DistinctFractionsClampSeparatelyAndNetCreditIsStable(bool reverse)
+        {
+            em.AddBuffer<TrackStepCredit>(target);
+            using var batch = new NativeList<TrackObjectHitResolution.Impact>(Allocator.Temp);
+            var a = Source(); var b = Source();
+            foreach (var e in reverse ? new[] { b, a } : new[] { a, b })
+                TrackObjectHitResolution.Collect(em, batch, target, e, 1, track.Direction, false, default,
+                    e == a ? 42u : 12u, .6f);
+            TrackObjectHitResolution.Collect(em, batch, target, a, 1, track.Direction, true, default, 42, .6f);
+            TrackObjectHitResolution.Collect(em, batch, target, Source(), 1, -track.Direction, false, default, 8, .6f);
+            TrackObjectHitResolution.Collect(em, batch, target, Source(), 1, -track.Direction, false, default, 9, .2f);
+            Assert.IsTrue(TrackObjectHitResolution.Resolve(em, batch, 0));
+            Assert.AreEqual(1, em.GetComponentData<TrackObjectState>(target).TargetStep);
+            Assert.AreEqual(42, em.GetBuffer<TrackStepCredit>(target)[0].PunchSequence);
+            Assert.AreEqual(1, em.GetBuffer<BarricadeHitHistory>(target).Length);
+            Assert.AreEqual(a, em.GetBuffer<BarricadeHitHistory>(target)[0].Source);
+        }
+
         [Test]
         public void Score001_RailPaysEachPhysicalFrontierOnceAndHonorsQueuedReversals()
         {

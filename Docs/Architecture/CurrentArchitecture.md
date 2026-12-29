@@ -1579,7 +1579,10 @@ clocks. Generation changes reset records; surviving recovery starts a full coold
 `DragonFlameAvoidanceSystem` runs before navigation after other tactical intent writers,
 using active eligible cones and lateral separation; launched/committed movement is skipped.
 
-After recovery and shared facing, `DragonFlameDamageSystem` resolves current-position
+For DRAGON-001 and DRAGON-004, `DragonFacingSystem` updates Dragon yaw once after the
+first blast pass. Dragons skip the later general facing pass. They have no ordinary touch
+attack, including push and invulnerability. A flying body still follows COMBAT-015.
+`DragonFlameDamageSystem` then resolves current-position
 XZ victim disks against the mouth sector and Unity Physics solid-cover sweeps. It builds
 one 4m spatial index of enemy candidates per step; source clocks are source/victim
 lifetime keyed and retained through reentry/state transitions. Cover collectors ignore
@@ -1589,8 +1592,8 @@ Intact armor/protection, bosses and protected Snake parts are filtered through e
 rules. Damage uses `EnemyDamageResolution` with emitter attribution. Normal bursts
 ignore historical launch credit retained by the body's recovery state. Lethal
 player-owned flame queues the shared Exploder detonation with the Dragon's punch
-and chain attribution (ENEMY-013, DRAGON-004). The next post-physics explosion pass
-handles the request before enemy recovery and defeat counting. Small horizontal push
+and chain attribution (ENEMY-013, DRAGON-004). In the same step, `EnemyAttackDetonationSystem`
+drains requests before enemy recovery and defeat counting. Small horizontal push
 adds velocity directly to victims outside Launched. `DragonPlayerHitSystem`
 publishes dedicated damage/push through `PlayerEcsBridge.DragonFlameReceived`, handled by
 Mono-owned player health without ordinary invulnerability gates.
@@ -1666,7 +1669,8 @@ failed silently at project-reference evaluation; serial execution resolves it.
 `NinjaPresentation` to `Prefabs/EnemyNinja.prefab`. The normal-tier Ninja archetype
 uses the existing spawn profiles, warnings, health, lifetime and wave ownership.
 Its spawn profile copies Baseline health; attack/movement tuning lives in
-`Data/Settings/NinjaSettings.asset`. Retreat speed is baked from the referenced
+`Data/Settings/NinjaSettings.asset`. NINJA-001/004 use a 3s delay, 6s minimum cooldown,
+10 +/- 2s periodic interval, 6m proximity, 20m engagement and 48m/s dash. Retreat speed is baked from the referenced
 player movement settings (currently 12m/s); approach speed defaults to 4m/s.
 Archetype separation masks now use ushort to accommodate Ninja's ninth enum value;
 existing override bits and random streams remain unchanged without a Ninja override.
@@ -1883,6 +1887,11 @@ the Exploder's health to zero (ENEMY-013, CHICKEN-004). `EnemyAttackDetonationSy
 created after the initial explosion pass through the same resolver before boss damage, recovery
 and defeat counting. A returned orb continues through the Exploder and retains priority over a
 blast when both reach the Chicken in the same step.
+
+After per-source merging, `ChickenDamageSystem` and `RollingDamageSystem` process the strongest
+eligible damage first inside each priority class. `BossHitOrder` uses punch sequence and geometry
+for equal damage. Protected contacts are still consumed. `BossCollisionSystem` ranks Gatekeeper
+head hits only after hand defense and interception have resolved (CHICKEN-005, ROLL-005, BOSS-001).
 
 After defeat, `EnemyLandingAnimation.OrdinaryDefeatDuration` allows the Bomb's Die clip to finish;
 an exploded body instead uses the short Explode duration, including when contact
@@ -2741,6 +2750,27 @@ Player health was temporarily protected and restored. Evidence is in `Temp/borde
 
 Ordering between systems that share only a group should be made explicit when correctness depends on it. The attribute graph, not filename order, is authoritative.
 
+### Crowd contact order during physics
+
+For COMBAT-003/012, `CrowdSolverOrderSystem` records the incoming velocities in a
+per-world `CrowdSolverSlot` buffer. Before a smaller world is built, `CrowdSolverRetireSystem`
+clears the disappearing tail so the retained allocation cannot remap live entities to
+stale slots after pooling. After physics initialization the ordering system sorts the dynamic
+enemy slots spatially before Unity generates pairs, rebuilds the dynamic broadphase
+in the configured threading mode and refreshes the body index map. Worlds with joints
+or an incremental dynamic tree keep native indexing. The solver still calculates
+impulses, separation and restitution. `CrowdExportOrderSystem` temporarily puts only
+motion arrays back in ECS order for Unity's export. `CrowdRestoreOrderSystem` restores
+solver indices before any collision event reader looks up a body.
+
+For VISION-004, `LaunchSweepPairSystem` filters speculative pairs between enemy
+capsules and spheres when at least one is flying. The relative path must miss even
+the enclosing planar discs plus 5 mm to remove a pair. Initial overlaps, solid
+geometry, unsupported shapes and true grazes retain their physical contacts.
+A resting source needs closing motion above 0.01 m/s or evidence of transferred
+momentum before a solver correction can start propagation or spend armor. Same-step
+descendants can still relay the incoming impulse through stationary neighbors.
+
 ### Post-Physics Simulation
 
 `GamePostPhysicsGroup` runs as a direct child of `FixedStepSimulationSystemGroup` after `PhysicsSystemGroup`:
@@ -2754,7 +2784,7 @@ Ordering between systems that share only a group should be made explicit when co
   Detonation requests snapshot the triggering launch's owner, punch sequence or fallback chain, and feedback depth. Blast launches and secondary detonations inherit that attribution. A qualifying player trigger takes precedence when a detonation is already pending from another owner (COMBAT-003/012, ENEMY-013).
 - `RangedProjectileSystem` evaluates each fixed trajectory, performs a swept player-radius hit check, forwards one accepted hit through `PlayerEcsBridge`, and destroys the projectile on hit, after falling below its authored world-space minimum altitude, or on expiry. It does not apply arena-bound cleanup because the unconstrained GameObject player can currently provide a valid target outside `ArenaBounds`.
 - `EnemyRecoverySystem` advances living `Launched` enemies through low-momentum dwell and `Recovering` back to `Active`; a zero-health launched enemy enters `Defeated` directly when launch ends.
-- `PlayerContactDamageSystem` uses full three-dimensional enemy/player proximity and reports the closest accepted hit through the bridge, so entities above or below the player cannot produce planar-only contact damage.
+- `PlayerContactDamageSystem` uses full three-dimensional enemy/player proximity. One closest eligible contact supplies the damage, protection and push speed (ENEMY-012, COMBAT-013). At equal distances the push vector's X, Z, Y components break ties in descending order. For coincident centers, higher damage, then push strength, then protection duration selects one whole profile. All eligible directions within 0.1 mm of the minimum distance contribute to a normalized push. The fixed minimum prevents a sequence of near ties from expanding the band. Coincident contact uses the player's backward heading, or world -Z without a heading.
 - `OutOfBoundsSystem` compares enemy positions with the separate baked three-dimensional `EnemyDefeatBounds`. Escaped enemies whose profile allows respawning enter the existing pool immediately; fixed wave enemies instead enter terminal `Defeated` state with zero health so their ownership is counted and they cannot block cumulative encounter completion from outside the authored arena.
 - `DefeatedEnemyLifecycleSystem` converts the one-shot defeat marker into the existing respawn request.
 - `EnemyRespawnSystem` brakes, pools, resets, and respawns defeated or otherwise invalid enemies.
@@ -3221,7 +3251,19 @@ Enemy lifecycle is represented by the non-enableable `EnemyLaunchState` componen
 
 `DamageApplicationSystem` is the explicit pre-physics health stage after punch detection. Punch detection establishes `Launched` before damage is evaluated, so a same-frame lethal launching punch deterministically defers defeat and still receives its impulse. After physics and collision propagation, `EnemyRecoverySystem` chooses either normal recovery for a living projectile or direct defeat for a zero-health projectile. `DeathRequest` is enabled only on the transition to `Defeated`, making the lifetime handoff idempotent. `DefeatedEnemyLifecycleSystem` consumes it once and enables `RespawnRequest`. Before Unity Physics builds the next world, `DefeatedEnemyColliderSystem` suspends the collider of a defeated enemy with either request, while the existing velocity and ground projection preserve its visual slide. Pooling and restart restore the original collider. Aim and launch casts reject defeated bodies from the previous collision-world snapshot (COMBAT-010/011, PLAYER-004).
 
-Collision damage is queued post-physics into the target's existing `DamageRequest` and applied during the next pre-physics damage stage. `EnemyLaunchState.LaunchDamage` carries the originating punch damage through every propagated launch; `EnemyCollisionDamage` is the shared rule that converts estimated impulse into the configured multiplier of that value up to its cap. `EnemyLaunchState.LaunchSequence` identifies each continuous launch. Each target's `CollisionDamageHistory` buffer suppresses repeat damage from the same source sequence; `CollisionDamageHistoryCleanupSystem` removes entries when the source leaves that launch. Propagation and collision damage have independent impulse thresholds. Only launched-to-active/recovering impacts are damage-eligible, and propagation copies launch ownership before damage is queued so a lethal propagated target defers defeat without losing provenance.
+Collision damage is queued post-physics into the target's existing `DamageRequest`.
+After the attack detonation pass, `CollisionDefeatSystem` settles lethal Active and
+Recovering requests through the shared damage resolver before ordinary contact and
+recovery. Protection and in-place attack exceptions remain in that resolver. Surviving
+hits and launched bodies keep the next pre-physics damage stage. `EnemyLaunchState.LaunchDamage` carries the originating punch damage through every propagated launch; `EnemyCollisionDamage` is the shared rule that converts estimated impulse into the configured multiplier of that value up to its cap. `EnemyLaunchState.LaunchSequence` identifies each continuous launch. Each target's `CollisionDamageHistory` buffer suppresses repeat damage from the same source sequence; `CollisionDamageHistoryCleanupSystem` removes entries when the source leaves that launch. Propagation and collision damage have independent impulse thresholds. Only launched-to-active/recovering impacts are damage-eligible, and propagation copies launch ownership before damage is queued so a lethal propagated target defers defeat without losing provenance.
+
+For COMBAT-015, `GameSettingsBaker` adds a `PlayerMotionSample` buffer beside `PlayerSnapshot`.
+`PlayerMotionCaptureSystem` records resolved movement on the frame clock after obstacle correction and
+before the fixed group. `ImpactVelocityCaptureSystem` records pre-solve positions and launch sequences
+in the baked `LaunchedBodyStep` component. The player impact test clips both paths to their shared time
+intervals, sweeps relative motion and retires only fully consumed samples. A launch acquired after capture
+uses its endpoint. Obstacle displacements and punch approach corrections invalidate stale frame paths.
+The ordinary snapshot remains current for input, aiming and AI.
 
 `LaunchedEnemyPlayerImpactSystem` handles the hybrid boundary after physics and before recovery/contact damage. Because the GameObject player is outside the ECS collision world, it performs a swept enemy-to-player radius test and estimates impact impulse from the body's post-physics speed and dynamic mass. Every launched body qualifies regardless of launch ownership. Damage uses the same `EnemyCollisionDamage` threshold and curve as enemy targets, then applies `EnemyLaunchSettings.PlayerOwnedLaunchDamageReduction` only for the current Player owner (COMBAT-015). The final damage is clamped to `EnemyLaunchSettings.MaximumPlayerImpactDamage` for every owner. `GameRuntimeSettings` exposes both settings, baked by `GameSettingsBaker`; the shared asset currently uses a 0.8 player-owned reduction and a 25-health-point player impact cap. A zero cap prevents launched-body damage to the player. Propagated Player chains receive the ownership reduction; elite, boss and environmental launches receive only the final cap. Reduction and capping precede strongest-impact selection and do not change enemy damage or independent explosion damage. `PlayerImpactLaunchSequence` permits at most one player impact per continuous source launch. Simultaneous qualifying bodies consume their launch impact and the strongest damage is sent through `PlayerEcsBridge`; normal player invulnerability remains MonoBehaviour-owned. Explosion and other independent player-damage rules remain separate.
 
@@ -3292,9 +3334,9 @@ and an enableable `ExplosiveDetonationRequest`, then overrides the material base
 readability. `ExplosiveEnemySpawnSettings.asset` and the arena's ordinary `SpawnerAuthoring` follow the same profile
 pattern as the ranged archetype.
 
-`EnemyLaunchCollisionSystem` collects enemy-enemy events from the current Unity Physics step and walks their adjacency from bodies already in the authoritative `Launched` phase (COMBAT-002/003/004). The walk processes each reached event once and queues newly launched victims to continue the chain in the same step. Propagation and damage use the solver's estimated impulse and the existing eligibility rules. The same walk requests detonation when a reached enemy contact includes an unexploded Exploder, without an impact threshold (ENEMY-013). It captures the triggering launch before applying that contact's propagation. `ExplosionResolutionSystem` resolves those requests and also requests an active explosive whose baseline contact radius overlaps the player. `PlayerContactDamageSystem` excludes explosive archetypes so this contact produces the explosion instead of ordinary melee contact damage.
+`EnemyLaunchCollisionSystem` collects enemy-enemy events from the current Unity Physics step and walks their adjacency from bodies already in the authoritative `Launched` phase (COMBAT-002/003/004). The walk processes each reached event once. At each depth it gathers competing contacts before writing launch phases, then resolves the highest solver impulse first. Equal impulses prefer higher launch damage, then owner (Player first), newer punch, shorter chain and source geometry. Only a successful launch closes that victim to ordinary re-launch in this depth. Non-launchable targets retain their own damage and protection gates. Propagated aim correction runs after sibling launches are committed. New victims carry the chain into the next depth of the same step (COMBAT-012). Propagation and damage use the solver's estimated impulse and the existing eligibility rules. The same walk requests detonation when a reached enemy contact includes an unexploded Exploder, without an impact threshold (ENEMY-013). It captures the triggering launch before applying that contact's propagation. `ExplosionResolutionSystem` resolves those requests and also requests an active explosive whose baseline contact radius overlaps the player. `PlayerContactDamageSystem` excludes explosive archetypes so this contact produces the explosion instead of ordinary melee contact damage.
 
-Explosion resolution marks `ExplosiveEnemyState.HasExploded` before applying any effects, making multiple contacts and overlapping blasts idempotent. Each blast uses a constant radius check with no falloff, accumulates the existing `DamageRequest` and `ExternalImpulse`, and calls the same `EnemyLaunchTransition` used by punches and collision propagation. Explosion-launched enemies therefore carry explosion damage as their launch-chain damage and follow normal collision propagation, deferred defeat, recovery, and pooling rules. Newly overlapped explosives enable their own detonation request; the resolver repeats until no request remains, allowing legitimate overlap chains to complete in the same post-physics frame. The source explosive transitions directly to `Defeated` and enters the established death/respawn handoff.
+Explosion resolution marks `ExplosiveEnemyState.HasExploded` before applying any effects, making multiple contacts and overlapping blasts idempotent. Each resolution wave snapshots the pending sources before any splash can change their identity. Each blast checks a constant radius with no falloff. Independent hits on the same enemy add their damage and push vectors after armor and Snake gates. One winning trigger supplies the wave's launch and damage attribution. Player triggers take precedence, with newer punch, shorter chain, blast damage, normal push and center position resolving further ties. A previously lethal request retains its earlier credit. Secondary detonations form the next wave in the same drain (ENEMY-013). Explosion-launched enemies therefore carry explosion damage as their launch-chain damage and follow normal collision propagation, deferred defeat, recovery, and pooling rules. Newly overlapped explosives enable their own detonation request; the resolver repeats until no request remains, allowing legitimate overlap chains to complete in the same post-physics frame. The source explosive transitions directly to `Defeated` and enters the established death/respawn handoff.
 
 The existing player bridge receives explosion damage through the normal `PlayerHealth`/invulnerability event and publishes a separate presentation-only event. Player/elite knockback is tuned independently from normal-enemy knockback; boss knockback is baked as future-compatible configuration but is not consumed because bosses do not exist. `ExplosionFeedback` renders a short-lived expanding grey-box sphere without exposing ECS entities to MonoBehaviours. Its dedicated transparent URP shader is loaded from `Resources`, keeping the shader as an explicit Windows player-build dependency instead of relying on a runtime `Shader.Find` lookup that may be stripped.
 
@@ -3688,7 +3730,13 @@ the horizontal launch speed to the Dasher's authored `DashSpeed`. This occurs on
 response can still slow or stop the Dasher normally.
 
 Because solver-free enemy pairs do not emit collision events, `DasherEnemyImpactSystem` performs a swept ECS overlap from
-the Dasher's pre-step position to its post-step position using the existing enemy contact radii. It retains per-action,
+the Dasher's pre-step position to its post-step position using the existing enemy contact radii. Confirmed solver
+launches resolve first. The sweep collects paths clipped by planted shooters before processing any victims.
+Earlier entry fractions win, then higher speed, chain damage, ownership, punch, depth and geometry (ENEMY-007).
+The incoming velocity survives a planted rebound for hits on the approach.
+An obstructed sweep stops at the blocker. An unobstructed hit on a flying Exploder
+uses the same trigger precedence as solver contacts before skipping ordinary damage
+and hit history for two flying bodies (ENEMY-013). The system retains per-action,
 per-target deduplication for player-launched Dasher impacts and writes `DamageRequest`, `ExternalImpulse`, and
 `EnemyLaunchTransition` state. Intentional dashes are ignored by this enemy-impact path, so they pass through enemies
 without damage, knockback, launch state, or other gameplay effects.
@@ -4199,6 +4247,15 @@ communicates stage count through the sampled presentation path described above.
 GameBootstrap keeps Canvas ownership; MonoBehaviour UI does not query enemy entities.
 
 ArmorHitResolution is shared by solver body impacts, swept launched-Dasher impacts and explosions.
+For solver body hits (ENEMY-014), the absorbed hit keeps its normal recoil unless another new,
+meaningful contact at the same propagation depth ties it. Equal-mass sources tie within 0.001 m/s
+of the absorbed hit's incoming normal speed. When neither has closing motion above 0.01 m/s,
+use solver impulses within 0.001 instead, to cover momentum transferred during the step.
+Ties combine planar incoming contact normals. An old receipt, a previously protected target,
+a different propagation depth or a later step cannot redirect that recoil.
+For both player contact and shield recoil, ContactPushDirection normalizes the sum of unit directions
+and applies the authored magnitude once. A sum of length 0.0001 or less uses a contributing direction
+with the largest X, then Z, then Y. Opposite hits therefore retain full pressure without adding speeds.
 Per-target history stores source entity and launch sequence, sharing identity between an explosive
 body and its blast. A protected contact is consumed so sustained contact cannot become a late hit.
 History cleanup follows current source launches, retaining exploded sources until pooling/reset.
@@ -4509,8 +4566,11 @@ an unfinished/completed marker; impacts never decrement it. The collider remains
 
 `BarricadeImpactSystem` retains its launched-body broadphase and nearest-blocker casts, including
 relative sweeps against the current moving track pose. Ordinary rebound and Explosive detonation
-are unchanged. `TrackObjectHitResolution` converts signed track direction into a clamped integer
-destination. Impact and explosion share the existing source/launch history. `ExplosionResolutionSystem`
+are unchanged. `TrackObjectHitResolution` processes body sweeps by entry fraction before cart
+motion. Within a fraction, or within a post-physics blast wave, signed steps net before
+one clamp. Only steps changing the destination spend default receipts and earn
+credit, preferring newer punch sequences. The alternate consume policy records all
+eligible hits. Cancellation preserves current slide timing (TRACK-003). Impact and explosion share the existing source/launch history. `ExplosionResolutionSystem`
 dispatches in-range blasts using the vector from blast origin to current object position. The
 common cleanup bounds history by source lifetime/relaunch. Direct punches skip the track target
 without confirming cooldown by themselves. Existing aim selection, propagated aim correction,

@@ -24,11 +24,18 @@ namespace CrowdPunch.Systems.Combat
         protected override void OnUpdate()
         {
             PlayerSnapshot player = SystemAPI.GetSingleton<PlayerSnapshot>();
+            bool sampled = SystemAPI.TryGetSingletonBuffer<PlayerMotionSample>(out var samples);
             if (!player.IsAvailable || !PlayerBridgeRegistry.TryGetBridge(out PlayerEcsBridge bridge))
             {
+                if (sampled) samples.Clear();
                 return;
             }
 
+            // A cart push or punch approach may have moved the player since frame capture.
+            if (sampled && samples.Length > 0 && math.distancesq(samples[samples.Length - 1].End, player.Position) > 1e-8f)
+                samples.Clear();
+            double now = SystemAPI.Time.ElapsedTime;
+            var steps = SystemAPI.GetComponentLookup<LaunchedBodyStep>(true);
             EnemyLaunchSettings settings = SystemAPI.GetSingleton<EnemyLaunchSettings>();
             float minimumImpulse = math.max(0f, settings.MinimumDamageImpulse);
             float deltaTime = math.max(0f, SystemAPI.Time.DeltaTime);
@@ -52,8 +59,11 @@ namespace CrowdPunch.Systems.Combat
                 float hitRadius = math.max(0f, player.Radius)
                     + math.max(0f, contactSettings.ValueRO.ContactRadius);
                 float3 currentPosition = transform.ValueRO.Position;
-                float3 previousPosition = currentPosition - velocity.ValueRO.Linear * deltaTime;
-                if (!SegmentIntersectsSphere(previousPosition, currentPosition, player.Position, hitRadius))
+                bool captured = steps.TryGetComponent(source, out var step);
+                bool fresh = captured && (!step.InFlight || step.Sequence != launchState.ValueRO.LaunchSequence);
+                float3 previousPosition = captured ? step.Start : currentPosition - velocity.ValueRO.Linear * deltaTime;
+                if (!CrossesPlayer(previousPosition, currentPosition, player.Position, hitRadius,
+                        samples, now, deltaTime, fresh))
                 {
                     continue;
                 }
@@ -87,10 +97,47 @@ namespace CrowdPunch.Systems.Combat
                 }
             }
 
+            if (sampled)
+            {
+                int consumed = 0;
+                while (consumed < samples.Length && samples[consumed].EndTime <= now + 1e-7) consumed++;
+                if (consumed != 0) samples.RemoveRange(0, consumed);
+            }
             if (hasImpact)
             {
                 bridge.ReceiveEnemyHit(strongestDamage, strongestInvincibility, float3.zero);
             }
+        }
+
+        private static bool CrossesPlayer(float3 start, float3 end, float3 player, float radius,
+            DynamicBuffer<PlayerMotionSample> samples, double now, float dt, bool fresh)
+        {
+            // Restrict both paths to their common time interval. A new post-solve launch
+            // can only hit at its endpoint, never along the earlier walking trajectory.
+            double from = now - dt;
+            bool covered = false;
+            if (samples.IsCreated && dt > 0f)
+            {
+                foreach (var frame in samples)
+                {
+                    double a = math.max(from, frame.StartTime);
+                    double b = math.min(now, frame.EndTime);
+                    if (b <= a) continue;
+                    double duration = frame.EndTime - frame.StartTime;
+                    float3 p1 = math.lerp(frame.Start, frame.End, (float)((b - frame.StartTime) / duration));
+                    if (fresh)
+                    {
+                        if (b >= now - 1e-7) return math.distancesq(end, p1) <= radius * radius;
+                        continue;
+                    }
+                    covered = true;
+                    float3 p0 = math.lerp(frame.Start, frame.End, (float)((a - frame.StartTime) / duration));
+                    float3 b0 = math.lerp(start, end, (float)((a - from) / dt));
+                    float3 b1 = math.lerp(start, end, (float)((b - from) / dt));
+                    if (SegmentIntersectsSphere(b0 - p0, b1 - p1, float3.zero, radius)) return true;
+                }
+            }
+            return !covered && SegmentIntersectsSphere(fresh ? end : start, end, player, radius);
         }
 
         public static float EstimateImpactImpulse(float3 linearVelocity, float inverseMass)

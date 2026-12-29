@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CrowdPunch.Components;
 using CrowdPunch.Mono.Player;
 using CrowdPunch.Systems.Groups;
@@ -13,9 +14,33 @@ namespace CrowdPunch.Systems.Combat
     [UpdateInGroup(typeof(GamePostPhysicsGroup))]
     public partial class PlayerContactDamageSystem : SystemBase
     {
+        // A tenth of a millimeter keeps numerical ties together without masking a 1 mm lead.
+        private const float ContactTieDistance = .0001f;
+        private readonly List<(float Distance, float3 ToPlayer)> contacts = new();
+
+        private struct Contact
+        {
+            public float Distance;
+            public float3 ToPlayer;
+            public EnemyContactDamageSettings Settings;
+
+            public readonly bool Precedes(in Contact other)
+            {
+                if (Distance != other.Distance) return Distance < other.Distance;
+                int order = ImpactPriority.ComparePosition(ToPlayer, other.ToPlayer);
+                if (order != 0) return order > 0;
+                // Even coincident enemies must supply one complete, repeatable profile.
+                if (Settings.DamagePercent != other.Settings.DamagePercent)
+                    return Settings.DamagePercent > other.Settings.DamagePercent;
+                if (Settings.PushStrength != other.Settings.PushStrength)
+                    return Settings.PushStrength > other.Settings.PushStrength;
+                return Settings.PlayerInvincibilitySeconds > other.Settings.PlayerInvincibilitySeconds;
+            }
+        }
+
         internal static bool HasOrdinaryContact(EnemyArchetypeKind archetype) =>
             archetype is not (EnemyArchetypeKind.Explosive or EnemyArchetypeKind.Dasher or EnemyArchetypeKind.Wizard
-                or EnemyArchetypeKind.Trail or EnemyArchetypeKind.Ninja);
+                or EnemyArchetypeKind.Trail or EnemyArchetypeKind.Ninja or EnemyArchetypeKind.Dragon);
 
         protected override void OnCreate()
         {
@@ -36,13 +61,10 @@ namespace CrowdPunch.Systems.Combat
                 return;
             }
 
-            bool hasHit = false;
+            contacts.Clear();
             bool defending = SystemAPI.HasSingleton<ProtectedPoint>();
             var attackers = defending ? SystemAPI.GetSingletonBuffer<ProtectedPointAttacker>(true).AsNativeArray() : default;
-            float closestDistanceSquared = float.MaxValue;
-            float hitDamagePercent = 0f;
-            float hitInvincibilitySeconds = 0f;
-            float3 hitPushImpulse = float3.zero;
+            var closest = new Contact { Distance = float.MaxValue };
 
             foreach ((RefRO<LocalTransform> transform, RefRO<EnemyContactDamageSettings> contactSettings,
                          RefRO<EnemyLaunchState> launchState,
@@ -61,30 +83,29 @@ namespace CrowdPunch.Systems.Combat
                 }
 
                 float3 toPlayer = playerSnapshot.Position - transform.ValueRO.Position;
-
                 float distanceSquared = math.lengthsq(toPlayer);
+                if (distanceSquared > contactSettings.ValueRO.ContactDistanceSq(playerSnapshot.Radius)) continue;
 
-                if (distanceSquared > contactSettings.ValueRO.ContactDistanceSq(playerSnapshot.Radius)
-                    || distanceSquared >= closestDistanceSquared)
+                var hit = new Contact
                 {
-                    continue;
-                }
-
-                float3 fallbackDirection = -math.normalizesafe(playerSnapshot.Forward, new float3(0f, 0f, 1f));
-                fallbackDirection.y = 0f;
-                float3 pushDirection = math.normalizesafe(toPlayer, fallbackDirection);
-
-                hasHit = true;
-                closestDistanceSquared = distanceSquared;
-                hitDamagePercent = contactSettings.ValueRO.DamagePercent;
-                hitInvincibilitySeconds = contactSettings.ValueRO.PlayerInvincibilitySeconds;
-                hitPushImpulse = pushDirection * math.max(0f, contactSettings.ValueRO.PushStrength);
+                    Distance = math.sqrt(distanceSquared), ToPlayer = toPlayer, Settings = contactSettings.ValueRO
+                };
+                if (hit.Distance > closest.Distance + ContactTieDistance) continue;
+                if (hit.Precedes(closest)) closest = hit;
+                contacts.Add((hit.Distance, hit.ToPlayer));
             }
 
-            if (hasHit)
-            {
-                bridge.ReceiveEnemyContactHit(hitDamagePercent, hitInvincibilitySeconds, hitPushImpulse);
-            }
+            if (contacts.Count == 0) return;
+            var fallback = -math.normalizesafe(new float3(playerSnapshot.Forward.x, 0, playerSnapshot.Forward.z), math.forward());
+            // Anchor the band to the true minimum. Pairwise epsilon comparisons drift with query order.
+            var push = new ContactPushDirection();
+            foreach (var hit in contacts)
+                if (hit.Distance <= closest.Distance + ContactTieDistance)
+                    push.Add(math.normalizesafe(hit.ToPlayer, fallback));
+
+            var settings = closest.Settings;
+            bridge.ReceiveEnemyContactHit(settings.DamagePercent, settings.PlayerInvincibilitySeconds,
+                push.Direction * math.max(0f, settings.PushStrength));
         }
     }
 }

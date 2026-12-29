@@ -498,39 +498,44 @@ namespace CrowdPunch.Tests
             Assert.That(em.GetComponentData<EnemyGroundConstraint>(source).IsLocked, Is.Zero);
         }
 
-        [Test]
-        public void Player003_AllSavedRotatingObjectiveFloorsHavePreviewSurfaces()
+        [TestCase(7), TestCase(17), TestCase(29), TestCase(53), TestCase(66), TestCase(72)]
+        [TestCase(14, true), TestCase(30, true), TestCase(81)]
+        public void Player003_AllSavedRotatingObjectiveFloorsHavePreviewSurfaces(int level, bool legacy = false)
         {
-            string coverGuid = UnityEditor.AssetDatabase.AssetPathToGUID(
-                "Assets/CrowdPunch/Scripts/Authoring/RotatingCoverAuthoring.cs");
-            int checkedFloors = 0;
-            foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:Scene", new[] { "Assets/CrowdPunch/Scenes" }))
+            string room = legacy ? $"Gauntlet_{level:00}" : $"Campaign_{level:00}";
+            string path = $"Assets/CrowdPunch/Scenes/{(legacy ? "Gauntlets" : "Campaign")}/{room}/{room} Sub Scene.unity";
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(path);
+            try
             {
-                string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
-                if (!System.IO.File.ReadAllText(path).Contains(coverGuid)) continue;
-                var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(path);
-                try
+                var roots = scene.GetRootGameObjects();
+                var cover = roots.SelectMany(g => g.GetComponentsInChildren<CrowdPunch.Authoring.RotatingCoverAuthoring>()).Single();
+                var surfaces = roots.SelectMany(g =>
+                    g.GetComponentsInChildren<CrowdPunch.Authoring.TrajectoryPreviewSurfaceAuthoring>()).ToArray();
+                Assert.NotNull(cover.target, path);
+                if (level == 81)
                 {
-                    var floors = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true))
-                        .Where(t => t.name == "Central enclosure plinth" || t.name == "Village training turntable");
-                    foreach (var floor in floors)
-                    {
-                        var surface = floor.GetComponent<CrowdPunch.Authoring.TrajectoryPreviewSurfaceAuthoring>();
-                        Assert.That(surface, Is.Not.Null, path + ": " + floor.name);
-                        float top = floor.TransformPoint(Vector3.up * surface.heightOffset).y;
-                        float radius = surface.radius * Mathf.Max(Mathf.Abs(floor.lossyScale.x), Mathf.Abs(floor.lossyScale.z));
-                        var renderer = floor.GetComponent<MeshRenderer>();
-                        if (renderer == null)
-                            renderer = floor.GetComponentsInChildren<MeshRenderer>().Single(r => r.name == "Inset blue turntable");
-                        Assert.That(top, Is.EqualTo(renderer.bounds.max.y).Within(.0001f), path + ": floor top");
-                        Assert.That(radius, Is.GreaterThanOrEqualTo(Mathf.Max(renderer.bounds.extents.x,
-                            renderer.bounds.extents.z) - .0001f), path + ": floor footprint");
-                        checkedFloors++;
-                    }
+                    Assert.NotNull(cover.target.GetComponent<CrowdPunch.Authoring.FinaleAnchorAuthoring>(), path);
+                    Assert.IsEmpty(surfaces, "The finale shield sits on the main floor with no raised plinth.");
+                    return;
                 }
-                finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
+                Assert.That(surfaces.Length, Is.EqualTo(1), path);
+                var surface = surfaces[0];
+                var floor = surface.transform;
+                float top = floor.TransformPoint(Vector3.up * surface.heightOffset).y;
+                float radius = surface.radius * Mathf.Max(Mathf.Abs(floor.lossyScale.x), Mathf.Abs(floor.lossyScale.z));
+                // The village turntable has a wider rim below the walking surface
+                // and raised decorative teeth around its edge. Measure the continuous
+                // floor layers through the pivot, including the widest base.
+                var layers = floor.GetComponentsInChildren<MeshRenderer>().Where(r => r.enabled &&
+                    r.bounds.Contains(new Vector3(floor.position.x, r.bounds.center.y, floor.position.z))).ToArray();
+                Assert.IsNotEmpty(layers, path);
+                Assert.That(math.distance(((float3)cover.transform.position).xz, ((float3)floor.position).xz),
+                    Is.LessThan(.001f), path + ": rotating pivot");
+                Assert.That(top, Is.EqualTo(layers.Max(r => r.bounds.max.y)).Within(.0001f), path + ": floor top");
+                Assert.That(radius, Is.GreaterThanOrEqualTo(layers.Max(r => Mathf.Max(r.bounds.extents.x,
+                    r.bounds.extents.z)) - .0001f), path + ": floor footprint");
             }
-            Assert.That(checkedFloors, Is.GreaterThanOrEqualTo(10), "Check campaign and legacy rotating floors.");
+            finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
         }
 
         [Test]

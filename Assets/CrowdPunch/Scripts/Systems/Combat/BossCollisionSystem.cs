@@ -12,7 +12,17 @@ namespace CrowdPunch.Systems.Combat
     [UpdateBefore(typeof(EnemyLaunchCollisionSystem)), UpdateBefore(typeof(DasherEnemyImpactSystem))]
     public partial struct BossCollisionSystem : ISystem
     {
-        private struct Contact { public Entity Part, Body; public float Impulse; public float3 Point, Normal; public byte ActiveHand; }
+        private struct Contact : System.IComparable<Contact>
+        {
+            public Entity Part, Body;
+            public float Impulse, HeadDamage;
+            public float3 Point, Normal;
+            public byte ActiveHand;
+            public uint Punch;
+
+            public int CompareTo(Contact other) =>
+                BossHitOrder.Compare(HeadDamage, Punch, Point, other.HeadDamage, other.Punch, other.Point);
+        }
         public void OnCreate(ref SystemState state)
         { state.RequireForUpdate<BossEncounter>(); state.RequireForUpdate<SimulationSingleton>(); state.RequireForUpdate<EnemyLaunchSettings>(); }
 
@@ -41,7 +51,23 @@ namespace CrowdPunch.Systems.Combat
             foreach(var c in contacts) if(em.GetComponentData<BossPart>(c.Part).Kind!=BossPartKind.Head) Hit(em,c,settings,now);
             foreach(var c in contacts) if(c.ActiveHand!=0) Scatter(em,c);
             // Every boss-caused ownership change is visible before head damage or ordinary propagation.
-            foreach(var c in contacts) if(em.GetComponentData<BossPart>(c.Part).Kind==BossPartKind.Head) Hit(em,c,settings,now);
+            // BOSS-001: rank after interception, while retaining every blocked contact for history.
+            for (int i = 0; i < contacts.Length; i++)
+            {
+                var contact = contacts[i];
+                if (em.GetComponentData<BossPart>(contact.Part).Kind != BossPartKind.Head
+                    || !em.HasComponent<EnemyLaunchState>(contact.Body)) continue;
+                var launch = em.GetComponentData<EnemyLaunchState>(contact.Body);
+                contact.HeadDamage = em.HasComponent<DasherSettings>(contact.Body)
+                    ? DasherEnemyImpactSystem.BossContactDamage(em, contact.Body, contact.Impulse, settings.MinimumDamageImpulse)
+                    : EnemyCollisionDamage.Calculate(launch.LaunchDamage, contact.Impulse, settings);
+                contact.Punch = launch.OriginatingPunchSequence;
+                contacts[i] = contact;
+            }
+            if (contacts.Length > 1) contacts.AsArray().Sort();
+            foreach (var c in contacts)
+                if (c.HeadDamage > 0f)
+                    BossImpactResolution.TryHit(em, c.Body, c.Part, c.Impulse, c.HeadDamage, now, c.Point, c.Normal);
             foreach(var c in contacts) RequestExplosiveContact(em,c.Body);
             contacts.Dispose();
         }
