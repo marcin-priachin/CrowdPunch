@@ -26,6 +26,7 @@ namespace CrowdPunch.Bakers
             AddComponent<EnemyImpactFeedback>(entity);
             AddComponent<EnemyGroundConstraint>(entity);
             AddComponent<EnemyPerimeterStep>(entity);
+            AddComponent<LaunchedBodyStep>(entity);
             AddComponent<EnemyPerimeterVisualOffset>(entity);
             AddComponent<EnemySpawnAnimation>(entity);
             SetComponentEnabled<EnemySpawnAnimation>(entity, false);

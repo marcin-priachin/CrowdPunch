@@ -1,5 +1,6 @@
 using CrowdPunch.Components;
 using CrowdPunch.Systems.Groups;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -14,6 +15,7 @@ namespace CrowdPunch.Systems.Combat
         public void OnUpdate(ref SystemState state)
         {
             var em=state.EntityManager;
+            var order = new BossHitOrder { Transforms = SystemAPI.GetComponentLookup<Unity.Transforms.LocalTransform>(true) };
             foreach(var (boss,health,tuning,hits,history,e) in
                 SystemAPI.Query<RefRW<RollingBoss>,RefRW<Health>,RefRO<RollingTuning>,DynamicBuffer<RollingHit>,DynamicBuffer<RollingHitHistory>>().WithEntityAccess())
             {
@@ -25,6 +27,7 @@ namespace CrowdPunch.Systems.Combat
                         || em.HasComponent<EnemyLifetime>(old.Source) && em.GetComponentData<EnemyLifetime>(old.Source).Generation!=old.Lifetime)
                         history.RemoveAt(i);
                 }
+                if (hits.Length > 1) hits.AsNativeArray().Sort(order);
                 foreach(var hit in hits)
                 {
                     bool duplicate=false;

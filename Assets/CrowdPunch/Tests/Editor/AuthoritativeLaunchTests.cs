@@ -22,7 +22,7 @@ using UnityEngine;
 
 namespace CrowdPunch.Tests
 {
-    public sealed class AuthoritativeLaunchTests
+    public sealed partial class AuthoritativeLaunchTests
     {
         private World world;
         private EntityManager em;
@@ -42,6 +42,11 @@ namespace CrowdPunch.Tests
             var types = new List<Type>();
             foreach (var type in DefaultWorldInitialization.GetAllSystems(WorldSystemFilterFlags.Default))
                 if (type.Namespace == "Unity.Physics.Systems") types.Add(type);
+            types.Add(typeof(LaunchSweepPairSystem));
+            types.Add(typeof(CrowdSolverRetireSystem));
+            types.Add(typeof(CrowdSolverOrderSystem));
+            types.Add(typeof(CrowdExportOrderSystem));
+            types.Add(typeof(CrowdRestoreOrderSystem));
             types.Add(typeof(CoverEnclosureContactSystem));
             types.Add(typeof(AuthoritativeLaunchContactSystem));
             types.Add(typeof(LaunchImpactResistanceContactSystem));

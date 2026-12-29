@@ -9,7 +9,8 @@ namespace CrowdPunch.Systems.Combat
         // Shared by pre-physics requests and same-step Wizard ticks before recovery.
         public static void ApplyPending(EntityManager em, Entity target, double now,
             EnemyLaunchOwner owner = EnemyLaunchOwner.None, Entity source = default, int chainDepth = 0,
-            uint sourceLifetime = 0, LaunchChainAttribution detonationTrigger = default)
+            uint sourceLifetime = 0, LaunchChainAttribution detonationTrigger = default,
+            bool lethalOnly = false)
         {
             if (!em.IsComponentEnabled<DamageRequest>(target)) return;
             var health = em.GetComponentData<Health>(target);
@@ -28,6 +29,7 @@ namespace CrowdPunch.Systems.Combat
                 var armor = em.GetComponentData<EnemyArmor>(target);
                 if (armor.Stages > 0 || now < armor.ProtectedUntil) amount = 0;
             }
+            if (lethalOnly && (amount <= 0f || amount < health.Current)) return;
             health.Current = math.clamp(health.Current - amount, 0, math.max(0, health.Max));
             bool detonates = amount > 0 && health.Current <= 0 && detonationTrigger.Owner == EnemyLaunchOwner.Player
                 && em.HasComponent<ExplosiveDetonationRequest>(target)

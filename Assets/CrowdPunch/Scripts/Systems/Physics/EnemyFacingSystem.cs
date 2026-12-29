@@ -26,7 +26,6 @@ namespace CrowdPunch.Systems.Physics
             state.Dependency = new FacePlayerJob
             {
                 Wizards = SystemAPI.GetComponentLookup<WizardSettings>(true),
-                Dragons = SystemAPI.GetComponentLookup<DragonTuning>(true),
                 Spikes = SystemAPI.GetComponentLookup<AlienSpikeVolley>(true),
                 SporellaBursts = SystemAPI.GetComponentLookup<SporellaNormalBurst>(true),
                 SporellaImpacts = SystemAPI.GetComponentLookup<SporellaImpactBurst>(true),
@@ -45,11 +44,10 @@ namespace CrowdPunch.Systems.Physics
 
         [BurstCompile]
         [WithAll(typeof(Enemy))]
-        [WithNone(typeof(RespawnRequest))]
+        [WithNone(typeof(RespawnRequest), typeof(DragonTuning))]
         private partial struct FacePlayerJob : IJobEntity
         {
             [ReadOnly] public ComponentLookup<WizardSettings> Wizards;
-            [ReadOnly] public ComponentLookup<DragonTuning> Dragons;
             [ReadOnly] public ComponentLookup<AlienSpikeVolley> Spikes;
             [ReadOnly] public ComponentLookup<SporellaNormalBurst> SporellaBursts;
             [ReadOnly] public ComponentLookup<SporellaImpactBurst> SporellaImpacts;
@@ -136,27 +134,20 @@ namespace CrowdPunch.Systems.Physics
                     toward = burst.Sweep.Forward;
                 if (math.lengthsq(toward) <= 0.0001f) return;
                 // Keep the physics capsule upright; animation supplies launched visual pitch.
-                var originalRotation = transform.Rotation;
                 var facing = quaternion.LookRotationSafe(toward, math.up());
                 transform.Rotation = !launched && Wizards.HasComponent(entity)
                     ? math.slerp(transform.Rotation, facing, 1 - math.exp(-math.max(0, Wizards[entity].TurnSpeed) * DeltaTime)) : facing;
-                if (!launched && Dragons.HasComponent(entity))
-                {
-                    float step = math.radians(Dragons[entity].TurnDegreesPerSecond) * DeltaTime;
-                    // Use the original yaw: ordinary facing above is instantaneous for other archetypes.
-                    transform.Rotation = TurnPlanar(originalRotation, toward.xz, step);
-                }
                 velocity.Angular.y = 0f;
             }
+        }
 
-            private static quaternion TurnPlanar(quaternion rotation, float2 direction, float maximumTurn)
-            {
-                float3 forward = math.forward(rotation);
-                float current = math.atan2(forward.x, forward.z);
-                float target = math.atan2(direction.x, direction.y);
-                float delta = math.atan2(math.sin(target - current), math.cos(target - current));
-                return quaternion.RotateY(current + math.clamp(delta, -maximumTurn, maximumTurn));
-            }
+        internal static quaternion TurnPlanar(quaternion rotation, float2 direction, float maximumTurn)
+        {
+            float3 forward = math.forward(rotation);
+            float current = math.atan2(forward.x, forward.z);
+            float target = math.atan2(direction.x, direction.y);
+            float delta = math.atan2(math.sin(target - current), math.cos(target - current));
+            return quaternion.RotateY(current + math.clamp(delta, -maximumTurn, maximumTurn));
         }
     }
 }

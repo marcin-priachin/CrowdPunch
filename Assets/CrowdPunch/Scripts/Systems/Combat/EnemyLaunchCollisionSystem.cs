@@ -47,9 +47,12 @@ namespace CrowdPunch.Systems.Combat
                 Settings = settings
             };
             var contacts = new NativeList<CollisionEvent>(Allocator.TempJob);
+            SystemAPI.TryGetSingletonEntity<CrowdSolverSlot>(out var slotEntity);
             EnemyCollisionJob job = new EnemyCollisionJob
             {
                 EnemyContacts = contacts,
+                SlotEntity = slotEntity,
+                Slots = SystemAPI.GetBufferLookup<CrowdSolverSlot>(true),
                 ExplosiveStates = SystemAPI.GetComponentLookup<ExplosiveEnemyState>(true),
                 DetonationRequests = SystemAPI.GetComponentLookup<ExplosiveDetonationRequest>(),
                 MushroomImpacts = SystemAPI.GetBufferLookup<MushroomBeamImpact>(),
@@ -132,6 +135,8 @@ namespace CrowdPunch.Systems.Combat
         private struct EnemyCollisionJob : ICollisionEventsJob, IJob
         {
             public NativeList<CollisionEvent> EnemyContacts;
+            public Entity SlotEntity;
+            [ReadOnly] public BufferLookup<CrowdSolverSlot> Slots;
             [ReadOnly] public ComponentLookup<ExplosiveEnemyState> ExplosiveStates;
             public ComponentLookup<ExplosiveDetonationRequest> DetonationRequests;
             public ComponentLookup<CommittedLaunchFlight> Commitments;
@@ -257,46 +262,135 @@ namespace CrowdPunch.Systems.Combat
                 }
             }
 
+            private struct FrontierBody
+            {
+                public Entity Body, Parent;
+            }
+
+            private struct Impact : System.IComparable<Impact>
+            {
+                public Entity Source, Target;
+                public int Event;
+                public ImpactPriority Priority;
+                public float3 Point;
+
+                public int CompareTo(Impact other) => Priority.CompareTo(other.Priority);
+            }
+
             private void ResolveEnemyContacts()
             {
                 using var adjacency = new NativeParallelMultiHashMap<Entity, int>(2 * EnemyContacts.Length, Allocator.Temp);
-                using var pending = new NativeList<Entity>(Allocator.Temp);
+                using var pending = new NativeList<FrontierBody>(Allocator.Temp);
+                using var impacts = new NativeList<Impact>(Allocator.Temp);
                 using var processed = new NativeBitArray(EnemyContacts.Length, Allocator.Temp);
+                // Only allocate for a step that actually removes armor.
+                NativeHashMap<Entity, ShieldRecoil> recoils = default;
                 for (int i = 0; i < EnemyContacts.Length; i++)
                 {
                     var contact = EnemyContacts[i];
                     Entity a = contact.EntityA;
                     Entity b = contact.EntityB;
-                    if (!adjacency.ContainsKey(a) && IsLaunched(a)) pending.Add(a);
-                    if (!adjacency.ContainsKey(b) && IsLaunched(b)) pending.Add(b);
+                    if (!adjacency.ContainsKey(a) && IsLaunched(a)) pending.Add(new FrontierBody { Body = a });
+                    if (!adjacency.ContainsKey(b) && IsLaunched(b)) pending.Add(new FrontierBody { Body = b });
                     adjacency.Add(a, i);
                     adjacency.Add(b, i);
                 }
 
-                // Start with every existing launch, then follow new launches breadth-first.
-                // Entity order breaks ties between existing sources that reach the same target.
-                pending.AsArray().Sort();
-                for (int i = 0; i < pending.Length; i++)
+                // COMBAT-003/012: gather the whole depth before any candidate can change eligibility.
+                // A newly launched body still propagates on the next depth of this same solver step.
+                int first = 0;
+                while (first < pending.Length)
                 {
-                    Entity source = pending[i];
-                    foreach (int index in adjacency.GetValuesForKey(source))
+                    int end = pending.Length;
+                    impacts.Clear();
+                    if (recoils.IsCreated) recoils.Clear();
+                    for (int i = first; i < end; i++)
                     {
-                        if (processed.IsSet(index)) continue;
-                        processed.Set(index, true);
-                        var contact = EnemyContacts[index];
-                        Entity target = source == contact.EntityA ? contact.EntityB : contact.EntityA;
-                        RecordContactResponses(contact, contact.EntityA, contact.EntityB);
+                        Entity source = pending[i].Body;
+                        foreach (int index in adjacency.GetValuesForKey(source))
+                        {
+                            if (processed.IsSet(index)) continue;
+                            processed.Set(index, true);
+                            var contact = EnemyContacts[index];
+                            Entity target = source == contact.EntityA ? contact.EntityB : contact.EntityA;
+                            RecordContactResponses(contact, contact.EntityA, contact.EntityB);
+                            var launch = LaunchStateLookup[source];
+                            var victim = LaunchStateLookup[target];
+                            RequestExplosiveContact(source, target, launch, victim);
+                            RequestExplosiveContact(target, source, victim, launch);
+                            if (victim.Phase == EnemyLaunchPhase.Launched || DasherSettingsLookup.HasComponent(source))
+                                continue;
 
-                        var sourceLaunch = LaunchStateLookup[source];
-                        var targetLaunch = LaunchStateLookup[target];
-                        RequestExplosiveContact(source, target, sourceLaunch, targetLaunch);
-                        RequestExplosiveContact(target, source, targetLaunch, sourceLaunch);
-                        if (targetLaunch.Phase == EnemyLaunchPhase.Launched) continue;
-
-                        ResolveImpact(contact, source, target, targetLaunch.Phase);
-                        if (IsLaunched(target)) pending.Add(target);
+                            // A propagated body can transfer a real impulse without any
+                            // pre-step speed. A resting seed's depenetration cannot start a chain.
+                            if (pending[i].Parent == Entity.Null && !HasIncomingMotion(contact, source, adjacency))
+                                continue;
+                            var details = contact.CalculateDetails(ref World);
+                            impacts.Add(new Impact
+                            {
+                                Source = source, Target = target, Event = index,
+                                Point = details.AverageContactPointPosition,
+                                Priority = new ImpactPriority
+                                {
+                                    Strength = math.max(0f, details.EstimatedImpulse), Damage = launch.LaunchDamage,
+                                    Owner = launch.Owner, Punch = launch.OriginatingPunchSequence,
+                                    Depth = launch.FeedbackChainDepth,
+                                    Position = TransformLookup.TryGetComponent(source, out var pose) ? pose.Position : default,
+                                    Direction = source == contact.EntityA ? -contact.Normal : contact.Normal
+                                }
+                            });
+                        }
                     }
+
+                    if (impacts.Length > 1) impacts.AsArray().Sort();
+                    foreach (var hit in impacts)
+                    {
+                        var phase = LaunchStateLookup[hit.Target].Phase;
+                        if (phase == EnemyLaunchPhase.Launched) continue;
+                        ResolveImpact(EnemyContacts[hit.Event], hit.Source, hit.Target, phase, hit.Priority.Strength,
+                            hit.Point, ref recoils);
+                        if (IsLaunched(hit.Target))
+                            pending.Add(new FrontierBody { Body = hit.Target, Parent = hit.Source });
+                    }
+                    // Siblings launched together must not become one another's aim targets.
+                    for (int i = end; i < pending.Length; i++)
+                        CorrectPropagatedDirection(pending[i].Parent, pending[i].Body);
+                    first = end;
                 }
+                if (recoils.IsCreated) recoils.Dispose();
+            }
+
+            private bool HasIncomingMotion(CollisionEvent contact, Entity source,
+                NativeParallelMultiHashMap<Entity, int> adjacency)
+            {
+                if (SlotEntity == Entity.Null) return true;
+                var slots = Slots[SlotEntity];
+                if (slots.Length != World.NumDynamicBodies || Closing(contact, slots)) return true;
+                // The committed motor can end a step on a vertex with zero displacement.
+                if (AuthoritativePaths.TryGetComponent(source, out var path) && AuthoritativePaths.IsComponentEnabled(source)
+                    && path.LaunchSequence == LaunchStateLookup[source].LaunchSequence)
+                {
+                    bool fromA = contact.EntityA == source;
+                    var target = fromA ? contact.EntityB : contact.EntityA;
+                    var incoming = path.CrowdSurface == target ? path.CrowdIncomingVelocity : path.IncomingVelocity;
+                    if (math.dot(incoming.xz, fromA ? -contact.Normal.xz : contact.Normal.xz) > .01f) return true;
+                }
+                // A launch already in low-speed grace can itself be struck in this solve.
+                foreach (int index in adjacency.GetValuesForKey(source))
+                    if (Closing(EnemyContacts[index], slots)) return true;
+                return false;
+            }
+
+            private static bool Closing(CollisionEvent pair, DynamicBuffer<CrowdSolverSlot> slots)
+            {
+                if (pair.BodyIndexA >= slots.Length || pair.BodyIndexB >= slots.Length) return true;
+                return ClosingSpeed(pair, slots) > .01f;
+            }
+
+            private static float ClosingSpeed(CollisionEvent pair, DynamicBuffer<CrowdSolverSlot> slots)
+            {
+                var relative = slots[pair.BodyIndexB].Incoming - slots[pair.BodyIndexA].Incoming;
+                return math.dot(relative.xz, pair.Normal.xz);
             }
 
             private bool IsLaunched(Entity entity) => LaunchStateLookup[entity].Phase == EnemyLaunchPhase.Launched;
@@ -307,9 +401,7 @@ namespace CrowdPunch.Systems.Combat
                 if (!ExplosiveStates.TryGetComponent(entity, out var explosive) || explosive.HasExploded != 0
                     || !DetonationRequests.HasComponent(entity)) return;
 
-                bool useOther = ownLaunch.Phase != EnemyLaunchPhase.Launched
-                    || ownLaunch.Owner != EnemyLaunchOwner.Player && otherLaunch.Phase == EnemyLaunchPhase.Launched
-                        && otherLaunch.Owner == EnemyLaunchOwner.Player;
+                bool useOther = EnemyLaunchTransition.UseOtherTrigger(ownLaunch, otherLaunch);
                 Entity source = useOther ? other : entity;
                 var trigger = EnemyLaunchTransition.CaptureChain(source,
                     Lifetimes.TryGetComponent(source, out var life) ? life.Generation : 0,
@@ -378,23 +470,69 @@ namespace CrowdPunch.Systems.Combat
                 SnakeSegments[source] = segment;
             }
 
+            private struct ShieldRecoil
+            {
+                public float ClosingSpeed, Impulse, InverseMass;
+                public ContactPushDirection Push;
+            }
+
+            // ENEMY-014. Keep the strongest accepted hit and its normal single-hit response. The
+            // solver can give equal incoming hits different impulses, especially against a wall.
+            private void ResolveShieldRecoil(CollisionEvent contact, Entity source, Entity target,
+                float impulse, bool absorbed, ref NativeHashMap<Entity, ShieldRecoil> recoils)
+            {
+                ShieldRecoil recoil = default;
+                if (!absorbed && (!recoils.IsCreated || !recoils.TryGetValue(target, out recoil))) return;
+                if (!VelocityLookup.TryGetComponent(target, out var velocity)) return;
+                var normal = source == contact.EntityA ? -contact.Normal : contact.Normal;
+                float2 offset = TransformLookup[target].Position.xz - TransformLookup[source].Position.xz;
+                float2 direction = math.normalizesafe(offset, new float2(0, 1));
+                float closing = 0;
+                if (SlotEntity != Entity.Null)
+                {
+                    var slots = Slots[SlotEntity];
+                    if (slots.Length == World.NumDynamicBodies &&
+                        contact.BodyIndexA < slots.Length && contact.BodyIndexB < slots.Length)
+                        closing = ClosingSpeed(contact, slots);
+                }
+                float inverseMass = MassLookup.TryGetComponent(source, out var mass) ? mass.InverseMass : 0;
+                if (absorbed)
+                {
+                    if (!recoils.IsCreated) recoils = new NativeHashMap<Entity, ShieldRecoil>(4, Allocator.Temp);
+                    recoil.ClosingSpeed = closing;
+                    recoil.Impulse = impulse;
+                    recoil.InverseMass = inverseMass;
+                }
+                else
+                {
+                    // For a same-step transfer with no incoming motion, compare the actual impulses.
+                    bool tied = math.max(closing, recoil.ClosingSpeed) > .01f
+                        ? inverseMass == recoil.InverseMass && math.abs(closing - recoil.ClosingSpeed) <= .001f
+                        : math.abs(impulse - recoil.Impulse) <= .001f;
+                    if (!tied) return;
+                }
+
+                float2 incoming = math.normalizesafe(normal.xz, direction);
+                recoil.Push.Add(new float3(incoming.x, 0, incoming.y));
+                recoils[target] = recoil;
+                velocity.Linear.xz = (absorbed ? direction : recoil.Push.Direction.xz) * ArmorSettings[target].KnockbackSpeed;
+                VelocityLookup[target] = velocity;
+            }
+
             private void ResolveImpact(
                 CollisionEvent collisionEvent,
                 Entity source,
                 Entity target,
-                EnemyLaunchPhase targetPhase)
+                EnemyLaunchPhase targetPhase, float estimatedImpulse, float3 point,
+                ref NativeHashMap<Entity, ShieldRecoil> recoils)
             {
                 if (SnakeHitRules.Protected(target, SnakeHeads, SnakeSegments)) return;
-                if (DasherSettingsLookup.HasComponent(source)) return;
                 if (DasherStateLookup.HasComponent(target)
                     && DasherStateLookup[target].Phase == DasherPhase.Dashing) return;
                 if (targetPhase != EnemyLaunchPhase.Active && targetPhase != EnemyLaunchPhase.Recovering)
                 {
                     return;
                 }
-
-                CollisionEvent.Details details = collisionEvent.CalculateDetails(ref World);
-                float estimatedImpulse = math.max(0f, details.EstimatedImpulse);
 
                 var triggeringLaunch = LaunchStateLookup[source];
                 float threshold = math.min(MinimumDamageImpulse, MinimumPropagationImpulse);
@@ -419,19 +557,17 @@ namespace CrowdPunch.Systems.Combat
                     if (armor.Stages > 0 && estimatedImpulse < math.max(.01f, MinimumPropagationImpulse)) return;
                     float damage = EnemyCollisionDamage.Calculate(LaunchStateLookup[source].LaunchDamage,
                         estimatedImpulse, Damage.Settings);
-                    var outcome = ArmorHitResolution.Resolve(ref armor, ArmorSettings[target], ArmorHistory[target],
-                        source, LaunchStateLookup[source].LaunchSequence, ElapsedTime, damage);
+                    var history = ArmorHistory[target];
+                    int previousCount = history.Length;
+                    var outcome = ArmorHitResolution.Resolve(ref armor, ArmorSettings[target], history,
+                        source, triggeringLaunch.LaunchSequence, ElapsedTime, damage);
                     Armors[target] = armor;
-                    if (outcome == ArmorHitOutcome.Blocked) return;
-                    if (outcome == ArmorHitOutcome.Absorbed)
+                    if (outcome != ArmorHitOutcome.Ordinary)
                     {
-                        if (VelocityLookup.HasComponent(target))
-                        {
-                            var velocity = VelocityLookup[target];
-                            float3 direction = TransformLookup[target].Position - TransformLookup[source].Position;
-                            velocity.Linear.xz = math.normalizesafe(direction.xz, new float2(0, 1)) * ArmorSettings[target].KnockbackSpeed;
-                            VelocityLookup[target] = velocity;
-                        }
+                        // Only a newly consumed, meaningful contact can contribute to this depth's recoil.
+                        if (history.Length > previousCount && estimatedImpulse >= math.max(.01f, MinimumPropagationImpulse))
+                            ResolveShieldRecoil(collisionEvent, source, target, estimatedImpulse,
+                                outcome == ArmorHitOutcome.Absorbed, ref recoils);
                         return;
                     }
                 }
@@ -462,7 +598,7 @@ namespace CrowdPunch.Systems.Combat
                     var significance = LaunchStateLookup[source];
                     significance.FeedbackChainDepth = math.min(64, significance.FeedbackChainDepth + 1);
                     ImpactFeedbackRecording.Record(ref feedback, CombatImpactKind.EnemyCollision,
-                        details.AverageContactPointPosition, math.normalizesafe(relative,
+                        point, math.normalizesafe(relative,
                             source == collisionEvent.EntityA ? -collisionEvent.Normal : collisionEvent.Normal), speed,
                         estimatedImpulse, significance, ElapsedTime);
                     FeedbackLookup[target] = feedback;
@@ -561,7 +697,6 @@ namespace CrowdPunch.Systems.Combat
                 targetState.PropagatedLaunchCount++;
                 targetState.LastPropagationImpulse = estimatedImpulse;
                 LaunchStateLookup[target] = targetState;
-                CorrectPropagatedDirection(source, target);
                 bool linked = PairEndpoints.TryGetComponent(target, out var endpoint) && endpoint.Pair != Entity.Null;
                 bool shooter = targetState.Owner == EnemyLaunchOwner.Player
                     && (MushroomImpacts.HasBuffer(target) || SporellaBursts.HasComponent(target));

@@ -46,6 +46,7 @@ namespace CrowdPunch.Systems.Combat
                 }
 
             var world = SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
+            using var trackHits = new NativeList<TrackObjectHitResolution.Impact>(Allocator.Temp);
             using var wallBounds = new NativeList<Aabb>(Allocator.Temp);
             foreach (var (wall, transform) in SystemAPI.Query<RefRO<Barricade>, RefRO<LocalTransform>>())
                 if (wall.ValueRO.HitsRemaining > 0)
@@ -161,10 +162,10 @@ namespace CrowdPunch.Systems.Combat
                 {
                     float3 relativeIncoming = incoming - TrackDisplacement(em, closest.Entity, SystemAPI.Time.DeltaTime)
                         / math.max(.0001f, SystemAPI.Time.DeltaTime);
-                    bool stepped = TrackObjectHitResolution.TryHit(em, closest.Entity, source, launch.ValueRO.LaunchSequence,
-                        incoming, false, now, closest.Position, ObjectiveScoreCredit.PlayerPunch(launch.ValueRO));
-                    ImpactFeedbackRecording.RecordObjectContact(em, source, launch.ValueRO, closest.Position,
-                        closest.SurfaceNormal, relativeIncoming, now, confirmedHit: stepped);
+                    TrackObjectHitResolution.Collect(em, trackHits, closest.Entity, source,
+                        launch.ValueRO.LaunchSequence, incoming, false, closest.Position,
+                        ObjectiveScoreCredit.PlayerPunch(launch.ValueRO), closest.Fraction,
+                        closest.SurfaceNormal, relativeIncoming);
                 }
                 else if (em.HasComponent<ShellTarget>(closest.Entity))
                 {
@@ -201,6 +202,7 @@ namespace CrowdPunch.Systems.Combat
                         Normal = normal, IncomingVelocity = incoming });
                 }
             }
+            TrackObjectHitResolution.Resolve(em, trackHits, now);
             hits.Dispose();
         }
 

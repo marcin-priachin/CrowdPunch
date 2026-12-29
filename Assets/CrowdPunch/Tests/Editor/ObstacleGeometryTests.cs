@@ -9,6 +9,7 @@ using CrowdPunch.Systems.InputBridge;
 using CrowdPunch.Systems.AI;
 using CrowdPunch.Utilities;
 using NUnit.Framework;
+using Unity.Collections;
 using Unity.Core;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -222,16 +223,12 @@ namespace CrowdPunch.Tests
 
                 var perimeters = roots.SelectMany(r => r.GetComponentsInChildren<MeshRenderer>())
                     .Where(r => r.name.StartsWith("Perimeter ")).ToArray();
-                foreach (var perimeter in perimeters)
-                {
-                    var collider = perimeter.GetComponent<UnityEngine.MeshCollider>();
-                    Assert.That(collider, Is.Not.Null, perimeter.name);
-                    Assert.That(collider.sharedMesh, Is.SameAs(perimeter.GetComponent<MeshFilter>().sharedMesh), perimeter.name);
-                    Assert.That(collider.convex, Is.False, "Convex hulls fill visible rock cutouts.");
-                    Assert.That(perimeter.GetComponents<UnityEngine.Collider>().Length, Is.EqualTo(1));
-                }
+                if (path.Contains("/Campaign/") && path.EndsWith(" Sub Scene.unity"))
+                    Assert.IsNotEmpty(perimeters, path);
                 if (perimeters.Length == 0) return;
-                using var boundary = SolidObstacleGeometry.CreateCollider(origin.transform, perimeters.Select(r => r.GetComponent<MeshFilter>()).ToArray());
+                using var boundary = PerimeterMesh(perimeters);
+                using var capsule = Unity.Physics.CapsuleCollider.Create(new CapsuleGeometry
+                    { Radius = .5f, Vertex0 = -.5f * math.up(), Vertex1 = .5f * math.up() }, CollisionFilter.Default);
                 using var sphere = Unity.Physics.SphereCollider.Create(new SphereGeometry { Radius = .5f }, CollisionFilter.Default);
                 var aabb = boundary.Value.CalculateAabb();
                 var arena = roots.SelectMany(r => r.GetComponentsInChildren<ArenaAuthoring>()).Single();
@@ -241,11 +238,79 @@ namespace CrowdPunch.Tests
                 {
                     float angle = (i + .31f) * math.PI * 2 / 96;
                     var end = center + new float3(math.cos(angle), 0, math.sin(angle)) * length;
-                    Assert.That(boundary.Value.CastCollider(new ColliderCastInput(sphere, center, end), out ColliderCastHit _), Is.True,
-                        $"Perimeter must contain the floor-anchored player sweep at angle {angle}.");
+                    RequireBoundary(boundary, sphere, center, end, angle);
+                    RequireBoundary(boundary, capsule, center + .48f * math.up(), end + .48f * math.up(), angle);
                 }
             }
             finally { Object.DestroyImmediate(origin); EditorSceneManager.ClosePreviewScene(scene); }
+        }
+
+        private static void RequireBoundary(BlobAssetReference<Unity.Physics.Collider> boundary,
+            BlobAssetReference<Unity.Physics.Collider> body, float3 start, float3 end, float angle)
+        {
+            Assert.IsTrue(boundary.Value.CastCollider(new ColliderCastInput(body, start, end), out ColliderCastHit _),
+                $"Open perimeter at angle {angle} for {body.Value.Type}");
+        }
+
+        private static BlobAssetReference<Unity.Physics.Collider> PerimeterMesh(MeshRenderer[] pieces)
+        {
+            using var vertices = new NativeList<float3>(Allocator.Temp);
+            using var triangles = new NativeList<int3>(Allocator.Temp);
+            foreach (var renderer in pieces)
+            {
+                var collider = renderer.GetComponent<UnityEngine.MeshCollider>();
+                Assert.NotNull(collider, renderer.name);
+                Assert.NotNull(collider.sharedMesh, renderer.name);
+                Assert.IsTrue(collider.enabled && !collider.isTrigger, renderer.name);
+                Assert.IsFalse(collider.convex, "A convex hull can fill a cutout.");
+                Assert.AreEqual(1, renderer.GetComponents<UnityEngine.Collider>().Length, renderer.name);
+                var mesh = collider.sharedMesh;
+                var visual = renderer.GetComponent<MeshFilter>().sharedMesh;
+                Assert.NotNull(visual, renderer.name);
+                var matrix = collider.transform.localToWorldMatrix;
+                var points = mesh.vertices.Select(v => (float3)matrix.MultiplyPoint3x4(v)).ToArray();
+                var drawn = visual.vertices.Select(v => (float3)matrix.MultiplyPoint3x4(v)).ToArray();
+                // CampaignBorderGeometry extends each joint by up to 12 cm to seal seams.
+                foreach (var p in points) Assert.IsTrue(drawn.Any(v => math.distancesq(p, v) <= .121f * .121f), renderer.name);
+                foreach (var v in drawn) Assert.IsTrue(points.Any(p => math.distancesq(p, v) <= .121f * .121f), renderer.name);
+                int offset = vertices.Length;
+                foreach (var point in points) vertices.Add(point);
+                int[] indices = mesh.triangles;
+                bool mirrored = matrix.determinant < 0;
+                for (int j = 0; j < indices.Length; j += 3)
+                    triangles.Add(new int3(indices[j], indices[j + (mirrored ? 2 : 1)],
+                        indices[j + (mirrored ? 1 : 2)]) + offset);
+            }
+            return Unity.Physics.MeshCollider.Create(vertices.AsArray(), triangles.AsArray(), CollisionFilter.Default);
+        }
+
+        [TestCase("missing"), TestCase("convex"), TestCase("seam")]
+        public void MediumAudit_Vision004_InvalidWallFailsContainment(string defect)
+        {
+            var wall = new GameObject("Perimeter test");
+            var mesh = new Mesh { vertices = new[] { Vector3.zero, Vector3.up * 3, Vector3.right * 2 },
+                triangles = new[] { 0, 1, 2 } };
+            try
+            {
+                wall.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var pieces = new[] { wall.AddComponent<MeshRenderer>() };
+                if (defect != "missing")
+                {
+                    var collider = wall.AddComponent<UnityEngine.MeshCollider>();
+                    collider.sharedMesh = mesh;
+                    collider.convex = defect == "convex";
+                }
+                if (defect != "seam")
+                {
+                    Assert.Throws<AssertionException>(() => { using var invalid = PerimeterMesh(pieces); });
+                    return;
+                }
+                using var boundary = PerimeterMesh(pieces);
+                using var sphere = Unity.Physics.SphereCollider.Create(new SphereGeometry { Radius = .5f }, CollisionFilter.Default);
+                Assert.Throws<AssertionException>(() => RequireBoundary(boundary, sphere,
+                    new float3(-1, .52f, -2), new float3(-1, .52f, 2), 0));
+            }
+            finally { Object.DestroyImmediate(wall); Object.DestroyImmediate(mesh); }
         }
 
         private static bool Visible(MeshFilter f)

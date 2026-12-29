@@ -37,6 +37,12 @@ namespace CrowdPunch.Systems.Combat
                 : launch.FallbackChain.Source != Entity.Null ? launch.FallbackChain
                 : new LaunchChainOrigin { Source = source, Lifetime = lifetime, Sequence = launch.LaunchSequence };
 
+        // ENEMY-013. The flying bomb keeps its chain unless a player launch takes priority.
+        public static bool UseOtherTrigger(in EnemyLaunchState bomb, in EnemyLaunchState other) =>
+            bomb.Phase != EnemyLaunchPhase.Launched
+            || bomb.Owner != EnemyLaunchOwner.Player && other.Phase == EnemyLaunchPhase.Launched
+                && other.Owner == EnemyLaunchOwner.Player;
+
         public static LaunchChainAttribution CaptureChain(Entity source, uint lifetime, in EnemyLaunchState launch)
             => new LaunchChainAttribution
             {
