@@ -1,5 +1,34 @@
 # The Safest Place
 
+## Shot 12 · One last landing · Take v02 · Awaiting review
+
+[Watch Shot 12 with sound](Shot-12-v02.mp4) · [Watch the cartoon with Shot 12 attached](The-Safest-Place-with-Shot-12-v02.mp4) · [Portrait still](Shot-12-v02.png)
+
+Removed both blue marks above the brim. The sunburst rotates clockwise throughout the two seconds, with a warm ripple timed to the hat landing. The logo, wishlist banner and halftone dots stay fixed. The hat keeps its original fall, bounce and brief gold-band glint.
+
+Verified background motion across all 120 frames and inspected the landing at close range. Both exports retain the original audio packets. The combined preview preserves the first 828 frames of the barrel-corrected cartoon and cuts from 10B directly to 12.
+
+## Shot 12 · One last landing · Take v01 · Superseded
+
+[Watch Shot 12 with sound](Shot-12-v01.mp4) · [Watch the cartoon with Shot 12 attached](The-Safest-Place-with-Shot-12-v01.mp4) · [Portrait still](Shot-12-v01.png)
+
+The supplied Crowd Punch logo stays in place over a halftone burst. The Ranged trooper’s Hat 06 drops onto the C, bounces and settles with a glint. The banner reads **WISHLIST ON STEAM** throughout. The plop lands at local frame 40 and the chime begins at 57.
+
+The standalone card follows the board’s two-second timing. The 15.8-second review cuts directly from 10B to 12, omitting the gameplay placeholder. The original 13.8-second file, scene and Timeline remain untouched. Both new MP4s use 1080 × 1920 at 60 fps with 48 kHz stereo. All 948 decoded frames match the two source videos. The Shot 09 hold remains silent.
+
+### Rendering a new take
+
+The [source files](Shot12/) live outside Assets. Run these commands from the Agent A root in Edit Mode. The example uses take 03. The Unity script opens a disposable preview scene, samples the Ranged model and renders the hat with the Standoff look.
+
+```powershell
+$src = 'Reviews/The Safest Place/Shot12'
+unity command --caller plugin --skill unity-pipeline --project-path "$pwd" run_script --file "$src/EndHat.cs" --entry EndHat.Run
+dotnet build "$src/EndCard.csproj" --artifacts-path Library/SafestPlace/12/build -p:NuGetAudit=false
+dotnet Library/SafestPlace/12/build/bin/EndCard/debug/EndCard.dll
+python "$src/Foley.py"
+python "$src/Export.py" 3
+```
+
 ## Barrel correction · Complete cartoon v02 · Awaiting final review
 
 [Watch the complete cartoon](The-Safest-Place-v02.mp4) · [Shot 02 v03](Shot-02-v03.mp4) · [Before and after at frame 120](Barrel-comparison-v02.png) · [Shot 02 still](Shot-02-v03.png) · [Shot 10B v02](Shot-10B-v02.mp4) · [Shot 10B still](Shot-10B-v02.png)
