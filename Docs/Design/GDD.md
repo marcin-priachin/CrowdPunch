@@ -639,6 +639,16 @@ Dasher exception (ENEMY-007): the displayed initial direction starts the committ
 dash. The dotted path forecasts the dash distance and bounces. Live contacts turn
 the dash, and its authored travel budget determines when it ends.
 
+Arcade flight amendment (PLAYER-003/004, COMBAT-002/003/012, INFO-005).
+For ordinary enemies the displayed first leg is the commitment. This supersedes
+following the complete hidden path after contact. Preserve the clicked center aim,
+bounded lead and steering, then let the first meaningful contact determine the
+new path. A target that moved out of the way cannot award a hit, deflect the
+source or cause a turn at an empty point. A real earlier collision takes priority.
+A re-punch starts a fresh commitment. An unobstructed path that ends at its
+forecast budget still ends there. Preserve specialized motion, pass-through,
+boss protection, tether, ground and objective rules.
+
 ### PLAYER-004 — Directional Certainty
 
 Status: Must
@@ -885,6 +895,25 @@ propagation rules. Their actual impulses can differ from a finite-mass source;
 the source follows its saved bends/speed profile instead of losing additional
 momentum to those contacts. Ordinary non-authoritative bodies retain solver-led
 motion and existing assistance.
+
+Arcade flight amendment (COMBAT-002/003/012/018, PLAYER-004). On an isolated
+ordinary impact, transfer speed along the line of centers. Keep the tangent
+on the source and a smaller forward component so it can follow through. A
+center strike sends the receiver ahead. A thin cut carries the source past it.
+Standard ordinary bodies use common mass and retain their own collision radii.
+Reduce the influence of walking velocity on strong impacts. Body spin cannot
+steer ordinary flight. Apply a shared constant horizontal deceleration.
+Simultaneous contacts share one physical solve, including multi-target splits
+and same-step chains. Two bodies already in flight stay dynamic.
+
+Preserve aim assistance. Within existing targeting constraints favor the first
+eligible enemy that the outgoing path would already intersect. Use the existing
+bounded correction to rescue a near miss. A clean stationary arena bank mirrors
+the direction and retains a fixed share of speed. Gentle guidance can begin on
+subsequent steps. These rules supersede the immediate steering correction on
+plain wall rebounds and full-flight path ownership above. Keep the existing
+eligibility, damage, ownership, real contact requirements, bank accounting,
+recovery, defeat and special encounter rules. Settings are provisional.
 
 ### COMBAT-013 — Active Enemy Separation
 
@@ -1755,7 +1784,12 @@ committed Sweep, hit reactions, spawning, launch, recovery, pooling and defeat r
 
 Status: Must
 
-Dotted mode is the only supported player-facing aim indication, superseding the arrow default and mode choice described in PLAYER-003. Keep the current first-contact rendering cutoff while estimating the full travel of directly punched enemies, including approximate deflections, within the authored time/step budget. The forecast omits paths for indirectly launched enemies. For a directly punched body using an authoritative snapshot, the forecast endpoint ends the launch, including when the budget is exhausted. The first-contact rendering cutoff only limits the visible dots.
+Dotted mode is the only supported player-facing aim indication. Keep the
+first-contact rendering cutoff. Show only directly punched enemies. Under the
+arcade flight amendment the ordinary first leg can stop forecasting at the
+handoff to dynamic physics. Further estimates are advisory. A no-contact path
+stops at its displayed budget endpoint. Preserve specialized forecasts for
+projectiles, dash movement, objectives and protected contacts.
 
 ### INFO-006 - Enemy Spawn Warning
 

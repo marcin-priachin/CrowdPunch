@@ -100,6 +100,7 @@ namespace CrowdPunch.Systems.Presentation
             var collider = em.GetComponentData<PhysicsCollider>(source.Entity).Value;
             if (!collider.IsCreated) return false;
             var pose = em.GetComponentData<LocalTransform>(source.Entity);
+            bool arcade = settings.Arcade.Enabled && ArcadeLaunchResponse.Ordinary(em, source.Entity);
             float duration = distance / strength;
             // Legacy callers without budget data retain their one-step forecast. PlayerPunch always supplies a budget.
             if (tuning.ForecastSteps > 0) duration = math.min(duration, math.clamp(tuning.ForecastSeconds, .02f, .5f));
@@ -175,6 +176,10 @@ namespace CrowdPunch.Systems.Presentation
                     float3 victimPosition = PositionAt(em, closest.Entity, em.GetComponentData<LocalTransform>(closest.Entity).Position,
                         arrival, punched, strength, settings);
                     float3 outgoing = targetVelocity - closest.SurfaceNormal * impulse * targetMass;
+                    if (arcade && ArcadeLaunchResponse.Ordinary(em, closest.Entity)
+                        && ArcadeLaunchResponse.Split(velocity.xz, targetVelocity.xz, -closest.SurfaceNormal.xz,
+                            settings.Arcade, settings.UsefulMomentumSpeed, out _, out var passed))
+                        outgoing.xz = passed;
                     if (em.HasComponent<EnemyGroundConstraint>(closest.Entity))
                     {
                         var ground = em.GetComponentData<EnemyGroundConstraint>(closest.Entity);
@@ -196,6 +201,7 @@ namespace CrowdPunch.Systems.Presentation
                 }
                 pose.Position = end;
                 velocity *= math.clamp(1f - math.max(0f, damping) * dt, 0f, 1f);
+                if (arcade) velocity.xz = ArcadeLaunchResponse.Slow(velocity.xz, settings.Arcade.Deceleration * dt);
                 elapsed += dt;
             }
             return false;
@@ -339,17 +345,22 @@ namespace CrowdPunch.Systems.Presentation
             best = Entity.Null;
             if (settings.PropagationAimCorrectionRadius <= 0f || settings.PropagationAimMaximumAngleDegrees <= 0f) return velocity;
             float bestDot = float.MinValue, bestDistanceSq = float.MaxValue;
+            float bestEntry = float.MaxValue;
+            float radius = settings.Arcade.Enabled ? ArcadeLaunchResponse.Radius(em, victim, em.GetComponentData<LocalTransform>(victim).Scale) : 0f;
             float3 bestPosition = default;
-            float expandedRadius = settings.PropagationAimCorrectionRadius + settings.AimLeadMaximumDistance * 2f;
+            float range = radius > 0f && ArcadeLaunchResponse.Ordinary(em, victim)
+                ? ArcadeLaunchResponse.GuidanceRange(math.length(velocity.xz), settings) : settings.PropagationAimCorrectionRadius;
+            float expandedRadius = range + settings.AimLeadMaximumDistance * 2f;
             for (int i = 0; i < candidates.Length; i++)
             {
                 Entity candidate = candidates[i];
                 if (candidate == source || candidate == victim || Punched(candidate, punched)
                     || math.distancesq(poses[i].Position.xz, position.xz) > expandedRadius * expandedRadius) continue;
                 float3 point = PositionAt(em, candidate, poses[i].Position, arrival, punched, strength, settings);
-                if (!LaunchAimPrediction.BetterCorrection(velocity, point - position, settings.PropagationAimCorrectionRadius,
-                        settings.PropagationAimMaximumAngleDegrees, candidate.Index, best == Entity.Null ? int.MaxValue : best.Index,
-                        bestDot, bestDistanceSq, out float dot, out float distanceSq)) continue;
+                float otherRadius = radius > 0 ? ArcadeLaunchResponse.Radius(em, candidate, poses[i].Scale) : 0f;
+                if (!LaunchAimPrediction.PreferIntercept(velocity, point - position, Velocity(em, candidate, punched, strength),
+                        otherRadius > 0 ? radius + otherRadius : 0, settings, candidate.Index, best == Entity.Null ? int.MaxValue : best.Index,
+                        bestEntry, bestDot, bestDistanceSq, out float entry, out float dot, out float distanceSq, range)) continue;
                 if (SnakeProjectileCollision.IgnoresOwner(em, victim, candidate) || SnakeHitRules.Protected(em, candidate)
                     || LinkedPairLaunchResolution.ArePartners(em, victim, candidate)
                     || em.HasComponent<RespawnRequest>(candidate) && em.IsComponentEnabled<RespawnRequest>(candidate)) continue;
@@ -364,9 +375,10 @@ namespace CrowdPunch.Systems.Presentation
                     if (em.GetComponentData<Health>(candidate).Current <= 0f || phase != EnemyLaunchPhase.Active && phase != EnemyLaunchPhase.Recovering) continue;
                 }
                 if (Obstructed(em, world, victim, candidate, position, point, ref rays)) continue;
-                best = candidate; bestDot = dot; bestDistanceSq = distanceSq; bestPosition = point;
+                best = candidate; bestEntry = entry; bestDot = dot; bestDistanceSq = distanceSq; bestPosition = point;
             }
-            return best == Entity.Null ? velocity : LaunchAimPrediction.CorrectVelocity(velocity, position, bestPosition,
+            return best == Entity.Null || bestEntry < float.MaxValue || bestDistanceSq > math.square(settings.PropagationAimCorrectionRadius)
+                ? velocity : LaunchAimPrediction.CorrectVelocity(velocity, position, bestPosition,
                 Velocity(em, best, punched, strength), settings.PropagationAimMaximumAngleDegrees, settings.AimLeadSeconds, settings.AimLeadMaximumDistance);
         }
 

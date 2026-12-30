@@ -85,6 +85,24 @@ namespace CrowdPunch.Configuration
         [FormerlySerializedAs("maximumApproachingEnemies")]
         [Tooltip("Existing Explosive pressure limit outside contact range. Baselines do not use this cap.")]
         [SerializeField, Min(0)] private int maximumApproachingExplosives = 8;
+        [Header("Crowd Physics")]
+        [Tooltip("Use the planar solver for grounded crowds. Special physics steps use Unity Physics. Rebuild the subscene after editing.")]
+        [SerializeField] private bool usePlanarCrowdPhysics = true;
+        [Header("Arcade launch physics")]
+        [SerializeField, Tooltip("Use finite first-contact commitment, pool-style transfers and mirrored banks.")]
+        private bool arcadeFlight = true;
+        [SerializeField, Range(0f, .5f), Tooltip("Fraction of the incoming normal speed kept by the source on a clean hit.")]
+        private float launchRetention = .25f;
+        [SerializeField, Range(.5f, 1f), Tooltip("Fraction of incoming normal speed passed to the struck enemy.")]
+        private float launchTransfer = .90f;
+        [SerializeField, Range(0f, 1f), Tooltip("Speed retained after a bank off a stationary arena wall.")]
+        private float launchBank = .90f;
+        [SerializeField, Min(0f), Tooltip("Horizontal speed lost each second during ordinary flight, in metres per second squared.")]
+        private float launchDeceleration = 25f;
+        [SerializeField, Range(0f, 1f), Tooltip("Walking velocity retained by the recipient during a fast, solid impact.")]
+        private float launchWalkingInfluence = .25f;
+        [SerializeField, Min(0f), Tooltip("Maximum enemy search distance after a fast ordinary bank or transfer. Additional range permits gentle steering only. Zero keeps the close search radius.")]
+        private float launchGuidanceRange = 14f;
         [Header("Enemy Launch (Provisional)")]
         [Tooltip("Minimum solver-estimated contact impulse required for a launched enemy to launch another enemy.")]
         [SerializeField, Min(0f)] private float minimumPropagationImpulse = 1.5f;
@@ -152,6 +170,17 @@ namespace CrowdPunch.Configuration
             MinimumDirectContactPursuers = Mathf.Max(0, minimumDirectContactPursuers),
             MaximumDirectContactPursuers = Mathf.Max(0, maximumDirectContactPursuers),
             DirectContactPursuerResampleSeconds = Mathf.Max(.1f, directContactPursuerResampleSeconds)
+        };
+        public bool UsePlanarCrowdPhysics => usePlanarCrowdPhysics;
+        public ArcadeFlight Arcade => new ArcadeFlight
+        {
+            Enabled = arcadeFlight,
+            Retain = Mathf.Clamp(launchRetention, 0f, .5f),
+            Transfer = Mathf.Clamp(launchTransfer, .5f, 1f),
+            Bank = Mathf.Clamp01(launchBank),
+            Deceleration = Mathf.Max(0f, launchDeceleration),
+            WalkingInfluence = Mathf.Clamp01(launchWalkingInfluence),
+            GuidanceRange = Mathf.Max(0f, launchGuidanceRange)
         };
         public float MinimumPropagationImpulse => minimumPropagationImpulse;
         public float PropagationAimCorrectionRadius => propagationAimCorrectionRadius;

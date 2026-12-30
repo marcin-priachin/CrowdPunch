@@ -97,7 +97,7 @@ namespace CrowdPunch.Systems.Presentation
             NativeList<LaunchTrajectoryImpact> impacts = default, PlayerSnapshot player = default,
             float fixedTimestep = DefaultTimestep, NativeList<LaunchTrajectorySample> samples = default,
             NativeList<LaunchReboundPlan> rebounds = default, NativeList<LaunchPathPoint> path = default,
-            NativeList<LaunchTrajectoryContact> firstContact = default)
+            NativeList<LaunchTrajectoryContact> firstContact = default, bool firstLegOnly = false)
         {
             scratch.Clear();
             points.Clear();
@@ -119,6 +119,7 @@ namespace CrowdPunch.Systems.Presentation
                 pose.Position.y = ground.Height;
                 velocity.y = 0f;
             }
+            bool arcade = settings.Arcade.Enabled && ArcadeLaunchResponse.Ordinary(em, source.Entity);
             bool dasher = em.HasComponent<DasherSettings>(source.Entity);
             DasherSettings dashSettings = dasher ? em.GetComponentData<DasherSettings>(source.Entity) : default;
             float dashSpeed = math.max(0f, dashSettings.DashSpeed);
@@ -249,6 +250,11 @@ namespace CrowdPunch.Systems.Presentation
                         pose.Position, velocity, closest.Entity, closest.SurfaceNormal);
                     if (impacts.IsCreated && IsImpactTarget(em, source.Entity, closest.Entity) && markedTargets.Add(closest.Entity))
                         impacts.Add(new LaunchTrajectoryImpact { Position = impact, Direction = math.normalizesafe(velocity) });
+                    // The clipped ordinary first leg returns to the dynamic
+                    // solver at this vertex. Special surfaces need their exit.
+                    if (firstLegOnly && arcade && math.abs(closest.SurfaceNormal.y) <= .7f
+                        && (AuthoritativeLaunchPlan.CrowdBody(em, closest.Entity)
+                            || ArcadeLaunchResponse.Rail(em, closest.Entity))) return;
                     remaining *= 1f - closest.Fraction;
                     bool enemy = em.HasComponent<Enemy>(closest.Entity);
                     bool elite = em.HasComponent<EnemyTier>(closest.Entity)
@@ -287,7 +293,15 @@ namespace CrowdPunch.Systems.Presentation
                     // Dashers sweep ordinary enemies for damage without solving their contacts.
                     bool passThrough = dasher && enemy && !plantedShooter && (!em.HasComponent<KnockbackResponse>(closest.Entity)
                         || em.GetComponentData<KnockbackResponse>(closest.Entity).Tier != KnockbackResponseTier.Boss);
-                    if (!passThrough)
+                    if (arcade && meaningful && ArcadeLaunchResponse.Rail(em, closest.Entity))
+                        velocity.xz = ArcadeLaunchResponse.Mirror(velocity.xz, closest.SurfaceNormal.xz, settings.Arcade.Bank);
+                    else if (arcade && meaningful && enemy && !resistsImpact && ArcadeLaunchResponse.Ordinary(em, closest.Entity)
+                        && em.HasComponent<EnemyLaunchState>(closest.Entity)
+                        && em.GetComponentData<EnemyLaunchState>(closest.Entity).Phase is EnemyLaunchPhase.Active or EnemyLaunchPhase.Recovering
+                        && ArcadeLaunchResponse.Split(velocity.xz, hitVelocity.xz, -closest.SurfaceNormal.xz, settings.Arcade,
+                            settings.UsefulMomentumSpeed, out var cut, out _))
+                        velocity.xz = cut;
+                    else if (!passThrough)
                     {
                         if (dasher && math.abs(closest.SurfaceNormal.y) <= DasherObstacleRedirectSystem.MaximumWallNormalY)
                             dashWallNormal = closest.SurfaceNormal;
@@ -306,6 +320,7 @@ namespace CrowdPunch.Systems.Presentation
                 }
                 if (grounded) pose.Position.y = ground.Height;
                 velocity *= math.clamp(1f - damping * dt, 0f, 1f);
+                if (arcade) velocity.xz = ArcadeLaunchResponse.Slow(velocity.xz, settings.Arcade.Deceleration * dt);
                 elapsed += dt;
                 // Match post-physics overrides and reacquisition. No guidance acts during the
                 // remainder of the contact step; its new budget begins on the next fixed step.

@@ -31,12 +31,19 @@ namespace CrowdPunch.Bakers
             AddComponent<PlayerHealthSnapshot>(entity);
             AddBuffer<PlayerMotionSample>(entity);
             AddComponent(entity, authoring.Settings.CrowdPressure);
+            if (authoring.Settings.UsePlanarCrowdPhysics)
+            {
+                AddComponent(entity, Unity.Physics.PhysicsStep.Default);
+                AddComponent<PlanarCrowdStep>(entity);
+                AddBuffer<PlanarImpact>(entity);
+            }
             AddComponent(entity, new ObjectiveDamageSettings
             {
                 HitInvincibilitySeconds = authoring.Settings.ObjectiveHitInvincibilitySeconds
             });
             AddComponent(entity, new EnemyLaunchSettings
             {
+                Arcade = authoring.Settings.Arcade,
                 MinimumPropagationImpulse = authoring.Settings.MinimumPropagationImpulse,
                 PropagationAimCorrectionRadius = authoring.Settings.PropagationAimCorrectionRadius,
                 LaunchHomingDegreesPerSecond = authoring.Settings.LaunchHomingDegreesPerSecond,

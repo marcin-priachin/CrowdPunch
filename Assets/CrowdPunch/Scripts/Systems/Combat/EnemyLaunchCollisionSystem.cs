@@ -31,10 +31,19 @@ namespace CrowdPunch.Systems.Combat
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
+            // COMBAT-003/012. The planar buffer is final at this point. With
+            // no contacts there is no graph or aim-correction snapshot to build.
+            // A committed motor can still provide its own swept contact.
+            Entity planarEntity = Entity.Null;
+            bool planarStep = SystemAPI.TryGetSingleton<PlanarCrowdStep>(out var planar) && planar.Active;
+            if (planarStep) SystemAPI.TryGetSingletonEntity<PlanarImpact>(out planarEntity);
+            bool contacts = !planarStep || (planarEntity != Entity.Null
+                && !SystemAPI.GetSingletonBuffer<PlanarImpact>(true).IsEmpty);
+            bool sweeps = !planarStep || !SystemAPI.QueryBuilder()
+                .WithAll<Enemy, EnemyLaunchState, AuthoritativeLaunchPath>().WithNone<RespawnRequest>().Build().IsEmpty;
+            if (!contacts && !sweeps) return;
+
             EnemyLaunchSettings settings = SystemAPI.GetSingleton<EnemyLaunchSettings>();
-            EntityQuery correctionCandidateQuery = SystemAPI.QueryBuilder()
-                .WithAll<LocalTransform>().WithAny<Enemy, Barricade, FallingPillar>()
-                .Build();
             SystemAPI.TryGetSingletonEntity<LevelClearScore>(out var score);
             var damage = new CollisionDamageQueue
             {
@@ -46,11 +55,48 @@ namespace CrowdPunch.Systems.Combat
                 Tiers = SystemAPI.GetComponentLookup<EnemyTier>(true),
                 Settings = settings
             };
-            var contacts = new NativeList<CollisionEvent>(Allocator.TempJob);
+            if (contacts) ScheduleContacts(ref state, settings, damage, planarEntity);
+            if (!sweeps) return;
+
+            // The motor can turn at a verified sweep contact without a solver event.
+            state.Dependency = new SweptContactJob
+            {
+                Damage = damage,
+                Enemies = SystemAPI.GetComponentLookup<Enemy>(true),
+                Dashers = SystemAPI.GetComponentLookup<DasherSettings>(true),
+                Launches = SystemAPI.GetComponentLookup<EnemyLaunchState>(true),
+                Tiers = SystemAPI.GetComponentLookup<EnemyTier>(true),
+                Respawns = SystemAPI.GetComponentLookup<RespawnRequest>(true),
+                Feedbacks = SystemAPI.GetComponentLookup<EnemyImpactFeedback>(),
+                MushroomImpacts = SystemAPI.GetBufferLookup<MushroomBeamImpact>(),
+                MushroomBodyHits = SystemAPI.GetBufferLookup<MushroomBodyHit>(),
+                Transforms = SystemAPI.GetComponentLookup<LocalTransform>(true),
+                SporellaTuning = SystemAPI.GetComponentLookup<SporellaSettings>(true),
+                SporellaBursts = SystemAPI.GetComponentLookup<SporellaImpactBurst>(),
+                SporellaHistory = SystemAPI.GetBufferLookup<SporellaImpactHistory>(),
+                Lifetimes = SystemAPI.GetComponentLookup<EnemyLifetime>(true),
+                Now = SystemAPI.Time.ElapsedTime
+            }.Schedule(state.Dependency);
+        }
+
+        private void ScheduleContacts(ref SystemState state, in EnemyLaunchSettings settings,
+            in CollisionDamageQueue damage, Entity planarEntity)
+        {
+            EntityQuery correctionCandidateQuery = SystemAPI.QueryBuilder()
+                .WithAll<LocalTransform>().WithAny<Enemy, Barricade, FallingPillar>()
+                .Build();
+            var contacts = new NativeList<LaunchContact>(Allocator.TempJob);
             SystemAPI.TryGetSingletonEntity<CrowdSolverSlot>(out var slotEntity);
             EnemyCollisionJob job = new EnemyCollisionJob
             {
                 EnemyContacts = contacts,
+                SurfaceContacts = new NativeList<LaunchContact>(Allocator.TempJob),
+                Colliders = SystemAPI.GetComponentLookup<PhysicsCollider>(true),
+                Tracks = SystemAPI.GetComponentLookup<TrackObject>(true),
+                BossParts = SystemAPI.GetComponentLookup<BossPart>(true),
+                Bosses = SystemAPI.GetComponentLookup<BossEncounter>(true),
+                PlanarEntity = planarEntity,
+                PlanarContacts = SystemAPI.GetBufferLookup<PlanarImpact>(true),
                 SlotEntity = slotEntity,
                 Slots = SystemAPI.GetBufferLookup<CrowdSolverSlot>(true),
                 ExplosiveStates = SystemAPI.GetComponentLookup<ExplosiveEnemyState>(true),
@@ -108,33 +154,20 @@ namespace CrowdPunch.Systems.Combat
             // CollisionEvent references the solver stream. Finish reading it in this physics step.
             state.Dependency = job.Schedule(state.Dependency);
             state.Dependency = JobHandle.CombineDependencies(contacts.Dispose(state.Dependency),
-                job.CorrectionCandidates.Dispose(state.Dependency));
-
-            // The motor can turn at a verified sweep contact without a solver event.
-            state.Dependency = new SweptContactJob
-            {
-                Damage = damage,
-                Enemies = SystemAPI.GetComponentLookup<Enemy>(true),
-                Dashers = SystemAPI.GetComponentLookup<DasherSettings>(true),
-                Launches = SystemAPI.GetComponentLookup<EnemyLaunchState>(true),
-                Tiers = SystemAPI.GetComponentLookup<EnemyTier>(true),
-                Respawns = SystemAPI.GetComponentLookup<RespawnRequest>(true),
-                Feedbacks = SystemAPI.GetComponentLookup<EnemyImpactFeedback>(),
-                MushroomImpacts = SystemAPI.GetBufferLookup<MushroomBeamImpact>(),
-                MushroomBodyHits = SystemAPI.GetBufferLookup<MushroomBodyHit>(),
-                Transforms = SystemAPI.GetComponentLookup<LocalTransform>(true),
-                SporellaTuning = SystemAPI.GetComponentLookup<SporellaSettings>(true),
-                SporellaBursts = SystemAPI.GetComponentLookup<SporellaImpactBurst>(),
-                SporellaHistory = SystemAPI.GetBufferLookup<SporellaImpactHistory>(),
-                Lifetimes = SystemAPI.GetComponentLookup<EnemyLifetime>(true),
-                Now = SystemAPI.Time.ElapsedTime
-            }.Schedule(state.Dependency);
+                job.CorrectionCandidates.Dispose(state.Dependency), job.SurfaceContacts.Dispose(state.Dependency));
         }
 
         [BurstCompile]
-        private struct EnemyCollisionJob : ICollisionEventsJob, IJob
+        private partial struct EnemyCollisionJob : ICollisionEventsJob, IJob
         {
-            public NativeList<CollisionEvent> EnemyContacts;
+            public NativeList<LaunchContact> EnemyContacts;
+            public NativeList<LaunchContact> SurfaceContacts;
+            [ReadOnly] public ComponentLookup<PhysicsCollider> Colliders;
+            [ReadOnly] public ComponentLookup<TrackObject> Tracks;
+            [ReadOnly] public ComponentLookup<BossPart> BossParts;
+            [ReadOnly] public ComponentLookup<BossEncounter> Bosses;
+            public Entity PlanarEntity;
+            [ReadOnly] public BufferLookup<PlanarImpact> PlanarContacts;
             public Entity SlotEntity;
             [ReadOnly] public BufferLookup<CrowdSolverSlot> Slots;
             [ReadOnly] public ComponentLookup<ExplosiveEnemyState> ExplosiveStates;
@@ -182,7 +215,9 @@ namespace CrowdPunch.Systems.Combat
             public float MinimumDamageImpulse;
             public PlayerSnapshot Player;
 
-            public void Execute(CollisionEvent collisionEvent)
+            public void Execute(CollisionEvent contact) => Process(new LaunchContact(contact));
+
+            private void Process(LaunchContact collisionEvent)
             {
                 Entity entityA = collisionEvent.EntityA;
                 Entity entityB = collisionEvent.EntityB;
@@ -197,6 +232,11 @@ namespace CrowdPunch.Systems.Combat
                     return;
                 }
 
+                // CCD may report a resting contact after the impact in this same
+                // step. It carries no load and cannot turn a clean bank into a corner.
+                if (Damage.Settings.Arcade.Enabled && enemyA != enemyB && math.abs(collisionEvent.Normal.y) < .7f
+                    && collisionEvent.CalculateDetails(ref World).EstimatedImpulse >= .01f)
+                    SurfaceContacts.Add(collisionEvent);
                 RecordContactResponses(collisionEvent, entityA, entityB);
                 if (enemyA != enemyB)
                 {
@@ -250,6 +290,14 @@ namespace CrowdPunch.Systems.Combat
 
             public void Execute()
             {
+                if (PlanarEntity != Entity.Null)
+                {
+                    var contacts = PlanarContacts[PlanarEntity];
+                    for (int i = 0; i < contacts.Length; ++i) Process(new LaunchContact(contacts[i]));
+                }
+
+                for (int i = 0; i < SurfaceContacts.Length; ++i) ResolveBank(SurfaceContacts[i]);
+
                 // Skip building an adjacency map when the step only contains ordinary crowd contacts.
                 for (int i = 0; i < EnemyContacts.Length; i++)
                 {
@@ -350,7 +398,12 @@ namespace CrowdPunch.Systems.Combat
                         ResolveImpact(EnemyContacts[hit.Event], hit.Source, hit.Target, phase, hit.Priority.Strength,
                             hit.Point, ref recoils);
                         if (IsLaunched(hit.Target))
+                        {
+                            if (Damage.Settings.Arcade.Enabled && adjacency.CountValuesForKey(hit.Source) == 1
+                                && adjacency.CountValuesForKey(hit.Target) == 1)
+                                ResolveCut(hit, EnemyContacts[hit.Event]);
                             pending.Add(new FrontierBody { Body = hit.Target, Parent = hit.Source });
+                        }
                     }
                     // Siblings launched together must not become one another's aim targets.
                     for (int i = end; i < pending.Length; i++)
@@ -360,10 +413,10 @@ namespace CrowdPunch.Systems.Combat
                 if (recoils.IsCreated) recoils.Dispose();
             }
 
-            private bool HasIncomingMotion(CollisionEvent contact, Entity source,
+            private bool HasIncomingMotion(LaunchContact contact, Entity source,
                 NativeParallelMultiHashMap<Entity, int> adjacency)
             {
-                if (SlotEntity == Entity.Null) return true;
+                if (SlotEntity == Entity.Null || contact.SolvedApproach) return true;
                 var slots = Slots[SlotEntity];
                 if (slots.Length != World.NumDynamicBodies || Closing(contact, slots)) return true;
                 // The committed motor can end a step on a vertex with zero displacement.
@@ -381,13 +434,13 @@ namespace CrowdPunch.Systems.Combat
                 return false;
             }
 
-            private static bool Closing(CollisionEvent pair, DynamicBuffer<CrowdSolverSlot> slots)
+            private static bool Closing(LaunchContact pair, DynamicBuffer<CrowdSolverSlot> slots)
             {
                 if (pair.BodyIndexA >= slots.Length || pair.BodyIndexB >= slots.Length) return true;
                 return ClosingSpeed(pair, slots) > .01f;
             }
 
-            private static float ClosingSpeed(CollisionEvent pair, DynamicBuffer<CrowdSolverSlot> slots)
+            private static float ClosingSpeed(LaunchContact pair, DynamicBuffer<CrowdSolverSlot> slots)
             {
                 var relative = slots[pair.BodyIndexB].Incoming - slots[pair.BodyIndexA].Incoming;
                 return math.dot(relative.xz, pair.Normal.xz);
@@ -409,8 +462,13 @@ namespace CrowdPunch.Systems.Combat
                 ExplosionResolutionSystem.RequestDetonation(ref DetonationRequests, entity, trigger);
             }
 
-            private void RecordContactResponses(CollisionEvent contact, Entity a, Entity b)
+            private void RecordContactResponses(LaunchContact contact, Entity a, Entity b)
             {
+                if (Damage.Settings.Arcade.Enabled && math.abs(contact.Normal.y) <= .7f)
+                {
+                    EndFirstLeg(contact, a, b);
+                    EndFirstLeg(contact, b, a);
+                }
                 RecordCommittedContact(contact, a, b, contact.Normal);
                 RecordCommittedContact(contact, b, a, -contact.Normal);
                 StopHomingOnImpact(contact, a);
@@ -424,7 +482,27 @@ namespace CrowdPunch.Systems.Combat
                 return RespawnLookup.HasComponent(entity) && RespawnLookup.IsComponentEnabled(entity);
             }
 
-            private void RecordCommittedContact(CollisionEvent collision, Entity source, Entity other, float3 normal)
+            private void EndFirstLeg(LaunchContact contact, Entity body, Entity other)
+            {
+                if (!Commitments.HasComponent(body) || !Commitments.IsComponentEnabled(body)
+                    || !Ordinary(body) || !IsLaunched(body)
+                    || !LaunchContactResponse.Meaningful(contact.Normal, contact.CalculateDetails(ref World).EstimatedImpulse,
+                        MinimumPropagationImpulse)) return;
+                bool motor = AuthoritativePaths.HasComponent(body) && AuthoritativePaths.IsComponentEnabled(body);
+                if (motor && (!EnemyLookup.HasComponent(other) || !TierLookup.TryGetComponent(other, out var tier)
+                    || !EnemyLaunchTransition.IsLaunchable(tier) || MushroomBodyHits.HasBuffer(other)
+                    || SporellaTuning.HasComponent(other))) return;
+                Commitments.SetComponentEnabled(body, false);
+                if (!motor) return;
+                var path = AuthoritativePaths[body];
+                path.CrowdRelease = 1;
+                AuthoritativePaths[body] = path;
+                var v = VelocityLookup[body];
+                v.Linear = path.IncomingVelocity;
+                VelocityLookup[body] = v;
+            }
+
+            private void RecordCommittedContact(LaunchContact collision, Entity source, Entity other, float3 normal)
             {
                 if (!Commitments.HasComponent(source) || !Commitments.IsComponentEnabled(source)
                     || !LaunchStateLookup.HasComponent(source)) return;
@@ -438,7 +516,7 @@ namespace CrowdPunch.Systems.Combat
                 Commitments[source] = flight;
             }
 
-            private void StopHomingOnImpact(CollisionEvent collision, Entity entity)
+            private void StopHomingOnImpact(LaunchContact collision, Entity entity)
             {
                 if (!LaunchStateLookup.HasComponent(entity) || math.abs(collision.Normal.y) > .7f) return;
                 var launch = LaunchStateLookup[entity];
@@ -449,7 +527,7 @@ namespace CrowdPunch.Systems.Combat
                 LaunchStateLookup[entity] = launch;
             }
 
-            private void RecordSnakeBounce(CollisionEvent collision, Entity source, Entity other, bool staticSurface)
+            private void RecordSnakeBounce(LaunchContact collision, Entity source, Entity other, bool staticSurface)
             {
                 if (!SnakeSegments.HasComponent(source) || !FeedbackLookup.HasComponent(source)
                     || !LaunchStateLookup.HasComponent(source)
@@ -478,7 +556,7 @@ namespace CrowdPunch.Systems.Combat
 
             // ENEMY-014. Keep the strongest accepted hit and its normal single-hit response. The
             // solver can give equal incoming hits different impulses, especially against a wall.
-            private void ResolveShieldRecoil(CollisionEvent contact, Entity source, Entity target,
+            private void ResolveShieldRecoil(LaunchContact contact, Entity source, Entity target,
                 float impulse, bool absorbed, ref NativeHashMap<Entity, ShieldRecoil> recoils)
             {
                 ShieldRecoil recoil = default;
@@ -520,7 +598,7 @@ namespace CrowdPunch.Systems.Combat
             }
 
             private void ResolveImpact(
-                CollisionEvent collisionEvent,
+                LaunchContact collisionEvent,
                 Entity source,
                 Entity target,
                 EnemyLaunchPhase targetPhase, float estimatedImpulse, float3 point,
@@ -606,7 +684,7 @@ namespace CrowdPunch.Systems.Combat
             }
 
             private void ReboundFromShooter(Entity source, Entity target, EnemyLaunchState launch,
-                bool mushroom, in SporellaSettings sporella, CollisionEvent collision, float impulse)
+                bool mushroom, in SporellaSettings sporella, LaunchContact collision, float impulse)
             {
                 var targetVelocity = VelocityLookup[target];
                 float3 position = TransformLookup[target].Position;
@@ -685,7 +763,7 @@ namespace CrowdPunch.Systems.Combat
                     AlienSpikeBurstRecording.Queue(bursts, SpikeHistory[spike], TransformLookup[spike], source, launch, lifetime);
             }
 
-            private void PropagateLaunch(Entity source, Entity target, CollisionEvent collision, float estimatedImpulse)
+            private void PropagateLaunch(Entity source, Entity target, LaunchContact collision, float estimatedImpulse)
             {
                 if (!TierLookup.HasComponent(target)
                     || !EnemyLaunchTransition.IsLaunchable(TierLookup[target])) return;
@@ -726,7 +804,11 @@ namespace CrowdPunch.Systems.Combat
                 float horizontalSpeed = math.length(velocity.Linear.xz);
                 if (horizontalSpeed <= 0.0001f) return;
 
-                float3 initialDirection = new float3(velocity.Linear.x, 0f, velocity.Linear.z) / horizontalSpeed;
+                float bestEntry = float.MaxValue;
+                float sourceRadius = Damage.Settings.Arcade.Enabled && Colliders.TryGetComponent(launchedTarget, out var collider)
+                    ? ArcadeLaunchResponse.Radius(collider, TransformLookup[launchedTarget].Scale) : 0f;
+                float range = sourceRadius > 0f && Ordinary(launchedTarget)
+                    ? ArcadeLaunchResponse.GuidanceRange(horizontalSpeed, Damage.Settings) : PropagationAimCorrectionRadius;
                 float3 launchedPosition = TransformLookup[launchedTarget].Position;
                 Entity best = Entity.Null;
                 float bestDot = float.MinValue;
@@ -738,9 +820,13 @@ namespace CrowdPunch.Systems.Combat
                     if (candidate == source || candidate == launchedTarget || !TransformLookup.HasComponent(candidate)
                         || LinkedPairLaunchResolution.ArePartners(PairEndpoints, launchedTarget, candidate)) continue;
                     float3 offset = TransformLookup[candidate].Position - launchedPosition;
-                    if (!LaunchAimPrediction.BetterCorrection(initialDirection, offset, PropagationAimCorrectionRadius,
-                            PropagationAimMaximumAngleDegrees, candidate.Index, best == Entity.Null ? int.MaxValue : best.Index,
-                            bestDot, bestDistanceSq, out float dot, out float distanceSq)) continue;
+                    if (math.lengthsq(offset.xz) > math.square(range)) continue;
+                    float reach = sourceRadius > 0 && EnemyLookup.HasComponent(candidate) && Colliders.TryGetComponent(candidate, out var shape)
+                        ? sourceRadius + ArcadeLaunchResponse.Radius(shape, TransformLookup[candidate].Scale) : 0f;
+                    var motion = VelocityLookup.TryGetComponent(candidate, out var moving) ? moving.Linear : float3.zero;
+                    if (!LaunchAimPrediction.PreferIntercept(velocity.Linear, offset, motion, reach, Damage.Settings,
+                        candidate.Index, best == Entity.Null ? int.MaxValue : best.Index, bestEntry,
+                        bestDot, bestDistanceSq, out float entry, out float dot, out float distanceSq, range)) continue;
                     if (SnakeSegments.HasComponent(launchedTarget))
                     {
                         var segment = SnakeSegments[launchedTarget];
@@ -759,6 +845,7 @@ namespace CrowdPunch.Systems.Combat
                         End = end, Filter = CollisionFilter.Default }, ref obstruction)) continue;
                     best = candidate;
                     bestDot = dot;
+                    bestEntry = entry;
                     bestDistanceSq = distanceSq;
                 }
 
@@ -767,6 +854,9 @@ namespace CrowdPunch.Systems.Combat
                 launchedState.HomingTarget = best;
                 launchedState.HomingSecondsRemaining = HomingDuration;
                 LaunchStateLookup[launchedTarget] = launchedState;
+                // Only close near misses get the initial correction. Distant targets
+                // use the same bounded turn on subsequent steps as wall banks.
+                if (bestEntry < float.MaxValue || bestDistanceSq > math.square(PropagationAimCorrectionRadius)) return;
                 float3 targetVelocity = VelocityLookup.HasComponent(best) ? VelocityLookup[best].Linear : float3.zero;
                 velocity.Linear = LaunchAimPrediction.CorrectVelocity(velocity.Linear, launchedPosition, TransformLookup[best].Position,
                     targetVelocity, PropagationAimMaximumAngleDegrees, LeadSeconds, LeadMaximumDistance);
@@ -788,7 +878,7 @@ namespace CrowdPunch.Systems.Combat
                     && HealthLookup.TryGetComponent(candidate, out var health) && health.Current > 0f;
             }
 
-            private void TryQueueDamage(Entity source, Entity target, CollisionEvent contact, float estimatedImpulse)
+            private void TryQueueDamage(Entity source, Entity target, LaunchContact contact, float estimatedImpulse)
             {
                 var launch = LaunchStateLookup[source];
                 if (TierLookup.TryGetComponent(target, out var tier) && tier.Value == EnemyCombatTier.Elite)
@@ -800,7 +890,7 @@ namespace CrowdPunch.Systems.Combat
                 Damage.TryQueue(source, target, launch, estimatedImpulse);
             }
 
-            private float EstimateEliteImpact(Entity source, Entity target, in EnemyLaunchState launch, CollisionEvent contact)
+            private float EstimateEliteImpact(Entity source, Entity target, in EnemyLaunchState launch, LaunchContact contact)
             {
                 if (math.abs(contact.Normal.y) > .7f || !AuthoritativePaths.HasComponent(source)
                     || !AuthoritativePaths.IsComponentEnabled(source)) return 0f;

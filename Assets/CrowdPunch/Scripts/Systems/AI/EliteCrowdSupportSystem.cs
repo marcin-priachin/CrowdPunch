@@ -174,8 +174,10 @@ namespace CrowdPunch.Systems.AI
         {
             // ENEMY-009 overrides contact intent; do not show a contact wind-up that cannot execute.
             EnemyContactAttemptState contact = EntityManager.GetComponentData<EnemyContactAttemptState>(enemy);
+            uint seed = EntityManager.HasComponent<EnemyWaveOwnership>(enemy)
+                ? EntityManager.GetComponentData<EnemyWaveOwnership>(enemy).SteeringSeed : 0u;
             EnemyContactCommitment.Cancel(enemy,
-                EntityManager.GetComponentData<EnemyContactDamageSettings>(enemy), ref contact);
+                EntityManager.GetComponentData<EnemyContactDamageSettings>(enemy), ref contact, seed);
             EntityManager.SetComponentData(enemy, contact);
         }
 

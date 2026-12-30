@@ -20,14 +20,18 @@ namespace CrowdPunch.Systems.Combat
         public void OnUpdate(ref SystemState state)
         {
             using var hits = new NativeList<WizardImpactContact>(Allocator.TempJob);
-            state.Dependency = new Contacts
+            var job = new Contacts
             {
                 Wizards = SystemAPI.GetComponentLookup<WizardSettings>(true),
                 Launches = SystemAPI.GetComponentLookup<EnemyLaunchState>(true),
                 BossParts = SystemAPI.GetComponentLookup<BossPart>(true),
                 Respawns = SystemAPI.GetComponentLookup<RespawnRequest>(true),
                 Hits = hits
-            }.Schedule(SystemAPI.GetSingleton<SimulationSingleton>(), state.Dependency);
+            };
+            if (SystemAPI.TryGetSingleton<PlanarCrowdStep>(out var planar) && planar.Active)
+                LaunchContact.Dispatch(ref state, job, SystemAPI.GetSingletonBuffer<PlanarImpact>(true));
+            else
+                state.Dependency = job.Schedule(SystemAPI.GetSingleton<SimulationSingleton>(), state.Dependency);
             state.Dependency.Complete();
             // Launched Dashers disable enemy solver contacts; match their existing swept hit path.
             foreach (var (dash, pose, radius, launch, incoming) in
@@ -123,14 +127,15 @@ namespace CrowdPunch.Systems.Combat
             public uint IncomingFlight;
         }
 
-        private struct Contacts : ICollisionEventsJob
+        private struct Contacts : ICollisionEventsJob, ILaunchContactListener
         {
             [ReadOnly] public ComponentLookup<WizardSettings> Wizards;
             [ReadOnly] public ComponentLookup<EnemyLaunchState> Launches;
             [ReadOnly] public ComponentLookup<BossPart> BossParts;
             [ReadOnly] public ComponentLookup<RespawnRequest> Respawns;
             public NativeList<WizardImpactContact> Hits;
-            public void Execute(CollisionEvent e) { Check(e.EntityA, e.EntityB); Check(e.EntityB, e.EntityA); }
+            public void Execute(CollisionEvent e) => Process(new LaunchContact(e));
+            public void Process(LaunchContact e) { Check(e.EntityA, e.EntityB); Check(e.EntityB, e.EntityA); }
             private void Check(Entity wizard, Entity other)
             {
                 if (!Wizards.HasComponent(wizard) || !Launches.HasComponent(wizard) ||

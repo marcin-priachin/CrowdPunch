@@ -74,7 +74,7 @@ namespace CrowdPunch.Systems.Combat
             if (!SystemAPI.TryGetSingleton<SimulationSingleton>(out var simulation)
                 || !SystemAPI.TryGetSingleton<PhysicsWorldSingleton>(out var world)) return;
 
-            state.Dependency = new RecordArmorCollision
+            var job = new RecordArmorCollision
             {
                 Bosses = bosses,
                 Enemies = SystemAPI.GetComponentLookup<Enemy>(true),
@@ -82,7 +82,11 @@ namespace CrowdPunch.Systems.Combat
                 Respawns = SystemAPI.GetComponentLookup<RespawnRequest>(true),
                 World = world.PhysicsWorld,
                 Now = now
-            }.Schedule(simulation, state.Dependency);
+            };
+            if (SystemAPI.TryGetSingleton<PlanarCrowdStep>(out var planar) && planar.Active)
+                LaunchContact.Dispatch(ref state, job, SystemAPI.GetSingletonBuffer<PlanarImpact>(true));
+            else
+                state.Dependency = job.Schedule(simulation, state.Dependency);
         }
 
         private static bool CanRecordArmorContact(in DinoBoss boss, double now) =>
@@ -96,7 +100,7 @@ namespace CrowdPunch.Systems.Combat
         }
 
         [BurstCompile]
-        private struct RecordArmorCollision : ICollisionEventsJob
+        private struct RecordArmorCollision : ICollisionEventsJob, ILaunchContactListener
         {
             public ComponentLookup<DinoBoss> Bosses;
             [ReadOnly] public ComponentLookup<Enemy> Enemies;
@@ -105,7 +109,8 @@ namespace CrowdPunch.Systems.Combat
             [ReadOnly] public PhysicsWorld World;
             public double Now;
 
-            public void Execute(CollisionEvent collision)
+            public void Execute(CollisionEvent collision) => Process(new LaunchContact(collision));
+            public void Process(LaunchContact collision)
             {
                 Entity bossEntity = Bosses.HasComponent(collision.EntityA) ? collision.EntityA : collision.EntityB;
                 Entity body = bossEntity == collision.EntityA ? collision.EntityB : collision.EntityA;

@@ -134,12 +134,15 @@ namespace CrowdPunch.Systems.AI
                     diagnostics.Waiting++; continue;
                 }
                 if (n.Escaping != 0) { n.Reset(); path.Clear(); }
+                uint seed = EnemyCrowdFormation.SteeringSeed(enemy, owners);
+                int slotIndex = EnemyCrowdFormation.SlotIndex(enemy, seed);
                 if (n.Initialized == 0)
                 {
                     n.Reset(); n.Initialized = 1; n.RequestedGoal = goal.Destination.xz; n.Kind = goal.Kind;
-                    n.ProgressPosition = position; n.LastPosition = position; n.ProgressAt = now; n.RequestOffset = Stagger(enemy, settings.Stagger);
-                    n.NextRequestAt = now + Stagger(enemy, settings.Stagger);
-                    Resolve(ref g, position, goal, cls, enemy, now, settings, goalMinimum, goalMaximum, ref n, ref diagnostics);
+                    n.ProgressPosition = position; n.LastPosition = position; n.ProgressAt = now;
+                    n.RequestOffset = Stagger(enemy, seed, settings.Stagger);
+                    n.NextRequestAt = now + n.RequestOffset;
+                    Resolve(ref g, position, goal, cls, slotIndex, now, settings, goalMinimum, goalMaximum, ref n, ref diagnostics);
                 }
                 float threshold = goal.Kind == NavigationGoalKind.ExactSetup
                     ? math.min(settings.DestinationThreshold, math.max(.05f, goal.ArrivalDistance * .5f)) : settings.DestinationThreshold;
@@ -151,11 +154,11 @@ namespace CrowdPunch.Systems.AI
                 {
                     n.Version++; n.Pending = 0; n.RequestedGoal = goal.Destination.xz; n.Kind = goal.Kind;
                     // Keep an already safe route while the replacement is queued.
-                    Resolve(ref g, position, goal, cls, enemy, now, settings, goalMinimum, goalMaximum, ref n, ref diagnostics);
+                    Resolve(ref g, position, goal, cls, slotIndex, now, settings, goalMinimum, goalMaximum, ref n, ref diagnostics);
                     n.NextDirectAt = 0; diagnostics.Replans++;
                 }
                 if (n.TravelState == NavigationTravelState.Failed && now >= n.NextRequestAt)
-                    Resolve(ref g, position, goal, cls, enemy, now, settings, goalMinimum, goalMaximum, ref n, ref diagnostics);
+                    Resolve(ref g, position, goal, cls, slotIndex, now, settings, goalMinimum, goalMaximum, ref n, ref diagnostics);
                 float arrival = math.max(.05f, goal.ArrivalDistance);
                 if (n.TravelState == NavigationTravelState.Failed && now < n.NextRequestAt)
                 { movement.ValueRW = default; diagnostics.Waiting++; continue; }
@@ -196,7 +199,7 @@ namespace CrowdPunch.Systems.AI
                 }
                 if ((!hasRoute || n.PathVersion != n.Version) && n.TravelState != NavigationTravelState.Direct && n.Pending == 0 && now >= n.NextRequestAt)
                 {
-                    if (!NavigationGeometry.ResolveGoal(ref g, position, n.RequestedGoal, cls, enemy.Index, n.Kind,
+                    if (!NavigationGeometry.ResolveGoal(ref g, position, n.RequestedGoal, cls, slotIndex, n.Kind,
                         goalMinimum, goalMaximum, out var validGoal))
                     { Fail(now, settings, ref n, ref diagnostics, false); movement.ValueRW = default; continue; }
                     n.ResolvedGoal = validGoal;
@@ -209,7 +212,7 @@ namespace CrowdPunch.Systems.AI
                             Destination = validGoal, TerritoryMinimum = goalMinimum, TerritoryMaximum = goalMaximum,
                             RestrictTerritory = (byte)(hasRoom && math.all(position >= goalMinimum) && math.all(position <= goalMaximum) ? 1 : 0) });
                     }
-                    n.NextRequestAt = now + settings.RepathCooldown + Stagger(enemy, settings.Stagger);
+                    n.NextRequestAt = now + settings.RepathCooldown + n.RequestOffset;
                 }
                 if (hasRoute)
                 {
@@ -278,15 +281,19 @@ namespace CrowdPunch.Systems.AI
             diagnostics.Queued = queue.Count;
             SystemAPI.SetSingleton(diagnostics);
         }
-        private static void Resolve(ref NavigationGridBlob g, float2 position, NavigationIntent intent, int cls, Entity enemy, double now,
+        private static void Resolve(ref NavigationGridBlob g, float2 position, NavigationIntent intent, int cls, int slotIndex, double now,
             NavigationRuntimeSettings settings, float2 minimum, float2 maximum, ref NavigationPathState n, ref NavigationDiagnostics diagnostics)
         {
-            if (NavigationGeometry.ResolveGoal(ref g, position, intent.Destination.xz, cls, enemy.Index, intent.Kind,
+            if (NavigationGeometry.ResolveGoal(ref g, position, intent.Destination.xz, cls, slotIndex, intent.Kind,
                 minimum, maximum, out var resolved))
             { n.ResolvedGoal = resolved; n.TravelState = NavigationTravelState.Pending; }
             else { n.ResolvedGoal = position; Fail(now, settings, ref n, ref diagnostics, false); }
         }
-        private static float Stagger(Entity e, float maximum) => (math.hash(new int2(e.Index, e.Version)) % 1024) / 1024f * maximum;
+        internal static float Stagger(Entity e, uint seed, float maximum)
+        {
+            uint hash = seed == 0 ? math.hash(new int2(e.Index, e.Version)) : math.hash(new uint2(seed, 1));
+            return (hash % 1024) / 1024f * maximum;
+        }
         public static bool TryGetOutOfGridDirectMovement(ref NavigationGridBlob g, float2 position,
             NavigationIntent goal, float radius, float braking, out DesiredMovement movement)
         {

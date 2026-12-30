@@ -52,7 +52,7 @@ namespace CrowdPunch.Systems.Initialization
                         commands.AddComponent(enemy,new PillarCrowdMember { Pillar=entity,Slot=slot });
                         commands.AddComponent(enemy,new BossCrowdMember { Encounter=boss,ReplenishDelay=wave.BossReplenishDelay });
                         commands.SetComponent(enemy,new EnemyRespawnSettings { Enabled=1 });
-                        commands.AddComponent(enemy,new EnemyWaveOwnership { Sequence=sequenceEntity,RunGeneration=sequence.ValueRO.RunGeneration,WaveIndex=0 });
+                        commands.AddComponent(enemy,new EnemyWaveOwnership { Sequence=sequenceEntity, SteeringSeed=random.state,RunGeneration=sequence.ValueRO.RunGeneration,WaveIndex=0 });
                         sequence.ValueRW.AmmunitionSpawnedCount++; sequence.ValueRW.UndefeatedCount++;
                         occupied.Add(new float4(position,profile.SpawnClearance));
                         spacing.Add(new EnemySpawnSpacing.Occupant { Position = position,

@@ -19,6 +19,7 @@ namespace CrowdPunch.Systems.Physics
         public void OnUpdate(ref SystemState state)
         {
             var em = state.EntityManager;
+            bool arcade = SystemAPI.TryGetSingleton<EnemyLaunchSettings>(out var settings) && settings.Arcade.Enabled;
             foreach (var (path, launch, velocity, pose, points, source) in
                 SystemAPI.Query<RefRW<AuthoritativeLaunchPath>, RefRW<EnemyLaunchState>, RefRW<PhysicsVelocity>,
                     RefRO<LocalTransform>, DynamicBuffer<CommittedLaunchPathPoint>>().WithEntityAccess())
@@ -28,6 +29,13 @@ namespace CrowdPunch.Systems.Physics
                     || em.HasComponent<RespawnRequest>(source) && em.IsComponentEnabled<RespawnRequest>(source)
                     || math.distancesq(pose.ValueRO.Position, path.ValueRO.ScheduledPosition) > .0025f)
                 { AuthoritativeLaunchPlan.Release(em, source); continue; }
+                // A moving body can enter the sweep between the cast and the solve.
+                // The live contact already chose the outgoing velocity.
+                if (path.ValueRO.CrowdRelease != 0)
+                {
+                    AuthoritativeLaunchPlan.Release(em, source);
+                    continue;
+                }
                 var point = points[path.ValueRO.NextPoint].Value;
                 float3 desired = path.ValueRO.ExitVelocity;
                 Entity surface = path.ValueRO.Contact;
@@ -95,6 +103,14 @@ namespace CrowdPunch.Systems.Physics
                         SnakeProjectileCollision.RecordRebound(em, source, path.ValueRO.IncomingVelocity, point.Normal,
                             path.ValueRO.ContactPoint, SystemAPI.Time.ElapsedTime,
                             wall: !em.HasComponent<PhysicsVelocity>(surface) && !em.HasComponent<Enemy>(surface));
+                    if (arcade && path.ValueRO.ExpectedContact != 0 && ArcadeLaunchResponse.Ordinary(em, source)
+                        && LaunchContactResponse.Meaningful(path.ValueRO.ContactNormal, path.ValueRO.ContactImpulse, .01f))
+                    {
+                        AuthoritativeLaunchPlan.Release(em, source);
+                        if (em.HasComponent<CommittedLaunchFlight>(source))
+                            em.SetComponentEnabled<CommittedLaunchFlight>(source, false);
+                        continue;
+                    }
                     path.ValueRW.NextPoint++;
                     if (path.ValueRO.NextPoint >= points.Length)
                     {

@@ -21,9 +21,13 @@ namespace CrowdPunch.Systems.Combat
         public void OnUpdate(ref SystemState state)
         {
             using var contacts=new NativeList<Contact>(Allocator.TempJob);
-            state.Dependency=new Collect { Bosses=SystemAPI.GetComponentLookup<RollingBoss>(true),
+            var job = new Collect { Bosses=SystemAPI.GetComponentLookup<RollingBoss>(true),
                 Enemies=SystemAPI.GetComponentLookup<Enemy>(true),World=SystemAPI.GetSingleton<PhysicsWorldSingleton>().PhysicsWorld,
-                Contacts=contacts }.Schedule(SystemAPI.GetSingleton<SimulationSingleton>(),state.Dependency);
+                Contacts=contacts };
+            if (SystemAPI.TryGetSingleton<PlanarCrowdStep>(out var planar) && planar.Active)
+                LaunchContact.Dispatch(ref state, job, SystemAPI.GetSingletonBuffer<PlanarImpact>(true));
+            else
+                state.Dependency = job.Schedule(SystemAPI.GetSingleton<SimulationSingleton>(), state.Dependency);
             state.Dependency.Complete();
             var em=state.EntityManager; var settings=SystemAPI.GetSingleton<EnemyLaunchSettings>();
             double now=SystemAPI.Time.ElapsedTime;
@@ -96,13 +100,14 @@ namespace CrowdPunch.Systems.Combat
         }
 
         [BurstCompile]
-        private struct Collect : ICollisionEventsJob
+        private struct Collect : ICollisionEventsJob, ILaunchContactListener
         {
             [ReadOnly] public ComponentLookup<RollingBoss> Bosses;
             [ReadOnly] public ComponentLookup<Enemy> Enemies;
             [ReadOnly] public PhysicsWorld World;
             public NativeList<Contact> Contacts;
-            public void Execute(CollisionEvent e)
+            public void Execute(CollisionEvent e) => Process(new LaunchContact(e));
+            public void Process(LaunchContact e)
             {
                 Entity boss=Bosses.HasComponent(e.EntityA)?e.EntityA:e.EntityB;
                 Entity body=boss==e.EntityA?e.EntityB:e.EntityA;

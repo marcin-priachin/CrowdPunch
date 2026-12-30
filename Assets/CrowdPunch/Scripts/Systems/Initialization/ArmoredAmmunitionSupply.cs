@@ -72,7 +72,7 @@ namespace CrowdPunch.Systems.Initialization
                 }
                 commands.SetComponent(enemy, new EnemyRespawnSettings { Enabled = 0 });
                 commands.AddComponent<ArmoredAmmunitionReplacement>(enemy);
-                commands.AddComponent(enemy, new EnemyWaveOwnership { Sequence = sequenceEntity,
+                commands.AddComponent(enemy, new EnemyWaveOwnership { Sequence = sequenceEntity, SteeringSeed = random.state,
                     RunGeneration = sequence.RunGeneration, WaveIndex = sequence.CurrentWaveIndex });
                 sequence.AmmunitionSpawnedCount++;
                 sequence.UndefeatedCount++;

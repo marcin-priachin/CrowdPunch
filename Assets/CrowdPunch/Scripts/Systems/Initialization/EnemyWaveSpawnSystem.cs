@@ -421,6 +421,7 @@ namespace CrowdPunch.Systems.Initialization
                 commands.AddComponent(enemy, new EnemyWaveOwnership
                 {
                     Sequence = sequenceEntity,
+                    SteeringSeed = random.state,
                     RunGeneration = sequence.RunGeneration,
                     WaveIndex = sequence.CurrentWaveIndex
                 });

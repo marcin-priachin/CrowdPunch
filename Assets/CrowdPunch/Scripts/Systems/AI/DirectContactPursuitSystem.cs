@@ -43,7 +43,7 @@ namespace CrowdPunch.Systems.AI
             float interval = math.max(.1f, settings.DirectContactPursuerResampleSeconds);
             if (owner != settingsOwner)
             {
-                random = new Random(math.max(1u, math.hash(new uint2((uint)owner.Index, (uint)owner.Version + 927u))));
+                random = default;
                 sampled = false;
                 settingsOwner = owner;
             }
@@ -97,6 +97,19 @@ namespace CrowdPunch.Systems.AI
             double now = SystemAPI.Time.ElapsedTime;
             if (!sampled || now >= nextSampleAt)
             {
+                if (random.state == 0)
+                {
+                    // Seed the stream once, independent of chunk order. Membership
+                    // changes never reset the draw or its resampling deadline.
+                    uint seed = 0;
+                    foreach (var candidate in candidates)
+                    {
+                        uint value = EnemyCrowdFormation.SteeringSeed(candidate.Enemy, owners);
+                        if (value != 0 && (seed == 0 || value < seed)) seed = value;
+                    }
+                    var key = seed != 0 ? new uint2(seed, 927u) : new uint2((uint)owner.Index, (uint)owner.Version + 927u);
+                    random = new Random(math.max(1u, math.hash(key)));
+                }
                 // UInt upper bound avoids overflow for an inclusive int.MaxValue endpoint.
                 targetCount = (int)random.NextUInt((uint)range.x, (uint)range.y + 1u);
                 nextSampleAt = now + interval;

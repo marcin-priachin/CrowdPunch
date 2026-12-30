@@ -34,6 +34,7 @@ namespace CrowdPunch.Systems.Initialization
                 if (!EnemyWaveSpawnSystem.IsSafe(world, player, b, profile.SpawnClearance, sequence.MinimumPlayerDistance, occupied, accepted)) continue;
                 // Both reservations must succeed before any structural work or accounting is queued.
                 var first = EnemySpawnInitialization.Create(commands, em, profile, a, ref random);
+                uint firstSeed = random.state;
                 var second = EnemySpawnInitialization.Create(commands, em, profile, b, ref random);
                 if (first == Entity.Null || second == Entity.Null) throw new System.InvalidOperationException("Validated pair prefab failed spawning.");
                 var record = commands.CreateEntity();
@@ -44,7 +45,10 @@ namespace CrowdPunch.Systems.Initialization
                 var owner = new EnemyWaveOwnership { Sequence = sequenceEntity, RunGeneration = sequence.RunGeneration, WaveIndex = sequence.CurrentWaveIndex };
                 commands.SetComponent(first, new LinkedPairEndpoint { Pair = record });
                 commands.SetComponent(second, new LinkedPairEndpoint { Pair = record });
-                commands.AddComponent(first, owner); commands.AddComponent(second, owner);
+                owner.SteeringSeed = firstSeed;
+                commands.AddComponent(first, owner);
+                owner.SteeringSeed = random.state;
+                commands.AddComponent(second, owner);
                 commands.SetComponent(first, new EnemyRespawnSettings()); commands.SetComponent(second, new EnemyRespawnSettings());
                 occupied.Add(new float4(a, profile.SpawnClearance)); occupied.Add(new float4(b, profile.SpawnClearance));
                 spacing.Add(new EnemySpawnSpacing.Occupant { Position = a, MinimumDistance = separation });

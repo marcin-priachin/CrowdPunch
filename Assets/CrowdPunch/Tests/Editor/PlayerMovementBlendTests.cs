@@ -22,6 +22,45 @@ namespace CrowdPunch.Tests
             Assert.That(PlayerController.TravelWeight(walk, Vector3.zero, Vector3.zero), Is.EqualTo(1f));
         }
 
+        [Test]
+        public void Player012ArcadeEntryStrideGivesTheSameFistAfterDifferentRevealDurations()
+        {
+            var model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/CrowdPunch/Prefabs/Models/PlayerModel.prefab"));
+            try
+            {
+                foreach (var b in model.GetComponentsInChildren<MonoBehaviour>()) b.enabled = false;
+                var animator = model.GetComponent<Animator>();
+                var movement = model.GetComponent<PlayerMovementAnimation>();
+                typeof(PlayerMovementAnimation).GetMethod("Awake", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(movement, null);
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                Vector3 Sample(int revealFrames)
+                {
+                    animator.Rebind();
+                    movement.ResetLocomotion();
+                    animator.Update(0f);
+                    for (int i = 0; i < revealFrames; i++)
+                    {
+                        Assert.IsTrue(movement.HoldEntryStride(true));
+                        animator.Update(1f / 60f);
+                    }
+                    Assert.IsFalse(movement.HoldEntryStride(false));
+                    animator.SetFloat("MoveZ", 1f);
+                    for (int i = 0; i < 10; i++) animator.Update(1f / 60f);
+                    float phase = animator.GetCurrentAnimatorStateInfo(0).normalizedTime;
+                    Assert.Greater(phase, 0f);
+                    Assert.IsFalse(movement.HoldEntryStride(true));
+                    animator.Update(0f);
+                    Assert.AreEqual(phase, animator.GetCurrentAnimatorStateInfo(0).normalizedTime, .0001f);
+                    return animator.GetBoneTransform(HumanBodyBones.RightHand).position;
+                }
+                var quick = Sample(2);
+                var slow = Sample(37);
+                Assert.Less(Vector3.Distance(quick, slow), .0001f);
+            }
+            finally { Object.DestroyImmediate(model); }
+        }
+
         [TestCase(90f)]
         [TestCase(180f)]
         [TestCase(-90f)]

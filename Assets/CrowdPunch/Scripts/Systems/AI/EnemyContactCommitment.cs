@@ -15,22 +15,22 @@ namespace CrowdPunch.Systems.AI
         internal static bool IsInRange(float distance, in EnemyContactDamageSettings settings) =>
             distance <= math.max(0f, settings.AttemptDistance);
 
-        public static void Cancel(Entity entity, in EnemyContactDamageSettings settings, ref EnemyContactAttemptState state)
+        public static void Cancel(Entity entity, in EnemyContactDamageSettings settings, ref EnemyContactAttemptState state, uint seed = 0)
         {
             if (state.IsAttempting == 0 && state.IsWindingUp == 0) return;
             state.IsAttempting = 0;
             state.IsWindingUp = 0;
             state.CommittedDirection = float3.zero;
             state.Sequence++;
-            state.SecondsRemaining = Interval(entity, state.Sequence, settings);
+            state.SecondsRemaining = Interval(entity, seed, state.Sequence, settings);
         }
 
         public static void Tick(Entity entity, float distance, float3 directionToPlayer, float deltaTime,
-            in EnemyContactDamageSettings settings, ref EnemyContactAttemptState state)
+            in EnemyContactDamageSettings settings, ref EnemyContactAttemptState state, uint seed = 0)
         {
             if (state.IsAttempting == 0 && !IsInRange(distance, settings))
             {
-                Cancel(entity, settings, ref state);
+                Cancel(entity, settings, ref state, seed);
                 return;
             }
 
@@ -38,7 +38,7 @@ namespace CrowdPunch.Systems.AI
             if (state.SecondsRemaining > 0f) return;
             if (state.IsAttempting != 0)
             {
-                Cancel(entity, settings, ref state);
+                Cancel(entity, settings, ref state, seed);
                 return;
             }
             if (state.IsWindingUp == 0 && settings.AttemptWindUpDuration > 0f)
@@ -55,12 +55,13 @@ namespace CrowdPunch.Systems.AI
             state.SecondsRemaining = math.max(0f, settings.AttemptDuration);
         }
 
-        private static float Interval(Entity entity, uint sequence, in EnemyContactDamageSettings settings)
+        internal static float Interval(Entity entity, uint seed, uint sequence, in EnemyContactDamageSettings settings)
         {
             float minimum = math.max(0f, math.min(settings.AttemptIntervalMin, settings.AttemptIntervalMax));
             float maximum = math.max(minimum, math.max(settings.AttemptIntervalMin, settings.AttemptIntervalMax));
-            uint hash = math.hash(new uint3((uint)math.max(1, entity.Index + 1),
-                (uint)math.max(1, entity.Version + 1), sequence + 1u));
+            uint hash = seed != 0 ? math.hash(new uint2(seed, sequence + 1u))
+                : math.hash(new uint3((uint)math.max(1, entity.Index + 1),
+                    (uint)math.max(1, entity.Version + 1), sequence + 1u));
             return math.lerp(minimum, maximum, (hash & 0x00ffffffu) / 16777216f);
         }
     }

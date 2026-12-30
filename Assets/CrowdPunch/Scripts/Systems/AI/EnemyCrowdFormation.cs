@@ -1,4 +1,5 @@
 using CrowdPunch.Components;
+using Unity.Entities;
 using Unity.Mathematics;
 
 namespace CrowdPunch.Systems.AI
@@ -6,6 +7,14 @@ namespace CrowdPunch.Systems.AI
     /// <summary>Geometry for concentrated reserve areas and committed interception orders.</summary>
     public static class EnemyCrowdFormation
     {
+        // COMBAT-016. Vary routes and formation slots by spawn, not by which
+        // entity happened to be free while an additive scene was loading.
+        internal static uint SteeringSeed(Entity enemy, in ComponentLookup<EnemyWaveOwnership> owners) =>
+            owners.TryGetComponent(enemy, out var owner) ? owner.SteeringSeed : 0u;
+
+        internal static int SlotIndex(Entity enemy, uint seed) =>
+            seed == 0 ? enemy.Index : (int)(seed & 0xffffu);
+
         public static int PursuitCount(int count, in EnemyCrowdPressureSettings settings)
         {
             int pursuit = math.min(count, math.max(1, (int)math.round(count * math.saturate(settings.PursuitShare))));

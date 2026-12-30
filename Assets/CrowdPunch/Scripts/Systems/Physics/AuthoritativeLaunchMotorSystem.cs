@@ -36,6 +36,7 @@ namespace CrowdPunch.Systems.Physics
             float dt = SystemAPI.Time.DeltaTime;
             if (dt <= 0f) return;
             var em = state.EntityManager;
+            bool arcade = SystemAPI.TryGetSingleton<EnemyLaunchSettings>(out var settings) && settings.Arcade.Enabled;
             var world = SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
             using var hitStorage = new NativeList<ColliderCastHit>(Allocator.Temp);
             using var moving = movingSolids.ToEntityArray(Allocator.Temp);
@@ -91,12 +92,14 @@ namespace CrowdPunch.Systems.Physics
                     for (int i = first; i < hits.Length; i++)
                     { var hit = hits[i]; hit.Position += delta * hit.Fraction; hits[i] = hit; }
                 }
+                bool firstLeg = arcade && ArcadeLaunchResponse.Ordinary(em, source);
+                bool crowdHit = false;
                 bool expected = false, blocked = false;
                 float blockedFraction = 1f;
                 ColliderCastHit contact = default, blocker = default;
                 foreach (var hit in hits)
                 {
-                    if (hit.Entity == source || AuthoritativeLaunchPlan.CrowdBody(em, hit.Entity)
+                    if (hit.Entity == source
                         || em.HasComponent<CoverEnclosure>(hit.Entity)
                         || EnemyLaunchTransition.IsOutOfPlay(em, hit.Entity)
                         || SnakeProjectileCollision.IgnoresOwner(em, source, hit.Entity)
@@ -108,6 +111,13 @@ namespace CrowdPunch.Systems.Physics
                     float3 relativeTravel = travel - (UsesCurrentPose(em, hit.Entity) && em.HasComponent<PhysicsVelocity>(hit.Entity)
                         ? em.GetComponentData<PhysicsVelocity>(hit.Entity).Linear * dt : float3.zero);
                     if (math.dot(relativeTravel, hit.SurfaceNormal) >= -.00001f) continue;
+                    if (AuthoritativeLaunchPlan.CrowdBody(em, hit.Entity))
+                    {
+                        if (firstLeg && math.abs(hit.SurfaceNormal.y) <= .7f
+                            && !LinkedPairLaunchResolution.ArePartners(em, source, hit.Entity))
+                            crowdHit = true;
+                        continue;
+                    }
                     float3 center = pose.ValueRO.Position + (castGoal - pose.ValueRO.Position) * hit.Fraction;
                     if (reached && hit.Entity == end.Surface
                         && math.distancesq(center, end.Position) <= AuthoritativeLaunchPlan.ContactTolerance * AuthoritativeLaunchPlan.ContactTolerance
@@ -126,6 +136,20 @@ namespace CrowdPunch.Systems.Physics
                     contact = blocker;
                     goal = math.lerp(pose.ValueRO.Position, castGoal, math.max(0f, blockedFraction - .0001f));
                     reached = false;
+                }
+                // PLAYER-003/004. Restore finite mass for the impact step, before
+                // either solver runs. A receiver can leave the line after the click.
+                // Reaching an empty forecast vertex never grants a hit or a turn.
+                bool ending = reached && end.Surface != Entity.Null;
+                if (firstLeg && ((!blocked && !expected && (crowdHit || ending))
+                    || (blocked || expected) && ArcadeLaunchResponse.Rail(em, contact.Entity)))
+                {
+                    velocity.ValueRW.Linear = flightVelocity;
+                    velocity.ValueRW.Angular = float3.zero;
+                    AuthoritativeLaunchPlan.Release(em, source);
+                    if (em.HasComponent<CommittedLaunchFlight>(source))
+                        em.SetComponentEnabled<CommittedLaunchFlight>(source, false);
+                    continue;
                 }
                 path.ValueRW.NextPoint = index;
                 path.ValueRW.Seconds = seconds;

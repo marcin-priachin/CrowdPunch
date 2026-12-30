@@ -26,6 +26,8 @@ namespace CrowdPunch.Systems.Physics
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
+            // Planar contacts already reference the original export slots.
+            if (SystemAPI.TryGetSingleton<PlanarCrowdStep>(out var planar) && planar.Active) return;
             var world = SystemAPI.GetSingletonRW<PhysicsWorldSingleton>().ValueRW.PhysicsWorld;
             var step = SystemAPI.TryGetSingleton<PhysicsStep>(out var settings) ? settings : PhysicsStep.Default;
             var slots = SystemAPI.GetSingletonBuffer<CrowdSolverSlot>();

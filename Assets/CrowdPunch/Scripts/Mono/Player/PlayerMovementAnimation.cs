@@ -27,6 +27,7 @@ namespace CrowdPunch.Mono.Player
 
         private Animator animator;
         private bool wasDashing;
+        private bool enteringLevel;
         private float movementAngle;
         private float movementMagnitude;
 
@@ -48,6 +49,8 @@ namespace CrowdPunch.Mono.Player
             {
                 return;
             }
+
+            if (enteringLevel && HoldEntryStride(FeedbackTimeController.IsTransitioning)) return;
 
             Vector3 movement = Vector3.zero;
             if (playerController != null && playerController.isActiveAndEnabled
@@ -114,9 +117,21 @@ namespace CrowdPunch.Mono.Player
         internal void ResetLocomotion()
         {
             ClearLocomotionBlend();
+            enteringLevel = true;
             wasDashing = false;
             if (animator != null && animator.runtimeAnimatorController != null)
                 animator.Play(LocomotionState, 0, 0f);
+        }
+
+        // PLAYER-002/012. Contact spacing samples the animated fist. Physics
+        // warm-up and the real-time reveal can last different numbers of frames.
+        // Keep only the base layer at its entry pose until gameplay takes over.
+        internal bool HoldEntryStride(bool transitioning)
+        {
+            if (!enteringLevel) return false;
+            animator.Play(LocomotionState, 0, 0f);
+            enteringLevel = transitioning;
+            return transitioning;
         }
 
         private void ClearLocomotionBlend()
