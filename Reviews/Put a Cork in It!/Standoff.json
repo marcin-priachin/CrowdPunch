@@ -1,0 +1,305 @@
+{"standoffLookV1":{
+    "preset": false,
+    "logoAspect": 1.7777777910232544,
+    "heroOffset": {
+        "x": 0.0,
+        "y": 0.0
+    },
+    "core": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+    },
+    "edge": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+    },
+    "focus": {
+        "x": 0.6000000238418579,
+        "y": 0.550000011920929
+    },
+    "rays": 0.0,
+    "dots": 0.0,
+    "lightAngle": {
+        "x": 39.0,
+        "y": -24.0
+    },
+    "keyColor": {
+        "r": 1.0,
+        "g": 0.9686274528503418,
+        "b": 0.9137254953384399,
+        "a": 1.0
+    },
+    "rimColor": {
+        "r": 1.0,
+        "g": 0.9098039269447327,
+        "b": 0.7058823704719543,
+        "a": 1.0
+    },
+    "power": 0.9549999833106995,
+    "fill": 0.44600000977516174,
+    "rim": 0.0,
+    "crispLighting": true,
+    "portraitLighting": true,
+    "supersample": true,
+    "matteCartoon": true,
+    "fillAngle": {
+        "x": 12.0,
+        "y": 48.0
+    },
+    "rimAngle": {
+        "x": 26.0,
+        "y": 121.0
+    },
+    "fillColor": {
+        "r": 0.949999988079071,
+        "g": 0.9700000286102295,
+        "b": 1.0,
+        "a": 1.0
+    },
+    "softness": 0.057999998331069946,
+    "highlights": 0.0,
+    "shadowStrength": 0.09300000220537186,
+    "textureDetail": 0.7200000286102295,
+    "cameraFrame": {
+        "format": 0,
+        "pan": {
+            "x": 0.0,
+            "y": 0.0
+        },
+        "angle": {
+            "x": 0.0,
+            "y": 0.0
+        },
+        "zoom": 1.0,
+        "fieldOfView": 0.0,
+        "wash": {
+            "r": 0.0,
+            "g": 0.0,
+            "b": 0.0,
+            "a": 0.0
+        }
+    },
+    "frames": [],
+    "layers": [
+        {
+            "label": "Campaign 01",
+            "kind": 1,
+            "libraryRole": 0,
+            "model": {
+                "instanceID": 0
+            },
+            "clip": {
+                "instanceID": 0
+            },
+            "time": 0.0,
+            "smoothNormals": 0.0,
+            "correctPose": false,
+            "subdivide": false,
+            "fighterFinish": false,
+            "volume": 0.550000011920929,
+            "relax": 0.550000011920929,
+            "eyeLight": 0.800000011920929,
+            "foldRepair": 0.0,
+            "gaze": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "bones": [],
+            "image": {
+                "instanceID": 0
+            },
+            "defocus": 0.0,
+            "redAsAlpha": false,
+            "font": {
+                "instanceID": 0
+            },
+            "text": "CROWD PUNCH",
+            "spacing": 0.0,
+            "stretch": 1.0,
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "bottom": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "ink": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "outline": 0.0,
+            "shadow": 0.0,
+            "layout": {
+                "format": 0,
+                "visible": true,
+                "center": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "height": 1.0,
+                "tilt": 0.0,
+                "rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            "overrides": []
+        },
+        {
+            "label": "Fighter - guard",
+            "kind": 0,
+            "libraryRole": 0,
+            "model": {
+                "instanceID": 0
+            },
+            "clip": {
+                "instanceID": 0
+            },
+            "time": 0.34200000762939453,
+            "smoothNormals": 0.9100000262260437,
+            "correctPose": true,
+            "subdivide": true,
+            "fighterFinish": true,
+            "volume": 0.25999999046325684,
+            "relax": 0.8399999737739563,
+            "eyeLight": 0.0,
+            "foldRepair": 1.0,
+            "gaze": {
+                "x": 0.17499999701976776,
+                "y": -0.17000000178813934
+            },
+            "bones": [],
+            "image": {
+                "instanceID": 0
+            },
+            "defocus": 0.0,
+            "redAsAlpha": false,
+            "font": {
+                "instanceID": 0
+            },
+            "text": "CROWD PUNCH",
+            "spacing": 0.0,
+            "stretch": 1.0,
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "bottom": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "ink": {
+                "r": 0.1120000034570694,
+                "g": 0.0430000014603138,
+                "b": 0.027000000700354576,
+                "a": 0.8600000143051147
+            },
+            "outline": 0.001500000013038516,
+            "shadow": 0.0,
+            "layout": {
+                "format": 0,
+                "visible": true,
+                "center": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "height": 1.0,
+                "tilt": 0.0,
+                "rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            "overrides": []
+        },
+        {
+            "label": "Baseline - launch",
+            "kind": 0,
+            "libraryRole": 0,
+            "model": {
+                "instanceID": 0
+            },
+            "clip": {
+                "instanceID": 0
+            },
+            "time": 0.23999999463558197,
+            "smoothNormals": 0.0,
+            "correctPose": false,
+            "subdivide": false,
+            "fighterFinish": false,
+            "volume": 0.550000011920929,
+            "relax": 0.550000011920929,
+            "eyeLight": 0.800000011920929,
+            "foldRepair": 0.0,
+            "gaze": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "bones": [],
+            "image": {
+                "instanceID": 0
+            },
+            "defocus": 0.0,
+            "redAsAlpha": false,
+            "font": {
+                "instanceID": 0
+            },
+            "text": "CROWD PUNCH",
+            "spacing": 0.0,
+            "stretch": 1.0,
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "bottom": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "ink": {
+                "r": 0.05999999865889549,
+                "g": 0.08699999749660492,
+                "b": 0.03999999910593033,
+                "a": 0.8399999737739563
+            },
+            "outline": 0.00430000014603138,
+            "shadow": 0.0,
+            "layout": {
+                "format": 0,
+                "visible": true,
+                "center": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "height": 1.0,
+                "tilt": 0.0,
+                "rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            "overrides": []
+        }
+    ]
+}}
