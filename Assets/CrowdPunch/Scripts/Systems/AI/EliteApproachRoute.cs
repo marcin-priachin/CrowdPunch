@@ -28,12 +28,16 @@ namespace CrowdPunch.Systems.AI
 
             // Chords between these points stay outside the projectile's body clearance.
             float radius = math.max(.01f, clearance / math.cos(ArcStep * .5f) + .01f);
-            float allowed = math.max(0f, tolerance - math.min(ArrivalTolerance, tolerance * .25f));
+            // ENEMY-009: reserve arrival slack only from the space left after body clearance.
+            // Otherwise a large projectile can invalidate every staging cell in an open arena.
+            float goalDistance = math.max(radius, math.length(desired.xz - centre));
+            float remaining = math.max(0f, tolerance - math.distance(centre + facing * goalDistance, desired.xz));
+            float allowed = math.max(0f, tolerance - math.min(ArrivalTolerance, remaining * .25f));
             for (int i = 0; i <= 24; i++)
             {
                 float angle = ((i + 1) / 2) * CandidateStep;
                 if (i % 2 == 0) angle = -angle;
-                float2 goal = centre + Rotate(facing, angle) * math.max(radius, math.length(desired.xz - centre));
+                float2 goal = centre + Rotate(facing, angle) * goalDistance;
                 if (math.distancesq(goal, desired.xz) > allowed * allowed) continue;
                 if (ClearSegment(start, goal, centre, clearance, grid, clearanceClass)
                     || TryDetour(start, goal, centre, radius, clearance, grid, clearanceClass, out goal))
