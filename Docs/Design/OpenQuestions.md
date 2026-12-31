@@ -110,6 +110,15 @@ OQ-017 remains unresolved.
 
 Source: user selected "1 + 3" in this auto-aim retention design conversation.
 
+### Arcade launch response and commitment
+
+The player keeps center targeting, lead, aim assistance and guided follow-ups.
+The ordinary displayed path commits to its first physical interaction. Clean
+impacts split by contact geometry, with partial follow-through and mirrored
+arena banks. The full-path decision below remains historical for ordinary
+post-contact travel. See PLAYER-003/004, COMBAT-002/003/012/018 and INFO-005.
+Tuning stays adjustable. OQ-001 and OQ-017 remain open.
+
 ### 2026-11-02 - Authoritative dotted launch path
 
 Decision: Make the displayed dotted path authoritative for its directly punched

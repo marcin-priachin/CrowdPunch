@@ -242,17 +242,18 @@ namespace CrowdPunch.Systems.AI
                 in EnemyLaunchState launchState)
             {
                 navigation = default;
+                uint seed = EnemyCrowdFormation.SteeringSeed(entity, Owners);
                 if (launchState.Phase != EnemyLaunchPhase.Active
                     || Armors.HasComponent(entity) && Now < Armors[entity].StaggerUntil)
                 {
-                    EnemyContactCommitment.Cancel(entity, contactSettings, ref contactAttempt);
+                    EnemyContactCommitment.Cancel(entity, contactSettings, ref contactAttempt, seed);
                     desiredMovement = default;
                     return;
                 }
 
                 if (!PlayerSnapshot.IsAvailable)
                 {
-                    EnemyContactCommitment.Cancel(entity, contactSettings, ref contactAttempt);
+                    EnemyContactCommitment.Cancel(entity, contactSettings, ref contactAttempt, seed);
                     desiredMovement.Direction = float3.zero;
                     desiredMovement.Speed = 0f;
                     return;
@@ -276,7 +277,7 @@ namespace CrowdPunch.Systems.AI
                 bool pressureEnemy = IsPressureEnemy(entity);
                 if (Defending && !pressureEnemy && !committed)
                 {
-                    EnemyContactCommitment.Cancel(entity, contactSettings, ref contactAttempt);
+                    EnemyContactCommitment.Cancel(entity, contactSettings, ref contactAttempt, seed);
                     if (archetype.Value == EnemyArchetypeKind.Baseline)
                         contactAttempt.SecondsRemaining = math.max(0f, contactAttempt.SecondsRemaining - math.max(0f, DeltaTime));
                     AdvanceOnProtectedPoint(transform.Position, separation, movementSettings.MoveSpeed,
@@ -287,7 +288,7 @@ namespace CrowdPunch.Systems.AI
 
                 if (playerInRoom && (archetype.Value == EnemyArchetypeKind.Armored || Snakes.HasComponent(entity)))
                 {
-                    EnemyContactCommitment.Cancel(entity, contactSettings, ref contactAttempt);
+                    EnemyContactCommitment.Cancel(entity, contactSettings, ref contactAttempt, seed);
                     float speed = movementSettings.MoveSpeed * movementSettings.ChargeSpeedMultiplier;
                     desiredMovement.Direction = math.normalizesafe(math.normalizesafe(toPlayer) + separation);
                     desiredMovement.Speed = speed;
@@ -306,7 +307,7 @@ namespace CrowdPunch.Systems.AI
                     && DirectPursuers.HasComponent(entity) && DirectPursuers.IsComponentEnabled(entity);
                 if (groupOrders && order.Role == EnemyCrowdRole.Interception && !committed && !directContact)
                 {
-                    EnemyContactCommitment.Cancel(entity, contactSettings, ref contactAttempt);
+                    EnemyContactCommitment.Cancel(entity, contactSettings, ref contactAttempt, seed);
                     float3 destination = order.Destination;
                     destination.y = transform.Position.y;
                     float speed = movementSettings.MoveSpeed * (distanceToPlayer <= movementSettings.ChargeDistance
@@ -330,9 +331,9 @@ namespace CrowdPunch.Systems.AI
                     // COMBAT-016: placement/lane quality steers pursuit, but never vetoes an in-range contact attempt.
                     if (usesCommitment)
                         EnemyContactCommitment.Tick(entity, distanceToPlayer, toPlayer, DeltaTime,
-                            contactSettings, ref contactAttempt);
+                            contactSettings, ref contactAttempt, seed);
                     else
-                        UpdateContactAttempt(entity, distanceToPlayer, contactSettings, ref contactAttempt);
+                        UpdateContactAttempt(entity, seed, distanceToPlayer, contactSettings, ref contactAttempt);
 
                     if (usesCommitment && contactAttempt.IsWindingUp != 0)
                     {
@@ -353,7 +354,7 @@ namespace CrowdPunch.Systems.AI
                         ? EnemySurroundRouting.Destination(transform.Position, PlayerSnapshot.Position, surround.Offset,
                             math.max(1f, movementSettings.SeparationDistanceMin), movementBounds)
                         : GetArenaRelativeSurroundTarget(
-                            entity.Index,
+                            EnemyCrowdFormation.SlotIndex(entity, seed),
                             PlayerSnapshot.Position,
                             transform.Position.y,
                             movementSettings,
@@ -396,7 +397,7 @@ namespace CrowdPunch.Systems.AI
                     return;
                 }
 
-                EnemyContactCommitment.Cancel(entity, contactSettings, ref contactAttempt);
+                EnemyContactCommitment.Cancel(entity, contactSettings, ref contactAttempt, seed);
 
                 // Concentrated reserve orders replace per-enemy uniform arena slots for Baselines.
                 // Room-bound reserves also receive valid local orders when the player is in another room.
@@ -404,7 +405,7 @@ namespace CrowdPunch.Systems.AI
                     wanderDestination = new WanderDestination { IsAssigned = 1, Position = order.Destination };
 
                 float3 distributionDirection = GetDistributionDirection(
-                    entity,
+                    EnemyCrowdFormation.SlotIndex(entity, seed),
                     transform.Position,
                     movementSettings,
                     movementBounds,
@@ -474,7 +475,7 @@ namespace CrowdPunch.Systems.AI
             }
 
             private void UpdateContactAttempt(
-                Entity entity,
+                Entity entity, uint seed,
                 float distanceToPlayer,
                 EnemyContactDamageSettings settings,
                 ref EnemyContactAttemptState state)
@@ -494,21 +495,12 @@ namespace CrowdPunch.Systems.AI
                 {
                     state.IsAttempting = 0;
                     state.Sequence++;
-                    state.SecondsRemaining = GetAttemptInterval(entity, state.Sequence, settings);
+                    state.SecondsRemaining = EnemyContactCommitment.Interval(entity, seed, state.Sequence, settings);
                     return;
                 }
 
                 state.IsAttempting = 1;
                 state.SecondsRemaining = math.max(0f, settings.AttemptDuration);
-            }
-
-            private static float GetAttemptInterval(Entity entity, uint sequence, EnemyContactDamageSettings settings)
-            {
-                float minimum = math.max(0f, math.min(settings.AttemptIntervalMin, settings.AttemptIntervalMax));
-                float maximum = math.max(minimum, math.max(settings.AttemptIntervalMin, settings.AttemptIntervalMax));
-                uint hash = math.hash(new uint3((uint)math.max(1, entity.Index + 1), (uint)math.max(1, entity.Version + 1), sequence + 1u));
-                float normalized = (hash & 0x00ffffffu) / 16777216f;
-                return math.lerp(minimum, maximum, normalized);
             }
 
             internal static float3 GetArenaRelativeSurroundTarget(
@@ -599,7 +591,7 @@ namespace CrowdPunch.Systems.AI
             }
 
             private float3 GetDistributionDirection(
-                Entity entity,
+                int slotIndex,
                 float3 position,
                 EnemyMovementSettings movementSettings,
                 ArenaBounds movementBounds,
@@ -616,7 +608,7 @@ namespace CrowdPunch.Systems.AI
                     && (math.any(wanderDestination.Position.xz < minimum) || math.any(wanderDestination.Position.xz > maximum)))
                 {
                     wanderDestination.Position = GetArenaDistributionTarget(
-                        entity.Index,
+                        slotIndex,
                         position.y,
                         movementSettings,
                         movementBounds);

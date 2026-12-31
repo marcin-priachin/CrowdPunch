@@ -12,7 +12,7 @@ namespace CrowdPunch.Systems.Physics
     [UpdateAfter(typeof(DasherVelocityCaptureSystem))]
     public partial struct DasherColliderModeSystem : ISystem
     {
-        private const uint EnemyCategory = 1u << 7;
+        internal const uint EnemyCategory = 1u << 7;
 
         public void OnUpdate(ref SystemState state)
         {

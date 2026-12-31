@@ -44,6 +44,20 @@ namespace CrowdPunch.Systems.Physics
             }.Schedule(SystemAPI.GetSingleton<SimulationSingleton>(), ref world, state.Dependency);
         }
 
+        internal static float RequiredSeparation(float closing, float restitution, float sourceInverseMass,
+            float targetInverseMass, float relativeSpeed)
+            => relativeSpeed + (1f + restitution) * closing * targetInverseMass
+                / math.max(.0001f, sourceInverseMass + targetInverseMass);
+
+        internal static Material ContactMaterial(BlobAssetReference<Collider> collider)
+        {
+            if (collider.Value.CollisionType == CollisionType.Convex)
+                return UnsafeUtility.As<Collider, ConvexCollider>(ref collider.Value).Material;
+            var material = Material.Default;
+            material.Restitution = collider.Value.GetRestitution();
+            return material;
+        }
+
         [BurstCompile]
         private struct TransferMomentum : IJacobiansJob
         {
@@ -85,10 +99,10 @@ namespace CrowdPunch.Systems.Physics
                 float3 targetVelocity = Velocities[target].Linear;
                 float closingSpeed = math.dot(incoming - targetVelocity, towardTarget);
                 if (closingSpeed <= 0f) return;
-                float restitution = Material.GetCombinedRestitution(ContactMaterial(source), ContactMaterial(target));
-                float deltaSpeed = (1f + restitution) * closingSpeed * targetInverseMass
-                    / math.max(.0001f, Masses[source].InverseMass + targetInverseMass);
-                float requiredSeparation = math.dot(targetVelocity - Velocities[source].Linear, towardTarget) + deltaSpeed;
+                float restitution = Material.GetCombinedRestitution(ContactMaterial(Colliders[source].Value),
+                    ContactMaterial(Colliders[target].Value));
+                float requiredSeparation = RequiredSeparation(closingSpeed, restitution, Masses[source].InverseMass,
+                    targetInverseMass, math.dot(targetVelocity - Velocities[source].Linear, towardTarget));
                 for (int i = 0; i < contact.NumContacts; i++)
                 {
                     var point = header.GetAngularJacobian(i);
@@ -108,16 +122,6 @@ namespace CrowdPunch.Systems.Physics
                 var launch = Launches[entity];
                 return launch.Phase == EnemyLaunchPhase.Launched && launch.Owner == EnemyLaunchOwner.Player
                     && launch.LaunchSequence == Paths[entity].LaunchSequence;
-            }
-
-            private Material ContactMaterial(Entity entity)
-            {
-                var collider = Colliders[entity].Value;
-                if (collider.Value.CollisionType == CollisionType.Convex)
-                    return UnsafeUtility.As<Collider, ConvexCollider>(ref collider.Value).Material;
-                var material = Material.Default;
-                material.Restitution = collider.Value.GetRestitution();
-                return material;
             }
 
             public void Execute(ref ModifiableJacobianHeader header, ref ModifiableTriggerJacobian trigger) { }

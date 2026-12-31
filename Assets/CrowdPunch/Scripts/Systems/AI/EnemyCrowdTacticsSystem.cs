@@ -74,7 +74,7 @@ namespace CrowdPunch.Systems.AI
                 bool playerInRoom = !hasRoom || BarricadeRoomMovement.Contains(room, player.Position);
                 if (!playerInRoom)
                 {
-                    order = Reserve(entity, transform.ValueRO.Position, bounds, settings);
+                    order = Reserve(entity, transform.ValueRO.Position, bounds, settings, owners);
                     continue;
                 }
 
@@ -95,7 +95,7 @@ namespace CrowdPunch.Systems.AI
                 }
                 if (!plan)
                 {
-                    if (order.Initialized == 0) order = Reserve(entity, transform.ValueRO.Position, bounds, settings);
+                    if (order.Initialized == 0) order = Reserve(entity, transform.ValueRO.Position, bounds, settings, owners);
                     continue;
                 }
 
@@ -107,7 +107,7 @@ namespace CrowdPunch.Systems.AI
                     candidates.Add(new Candidate { Enemy = entity, Position = transform.ValueRO.Position,
                         Bounds = bounds, DistanceSq = committed ? -1f : distanceSq, Committed = committed });
                 else if (order.Initialized == 0 || order.Role != EnemyCrowdRole.Reserve)
-                    order = Reserve(entity, transform.ValueRO.Position, bounds, settings);
+                    order = Reserve(entity, transform.ValueRO.Position, bounds, settings, owners);
             }
             if (!plan) return;
 
@@ -137,7 +137,8 @@ namespace CrowdPunch.Systems.AI
             {
                 var candidate = interceptors[index];
                 int side = index < (interceptors.Length + 1) / 2 ? -1 : 1;
-                EnemyCrowdFormation.InterceptionTargets(candidate.Enemy.Index, side, player, settings, candidate.Bounds,
+                int slot = EnemyCrowdFormation.SlotIndex(candidate.Enemy, EnemyCrowdFormation.SteeringSeed(candidate.Enemy, owners));
+                EnemyCrowdFormation.InterceptionTargets(slot, side, player, settings, candidate.Bounds,
                     out float3 flank, out float3 destination);
                 bool needsFlank = math.dot(candidate.Position.xz - player.Position.xz, right) * side < settings.FlankDistance * .5f;
                 orders[candidate.Enemy] = new EnemyCrowdAssignment
@@ -153,10 +154,11 @@ namespace CrowdPunch.Systems.AI
         }
 
         private static EnemyCrowdAssignment Reserve(Entity entity, float3 position, in ArenaBounds bounds,
-            in EnemyCrowdPressureSettings settings) => new EnemyCrowdAssignment
+            in EnemyCrowdPressureSettings settings, in ComponentLookup<EnemyWaveOwnership> owners) => new EnemyCrowdAssignment
         {
             Initialized = 1, Role = EnemyCrowdRole.Reserve,
-            Destination = EnemyCrowdFormation.ReserveDestination(entity.Index, position, bounds, settings)
+            Destination = EnemyCrowdFormation.ReserveDestination(
+                EnemyCrowdFormation.SlotIndex(entity, EnemyCrowdFormation.SteeringSeed(entity, owners)), position, bounds, settings)
         };
 
         private struct Candidate : IComparable<Candidate>

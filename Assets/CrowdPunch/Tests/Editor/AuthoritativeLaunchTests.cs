@@ -514,6 +514,29 @@ namespace CrowdPunch.Tests
             Assert.That(velocity.z, Is.LessThan(0f));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Player003ArcadeReleasesAtFirstContactAndCannotTurnOnAMissingReceiver(bool moved)
+        {
+            using var query = em.CreateEntityQuery(typeof(EnemyLaunchSettings));
+            var settings = query.GetSingleton<EnemyLaunchSettings>();
+            settings.Arcade = new ArcadeFlight { Enabled = true, Retain = .25f, Transfer = .9f, Bank = .9f };
+            em.SetComponentData(query.GetSingletonEntity(), settings);
+            var target = Body(new float3(0, 0, 3), colliders[0], true);
+            PhysicsStep();
+            Preview();
+            Punch();
+            if (moved) em.SetComponentData(target, LocalTransform.FromPosition(new float3(4, 0, 3)));
+            Assert.IsTrue(Step());
+            for (int i = 0; i < 15; ++i) Step();
+            Assert.IsFalse(em.IsComponentEnabled<AuthoritativeLaunchPath>(source));
+            Assert.IsFalse(em.IsComponentEnabled<CommittedLaunchFlight>(source));
+            Assert.AreEqual(0, em.GetComponentData<PhysicsMassOverride>(source).IsKinematic);
+            Assert.AreEqual(moved ? 12 : 3, em.GetComponentData<PhysicsVelocity>(source).Linear.z, .05f);
+            Assert.AreEqual(moved ? 0 : 10.8f, em.GetComponentData<PhysicsVelocity>(target).Linear.z, .05f);
+            Assert.AreEqual(!moved, em.GetComponentData<EnemyLaunchState>(target).Phase == EnemyLaunchPhase.Launched);
+        }
+
         private void Punch(float strength = 12, bool expectsAuthoritativePath = true)
         {
             Assert.That(PunchAimAssist.TryGetCommittedDirection(em, source, bridge.TrajectoryPreviewRevision, out _, out _), Is.True,

@@ -2,11 +2,21 @@ using Unity.Entities;
 
 namespace CrowdPunch.Components
 {
+    // PLAYER-003/004, COMBAT-002/003/012. Zero-initialized fixtures and
+    // unconfigured worlds keep their native contact behavior.
+    public struct ArcadeFlight
+    {
+        public bool Enabled;
+        public float Retain, Transfer, Bank, Deceleration, WalkingInfluence, GuidanceRange;
+    }
+
     /// <summary>
     /// Provisional sandbox tuning for launched-enemy propagation and recovery.
     /// </summary>
     public struct EnemyLaunchSettings : IComponentData
     {
+        public ArcadeFlight Arcade;
+        public int LaunchDirectionInheritanceDepth;
         public float MinimumPropagationImpulse;
         public float PropagationAimCorrectionRadius;
         public float LaunchHomingDegreesPerSecond;

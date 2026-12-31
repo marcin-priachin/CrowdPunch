@@ -76,7 +76,10 @@ namespace CrowdPunch.Mono.Player
         private void OnEnable()
         {
             if (ecsBridge != null)
+            {
+                ecsBridge.PunchReadyAt = nextPunchTime;
                 ecsBridge.PunchResolved += OnPunchResolved;
+            }
             attackAction?.Enable();
             cooldownFeedback?.ShowReady();
         }
@@ -193,6 +196,7 @@ namespace CrowdPunch.Mono.Player
         {
             awaitingPunchResult = false;
             nextPunchTime = 0f;
+            if (ecsBridge != null) ecsBridge.PunchReadyAt = 0f;
             activeCooldownDuration = 0f;
             enemyContactCooldown = false;
             cooldownFeedback?.ShowReady();
@@ -245,6 +249,7 @@ namespace CrowdPunch.Mono.Player
             activeCooldownDuration = Mathf.Max(0f, hitForCooldown ? settings.Cooldown : settings.MissCooldown);
             enemyContactCooldown = hitForCooldown && hitEnemyBody;
             nextPunchTime = Time.time + activeCooldownDuration;
+            ecsBridge.PunchReadyAt = nextPunchTime;
             UpdateCooldownFeedback();
             if (activeCooldownDuration > 0f)
                 CooldownStarted?.Invoke();

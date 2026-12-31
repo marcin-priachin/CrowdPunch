@@ -20,13 +20,17 @@ namespace CrowdPunch.Systems.Physics
         public void OnUpdate(ref SystemState state)
         {
             var world = SystemAPI.GetSingleton<PhysicsWorldSingleton>().PhysicsWorld;
-            state.Dependency = new CollisionJob { Ninjas = SystemAPI.GetComponentLookup<NinjaState>(),
+            var job = new CollisionJob { Ninjas = SystemAPI.GetComponentLookup<NinjaState>(),
                 Tuning = SystemAPI.GetComponentLookup<NinjaTuning>(true), Launches = SystemAPI.GetComponentLookup<EnemyLaunchState>(true),
                 Velocity = SystemAPI.GetComponentLookup<PhysicsVelocity>(), Now = SystemAPI.Time.ElapsedTime,
-                DynamicCount = world.NumDynamicBodies }.Schedule(SystemAPI.GetSingleton<SimulationSingleton>(), state.Dependency);
+                DynamicCount = world.NumDynamicBodies };
+            if (SystemAPI.TryGetSingleton<PlanarCrowdStep>(out var planar) && planar.Active)
+                LaunchContact.Dispatch(ref state, job, SystemAPI.GetSingletonBuffer<PlanarImpact>(true));
+            else
+                state.Dependency = job.Schedule(SystemAPI.GetSingleton<SimulationSingleton>(), state.Dependency);
         }
         [BurstCompile]
-        private struct CollisionJob : ICollisionEventsJob
+        private struct CollisionJob : ICollisionEventsJob, ILaunchContactListener
         {
             public ComponentLookup<NinjaState> Ninjas;
             [ReadOnly] public ComponentLookup<NinjaTuning> Tuning;
@@ -34,7 +38,8 @@ namespace CrowdPunch.Systems.Physics
             public ComponentLookup<PhysicsVelocity> Velocity;
             public double Now;
             public int DynamicCount;
-            public void Execute(CollisionEvent collision)
+            public void Execute(CollisionEvent collision) => Process(new LaunchContact(collision));
+            public void Process(LaunchContact collision)
             {
                 Resolve(collision.EntityA, collision.EntityB, collision.BodyIndexB >= DynamicCount, collision.Normal);
                 Resolve(collision.EntityB, collision.EntityA, collision.BodyIndexA >= DynamicCount, collision.Normal);

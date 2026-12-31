@@ -42,7 +42,7 @@ namespace CrowdPunch.Systems.Presentation
             trajectoryScratch.Dispose();
         }
 
-        // PLAYER-003: clipping the copied decoration must not truncate the committed launch path.
+        // PLAYER-003: clip the decoration independently of the chosen commitment policy.
         internal static void PublishDottedTrajectory(PlayerEcsBridge bridge, NativeList<float3> points,
             NativeList<LaunchTrajectoryImpact> impacts, NativeList<LaunchTrajectoryContact> firstContact)
         {
@@ -159,6 +159,15 @@ namespace CrowdPunch.Systems.Presentation
             lastPreviewTime = now;
             bridge.BeginTrajectoryPreview(SystemAPI.TryGetSingleton<ArenaGroundPlane>(out var previewGround)
                 ? previewGround.SurfaceHeight : 0f);
+            // Input, targeting and the pending-click handoff stay live. Only
+            // discard hidden dotted work that cannot be displayed or consumed.
+            float maximumFrame = math.max(UnityEngine.Time.maximumDeltaTime,
+                UnityEngine.Time.captureDeltaTime * math.max(1f, UnityEngine.Time.timeScale));
+            if (bridge.CanSkipDottedForecast(UnityEngine.Time.time, maximumFrame))
+            {
+                collisionStates.Clear();
+                return;
+            }
             foreach (var surface in SystemAPI.Query<RefRO<TrajectoryPreviewSurface>>())
                 bridge.AddTrajectoryPreviewSurface(surface.ValueRO);
 
@@ -320,7 +329,8 @@ namespace CrowdPunch.Systems.Presentation
                         DirectLaunchTrajectoryPrediction.Trace(state.EntityManager, trajectoryPhysics.CollisionWorld,
                             source, sources.AsArray(), trajectorySettings, bridge.TrajectoryMaximumSeconds,
                             bridge.TrajectorySteps, points, trajectoryScratch, gravity, defeatBounds, impacts,
-                            previewPlayer, fixedTimestep, rebounds: rebounds, path: path, firstContact: firstContact);
+                            previewPlayer, fixedTimestep, rebounds: rebounds, path: path, firstContact: firstContact,
+                            firstLegOnly: bridge.UseDottedTrajectory && bridge.TrajectoryRenderToFirstContact && !flying);
                     using var publish = PublishMarker.Auto();
                     if (flying && SystemAPI.HasComponent<EnemyContactDamageSettings>(source.Entity))
                         LoveHeartPrediction.MarkIntercept(bridge, heart, arena, previewPlayer.Position,

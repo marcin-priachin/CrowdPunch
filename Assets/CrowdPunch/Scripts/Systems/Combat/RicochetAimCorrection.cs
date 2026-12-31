@@ -32,11 +32,17 @@ namespace CrowdPunch.Systems.Combat
             if (em.HasComponent<BossPart>(surface) || em.HasComponent<ChickenBoss>(surface)
                 || em.HasComponent<RollingBoss>(surface) || em.HasComponent<FinaleBoss>(surface)) return false;
             nearby.Clear();
+            bool gentle = settings.Arcade.Enabled && ArcadeLaunchResponse.Rail(em, surface);
+            if (gentle && ArcadeLaunchResponse.Ordinary(em, source))
+                radius = ArcadeLaunchResponse.GuidanceRange(math.length(velocity.xz), settings);
             float expanded = radius + (forecastTime > 0f ? settings.AimLeadMaximumDistance : 0f);
             world.OverlapAabb(new OverlapAabbInput { Aabb = new Aabb {
                 Min = position - new float3(expanded), Max = position + new float3(expanded) },
                 Filter = CollisionFilter.Default }, ref nearby);
             float bestDot = float.MinValue, bestDistance = float.MaxValue;
+            float bestEntry = float.MaxValue;
+            float sourceRadius = gentle && em.HasComponent<LocalTransform>(source)
+                ? ArcadeLaunchResponse.Radius(em, source, em.GetComponentData<LocalTransform>(source).Scale) : 0f;
             float3 bestVelocity = velocity;
             foreach (int index in nearby)
             {
@@ -55,19 +61,24 @@ namespace CrowdPunch.Systems.Combat
                     ? em.GetComponentData<PhysicsVelocity>(candidate).Linear : float3.zero;
                 float3 point = em.GetComponentData<LocalTransform>(candidate).Position
                     + LaunchAimPrediction.Displacement(motion, math.min(forecastTime, settings.AimLeadSeconds), settings.AimLeadMaximumDistance);
-                if (!LaunchAimPrediction.BetterCorrection(velocity, point - position, radius, angle,
+                float otherRadius = sourceRadius > 0
+                    ? ArcadeLaunchResponse.Radius(em, candidate, em.GetComponentData<LocalTransform>(candidate).Scale) : 0f;
+                if (!LaunchAimPrediction.PreferIntercept(velocity, point - position, motion,
+                    otherRadius > 0 ? sourceRadius + otherRadius : 0, settings,
                     candidate.Index, target == Entity.Null ? int.MaxValue : target.Index,
-                    bestDot, bestDistance, out float dot, out float distance)) continue;
+                    bestEntry, bestDot, bestDistance, out float entry, out float dot, out float distance, radius)) continue;
                 float3 corrected = LaunchAimPrediction.CorrectVelocity(velocity, position, point, motion,
                     angle, settings.AimLeadSeconds, settings.AimLeadMaximumDistance);
                 if (math.dot(corrected.xz, normal.xz) <= .0001f
                     || Obstructed(em, world, source, candidate, position + normal * .003f, point, ref rays, excluded)) continue;
-                target = candidate; bestDot = dot; bestDistance = distance; bestVelocity = corrected;
+                target = candidate; bestEntry = entry; bestDot = dot; bestDistance = distance; bestVelocity = corrected;
                 aimPoint = LaunchAimPrediction.Point(position, point, motion, math.length(velocity.xz),
                     settings.AimLeadSeconds, settings.AimLeadMaximumDistance);
             }
             if (target == Entity.Null) return false;
-            velocity = bestVelocity;
+            // A plain wall starts with the true mirror vector. Only the next
+            // pre-physics homing update may turn it toward the chosen receiver.
+            if (!gentle) velocity = bestVelocity;
             return true;
         }
 

@@ -31,11 +31,11 @@ namespace CrowdPunch.Systems.Physics
             var dashers = SystemAPI.GetComponentLookup<DasherState>();
 
             foreach ((RefRW<EnemyLaunchState> launchState,
-                         RefRO<PhysicsVelocity> velocity,
+                         RefRW<PhysicsVelocity> velocity,
                          RefRO<Health> health,
                          RefRW<EnemyDamageState> damageState,
                          Entity enemy) in
-                     SystemAPI.Query<RefRW<EnemyLaunchState>, RefRO<PhysicsVelocity>, RefRO<Health>, RefRW<EnemyDamageState>>()
+                     SystemAPI.Query<RefRW<EnemyLaunchState>, RefRW<PhysicsVelocity>, RefRO<Health>, RefRW<EnemyDamageState>>()
                          .WithAll<Enemy>()
                          .WithNone<RespawnRequest>()
                          .WithEntityAccess())
@@ -68,6 +68,14 @@ namespace CrowdPunch.Systems.Physics
                     }
                     else
                     {
+                        if (settings.Arcade.Enabled && !dashers.HasComponent(enemy)
+                            && !SystemAPI.HasComponent<SnakeSegment>(enemy) && !SystemAPI.HasComponent<SnakeHead>(enemy)
+                            && !SystemAPI.HasComponent<LinkedPairEndpoint>(enemy) && !SystemAPI.HasComponent<BossPart>(enemy)
+                            && SystemAPI.HasComponent<EnemyTier>(enemy) && SystemAPI.GetComponent<EnemyTier>(enemy).Value == EnemyCombatTier.Normal)
+                        {
+                            velocity.ValueRW.Linear.xz = ArcadeLaunchResponse.Slow(
+                                velocity.ValueRO.Linear.xz, deltaTime * settings.Arcade.Deceleration);
+                        }
                         float horizontalSpeed = math.length(velocity.ValueRO.Linear.xz);
                         if (horizontalSpeed >= math.max(0f, settings.UsefulMomentumSpeed))
                         {

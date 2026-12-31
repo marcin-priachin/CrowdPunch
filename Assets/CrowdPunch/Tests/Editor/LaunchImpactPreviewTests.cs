@@ -272,6 +272,22 @@ namespace CrowdPunch.Tests
             Assert.That(direction.z, Is.GreaterThan(.5f));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Player003_InheritancePreviewShowsExactHeadingEvenWithANearMiss(bool arcade)
+        {
+            settings.Arcade = new ArcadeFlight { Enabled = arcade, Transfer = .9f, Retain = .25f };
+            settings.LaunchDirectionInheritanceDepth = 1;
+            settings.PropagationAimCorrectionRadius = 6;
+            settings.PropagationAimMaximumAngleDegrees = 30;
+            em.SetComponentData(target, LocalTransform.FromPosition(new float3(.65f, 0, 6)));
+            var next = Body(new float3(2, 0, 10));
+            using var physics = Physics(source, target, next);
+            Assert.IsTrue(Forecast(physics, new CollisionPreviewSettings { ForecastSeconds = .5f, ForecastSteps = 6 }, out var result));
+            Assert.AreEqual(next, result.Followup);
+            Assert.Less(math.distance(math.forward(), result.Direction), .001f);
+        }
+
         [Test]
         public void Player003_CollisionDirectionUsesPropagationAimCorrection()
         {

@@ -40,6 +40,8 @@ namespace CrowdPunch.Systems.Combat
         internal static float BossContactDamage(EntityManager em, Entity source, float impulse, float minimumImpulse) =>
             impulse >= minimumImpulse ? em.GetComponentData<DasherSettings>(source).BossDamage : 0f;
 
+        public void OnCreate(ref SystemState state) => state.RequireForUpdate<DasherState>();
+
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {

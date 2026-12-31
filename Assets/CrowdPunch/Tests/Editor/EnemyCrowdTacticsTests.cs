@@ -57,6 +57,26 @@ namespace CrowdPunch.Tests
                 AttemptDuration = 1.1f, AttemptSpeedMultiplier = 1.25f });
             return enemy;
         }
+        [Test]
+        public void Combat016_WaveSteeringIgnoresEntityAllocationAndPreservesStaggerRange()
+        {
+            var a = Enemy(new float3(45, 0, 45));
+            var b = Enemy(new float3(45, 0, 45));
+            const uint seed = 120117;
+            foreach (var e in new[] { a, b })
+                em.AddComponentData(e, new EnemyWaveOwnership { SteeringSeed = seed });
+            Tick(.1);
+            var order = em.GetComponentData<EnemyCrowdAssignment>(a);
+            Assert.AreEqual(EnemyCrowdRole.Reserve, order.Role);
+            Assert.AreEqual(order.Destination, em.GetComponentData<EnemyCrowdAssignment>(b).Destination);
+            float offset = EnemyNavigationSystem.Stagger(a, seed, .25f);
+            Assert.That(offset, Is.InRange(0, .25f));
+            Assert.AreEqual(offset, EnemyNavigationSystem.Stagger(b, seed, .25f));
+            Assert.AreNotEqual(offset, EnemyNavigationSystem.Stagger(b, seed + 1, .25f));
+            Assert.AreEqual((math.hash(new int2(a.Index, a.Version)) % 1024) / 1024f * .25f,
+                EnemyNavigationSystem.Stagger(a, 0, .25f));
+        }
+
         private Entity[] Crowd(int count)
         {
             var result = new Entity[count];

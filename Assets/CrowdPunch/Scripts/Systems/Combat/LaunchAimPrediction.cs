@@ -100,6 +100,46 @@ namespace CrowdPunch.Systems.Combat
                 || dot == bestDot && distanceSq == bestDistanceSq && candidateIndex < bestIndex;
         }
 
+        // A disc already in the swept lane wins over a better aligned near miss.
+        // Entries are measured along that lane. No-hit ties keep the old scoring.
+        public static bool PreferIntercept(float3 velocity, float3 offset, float3 motion, float combinedRadius,
+            in EnemyLaunchSettings settings, int candidate, int best, float bestEntry, float bestDot,
+            float bestDistance, out float entry, out float dot, out float distance, float guidanceRange = 0f)
+        {
+            entry = float.MaxValue;
+            float close = settings.PropagationAimCorrectionRadius;
+            float radius = combinedRadius > 0f && close > 0f && settings.Arcade.Enabled
+                ? math.max(close, guidanceRange) : close;
+            if (!BetterCorrection(velocity, offset, radius,
+                settings.PropagationAimMaximumAngleDegrees, candidate, best, float.MinValue, float.MaxValue,
+                out dot, out distance)) return false;
+            if (settings.Arcade.Enabled && combinedRadius > 0f)
+            {
+                float2 delta = Point(default, offset, motion, math.length(velocity.xz),
+                    settings.AimLeadSeconds, settings.AimLeadMaximumDistance).xz;
+                float2 forward = math.normalizesafe(velocity.xz);
+                float along = math.dot(delta, forward);
+                float lateral = math.dot(delta, new float2(-forward.y, forward.x));
+                float chord = combinedRadius * combinedRadius - lateral * lateral;
+                if (along > 0 && chord >= 0f) entry = math.max(0, along - math.sqrt(chord));
+                if (distance > close * close)
+                {
+                    // A long-range rescue must be reachable at the normal turn
+                    // rate. Estimate lateral travel while turning, then coasting.
+                    if (along <= 0f || !WithinAngle(velocity, offset, settings.LaunchHomingMaximumAngleDegrees))
+                        return false;
+                    float speed = math.max(.001f, math.length(velocity.xz));
+                    float time = along / speed;
+                    float turn = math.min(time, settings.LaunchHomingDuration);
+                    float reach = speed * math.radians(settings.LaunchHomingDegreesPerSecond) * turn * (time - .5f * turn);
+                    if (math.abs(lateral) > combinedRadius + reach) return false;
+                }
+            }
+            if (entry != bestEntry) return entry < bestEntry;
+            return dot > bestDot || dot == bestDot && (distance < bestDistance
+                || distance == bestDistance && candidate < best);
+        }
+
         public static float3 CorrectVelocity(float3 velocity, float3 position, float3 target, float3 targetVelocity,
             float angleDegrees, float leadSeconds, float leadDistance)
         {

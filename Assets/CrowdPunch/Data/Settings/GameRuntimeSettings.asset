@@ -47,7 +47,16 @@ MonoBehaviour:
   surroundReassignmentSeconds: 0.5
   surroundMovementRefreshDistance: 3
   maximumApproachingExplosives: 30
+  usePlanarCrowdPhysics: 1
+  arcadeFlight: 1
+  launchRetention: 0.25
+  launchTransfer: 0.9
+  launchBank: 0.9
+  launchDeceleration: 25
+  launchWalkingInfluence: 0.25
+  launchGuidanceRange: 14
   minimumPropagationImpulse: 1.5
+  launchDirectionInheritanceDepth: 3
   propagationAimCorrectionRadius: 6
   launchHomingDegreesPerSecond: 45
   propagationAimMaximumAngleDegrees: 20

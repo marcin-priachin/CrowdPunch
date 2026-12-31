@@ -32,7 +32,11 @@ namespace CrowdPunch.Systems.Combat
             var job=new Collect { Parts=SystemAPI.GetComponentLookup<BossPart>(true),
                 Hands=SystemAPI.GetComponentLookup<BossHand>(true), Enemies=SystemAPI.GetComponentLookup<Enemy>(true),
                 World=SystemAPI.GetSingleton<PhysicsWorldSingleton>().PhysicsWorld, Contacts=contacts };
-            state.Dependency=job.Schedule(SystemAPI.GetSingleton<SimulationSingleton>(),state.Dependency); state.Dependency.Complete();
+            if (SystemAPI.TryGetSingleton<PlanarCrowdStep>(out var planar) && planar.Active)
+                LaunchContact.Dispatch(ref state, job, SystemAPI.GetSingletonBuffer<PlanarImpact>(true));
+            else
+                state.Dependency = job.Schedule(SystemAPI.GetSingleton<SimulationSingleton>(), state.Dependency);
+            state.Dependency.Complete();
             var em=state.EntityManager; double now=SystemAPI.Time.ElapsedTime;
             var settings=SystemAPI.GetSingleton<EnemyLaunchSettings>();
             // Kinematic/static solver contacts have no useful impulse. Use the motor's live sweep
@@ -133,14 +137,15 @@ namespace CrowdPunch.Systems.Combat
             }
         }
 
-        private struct Collect : ICollisionEventsJob
+        private struct Collect : ICollisionEventsJob, ILaunchContactListener
         {
             [ReadOnly] public ComponentLookup<BossPart> Parts;
             [ReadOnly] public ComponentLookup<BossHand> Hands;
             [ReadOnly] public ComponentLookup<Enemy> Enemies;
             [ReadOnly] public PhysicsWorld World;
             public NativeList<Contact> Contacts;
-            public void Execute(CollisionEvent e)
+            public void Execute(CollisionEvent e) => Process(new LaunchContact(e));
+            public void Process(LaunchContact e)
             {
                 Entity p=Parts.HasComponent(e.EntityA)?e.EntityA:e.EntityB;
                 Entity b=p==e.EntityA?e.EntityB:e.EntityA;

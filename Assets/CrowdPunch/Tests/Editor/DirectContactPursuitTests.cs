@@ -57,6 +57,54 @@ namespace CrowdPunch.Tests
             world.GetOrCreateSystem<EnemyChaseSystem>().Update(world.Unmanaged); em.CompleteAllTrackedJobs();
         }
 
+        [Test]
+        public void Combat016_WaveCountStreamSurvivesSceneReallocationAndStillResamples()
+        {
+            var crowd = Crowd(8);
+            for (int i = 0; i < crowd.Length; i++)
+                em.AddComponentData(crowd[i], new EnemyWaveOwnership { SteeringSeed = (uint)(811 + i) });
+            var counts = new int[24];
+            for (int i = 0; i < counts.Length; ++i)
+            {
+                Tick(i * 3.1);
+                counts[i] = Count();
+            }
+            CollectionAssert.IsSubsetOf(new[] { 2, 3, 4 }, counts);
+            foreach (var e in crowd) em.DestroyEntity(e);
+            em.DestroyEntity(tuning);
+            for (int i = 0; i < 17; ++i) em.CreateEntity();
+            tuning = em.CreateEntity(typeof(EnemyCrowdPressureSettings));
+            Configure(2, 4);
+            var replacement = Crowd(8);
+            for (int i = 0; i < replacement.Length; ++i)
+                em.AddComponentData(replacement[i], new EnemyWaveOwnership { SteeringSeed = (uint)(818 - i) });
+            for (int i = 0; i < counts.Length; ++i)
+            {
+                Tick(100 + i * 3.1);
+                Assert.AreEqual(counts[i], Count());
+            }
+        }
+
+        [TestCase(0f)]
+        [TestCase(.65f)]
+        public void Combat016_AttemptIntervalFollowsSpawnAcrossAllocations(float windup)
+        {
+            var a = Enemy(4);
+            var b = Enemy(6);
+            foreach (var e in new[] { a, b })
+            {
+                em.AddComponentData(e, new EnemyWaveOwnership { SteeringSeed = 8301 });
+                em.SetComponentData(e, new EnemyContactDamageSettings { AttemptDistance = 10,
+                    AttemptIntervalMin = .25f, AttemptIntervalMax = 1.5f, AttemptWindUpDuration = windup });
+                em.SetComponentData(e, new EnemyContactAttemptState { IsAttempting = 1 });
+            }
+            Tick(.1);
+            var first = em.GetComponentData<EnemyContactAttemptState>(a);
+            Assert.That(first.Sequence, Is.EqualTo(1));
+            Assert.That(first.SecondsRemaining, Is.InRange(.25f, 1.5f));
+            Assert.AreEqual(first.SecondsRemaining, em.GetComponentData<EnemyContactAttemptState>(b).SecondsRemaining);
+        }
+
         [Test] public void Combat016_CountIsSampledInclusivelyAndHeldUntilTheNextInterval()
         {
             Crowd(12); var observed = new HashSet<int>(); bool changed = false; int previous = -1;

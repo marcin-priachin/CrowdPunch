@@ -55,11 +55,14 @@ namespace CrowdPunch.Systems.Physics
                 NumDynamicBodies = physicsWorld.NumDynamicBodies
             };
 
-            state.Dependency = job.Schedule(SystemAPI.GetSingleton<SimulationSingleton>(), state.Dependency);
+            if (SystemAPI.TryGetSingleton<PlanarCrowdStep>(out var planar) && planar.Active)
+                LaunchContact.Dispatch(ref state, job, SystemAPI.GetSingletonBuffer<PlanarImpact>(true));
+            else
+                state.Dependency = job.Schedule(SystemAPI.GetSingleton<SimulationSingleton>(), state.Dependency);
         }
 
         [BurstCompile]
-        private struct RedirectOnObstacleContactJob : ICollisionEventsJob
+        private struct RedirectOnObstacleContactJob : ICollisionEventsJob, ILaunchContactListener
         {
             public ComponentLookup<DasherState> DasherLookup;
             [ReadOnly] public ComponentLookup<DasherSettings> SettingsLookup;
@@ -70,7 +73,9 @@ namespace CrowdPunch.Systems.Physics
             [ReadOnly] public ComponentLookup<KnockbackResponse> TierLookup;
             public int NumDynamicBodies;
 
-            public void Execute(CollisionEvent collisionEvent)
+            public void Execute(CollisionEvent collision) => Process(new LaunchContact(collision));
+
+            public void Process(LaunchContact collisionEvent)
             {
                 // Ground and walkable slopes are static too; only lateral obstruction redirects a dash.
                 if (math.abs(collisionEvent.Normal.y) > MaximumWallNormalY) return;

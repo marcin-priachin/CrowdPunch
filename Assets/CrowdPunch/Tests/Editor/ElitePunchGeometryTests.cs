@@ -110,6 +110,35 @@ namespace CrowdPunch.Tests
         }
 
         [Test]
+        public void Enemy009_EliteCanStageAroundLargeProjectileWithinPunchTolerance()
+        {
+            using var world = new World("Elite body clearance");
+            Entity elite = CreateEliteAttempt(world, out Entity target);
+            var em = world.EntityManager;
+            em.SetComponentData(elite, LocalTransform.FromPosition(new float3(24.00161f, -.5f, 4.34724f)));
+            em.SetComponentData(target, LocalTransform.FromPosition(new float3(27.68927f, 0, 7.295406f)));
+            using var player = em.CreateEntityQuery(typeof(PlayerSnapshot));
+            em.SetComponentData(player.GetSingletonEntity(), new PlayerSnapshot
+            { IsAvailable = true, Position = new float3(-6.507695f, .5f, 42.17176f) });
+            em.AddComponentData(elite, new NavigationAgent { Radius = .75f });
+            em.AddComponentData(target, new NavigationAgent { Radius = .6f });
+            em.AddComponentData(target, new EnemyMovementSettings { MoveSpeed = 8 });
+            em.AddComponentData(target, new DesiredMovement());
+            em.AddComponentData(target, new NavigationIntent());
+            em.AddComponentData(target, new EnemyContactAttemptState());
+            em.AddComponentData(target, new EnemyContactDamageSettings());
+            using var obstacles = new NativeArray<NavigationRectangle>(0, Allocator.Temp);
+            using var blob = NavigationGridConstruction.Build(new float2(-50), new float2(50), 1,
+                new float3(.3f, .75f, 1.2f), obstacles, Allocator.Persistent);
+            Entity arena = em.CreateEntity(typeof(NavigationGrid), typeof(NavigationRuntimeSettings));
+            em.SetComponentData(arena, new NavigationGrid { Data = blob });
+            em.SetComponentData(arena, new NavigationRuntimeSettings { Enabled = 1 });
+
+            world.GetOrCreateSystemManaged<EliteCrowdSupportSystem>().Update();
+            Assert.AreEqual(1, em.GetComponentData<ElitePunchReservation>(target).IsStaged);
+        }
+
+        [Test]
         public void Enemy009_ProjectileMovesBeyondLocalSamplesToClearLongObstacleBeforeEliteApproaches()
         {
             using var world = new World("Elite long-obstacle staging");

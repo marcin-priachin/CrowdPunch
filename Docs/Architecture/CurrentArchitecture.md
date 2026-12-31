@@ -433,6 +433,16 @@ configured interval using deterministic Unity.Mathematics.Random state. The samp
 may repeat. Reversed endpoints are normalized, negatives clamp to zero, and 0..0 disables
 this additional subset. The actual count is capped to the eligible population.
 
+COMBAT-016. Wave spawners copy the current RNG state into
+`EnemyWaveOwnership.SteeringSeed` after initializing each body, including both
+linked endpoints and replacement supplies. This takes no random draw. The same
+spawn gets the same navigation delay, alternate goal samples, formation offsets
+and contact cooldown sequence across scene loads. When the direct-contact system
+first needs a count for a settings owner, it seeds its existing random stream
+from the smallest nonzero steering seed among eligible bodies. A change of
+membership does not restart this stream. Unseeded populations retain the
+entity-based choices. Both physics branches use these same AI systems.
+
 Assignments continuously use the closest active Baselines in the player's territory, by
 horizontal distance and entity-index tie break. Player/enemy movement, newly eligible
 bodies and vacancies update membership immediately without drawing a new count. The
@@ -2756,13 +2766,182 @@ Player health was temporarily protected and restored. Evidence is in `Temp/borde
 6. `DamageApplicationSystem` applies enabled damage requests, clamps health, and resolves immediate defeat or records launch-deferred defeat.
 7. `RangedEnemyAttackSystem` evaluates ranged state after punch and damage resolution, cancels invalid wind-ups, predicts a fire-time intercept from the collision-resolved player velocity and configured lead multiplier, and instantiates a projectile when a valid wind-up completes. The projectile locks that target and does not home (ENEMY-002, ENEMY-003).
 8. `ApplyImpulseSystem` adds gameplay impulse to `PhysicsVelocity`.
-9. Unity Physics simulates motion and collisions.
+9. Unity Physics builds and exports the world. The grounded planar solver or Unity Physics advances it once.
 
 Ordering between systems that share only a group should be made explicit when correctness depends on it. The attribute graph, not filename order, is authoritative.
 
+### Arcade launch response
+
+The **Arcade Flight** switch on GameRuntimeSettings selects the ordinary launch
+response for both simulation branches. GameSettingsBaker copies the tuning into
+EnemyLaunchSettings.Arcade. Older fixtures without tuning keep the previous model.
+This section supersedes earlier full-route and instant ricochet descriptions for
+ordinary flight (PLAYER-003/004, COMBAT-002/003/012/018, INFO-005).
+
+- PresentationBridgeSystem can stop the clipped forecast at an ordinary contact
+  vertex. An extended forecast, when needed, shares the cut, bank and deceleration
+  calculations. The first leg still consumes the snapshot attached to the click.
+- AuthoritativeLaunchMotorSystem restores dynamic mass and incoming velocity for
+  the first ordinary impact step. An empty predicted contact continues straight.
+  A moving receiver entering the step late can also release the motor through
+  the live contact stream. AuthoritativeLaunchFinishSystem preserves specialized
+  surface handling and releases the first leg. An empty budget endpoint still stops.
+- EnemyLaunchCollisionSystem uses the ordered incoming velocities and actual
+  contact normals to set outgoing horizontal velocities on eligible isolated
+  transfers. The native and planar paths feed the same response. Contact impulses
+  remain the solver's values for eligibility and damage. An additional contact
+  keeps the coupled result. Static arena banks use the reflected incoming vector.
+  Special cover, gates, resistant bodies, Dashers, linked bodies and snake mechanics
+  retain their dedicated response paths.
+- GameSettingsBaker copies Launch Direction Inheritance Depth to EnemyLaunchSettings.
+  EnemyLaunchTransition resets PunchTransferDepth on each fresh launch. For
+  COMBAT-012 body transfers EnemyLaunchCollisionSystem advances it per branch,
+  independently of capped feedback depth. Within the configured limit, the
+  receiver keeps its solved speed and uses the parent's incoming heading or
+  the preceding transfer's heading for a same-step chain. LaunchImpactPrediction
+  applies the same first-transfer rule (PLAYER-003). Target selection remains
+  active for later steering, with no immediate angle correction on these hits.
+- LaunchAimPrediction ranks feasible disc intersections before angular near misses.
+  Propagation, ricochet selection and the collision preview share the ranking.
+  COMBAT-012 keeps the configured close correction (6 m in the campaign).
+  After an ordinary fast bank or transfer, ArcadeLaunchResponse.GuidanceRange
+  adds the travel available during the homing window, limited to time above
+  useful speed and capped by Launch Guidance Range (14 m total). Only a body
+  with a collision radius can qualify at extra range. A lead point beyond
+  the turn's lateral reach is rejected there. Distant targets receive only
+  the existing per-step homing turn. A bank always starts on the mirror vector.
+  Zero close radius still disables acquisition and zero extra range restores
+  the close search. The solver still requires actual contacts to propagate.
+- PLAYER-002/012 links punch spacing to the animated fist. ResetLocomotion
+  keeps the base layer at its entry phase through physics warm-up and the
+  level reveal. PlayerMovementAnimation releases it on the first playable
+  update. This prevents a different number of loading frames from altering
+  the first contact offset. Punch input, contact sampling and spacing still
+  use the live pose. Ordinary pauses do not restart the stride.
+- Ordinary flying bodies bypass the planar support and contact friction or the
+  equivalent native contact friction. EnemyRecoverySystem applies the horizontal
+  speed loss before its existing dwell and recovery checks. A driven first leg
+  already includes this loss in the sampled path. Walking floor traction remains.
+
 ### Crowd contact order during physics
 
-For COMBAT-003/012, `CrowdSolverOrderSystem` records the incoming velocities in a
+For VISION-004 and COMBAT-002/003/012/017/018, the baked **Use Planar Crowd Physics**
+switch on `GameRuntimeSettings` enables `PlanarCrowdSystem` between physics initialization
+and crowd ordering. The settings entity owns the default `PhysicsStep`, a
+`PlanarCrowdStep` flag and a per-step `PlanarImpact` buffer when enabled. Leave the
+switch off for scenes with their own physics step authoring. Rebake after changing it.
+
+The planar path handles grounded and falling unit-mass enemies with upright
+centered capsules or spheres. It reads each scaled radius, yaw inertia, motion and collision filter.
+V4 compression and contact ordering operate on temporary discs. Faster bodies sweep
+relative disc paths and the actual static colliders, including compound perimeters
+and mesh obstacles. The mesh query runs in collider space from the root. Floor and
+ceiling normals do not cause planar banks. The separate perimeter and defeat systems
+retain their authored responsibilities. Stationary kinematic ranged triggers stay in
+their original slots and `RangedProjectileSystem` owns their motion.
+
+All writes wait until the entire candidate passes validation. A successful step records
+incoming velocities and original body indices, writes only motion arrays, and selects
+`NoPhysics` for Unity's simulation picker. `PlanarStepRestoreSystem` restores the
+configured step before export. The simulation singleton still identifies the completed
+step, so native collision jobs do not replay earlier events. `EnemyLaunchCollisionSystem`
+uses the same contact graph, thresholds, ownership, aim correction and damage history
+for either event source. Planar strength is the solved normal impulse with no position
+correction. Unity strength remains the collision event estimate.
+
+PLAYER-003 and COMBAT-003/012. A valid committed path participates as a driven disc.
+The motor's live sweep owns static obstruction, scheduled vertices and release.
+A motor takes no recoil or positional correction. For a separated motor and
+launchable victim, the planar solver first checks their relative disc sweep. A
+hit within this tick with no earlier obstacle or competing contact on the victim's
+path joins the initial constraint pass. Like Unity Physics, the solve uses the
+starting normal, the gap and the world gravity magnitude for restitution, then
+the common mass-based incoming-speed repair. The event retains the swept hit
+point. This gives the victim its full tick of integration and subsequent sweeps.
+Overlaps, protected bodies and paths with an earlier collision retain ordinary
+contact-time processing. Neither a saved target alone nor a near miss applies
+an impulse. A pair of driven bodies can report a touch without an impulse. A
+batch loaded by a driven or unequal-mass contact uses physical constraints only,
+since the V4 compression energy bound assumes a closed, equal-mass group.
+
+VISION-004 and COMBAT-002/003/018. Ground projection cancels vertical
+motion after landing. A real, flat supporting face still supplies friction.
+The initial surface query combines the actual materials and the gravity
+load for the body, allowing for separation from the floor. Adjacent leaves
+contribute at most one support load. The initial solution spends this
+friction budget once across linear sliding and yaw before travel, including
+when an ensuing chain triggers more CCD batches. A support alone produces
+no impact, bank or damage. Falling bodies, committed kinematic paths and
+bodies without a downward load receive no such correction.
+
+COMBAT-002/012. At a solid arena hit the solver combines the moving collider's
+material with the material of the actual hit face for restitution and sliding
+friction. This keeps the speed available to a subsequent transfer sensitive to
+the surface, including distinct leaves in a compound collider. The committed
+motor still owns its saved bends. The solver does not reflect that body again.
+
+COMBAT-010/011. A defeated enemy whose collider has been suspended keeps its original
+motion index outside the contact grid. Only on accepted steps, Unity's Integrator
+advances that slot once, with gravity and damping. Existing slide clipping, pooling and
+collider restoration remain unchanged. A zero-health body still flying stays solid.
+
+LINK-002, COVER-003, SNAKE-001/004 and NINJA-003. The per-slot rules suppress flying
+partners, attached or returning snake pairs as appropriate, and Ninja pass-through
+pairs in sweeps, overlaps, compression and projection. A launched body ignores the
+enclosure collider, leaving the actual rotating shield and reflection logic intact.
+Protected snake heads use motor motion and scaled orbs use their world inverse mass.
+Eligible centered upright boss shapes keep their world mass, material and motion.
+Dino resists launched bodies only. The Wizard, Ninja, boss-part, Chicken, Rolling,
+Dino and head-deflection listeners consume the selected contact source in their
+original system order via `LaunchContact`. This preserves WIZARD-005 zone history,
+boss mailbox replacement, attribution, protection and damage order.
+
+ENEMY-005/006/007. During an active dash the baked enemy category must already be
+excluded by DasherColliderModeSystem. V5 applies this live filter to the entire
+contact pipeline and excludes active Dashers from committed transfer repair.
+DasherObstacleRedirectSystem now consumes the selected lateral contacts through
+LaunchContact after the player and enemy sweeps. It retains the solved direction
+or stopped-body reflection and restores dash speed. Intentional dashes still
+pass through enemies. Player-owned dash hits still use DasherEnemyImpactSystem,
+its per-action history and the existing launch and damage rules. The last
+preparation tick stays solid.
+
+COMBAT-018. When an unlocked enemy has a resolved floor and has yet to
+land, ArenaFall adds temporary per-slot height data for the
+step. Gravity with the body's gravity factor sets the vertical travel speed.
+The solver tests the scaled capsule axes at both ends of that interval. Axes
+that keep overlapping allow a lateral hit. Vertically separated shapes cannot
+load a chain. A possible rounded-end impact or a solid within the airborne
+travel envelope defers the step to Unity. A solid floor can return an
+upward speculative response before the lock. The following unobstructed
+arc returns to V5. A cached plane without a physical collider still locks
+through normal projection.
+The accepted motion export advances height once and applies linear damping
+after travel. EnemyGroundReconciliationSystem still locks the landing height,
+and the existing pre-physics projection still owns a player punch snap.
+
+Unsupported steps use the entire native path. Examples include unresolved ground,
+unsupported or ambiguous 3D motion, a stale dash collision mask, joints, invalid
+motor identity, Elite tiers, unsupported shapes
+or motion, planted resistance contacts, non-finite solutions and exhausted sweep
+budgets.
+
+PILLAR-002/005. A consumed or waiting zero-scale pillar with a
+fully disabled filter leaves the temporary surface list. Each retained surface
+still maps to its Unity body index. An upright pillar returns on the next
+world build and stale or solid zero-scale bodies still reject the step.
+
+COMBAT-003/012. On an accepted V5 step the final impact buffer is available
+before post-physics combat begins. When empty it requires no solver-event job,
+contact graph or aim-correction snapshot. An enabled committed path still runs
+its sweep handler independently, even without solver events. The native branch
+always reads the current Unity stream. The Dasher sweep requires a Dasher, and
+its source query still selects only eligible launched bodies.
+
+The planar event buffer clears before each selection. `PlanarCrowdStep.Fallback`
+records the first rejection for the current tick. It is None after acceptance.
+
+On the Unity path, `CrowdSolverOrderSystem` records the incoming velocities in a
 per-world `CrowdSolverSlot` buffer. Before a smaller world is built, `CrowdSolverRetireSystem`
 clears the disappearing tail so the retained allocation cannot remap live entities to
 stale slots after pooling. After physics initialization the ordering system sorts the dynamic
@@ -2857,7 +3036,7 @@ owns motion. Arrow-only/no-path snapshots retain their previous behavior.
 rotating-cover pose updates, before ground constraint and authored impact sweeps.
 It drives `PhysicsVelocity` to the next saved vertex, temporarily setting
 `PhysicsMassOverride.IsKinematic` without changing the original `PhysicsMass` data.
-Unity Physics integrates the actual transform and pushes dynamic crowd bodies.
+The selected solver advances the motion and pushes dynamic crowd bodies before Unity exports transforms.
 Gravity/damping already represented by the saved geometry/profile do not act again
 on the motor body. Crowd collision interpretation/damage/ownership remain ECS-owned.
 
@@ -2870,7 +3049,8 @@ PhysicsCreateJacobiansGroup and before PhysicsSolveAndIntegrateGroup. Its Burst
 IJacobiansJob repairs a weakened normal contact-velocity constraint for a real,
 launch-eligible dynamic enemy using relative incoming speed, original gameplay
 masses and combined restitution. Stronger solver constraints remain intact.
-Unity Physics applies the impulse and the existing post-physics collision pipeline
+The native Jacobian and planar motor use the same required separation speed.
+The active solver applies the impulse and the existing post-physics collision pipeline
 continues to own propagation, ownership, damage history and recovery. No predicted
 contact awards damage and no victim/source transform correction is added. Ordinary
 sources, launched victims, protected armor/Snake parts, unlaunchable tiers and active
@@ -2939,6 +3119,14 @@ records at most eight expected rebounds (surface, normal, outgoing direction,
 fixed follow-up point and target generation), using body-height geometry.
 Arrow mode commits only the initial point and does not create an invisible rebound
 plan. No enemy identities cross the existing scalar/revision Mono bridge.
+
+PLAYER-003/008/009. `PlayerPunch` publishes the scaled-time cooldown
+deadline to `PlayerEcsBridge.PunchReadyAt`. Aim tracking continues during
+cooldown. After delivering results and protecting pending clicks, presentation
+can omit an invisible dotted forecast if the next frame cannot reach the
+deadline. The guard allows a full maximum frame of lead time, including a
+longer capture interval. Solid arrows and the actual cooldown are unchanged.
+Reset clears the deadline.
 
 `PunchDetectionSystem` marks a matching displayed snapshot in `PunchSpecification`.
 After the ordinary launch transition, `CommittedLaunchPlan.Begin` copies it into
@@ -3725,7 +3913,8 @@ target, and action-sequence history. Both use the existing player bridge, `Damag
 `EnemyLaunchTransition` pipelines.
 
 Enemy prefab colliders bake on the dedicated `Enemy` Unity Physics category. Each Dasher receives a unique runtime collider
-with package-owned cleanup data. While intentionally dashing or in the shared `Launched` phase,
+with package-owned cleanup data. During active dashes (including player-owned dashes)
+and non-player launches,
 `DasherColliderModeSystem` removes the enemy category from that collider's mask, so enemy contacts never reach the solver
 and therefore cannot deflect, displace, spin, or slow the Dasher. The solid filter is restored on leaving those phases.
 Static geometry stays in the collision mask and remains solver-owned.

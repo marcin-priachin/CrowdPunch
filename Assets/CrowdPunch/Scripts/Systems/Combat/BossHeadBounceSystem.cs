@@ -39,7 +39,10 @@ namespace CrowdPunch.Systems.Combat
                 Enemies = SystemAPI.GetComponentLookup<Enemy>(true),
                 Contacts = contacts
             };
-            state.Dependency = collect.Schedule(SystemAPI.GetSingleton<SimulationSingleton>(), state.Dependency);
+            if (SystemAPI.TryGetSingleton<PlanarCrowdStep>(out var planar) && planar.Active)
+                LaunchContact.Dispatch(ref state, collect, SystemAPI.GetSingletonBuffer<PlanarImpact>(true));
+            else
+                state.Dependency = collect.Schedule(SystemAPI.GetSingleton<SimulationSingleton>(), state.Dependency);
             state.Dependency.Complete();
 
             var em = state.EntityManager;
@@ -99,7 +102,7 @@ namespace CrowdPunch.Systems.Combat
         }
 
         [BurstCompile]
-        private struct CollectHeadContacts : ICollisionEventsJob
+        private struct CollectHeadContacts : ICollisionEventsJob, ILaunchContactListener
         {
             [ReadOnly] public ComponentLookup<BossPart> Parts;
             [ReadOnly] public ComponentLookup<ChickenBoss> Chickens;
@@ -107,7 +110,8 @@ namespace CrowdPunch.Systems.Combat
             [ReadOnly] public ComponentLookup<Enemy> Enemies;
             public NativeList<HeadContact> Contacts;
 
-            public void Execute(CollisionEvent collision)
+            public void Execute(CollisionEvent collision) => Process(new LaunchContact(collision));
+            public void Process(LaunchContact collision)
             {
                 Entity head = Parts.HasComponent(collision.EntityA) || Chickens.HasComponent(collision.EntityA) || Rollers.HasComponent(collision.EntityA)
                     ? collision.EntityA : collision.EntityB;

@@ -49,6 +49,26 @@ namespace CrowdPunch.Tests
             Object.DestroyImmediate(settings);
         }
 
+        [TestCase(true, true)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        public void Player009_OnlyHiddenDottedForecastCanBeSkippedBeforeTheLastFrame(bool hit, bool dotted)
+        {
+            bridge.PublishPunchPreview(Vector3.zero, Vector3.forward, 2, 4, 1, 0, 0, 0, useDottedTrajectory: dotted);
+            punch.RequestPunch();
+            bridge.ReceivePunchResult(bridge.PunchSequence, hit, hit);
+            bridge.ClearPunch();
+            float ready = bridge.PunchReadyAt;
+            Assert.That(ready, Is.EqualTo(Get<float>(punch, "nextPunchTime")));
+            Assert.That(bridge.CanSkipDottedForecast(Time.time, .5f), Is.EqualTo(hit && dotted));
+            Assert.IsTrue(bridge.IsPunchPreviewAvailable, "Aim selection stays live.");
+            Assert.IsFalse(bridge.CanSkipDottedForecast(ready - .125f, .125f));
+            Assert.IsFalse(bridge.CanSkipDottedForecast(ready, .125f));
+            punch.ResetPunchState();
+            Assert.IsFalse(bridge.CanSkipDottedForecast(Time.time, .125f));
+            Assert.IsTrue(punch.CanPunch());
+        }
+
         [Test]
         public void Player008_CampaignFistGrowsToASustainedReadyPose()
         {

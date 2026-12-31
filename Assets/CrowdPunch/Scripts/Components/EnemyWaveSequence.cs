@@ -97,6 +97,8 @@ namespace CrowdPunch.Components
         public Entity Sequence;
         public uint RunGeneration;
         public int WaveIndex;
+        // COMBAT-016. Snapshot of the spawn RNG, independent of the entity allocator.
+        public uint SteeringSeed;
         public byte DefeatCounted;
         // Unlike wave defeat accounting, first-life score eligibility never resets on pool return.
         public byte FirstLifeScoreResolved;

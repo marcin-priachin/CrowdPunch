@@ -265,6 +265,12 @@ namespace CrowdPunch.Mono.Player
         /// <summary>Whether ECS should calculate punch trajectory previews.</summary>
         public bool IsPunchPreviewAvailable { get; private set; }
 
+        // PLAYER-003/008/009. The displayed plan is consumed by a click on the
+        // following frame. Resume tracing a full maximum frame before readiness.
+        internal float PunchReadyAt { get; set; }
+        internal bool CanSkipDottedForecast(float now, float maximumFrame) =>
+            UseDottedTrajectory && !HasPendingPunch && maximumFrame > 0f && now + maximumFrame < PunchReadyAt;
+
         public float3 PunchPreviewOrigin { get; private set; }
         public float3 PunchPreviewDirection { get; private set; }
         public float PunchPreviewRadius { get; private set; }
