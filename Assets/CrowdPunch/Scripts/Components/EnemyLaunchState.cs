@@ -63,6 +63,8 @@ namespace CrowdPunch.Components
         public LaunchChainOrigin FallbackChain;
         public uint ContinuousFlight;
         public int FeedbackChainDepth;
+        // Counts only consecutive body transfers from a punch, excluding blasts and other secondary effects.
+        public int PunchTransferDepth;
         public float LaunchDamage;
         public uint PropagatedLaunchCount;
         public float LastPropagationImpulse;

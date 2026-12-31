@@ -106,6 +106,8 @@ namespace CrowdPunch.Configuration
         [Header("Enemy Launch (Provisional)")]
         [Tooltip("Minimum solver-estimated contact impulse required for a launched enemy to launch another enemy.")]
         [SerializeField, Min(0f)] private float minimumPropagationImpulse = 1.5f;
+        [Tooltip("How many ordinary enemy-to-enemy launches copy the hitter's current horizontal direction after a player punch. 0 keeps normal angles, 1 affects the first transfer, 2 the first two. Speed and later steering are unchanged.")]
+        [SerializeField, Min(0)] private int launchDirectionInheritanceDepth = 0;
         [Tooltip("Search radius for follow-up targets after propagation or a player-owned ricochet. Set to 0 to preserve the physical outgoing direction.")]
         [SerializeField, Min(0f)] private float propagationAimCorrectionRadius = 6f;
         [Tooltip("Maximum horizontal homing turn rate, in degrees per second, while a launched enemy has an aim-assist or propagation target. Set to 0 to disable homing.")]
@@ -182,6 +184,7 @@ namespace CrowdPunch.Configuration
             WalkingInfluence = Mathf.Clamp01(launchWalkingInfluence),
             GuidanceRange = Mathf.Max(0f, launchGuidanceRange)
         };
+        public int LaunchDirectionInheritanceDepth => Mathf.Max(0, launchDirectionInheritanceDepth);
         public float MinimumPropagationImpulse => minimumPropagationImpulse;
         public float PropagationAimCorrectionRadius => propagationAimCorrectionRadius;
         public float LaunchHomingDegreesPerSecond => launchHomingDegreesPerSecond;

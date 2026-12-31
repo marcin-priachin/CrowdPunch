@@ -16,6 +16,7 @@ namespace CrowdPunch.Components
     public struct EnemyLaunchSettings : IComponentData
     {
         public ArcadeFlight Arcade;
+        public int LaunchDirectionInheritanceDepth;
         public float MinimumPropagationImpulse;
         public float PropagationAimCorrectionRadius;
         public float LaunchHomingDegreesPerSecond;

@@ -2793,6 +2793,14 @@ ordinary flight (PLAYER-003/004, COMBAT-002/003/012/018, INFO-005).
   keeps the coupled result. Static arena banks use the reflected incoming vector.
   Special cover, gates, resistant bodies, Dashers, linked bodies and snake mechanics
   retain their dedicated response paths.
+- GameSettingsBaker copies Launch Direction Inheritance Depth to EnemyLaunchSettings.
+  EnemyLaunchTransition resets PunchTransferDepth on each fresh launch. For
+  COMBAT-012 body transfers EnemyLaunchCollisionSystem advances it per branch,
+  independently of capped feedback depth. Within the configured limit, the
+  receiver keeps its solved speed and uses the parent's incoming heading or
+  the preceding transfer's heading for a same-step chain. LaunchImpactPrediction
+  applies the same first-transfer rule (PLAYER-003). Target selection remains
+  active for later steering, with no immediate angle correction on these hits.
 - LaunchAimPrediction ranks feasible disc intersections before angular near misses.
   Propagation, ricochet selection and the collision preview share the ranking.
   COMBAT-012 keeps the configured close correction (6 m in the campaign).

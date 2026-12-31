@@ -44,6 +44,7 @@ namespace CrowdPunch.Bakers
             AddComponent(entity, new EnemyLaunchSettings
             {
                 Arcade = authoring.Settings.Arcade,
+                LaunchDirectionInheritanceDepth = authoring.Settings.LaunchDirectionInheritanceDepth,
                 MinimumPropagationImpulse = authoring.Settings.MinimumPropagationImpulse,
                 PropagationAimCorrectionRadius = authoring.Settings.PropagationAimCorrectionRadius,
                 LaunchHomingDegreesPerSecond = authoring.Settings.LaunchHomingDegreesPerSecond,

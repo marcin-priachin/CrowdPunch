@@ -100,6 +100,7 @@ namespace CrowdPunch.Systems.Combat
             state.RecoverySecondsRemaining = 0f;
             state.LaunchSequence++;
             state.WallBankCount = 0;
+            state.PunchTransferDepth = 0;
             state.WallBankPending = 0;
             state.FeedbackChainDepth = owner == EnemyLaunchOwner.Player ? 1 : 0;
             state.LaunchDamage = launchDamage < 0f ? 0f : launchDamage;

@@ -906,6 +906,14 @@ steer ordinary flight. Apply a shared constant horizontal deceleration.
 Simultaneous contacts share one physical solve, including multi-target splits
 and same-step chains. Two bodies already in flight stay dynamic.
 
+Launch Direction Inheritance Depth optionally overrides the initial horizontal
+angle on ordinary body transfers from a player punch (COMBAT-012, PLAYER-003).
+Zero keeps the normal response. One affects the first struck enemy, two includes
+the next transfer, and so on along each branch. Copy the immediate hitter's
+heading at impact and keep the receiver's solved speed. Preview this heading
+and allow gentle steering from the following tick. A new punch restarts the
+count. Explosions and other indirect attacks do not extend it.
+
 Preserve aim assistance. Within existing targeting constraints favor the first
 eligible enemy that the outgoing path would already intersect. Use the existing
 bounded correction to rescue a near miss. A clean stationary arena bank mirrors

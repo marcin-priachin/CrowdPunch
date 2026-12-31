@@ -742,6 +742,117 @@ namespace CrowdPunch.Tests
             Assert.Less(math.distance(first, new float2(60, 0) - n * (45 * n.x)), .02f);
         }
 
+        private void SetInheritanceDepth(int depth)
+        {
+            var tuning = em.GetComponentData<EnemyLaunchSettings>(settings);
+            tuning.LaunchDirectionInheritanceDepth = depth;
+            em.SetComponentData(settings, tuning);
+        }
+
+        [TestCase(false, 0)]
+        [TestCase(true, 0)]
+        [TestCase(false, 1)]
+        [TestCase(true, 1)]
+        public void Combat012InheritanceRotatesOnlyTheReceiverAndPreservesCutSpeed(bool native, int depth)
+        {
+            Arcade(native);
+            SetInheritanceDepth(depth);
+            var a = EnemyAt(0, 0, .5f, 60);
+            var b = EnemyAt(.8f, .6f, .5f);
+            Assert.AreEqual(!native, Step());
+            var direction = depth == 0 ? new float2(.8f, .6f) : new float2(1, 0);
+            Assert.Less(math.distance(em.GetComponentData<PhysicsVelocity>(b).Linear.xz, direction * 43.2f), .02f);
+            Assert.Less(math.distance(em.GetComponentData<PhysicsVelocity>(a).Linear.xz, new float2(31.2f, -21.6f)), .02f);
+            Assert.AreEqual(7, em.GetComponentData<EnemyLaunchState>(b).OriginatingPunchSequence);
+            Assert.AreEqual(30, em.GetComponentData<DamageRequest>(b).Amount);
+        }
+
+        [TestCase(false, 1)]
+        [TestCase(false, 2)]
+        [TestCase(true, 1)]
+        [TestCase(true, 2)]
+        public void Combat012InheritanceCountsTransfersWithinOneStep(bool native, int depth)
+        {
+            Arcade(native);
+            SetInheritanceDepth(depth);
+            var c = EnemyAt(1.8f, .6f, .5f);
+            var b = EnemyAt(1, 0, .5f);
+            // Keep C outside A's swept bounds so only B can launch it in either solver.
+            EnemyAt(0, 0, .5f, 36);
+            Assert.AreEqual(!native, Step());
+            Assert.AreEqual(1, em.GetComponentData<EnemyLaunchState>(b).PunchTransferDepth);
+            Assert.AreEqual(2, em.GetComponentData<EnemyLaunchState>(c).PunchTransferDepth);
+            Assert.AreEqual(0, em.GetComponentData<PhysicsVelocity>(b).Linear.z, .001f);
+            var last = em.GetComponentData<PhysicsVelocity>(c).Linear;
+            Assert.Greater(last.x, 1);
+            if (depth == 1) Assert.Greater(last.z, 1);
+            else Assert.AreEqual(0, last.z, .001f);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Combat012InheritanceKeepsGentleSteeringAndUsesTheNewHeading(bool native)
+        {
+            ArcadeGuidance(native);
+            SetInheritanceDepth(2);
+            EnemyAt(0, 0, .5f, 60);
+            var b = EnemyAt(1, 0, .5f);
+            var rescue = EnemyAt(5, 1.1f, .5f);
+            Assert.AreEqual(!native, Step());
+            Assert.AreEqual(rescue, em.GetComponentData<EnemyLaunchState>(b).HomingTarget);
+            Assert.AreEqual(0, em.GetComponentData<PhysicsVelocity>(b).Linear.z, .001f);
+            world.GetOrCreateSystem<EnemyLaunchHomingSystem>().Update(world.Unmanaged);
+            var incoming = math.normalize(em.GetComponentData<PhysicsVelocity>(b).Linear.xz);
+            Assert.AreEqual(45f * Dt, math.degrees(math.atan2(incoming.y, incoming.x)), .001f);
+            var pos = em.GetComponentData<LocalTransform>(b).Position;
+            var c = EnemyAt(pos.x + .8f, pos.z - .6f, .5f);
+            Assert.AreEqual(!native, Step());
+            Assert.AreEqual(2, em.GetComponentData<EnemyLaunchState>(c).PunchTransferDepth);
+            Assert.Less(math.distance(incoming, math.normalize(em.GetComponentData<PhysicsVelocity>(c).Linear.xz)), .0001f);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Combat012InheritanceRepunchRestartsEachBranch(bool native)
+        {
+            Arcade(native);
+            SetInheritanceDepth(1);
+            var source = EnemyAt(0, 0, .5f, 36);
+            var state = em.GetComponentData<EnemyLaunchState>(source);
+            state.PunchTransferDepth = 2;
+            EnemyLaunchTransition.Begin(ref state, EnemyLaunchCause.PlayerPunch, 30, EnemyLaunchOwner.Player, 8);
+            em.SetComponentData(source, state);
+            var left = EnemyAt(.8f, -.6f, .5f);
+            var right = EnemyAt(.8f, .6f, .5f);
+            Assert.AreEqual(!native, Step());
+            foreach (var target in new[] { left, right })
+            {
+                var launch = em.GetComponentData<EnemyLaunchState>(target);
+                Assert.AreEqual(1, launch.PunchTransferDepth);
+                Assert.AreEqual(8, launch.OriginatingPunchSequence);
+                var velocity = em.GetComponentData<PhysicsVelocity>(target).Linear;
+                Assert.Greater(velocity.x, 1);
+                Assert.AreEqual(0, velocity.z, .001f);
+            }
+        }
+
+        [TestCase(EnemyLaunchCause.Explosion, EnemyLaunchOwner.Player)]
+        [TestCase(EnemyLaunchCause.BossAttack, EnemyLaunchOwner.Boss)]
+        public void Combat012InheritanceDoesNotCarryOverToOtherLaunches(EnemyLaunchCause cause, EnemyLaunchOwner owner)
+        {
+            Arcade();
+            SetInheritanceDepth(4);
+            var a = EnemyAt(0, 0, .5f, 60);
+            var state = em.GetComponentData<EnemyLaunchState>(a);
+            state.PunchTransferDepth = 1;
+            EnemyLaunchTransition.Begin(ref state, cause, 30, owner);
+            em.SetComponentData(a, state);
+            var b = EnemyAt(.8f, .6f, .5f);
+            Assert.IsTrue(Step());
+            Assert.AreEqual(0, em.GetComponentData<EnemyLaunchState>(b).PunchTransferDepth);
+            Assert.Greater(em.GetComponentData<PhysicsVelocity>(b).Linear.z, 10f);
+        }
+
         [Test]
         public void Combat003ArcadeSimultaneousForkDoesNotApplyTwoFullTransfers()
         {

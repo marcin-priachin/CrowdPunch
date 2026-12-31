@@ -185,7 +185,12 @@ namespace CrowdPunch.Systems.Presentation
                         var ground = em.GetComponentData<EnemyGroundConstraint>(closest.Entity);
                         if (ground.HasGround != 0 && ground.IsLocked != 0) outgoing.y = 0f;
                     }
-                    outgoing = CorrectDirection(em, world, source.Entity, closest.Entity, victimPosition, outgoing,
+                    // The collision arrow forecasts the first transfer from a punched body.
+                    bool inherited = settings.LaunchDirectionInheritanceDepth > 0
+                        && math.abs(sourceMass - 1f) < .0001f && math.abs(targetMass - 1f) < .0001f
+                        && ArcadeLaunchResponse.Ordinary(em, source.Entity) && ArcadeLaunchResponse.Ordinary(em, closest.Entity)
+                        && ArcadeLaunchResponse.InheritDirection(velocity.xz, ref outgoing);
+                    outgoing = CorrectDirection(em, world, source.Entity, closest.Entity, victimPosition, outgoing, inherited,
                         arrival, punched, candidates, poses, strength, settings, ref rays, out Entity followup);
                     if (math.lengthsq(outgoing) < .000001f) return false;
                     float confidence = math.saturate(closing / math.max(.001f, math.length(relative)))
@@ -338,7 +343,7 @@ namespace CrowdPunch.Systems.Presentation
         }
 
         private static float3 CorrectDirection(EntityManager em, CollisionWorld world, Entity source, Entity victim,
-            float3 position, float3 velocity, float arrival, NativeArray<LaunchPreviewSource> punched,
+            float3 position, float3 velocity, bool inherited, float arrival, NativeArray<LaunchPreviewSource> punched,
             NativeArray<Entity> candidates, NativeArray<LocalTransform> poses, float strength, in EnemyLaunchSettings settings,
             ref NativeList<RaycastHit> rays, out Entity best)
         {
@@ -377,7 +382,7 @@ namespace CrowdPunch.Systems.Presentation
                 if (Obstructed(em, world, victim, candidate, position, point, ref rays)) continue;
                 best = candidate; bestEntry = entry; bestDot = dot; bestDistanceSq = distanceSq; bestPosition = point;
             }
-            return best == Entity.Null || bestEntry < float.MaxValue || bestDistanceSq > math.square(settings.PropagationAimCorrectionRadius)
+            return inherited || best == Entity.Null || bestEntry < float.MaxValue || bestDistanceSq > math.square(settings.PropagationAimCorrectionRadius)
                 ? velocity : LaunchAimPrediction.CorrectVelocity(velocity, position, bestPosition,
                 Velocity(em, best, punched, strength), settings.PropagationAimMaximumAngleDegrees, settings.AimLeadSeconds, settings.AimLeadMaximumDistance);
         }

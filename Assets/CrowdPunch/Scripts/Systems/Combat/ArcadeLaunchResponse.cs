@@ -38,6 +38,14 @@ namespace CrowdPunch.Systems.Combat
             return math.min(flight.GuidanceRange, close + travel);
         }
 
+        // COMBAT-012, PLAYER-003. Rotate the solved transfer without borrowing speed from the hitter.
+        public static bool InheritDirection(float2 incoming, ref float3 outgoing)
+        {
+            if (math.lengthsq(incoming) <= 1e-8f || math.lengthsq(outgoing.xz) <= 1e-8f) return false;
+            outgoing.xz = math.normalize(incoming) * math.length(outgoing.xz);
+            return true;
+        }
+
         public static float2 Slow(float2 velocity, float loss)
         {
             float speed = math.length(velocity);

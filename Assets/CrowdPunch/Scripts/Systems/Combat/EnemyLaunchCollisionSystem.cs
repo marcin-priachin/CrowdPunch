@@ -313,6 +313,7 @@ namespace CrowdPunch.Systems.Combat
             private struct FrontierBody
             {
                 public Entity Body, Parent;
+                public int ParentBodyIndex;
             }
 
             private struct Impact : System.IComparable<Impact>
@@ -402,12 +403,22 @@ namespace CrowdPunch.Systems.Combat
                             if (Damage.Settings.Arcade.Enabled && adjacency.CountValuesForKey(hit.Source) == 1
                                 && adjacency.CountValuesForKey(hit.Target) == 1)
                                 ResolveCut(hit, EnemyContacts[hit.Event]);
-                            pending.Add(new FrontierBody { Body = hit.Target, Parent = hit.Source });
+                            var pair = EnemyContacts[hit.Event];
+                            pending.Add(new FrontierBody
+                            {
+                                Body = hit.Target, Parent = hit.Source,
+                                ParentBodyIndex = pair.EntityA == hit.Source ? pair.BodyIndexA : pair.BodyIndexB
+                            });
                         }
                     }
                     // Siblings launched together must not become one another's aim targets.
                     for (int i = end; i < pending.Length; i++)
-                        CorrectPropagatedDirection(pending[i].Parent, pending[i].Body);
+                    {
+                        var child = pending[i];
+                        bool inherited = Damage.Settings.LaunchDirectionInheritanceDepth > 0
+                            && InheritLaunchDirection(child, first != 0);
+                        CorrectPropagatedDirection(child.Parent, child.Body, inherited);
+                    }
                     first = end;
                 }
                 if (recoils.IsCreated) recoils.Dispose();
@@ -772,6 +783,9 @@ namespace CrowdPunch.Systems.Combat
                 var trigger = EnemyLaunchTransition.CaptureChain(source,
                     Lifetimes.TryGetComponent(source, out var life) ? life.Generation : 0, sourceState);
                 EnemyLaunchTransition.BeginFromChain(ref targetState, EnemyLaunchCause.EnemyCollision, sourceState.LaunchDamage, trigger);
+                if (sourceState.Owner == EnemyLaunchOwner.Player
+                    && (sourceState.LastCause == EnemyLaunchCause.PlayerPunch || sourceState.PunchTransferDepth > 0))
+                    targetState.PunchTransferDepth = sourceState.PunchTransferDepth + 1;
                 targetState.PropagatedLaunchCount++;
                 targetState.LastPropagationImpulse = estimatedImpulse;
                 LaunchStateLookup[target] = targetState;
@@ -794,7 +808,24 @@ namespace CrowdPunch.Systems.Combat
                 else SporellaBursts[target] = SporellaImpactRecording.BodyLaunch(targetState.LaunchSequence, incoming);
             }
 
-            private void CorrectPropagatedDirection(Entity source, Entity launchedTarget)
+            private bool InheritLaunchDirection(in FrontierBody child, bool parentLaunchedThisStep)
+            {
+                int depth = LaunchStateLookup[child.Body].PunchTransferDepth;
+                if (depth <= 0 || depth > Damage.Settings.LaunchDirectionInheritanceDepth
+                    || !Ordinary(child.Parent) || !Ordinary(child.Body)
+                    || !VelocityLookup.TryGetComponent(child.Body, out var velocity)) return false;
+
+                // A same-step parent was walking or stationary at the start of the solve.
+                // Its preceding transfer already established the heading for this depth.
+                float2 incoming;
+                if (parentLaunchedThisStep) incoming = VelocityLookup[child.Parent].Linear.xz;
+                else if (!Incoming(child.Parent, child.ParentBodyIndex, out incoming)) return false;
+                if (!ArcadeLaunchResponse.InheritDirection(incoming, ref velocity.Linear)) return false;
+                VelocityLookup[child.Body] = velocity;
+                return true;
+            }
+
+            private void CorrectPropagatedDirection(Entity source, Entity launchedTarget, bool inherited)
             {
                 if (PropagationAimCorrectionRadius <= 0f || PropagationAimMaximumAngleDegrees <= 0f
                     || !VelocityLookup.HasComponent(launchedTarget)
@@ -856,7 +887,7 @@ namespace CrowdPunch.Systems.Combat
                 LaunchStateLookup[launchedTarget] = launchedState;
                 // Only close near misses get the initial correction. Distant targets
                 // use the same bounded turn on subsequent steps as wall banks.
-                if (bestEntry < float.MaxValue || bestDistanceSq > math.square(PropagationAimCorrectionRadius)) return;
+                if (inherited || bestEntry < float.MaxValue || bestDistanceSq > math.square(PropagationAimCorrectionRadius)) return;
                 float3 targetVelocity = VelocityLookup.HasComponent(best) ? VelocityLookup[best].Linear : float3.zero;
                 velocity.Linear = LaunchAimPrediction.CorrectVelocity(velocity.Linear, launchedPosition, TransformLookup[best].Position,
                     targetVelocity, PropagationAimMaximumAngleDegrees, LeadSeconds, LeadMaximumDistance);
