@@ -1,5 +1,20 @@
 # The Safest Place
 
+## Shot 12 · Without the hat · Take v01 · Awaiting review
+
+[Watch the end card](Shot-12-no-hat-v01.mp4) · [Watch the cartoon with this ending](The-Safest-Place-with-Shot-12-no-hat-v01.mp4) · [Portrait still](Shot-12-no-hat-v01.png)
+
+The sunburst rotates steadily behind the supplied logo and **WISHLIST ON STEAM**. This two-second alternative omits the hat, glint, landing pulse and associated sounds. The combined preview keeps the cartoon’s sound and cuts directly from 10B to the silent end card. Verified all 948 frames at 1080 × 1920 and 60 fps.
+
+To render another take without the hat, run these commands from the project root.
+
+```powershell
+$src = 'Reviews/The Safest Place/Shot12'
+dotnet build "$src/EndCard.csproj" --artifacts-path Library/SafestPlace/12/build -c Release -p:NuGetAudit=false
+dotnet Library/SafestPlace/12/build/bin/EndCard/release/EndCard.dll --no-hat
+python "$src/Export.py" 2 --no-hat
+```
+
 ## Shot 12 · One last landing · Take v02 · Awaiting review
 
 [Watch Shot 12 with sound](Shot-12-v02.mp4) · [Watch the cartoon with Shot 12 attached](The-Safest-Place-with-Shot-12-v02.mp4) · [Portrait still](Shot-12-v02.png)
