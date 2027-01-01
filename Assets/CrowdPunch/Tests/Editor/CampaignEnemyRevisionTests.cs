@@ -35,6 +35,57 @@ namespace CrowdPunch.Tests
             .Select(g => AssetDatabase.LoadAssetAtPath<EnemyWaveSettings>(AssetDatabase.GUIDToAssetPath(g)))
             .OrderBy(w => w.name).ToArray();
 
+        [TestCase(8, 0, 4, 5, 6, 7)]
+        [TestCase(18, 0, 4, 5, 6, 7)]
+        [TestCase(28, 2, 6, 7, 8, 11)]
+        [TestCase(38, 2, 6, 7, 9, 11)]
+        [TestCase(48, 3, 6, 7, 8, 9, 10)]
+        [TestCase(58, 3, 6, 7, 8, 9, 11)]
+        [TestCase(68, 3, 5, 6, 7, 7, 8, 8)]
+        [TestCase(78, 3, 5, 6, 7, 7, 8, 9)]
+        public void Loop008And011_EnduranceKeepsBatchCountsAndAuthoredTransitions(
+            int level, int midpoint, params int[] batches)
+        {
+            var waves = Waves().Where(w => w.name.StartsWith($"CP{level:00}_")).ToArray();
+            Assert.That(waves.Length, Is.EqualTo(batches.Length));
+            for (int i = 0; i < waves.Length; i++)
+            {
+                var wave = waves[i];
+                bool final = i == waves.Length - 1;
+                bool clear = final || i + 1 == midpoint;
+                int size = level == 28 && i >= midpoint ? 6 : final ? 8 : 7;
+                int lastBatch = level switch
+                {
+                    28 when i == 2 => 4,
+                    28 when i == 3 => 3,
+                    _ => size
+                };
+                int enemies = wave.TotalEnemyCount + 2 * wave.LinkedPairCount + wave.EliteEnemies.Sum(e => e.Count);
+                Assert.That(enemies, Is.EqualTo(size * (batches[i] - 1) + lastBatch), wave.name);
+                Assert.That(wave.SpawnMode, Is.EqualTo(EnemyWaveSpawnMode.Batched));
+                Assert.That(wave.BatchSize, Is.EqualTo(size));
+                float interval = level switch
+                {
+                    8 or 18 => 5f,
+                    28 when i == 2 => 7f,
+                    28 when i == 3 => 7.5f,
+                    _ => 6f
+                };
+                float handoff = level switch
+                {
+                    8 or 18 => 4f,
+                    28 when i == 2 => 12f,
+                    _ => 6f
+                };
+                Assert.That(wave.BatchInterval, Is.EqualTo(interval));
+                Assert.That(wave.DelayBeforeWave, Is.EqualTo(i == 0 || i == midpoint ? 3 : 0));
+                Assert.That(wave.ActivationMode, Is.EqualTo(clear
+                    ? EnemyWaveActivationMode.AllCurrentAndPreviousEnemiesDefeated
+                    : EnemyWaveActivationMode.DurationElapsed));
+                Assert.That(wave.Duration, Is.EqualTo(clear ? 0 : handoff));
+            }
+        }
+
         [TestCase(41)] [TestCase(43)] [TestCase(45)] [TestCase(47)] [TestCase(48)] [TestCase(49)]
         [TestCase(52)] [TestCase(55)] [TestCase(57)] [TestCase(58)] [TestCase(59)] [TestCase(61)]
         [TestCase(63)] [TestCase(65)] [TestCase(67)] [TestCase(68)]
@@ -99,7 +150,7 @@ namespace CrowdPunch.Tests
                         16 => new[] { 6, 7, 8 }[i],
                         35 or 37 => i == 0 ? 7 : 8,
                         49 => i == 0 ? 8 : 10,
-                        48 or 58 or 68 or 78 => 8,
+                        48 or 58 or 68 or 78 => i == waves.Length - 1 ? 8 : 7,
                         _ => 4
                     };
                     Assert.That(wave.BatchSize, Is.EqualTo(batchSize));

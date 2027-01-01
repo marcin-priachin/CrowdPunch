@@ -37,9 +37,9 @@ namespace CrowdPunch.Editor
             new Level { Name="Through the Opening", Outline=Clipped(34,34,5), Spacing=new Vector2(28,28), Entry=new Vector2(0,-11), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Opening Ammunition",8,new[]{Range(-10,0,4,18),Range(0,-10,16,4)}) } },
             new Level { Name="Changing Sides", Outline=Rectangle(88,88), Spacing=new Vector2(84,84), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                W("North Crowd",22,new[]{Range(0,15.84f,56.32f,21.12f)},r:7,mushroom:3),
-                W("West Crowd",28,new[]{Range(-22,0,21.12f,56.32f)},r:8,mushroom:4),
-                W("East Crowd",33,new[]{Range(22,0,21.12f,56.32f)},r:10,mushroom:5),
+                W("North Crowd",19,new[]{Range(0,15.84f,56.32f,21.12f)},r:6,mushroom:3),
+                W("West Crowd",25,new[]{Range(-22,0,21.12f,56.32f)},r:7,mushroom:3),
+                W("East Crowd",29,new[]{Range(22,0,21.12f,56.32f)},r:9,mushroom:4),
                 W("Last Crowd",39,new[]{Range(13.42f,21.12f,56.32f,21.12f)},r:12,mushroom:5) } },
             new Level { Name="One Good Shot", Outline=new[]{new Vector2(-15,-25),new Vector2(15,-25),new Vector2(25,40f/3),new Vector2(50f/3,25),new Vector2(-50f/3,25),new Vector2(-25,40f/3)}, Spacing=new Vector2(38,44), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Clear Line",16,new[]{Range(-9,6,8,12),Range(9,6,8,12)},r:6),
@@ -52,13 +52,14 @@ namespace CrowdPunch.Editor
                 for (int w = 0; w < levels[i].Waves.Length; w++)
                 {
                     var wave = levels[i].Waves[w];
-                    wave.Batch = i == 7 ? 8 : 4;
+                    wave.Batch = 4;
                     wave.Interval = i == 5 ? 5 : 6;
-                    if (i != 1 && i != 7 && i != 8) continue;
+                    if (i != 1 && i != 8) continue;
                     wave.Delay = w == 0 ? 3 : 0;
                     wave.NextAfter = w < levels[i].Waves.Length - 1 ? 6 : -1;
                 }
 
+            ConfigureFourPhaseEndurance(levels[7].Waves);
             var bankWaves = levels[1].Waves;
             bankWaves[0].Interval = bankWaves[1].Interval = 4.5f;
             bankWaves[0].NextAfter = 0;
@@ -70,6 +71,18 @@ namespace CrowdPunch.Editor
             crossingWaves[1].NextAfter = 0;
             foreach (var wave in crossingWaves) wave.Interval = 4.5f;
             return levels;
+        }
+
+        // LOOP-008/011: levels 8 and 18 carry survivors across all four phases.
+        private static void ConfigureFourPhaseEndurance(Wave[] waves)
+        {
+            for (int i = 0; i < waves.Length; i++)
+            {
+                waves[i].Batch = i == waves.Length - 1 ? 8 : 7;
+                waves[i].Interval = 5;
+                waves[i].Delay = i == 0 ? 3 : 0;
+                waves[i].NextAfter = i == waves.Length - 1 ? -1 : 4;
+            }
         }
 
         [MenuItem("Crowd Punch/Campaign/Create Chapter One")]
@@ -119,7 +132,7 @@ namespace CrowdPunch.Editor
                 CampaignBuildRegistration.Apply();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("Campaign Chapter One authored with campaign-owned tuning and a 176-enemy large arena.");
+            Debug.Log("Campaign Chapter One authored with campaign-owned tuning and a 161-enemy large arena.");
         }
 
         private static void AuthorCampaignInterior(int number, Level design)

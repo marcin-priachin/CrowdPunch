@@ -56,7 +56,7 @@ MonoBehaviour:
   launchWalkingInfluence: 0.25
   launchGuidanceRange: 14
   minimumPropagationImpulse: 1.5
-  launchDirectionInheritanceDepth: 3
+  launchDirectionInheritanceDepth: 99
   propagationAimCorrectionRadius: 6
   launchHomingDegreesPerSecond: 45
   propagationAimMaximumAngleDegrees: 20

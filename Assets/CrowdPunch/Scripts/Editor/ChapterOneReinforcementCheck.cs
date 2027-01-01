@@ -104,9 +104,12 @@ namespace CrowdPunch.Editor
             if (wave != sequence.CurrentWaveIndex)
             {
                 wave = sequence.CurrentWaveIndex; spawned = 0; firstBatchAt = awaitingAt = 0; observedWaves++;
-                Require(definition.IsValid == 1 && definition.BatchSize == (level == 8 ? 8 : 4)
-                    && definition.BatchInterval == 6, "Wrong baked cadence");
+                Require(definition.IsValid == 1 && definition.BatchSize == (level == 8 ? (wave == 3 ? 8 : 7) : 4)
+                    && definition.BatchInterval == (level == 8 ? 5 : 6), "Wrong baked cadence");
                 bool timed = (level == 2 || level == 8 || level == 9) && wave < definitions.Length - 1;
+                if (level == 8)
+                    Require(definition.Duration == (timed ? 4 : 0) && definition.DelayBeforeWave == (wave == 0 ? 3 : 0),
+                        "Wrong endurance handoff");
                 Require(definition.ActivationMode == (byte)(timed ? EnemyWaveActivationMode.DurationElapsed
                     : EnemyWaveActivationMode.AllCurrentAndPreviousEnemiesDefeated), "Wrong completion gate");
                 if (wave == definitions.Length - 1)
@@ -126,7 +129,7 @@ namespace CrowdPunch.Editor
                 if (spawned == 0) firstBatchAt = now;
                 else if (wave == 0 && (level == 2 || level == 8) && spawned == definition.BatchSize)
                 {
-                    Require(now - firstBatchAt >= 5.9, "Second batch arrived early");
+                    Require(now - firstBatchAt >= definition.BatchInterval - .1, "Second batch arrived early");
                     Record($"PASS {level}: natural first batch interval {now - firstBatchAt:0.00}s");
                 }
                 spawned = sequence.SpawnedCount;
@@ -137,7 +140,8 @@ namespace CrowdPunch.Editor
             {
                 var ownership = em.GetComponentData<EnemyWaveOwnership>(e);
                 Require(ownership.Sequence == owner && ownership.RunGeneration == sequence.RunGeneration, "Stale ownership after retry/unload");
-                if ((level == 2 || level == 8 || level == 9) && sentinel == Entity.Null && ownership.WaveIndex == 0
+                if ((level == 2 || level == 8 || level == 9) && sentinel == Entity.Null
+                    && ownership.WaveIndex == 0
                     && em.GetComponentData<EnemyLaunchState>(e).Phase == EnemyLaunchPhase.Active) sentinel = e;
             }
             // Warning reservations can materialize after the next timed phase
@@ -222,18 +226,19 @@ namespace CrowdPunch.Editor
             }
             if (!final && definition.ActivationMode == (byte)EnemyWaveActivationMode.DurationElapsed) return;
             foreach (var e in roots) if (e != sentinel) Defeat(em, e);
-            if (final && sentinel != Entity.Null && sequence.UndefeatedCount > 1 && now - awaitingAt > 2)
+            if (sentinel != Entity.Null && sequence.UndefeatedCount > 1 && now - awaitingAt > 2)
             {
                 // Crowd push can leave this stationary test player on a warning
                 // reservation. Move to clear ground so safe activation can proceed.
                 player.GetComponent<PlayerController>().SetLevelEntryPoint(new Vector3(0, .5f, -5), Quaternion.identity);
             }
-            if (final && sentinel != Entity.Null && em.Exists(sentinel) && sequence.UndefeatedCount == 1)
+            if (sentinel != Entity.Null && em.Exists(sentinel) && sequence.UndefeatedCount == 1)
             {
-                Require(overlap && !em.IsComponentEnabled<EnemyWaveEncounterComplete>(owner), "Earlier survivor did not block final clear");
+                Require(overlap && !em.IsComponentEnabled<EnemyWaveEncounterComplete>(owner), "Earlier survivor did not block cumulative clear");
                 if (finalWaitAt == 0) finalWaitAt = now;
                 if (now - finalWaitAt < .5) return;
-                Record("PASS earlier survivor blocks final completion at " + level);
+                Record($"PASS earlier survivor blocks cumulative clear at {level}.{wave + 1}");
+                finalWaitAt = 0; overlap = false;
                 Defeat(em, sentinel);
                 sentinel = Entity.Null;
             }

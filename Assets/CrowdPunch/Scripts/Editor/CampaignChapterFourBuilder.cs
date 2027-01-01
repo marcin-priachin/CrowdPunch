@@ -48,9 +48,9 @@ namespace CrowdPunch.Editor
                 W("East Advance",22,new[]{Range(18,3,8,23)},r:8,d:8,delay:0,next:4,batch:8,interval:5,replenishWhileBossLives:false),
                 new Wave {Name="Far Casters",ReplenishWhileBossLives=false,B=26,D=10,R=8,Wizard=4,Delay=0,Batch=8,Interval=5,Ranges=new[]{Range(-17,17,10,12),Range(17,-4,9,20)}} } },
             new Level { Name="The Crowd Moves", Outline=Rectangle(100,100), Spacing=new Vector2(96,96), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave {Name="West Casters",B=24,R=12,A=6,Mushroom=6,Batch=8,Interval=6,NextAfter=6,Ranges=new[]{Range(-28,0,16,38)}},
-                new Wave {Name="East Trails",B=28,D=12,A=6,Mushroom=8,E=2,Batch=8,Interval=6,Delay=0,Ranges=new[]{Range(28,0,16,38)}},
-                W("North Command",36,new[]{Range(0,30,40,16)},x:18,d:12,alienSpike:6,next:6,batch:8,interval:6),
+                new Wave {Name="West Casters",B=21,R=11,A=5,Mushroom=5,Batch=7,Interval=6,NextAfter=6,Ranges=new[]{Range(-28,0,16,38)}},
+                new Wave {Name="East Trails",B=24,D=11,A=5,Mushroom=7,E=2,Batch=7,Interval=6,Delay=0,Ranges=new[]{Range(28,0,16,38)}},
+                W("North Command",32,new[]{Range(0,30,40,16)},x:16,d:10,alienSpike:5,next:6,batch:7,interval:6),
                 new Wave {Name="Moving Crowd",B=44,R=16,X=10,D=10,Wizard=3,Trail=5,Batch=8,Interval=6,Delay=0,
                     Ranges=new[]{Range(-28,0,16,42),Range(28,0,16,42)}} } },
             new Level { Name="Last Alignment", Outline=Clipped(34,42,4), Spacing=new Vector2(28,36), Entry=new Vector2(0,-15), Lanes=Array.Empty<Vector4>(), Waves=new[]{
@@ -212,7 +212,7 @@ namespace CrowdPunch.Editor
                 EditorUtility.SetDirty(catalog); AssetDatabase.SaveAssets(); CampaignBuildRegistration.Apply();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("Chapter Four authored: levels 31-40, Wizard/Trail introductions, timed defense, 264-enemy arena and preserved Gatekeeper arena.");
+            Debug.Log("Chapter Four authored: levels 31-40, Wizard/Trail introductions, timed defense, 242-enemy arena and preserved Gatekeeper arena.");
         }
 
         private static void AuthorChapterFourInterior(int number)

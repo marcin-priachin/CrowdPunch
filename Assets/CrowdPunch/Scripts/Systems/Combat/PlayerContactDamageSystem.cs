@@ -42,6 +42,22 @@ namespace CrowdPunch.Systems.Combat
             archetype is not (EnemyArchetypeKind.Explosive or EnemyArchetypeKind.Dasher or EnemyArchetypeKind.Wizard
                 or EnemyArchetypeKind.Trail or EnemyArchetypeKind.Ninja or EnemyArchetypeKind.Dragon);
 
+        private bool IsDirectPunchSweep(Entity entity, EnemyArchetypeKind kind)
+        {
+            if (kind == EnemyArchetypeKind.Sporella)
+                return SystemAPI.HasComponent<SporellaImpactBurst>(entity)
+                    && SystemAPI.GetComponent<SporellaImpactBurst>(entity).DirectPunch;
+            if (kind != EnemyArchetypeKind.MushroomShooter) return false;
+            if (SystemAPI.HasComponent<MushroomWarningLane>(entity)
+                && SystemAPI.GetComponent<MushroomWarningLane>(entity).DirectPunch) return true;
+
+            // Contact can run before the queued impact becomes a beam this step.
+            if (!SystemAPI.GetBufferLookup<MushroomBeamImpact>(true).TryGetBuffer(entity, out var impacts)) return false;
+            foreach (var hit in impacts)
+                if (hit.InPlace && hit.DirectPunch) return true;
+            return false;
+        }
+
         protected override void OnCreate()
         {
             RequireForUpdate<PlayerSnapshot>();
@@ -85,6 +101,7 @@ namespace CrowdPunch.Systems.Combat
                 float3 toPlayer = playerSnapshot.Position - transform.ValueRO.Position;
                 float distanceSquared = math.lengthsq(toPlayer);
                 if (distanceSquared > contactSettings.ValueRO.ContactDistanceSq(playerSnapshot.Radius)) continue;
+                if (IsDirectPunchSweep(entity, archetype.ValueRO.Value)) continue;
 
                 var hit = new Contact
                 {

@@ -8,5 +8,6 @@ namespace CrowdPunch.Components
         public float3 Origin, Direction;
         public float GroundHeight, Length;
         public Entity FacingBeam;
+        public bool DirectPunch;
     }
 }

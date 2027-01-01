@@ -77,7 +77,7 @@ namespace CrowdPunch.Editor
                 AssetDatabase.SaveAssets();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("LOOP-011: Chapter Six revised in place. Timed defense at 57; 328 enemies at Moving Batteries.");
+            Debug.Log("LOOP-011: Chapter Six revised in place. Timed defense at 57; 298 enemies at Moving Batteries.");
         }
 
         private static void AuthorLateShellShelves(ArenaAuthoring arena, int level,
@@ -232,10 +232,10 @@ namespace CrowdPunch.Editor
                 W("Charging Watch",12,new[]{Range(0,41,24,8)},d:5,x:3,delay:0,next:6,batch:4,interval:4),
                 new Wave {Name="Explosive Watch",B=12,R=4,X=4,Trail=2,Batch=4,Interval=4,Delay=0,Ranges=new[]{Range(0,41,24,8)}} } },
             new Level { Name="Moving Batteries", Outline=Rectangle(100,100), Spacing=new Vector2(96,96), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave {Name="North Battery",B=21,Dragon=2,Sporella=6,R=9,D=6,LinkedPairs=2,Batch=8,Interval=6,NextAfter=6,Ranges=new[]{Range(0,32,52,16)}},
-                new Wave {Name="West Reaction",B=25,AlienSpike=8,X=14,D=3,LinkedPairs=3,Batch=8,Interval=6,Delay=0,NextAfter=6,Ranges=new[]{Range(-31,0,16,44)}},
-                new Wave {Name="East Battery",B=29,A=8,Mushroom=6,X=8,R=5,E=2,LinkedPairs=3,Batch=8,Interval=6,Delay=0,Ranges=new[]{Range(31,0,16,44)}},
-                new Wave {Name="Split Casters",B=32,Dragon=3,Sporella=5,D=11,X=7,R=8,LinkedPairs=3,Batch=8,Interval=6,NextAfter=6,Ranges=new[]{Range(-30,0,16,40),Range(30,0,16,40)}},
+                new Wave {Name="North Battery",B=18,Dragon=2,Sporella=5,R=8,D=5,LinkedPairs=2,Batch=7,Interval=6,NextAfter=6,Ranges=new[]{Range(0,32,52,16)}},
+                new Wave {Name="West Reaction",B=21,AlienSpike=7,X=12,D=3,LinkedPairs=3,Batch=7,Interval=6,Delay=0,NextAfter=6,Ranges=new[]{Range(-31,0,16,44)}},
+                new Wave {Name="East Battery",B=25,A=7,Mushroom=5,X=7,R=4,E=2,LinkedPairs=3,Batch=7,Interval=6,Delay=0,Ranges=new[]{Range(31,0,16,44)}},
+                new Wave {Name="Split Casters",B=28,Dragon=3,Sporella=4,D=9,X=6,R=7,LinkedPairs=3,Batch=7,Interval=6,NextAfter=6,Ranges=new[]{Range(-30,0,16,40),Range(30,0,16,40)}},
                 new Wave {Name="Moving Batteries",B=39,Dragon=2,AlienSpike=4,Mushroom=8,X=12,R=10,D=5,Wizard=2,LinkedPairs=3,Batch=8,Interval=6,Delay=0,Ranges=new[]{Range(0,30,64,24)}} } },
             new Level { Name="Open Air", Outline=new[]{new Vector2(-29,-34),new Vector2(29,-34),new Vector2(34,-24),new Vector2(30,-7),new Vector2(33,11),new Vector2(34,24),new Vector2(29,34),new Vector2(-29,34),new Vector2(-34,24),new Vector2(-33,11),new Vector2(-30,-7),new Vector2(-34,-24)},
                 Spacing=new Vector2(62,62), Entry=new Vector2(0,-21), Lanes=Array.Empty<Vector4>(), Waves=new[]{
@@ -273,7 +273,7 @@ namespace CrowdPunch.Editor
                 EditorUtility.SetDirty(catalog); AssetDatabase.SaveAssets(); CampaignBuildRegistration.Apply();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("Chapter Six authored: levels 51-60, reversing cover, seven-leg rail, 328-enemy arena and reflecting Rolling Blob rematch.");
+            Debug.Log("Chapter Six authored: levels 51-60, reversing cover, seven-leg rail, 298-enemy arena and reflecting Rolling Blob rematch.");
         }
 
         private static void AuthorChapterSixInterior(int number)

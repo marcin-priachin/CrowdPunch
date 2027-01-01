@@ -67,11 +67,11 @@ namespace CrowdPunch.Tests
             var waves=AssetDatabase.FindAssets("t:EnemyWaveSettings",new[]{Data+"Waves"})
                 .Select(g=>AssetDatabase.LoadAssetAtPath<EnemyWaveSettings>(AssetDatabase.GUIDToAssetPath(g)))
                 .Where(w=>w.name.StartsWith("CP78_")).OrderBy(w=>w.name).ToArray();
-            Assert.That(waves.Select(CampaignEnemyRevisionTests.PhysicalPopulation),Is.EqualTo(new[]{40,48,56,56,76,78}));
+            Assert.That(waves.Select(CampaignEnemyRevisionTests.PhysicalPopulation),Is.EqualTo(new[]{35,42,49,49,68,78}));
             Assert.That(waves.Select(w=>w.EliteEnemies.Sum(e=>e.Count)),Is.EqualTo(new[]{0,0,2,0,0,0}));
-            Assert.That(waves.Sum(w=>w.TotalEnemyCount+w.LinkedPairCount*2+w.EliteEnemies.Sum(e=>e.Count)),Is.EqualTo(336));
-            Assert.That(waves.Sum(CampaignEnemyRevisionTests.PhysicalPopulation),Is.EqualTo(354));
-            Assert.That(waves.Sum(w=>w.Enemies.Where(e=>e.Settings.name=="EnemySpawnSettings").Sum(e=>e.MinimumCount)),Is.EqualTo(129));
+            Assert.That(waves.Sum(w=>w.TotalEnemyCount+w.LinkedPairCount*2+w.EliteEnemies.Sum(e=>e.Count)),Is.EqualTo(303));
+            Assert.That(waves.Sum(CampaignEnemyRevisionTests.PhysicalPopulation),Is.EqualTo(321));
+            Assert.That(waves.Sum(w=>w.Enemies.Where(e=>e.Settings.name=="EnemySpawnSettings").Sum(e=>e.MinimumCount)),Is.EqualTo(115));
             var profiles=waves.SelectMany(w=>w.Enemies.Select(e=>e.Settings)
                 .Concat(w.EliteEnemies.Select(e=>e.Settings)).Append(w.LinkedPairProfile));
             Assert.That(profiles.Where(p=>p!=null).Distinct().Count(),Is.EqualTo(15));
@@ -86,7 +86,7 @@ namespace CrowdPunch.Tests
         [TestCase(76), TestCase(77), TestCase(78), TestCase(79), TestCase(80)]
         public void Loop002_ChapterEightWiresNavigationObjectivesAndSafeHazards(int n)
         {
-            int[][] populations={new[]{8,48,60,68},new[]{16},new[]{40,44,58,66},new[]{8},new[]{18,20,24},new[]{18},new[]{20,22,24},new[]{40,48,56,56,76,78},new[]{44,48,54,62},new[]{13}};
+            int[][] populations={new[]{8,48,60,68},new[]{16},new[]{40,44,58,66},new[]{8},new[]{18,20,24},new[]{18},new[]{20,22,24},new[]{35,42,49,49,68,78},new[]{44,48,54,62},new[]{13}};
             var setup=EditorSceneManager.GetSceneManagerSetup();
             try
             {

@@ -488,6 +488,7 @@ namespace CrowdPunch.Tests
                     var shot = em.GetComponentData<SporellaProjectile>(entity);
                     Assert.That(shot.Kind, Is.EqualTo(SporellaShotKind.ImpactShot));
                     Assert.That(shot.PunchSequence, Is.EqualTo(7u));
+                    Assert.That(shot.PlayerLayers, Is.Zero, "COMBAT-019 protects the player for the entire direct punch burst.");
                     Assert.That(shot.Speed, Is.EqualTo(settings.ForwardSpeed));
                     float angle = shotCount == 1 ? 0f : math.lerp(-halfAngle, halfAngle, (float)i / (shotCount - 1));
                     var expectedDirection = fireInPlace
@@ -601,6 +602,7 @@ namespace CrowdPunch.Tests
             var shot = shots.GetSingleton<SporellaProjectile>();
             Assert.That(shot.Kind, Is.EqualTo(SporellaShotKind.ImpactShot));
             Assert.That(shot.PunchSequence, Is.EqualTo(13u));
+            Assert.That(shot.PlayerLayers, Is.EqualTo(1u));
             var sweep = em.GetComponentData<SporellaImpactBurst>(shooter).Sweep;
             Assert.That(math.distance(sweep.Forward, math.normalize(incoming)), Is.LessThan(.0001f));
         }

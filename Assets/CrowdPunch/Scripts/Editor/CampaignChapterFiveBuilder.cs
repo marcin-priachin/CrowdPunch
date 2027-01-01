@@ -52,10 +52,10 @@ namespace CrowdPunch.Editor
                 W("Split Dashers",12,new[]{Range(0,41,24,8)},d:5,x:3,delay:0,next:6,batch:4,interval:4),
                 W("Divided Command",13,new[]{Range(0,41,24,8)},r:4,d:3,x:2,delay:0,batch:4,interval:4) } },
             new Level { Name="Firebreak", Outline=Rectangle(100,100), Spacing=new Vector2(96,96), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave {Name="North Explosives",B=22,X=14,AlienSpike=6,D=2,LinkedPairs=2,Batch=8,Interval=6,NextAfter=6,Ranges=new[]{Range(0,30,48,16)}},
-                new Wave {Name="West Trails",B=25,R=12,Mushroom=8,D=5,LinkedPairs=3,Batch=8,Interval=6,Delay=0,NextAfter=6,Ranges=new[]{Range(-30,0,16,40)}},
-                new Wave {Name="East Armor",B=29,A=8,Sporella=5,X=8,D=4,R=2,E=2,LinkedPairs=3,Batch=8,Interval=6,Delay=0,Ranges=new[]{Range(30,0,16,40)}},
-                new Wave {Name="Split Casters",B=32,D=12,X=12,Sporella=6,AlienSpike=4,LinkedPairs=3,Batch=8,Interval=6,NextAfter=6,Ranges=new[]{Range(-25,30,22,16),Range(25,30,22,16)}},
+                new Wave {Name="North Explosives",B=19,X=12,AlienSpike=5,D=2,LinkedPairs=2,Batch=7,Interval=6,NextAfter=6,Ranges=new[]{Range(0,30,48,16)}},
+                new Wave {Name="West Trails",B=22,R=10,Mushroom=7,D=4,LinkedPairs=3,Batch=7,Interval=6,Delay=0,NextAfter=6,Ranges=new[]{Range(-30,0,16,40)}},
+                new Wave {Name="East Armor",B=25,A=7,Sporella=4,X=7,D=3,R=2,E=2,LinkedPairs=3,Batch=7,Interval=6,Delay=0,Ranges=new[]{Range(30,0,16,40)}},
+                new Wave {Name="Split Casters",B=28,D=10,X=10,Sporella=5,AlienSpike=4,LinkedPairs=3,Batch=7,Interval=6,NextAfter=6,Ranges=new[]{Range(-25,30,22,16),Range(25,30,22,16)}},
                 new Wave {Name="Firebreak",B=36,R=12,Mushroom=8,X=8,Trail=4,Sporella=4,Wizard=2,LinkedPairs=3,Batch=8,Interval=6,Delay=0,Ranges=new[]{Range(-30,0,16,40),Range(30,0,16,40)}} } },
             new Level { Name="Make Room", Outline=new[]{
                 new Vector2(-19.809523f,-33),new Vector2(19.809523f,-33),new Vector2(32,12),
@@ -159,7 +159,7 @@ namespace CrowdPunch.Editor
                 AssetDatabase.SaveAssets();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("LOOP-011: Chapter Five revised in place. Sporella at 43, timed defense at 47, 320 enemies at Firebreak.");
+            Debug.Log("LOOP-011: Chapter Five revised in place. Sporella at 43, timed defense at 47, 290 enemies at Firebreak.");
         }
 
         private static void AuthorChapterFivePressureHazards(Scene scene, int level, EnemyWaveSequenceAuthoring encounter)
@@ -221,7 +221,7 @@ namespace CrowdPunch.Editor
                 EditorUtility.SetDirty(catalog); AssetDatabase.SaveAssets(); CampaignBuildRegistration.Apply();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("Chapter Five authored: levels 41-50, finite defense without Elites, 320-enemy Firebreak and Dino rematch.");
+            Debug.Log("Chapter Five authored: levels 41-50, finite defense without Elites, 290-enemy Firebreak and Dino rematch.");
         }
 
         private static void AuthorChapterFiveInterior(int number)

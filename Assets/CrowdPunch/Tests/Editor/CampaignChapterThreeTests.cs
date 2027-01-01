@@ -4,6 +4,7 @@ using System.Linq;
 using CrowdPunch.Authoring;
 using CrowdPunch.Components;
 using CrowdPunch.Configuration;
+using EnemyArchetype = CrowdPunch.Configuration.EnemyArchetype;
 using CrowdPunch.Mono.Levels;
 using NUnit.Framework;
 using UnityEditor;
@@ -42,16 +43,25 @@ namespace CrowdPunch.Tests
             var waves=AssetDatabase.FindAssets("t:EnemyWaveSettings",new[]{Data+"Waves"})
                 .Select(g=>AssetDatabase.LoadAssetAtPath<EnemyWaveSettings>(AssetDatabase.GUIDToAssetPath(g)))
                 .Where(w=>w.name.StartsWith("CP28_")).OrderBy(w=>w.name).ToArray();
-            Assert.That(waves.Select(w=>w.TotalEnemyCount),Is.EqualTo(new[]{48,55,72,86}));
+            Assert.That(waves.Select(w=>w.TotalEnemyCount),Is.EqualTo(new[]{42,48,46,61}));
             Assert.That(waves.Select(w=>w.EliteEnemies.Sum(e=>e.Count)),Is.EqualTo(new[]{0,1,0,2}));
-            Assert.That(waves.Sum(w=>w.TotalEnemyCount+w.EliteEnemies.Sum(e=>e.Count)),Is.EqualTo(264));
-            Assert.That(waves.All(w=>w.SpawnMode==EnemyWaveSpawnMode.Batched && w.BatchSize==8 && w.BatchInterval==6),Is.True);
+            Assert.That(waves.Sum(w=>w.TotalEnemyCount+w.EliteEnemies.Sum(e=>e.Count)),Is.EqualTo(200));
+            Assert.That(waves[2].Enemies.Select(e => (e.Settings.Archetype, e.MinimumCount)), Is.EquivalentTo(new[]
+            {
+                (EnemyArchetype.Baseline, 25), (EnemyArchetype.Explosive, 9),
+                (EnemyArchetype.Dasher, 8), (EnemyArchetype.AlienSpike, 4)
+            }));
+            Assert.That(waves[3].Enemies.Select(e => (e.Settings.Archetype, e.MinimumCount)), Is.EquivalentTo(new[]
+            {
+                (EnemyArchetype.Baseline, 34), (EnemyArchetype.Ranged, 9), (EnemyArchetype.Dasher, 7),
+                (EnemyArchetype.Armored, 4), (EnemyArchetype.MushroomShooter, 7)
+            }));
             for (int phase=0; phase<waves.Length; phase++)
             {
                 bool timed = phase % 2 == 0;
                 Assert.That(waves[phase].ActivationMode, Is.EqualTo(timed ? EnemyWaveActivationMode.DurationElapsed
                     : EnemyWaveActivationMode.AllCurrentAndPreviousEnemiesDefeated));
-                Assert.That(waves[phase].Duration, Is.EqualTo(timed ? 6f : 0f));
+                Assert.That(waves[phase].Duration, Is.EqualTo(phase switch { 0 => 6f, 2 => 12f, _ => 0f }));
                 Assert.That(waves[phase].DelayBeforeWave, Is.EqualTo(timed ? 3f : 0f));
             }
             Assert.That(new[]{waves[0], waves[1], waves[3]}.All(w=>w.ArmoredAmmunitionProfile!=null),Is.True);

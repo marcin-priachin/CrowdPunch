@@ -42,10 +42,10 @@ namespace CrowdPunch.Tests
             var waves=AssetDatabase.FindAssets("t:EnemyWaveSettings",new[]{Data+"Waves"})
                 .Select(g=>AssetDatabase.LoadAssetAtPath<EnemyWaveSettings>(AssetDatabase.GUIDToAssetPath(g)))
                 .Where(w=>w.name.StartsWith("CP58_")).OrderBy(w=>w.name).ToArray();
-            Assert.That(waves.Select(CampaignEnemyRevisionTests.PhysicalPopulation),Is.EqualTo(new[]{48,56,64,72,88}));
+            Assert.That(waves.Select(CampaignEnemyRevisionTests.PhysicalPopulation),Is.EqualTo(new[]{42,49,56,63,88}));
             Assert.That(waves.Select(w=>w.EliteEnemies.Sum(e=>e.Count)),Is.EqualTo(new[]{0,0,2,0,0}));
-            Assert.That(waves.Sum(CampaignEnemyRevisionTests.PhysicalPopulation),Is.EqualTo(328));
-            Assert.That(waves.Sum(w=>w.Enemies.Where(e=>e.Settings.name=="EnemySpawnSettings").Sum(e=>e.MinimumCount)),Is.EqualTo(146));
+            Assert.That(waves.Sum(CampaignEnemyRevisionTests.PhysicalPopulation),Is.EqualTo(298));
+            Assert.That(waves.Sum(w=>w.Enemies.Where(e=>e.Settings.name=="EnemySpawnSettings").Sum(e=>e.MinimumCount)),Is.EqualTo(131));
             Assert.That(waves[2].ArmoredAmmunitionProfile,Is.Not.Null);
             Assert.That(waves[4].WizardAmmunitionProfile,Is.Not.Null);
             Assert.That(waves[4].WaitForPersistentHazards,Is.True);
@@ -58,7 +58,7 @@ namespace CrowdPunch.Tests
         [TestCase(56), TestCase(57), TestCase(58), TestCase(59), TestCase(60)]
         public void Loop002_ChapterSixWiresSafeLayoutsExactWavesAndObjectiveSettings(int n)
         {
-            int[][] populations={new[]{12},new[]{8,32,44,60},new[]{16},new[]{16},new[]{36,52,64},new[]{8},new[]{16,20,22},new[]{48,56,64,72,88},new[]{40,52,68},new[]{10}};
+            int[][] populations={new[]{12},new[]{8,32,44,60},new[]{16},new[]{16},new[]{36,52,64},new[]{8},new[]{16,20,22},new[]{42,49,56,63,88},new[]{40,52,68},new[]{10}};
             var setup=EditorSceneManager.GetSceneManagerSetup();
             try
             {

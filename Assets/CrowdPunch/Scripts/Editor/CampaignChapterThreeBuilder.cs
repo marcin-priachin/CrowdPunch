@@ -44,12 +44,12 @@ namespace CrowdPunch.Editor
                 W("Cross the Warning",18,new[]{Range(15,12,16,13),Range(-13,18,14,12)},r:9,d:7,delay:0,next:4,batch:8,interval:4,replenishWhileBossLives:false),
                 W("On Both Sides",25,new[]{Range(15,-13,16,14),Range(-13,13,16,15)},r:10,d:7,mushroom:4,delay:0,batch:8,interval:4,replenishWhileBossLives:false) } },
             new Level { Name="Crowd Channels",Outline=Rectangle(100,100),Spacing=new Vector2(96,96),Entry=new Vector2(0,-16),Lanes=Array.Empty<Vector4>(),Waves=new[]{
-                new Wave { Name="North Shields",B=26,R=10,A=6,Mushroom=6,Batch=8,Interval=6,NextAfter=6,
+                new Wave { Name="North Shields",B=23,R=9,A=5,Mushroom=5,Batch=7,Interval=6,NextAfter=6,
                     Ranges=new[]{Range(0,32,50,12)} },
-                new Wave { Name="West Command",B=30,R=15,A=4,Mushroom=6,E=1,Batch=8,Interval=6,Delay=0,
+                new Wave { Name="West Command",B=26,R=13,A=4,Mushroom=5,E=1,Batch=7,Interval=6,Delay=0,
                     Ranges=new[]{Range(-30,0,16,36)} },
-                W("East Charge",40,new[]{Range(30,0,16,36)},d:12,x:14,alienSpike:6,next:6,batch:8,interval:6),
-                new Wave { Name="Split Command",B=48,R=12,D=10,A=6,Mushroom=10,E=2,Batch=8,Interval=6,Delay=0,
+                W("East Charge",25,new[]{Range(30,0,16,36)},d:8,x:9,alienSpike:4,next:12,batch:6,interval:7),
+                new Wave { Name="Split Command",B=34,R=9,D=7,A=4,Mushroom=7,E=2,Batch=6,Interval=7.5f,Delay=0,
                     Ranges=new[]{Range(-30,0,16,44),Range(30,0,16,44)} } } },
             new Level { Name="Window of Safety",Outline=Clipped(38,36,5),Spacing=new Vector2(32,30),Entry=new Vector2(0,-12),Lanes=Array.Empty<Vector4>(),Waves=new[]{
                 W("Window Support",10,new[]{Range(0,-12,18,4),Range(13,5,4,12)},batch:4,interval:5) } }
@@ -168,7 +168,7 @@ namespace CrowdPunch.Editor
                 EditorUtility.SetDirty(catalog); AssetDatabase.SaveAssets(); CampaignBuildRegistration.Apply();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("Chapter Three authored: levels 21-30, defense, armor/Elites, ground hazards, 264-enemy crowd arena and preserved Chicken arena.");
+            Debug.Log("Chapter Three authored: levels 21-30, defense, armor/Elites, ground hazards, 200-enemy crowd arena and preserved Chicken arena.");
         }
 
         private static void AuthorChapterThreeInterior(int number)

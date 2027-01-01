@@ -26,6 +26,7 @@ namespace CrowdPunch.Components
 
     public struct SporellaImpactBurst : IComponentData
     {
+        public bool DirectPunch;
         public SporellaProjectile Shot;
         public SporellaSweep Sweep;
         public SporellaImpactHistory PendingChain;

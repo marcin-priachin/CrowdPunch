@@ -215,6 +215,7 @@ namespace CrowdPunch.Tests
             var returned = beams.GetSingleton<MushroomBeam>();
 
             Assert.That(returned.Owner, Is.EqualTo(EnemyLaunchOwner.Player));
+            Assert.That(returned.PlayerLayers, Is.Zero);
             Assert.That(returned.Origin.z, Is.EqualTo(3f));
             Assert.That(returned.Direction, Is.EqualTo(math.forward()));
             Assert.That(returned.Length, Is.LessThan(6f));
@@ -517,6 +518,7 @@ namespace CrowdPunch.Tests
                 Assert.That(math.distance(beam.LaunchDirection, math.normalize(incoming)), Is.LessThan(.0001f));
                 Assert.That(beam.LaunchSequence, Is.EqualTo(em.GetComponentData<EnemyLaunchState>(shooter).LaunchSequence));
                 Assert.That(beam.PunchSequence, Is.EqualTo(13u));
+                Assert.That(beam.PlayerLayers, Is.EqualTo(1u));
                 Assert.That(beam.FollowEmitter, Is.EqualTo(!fireInPlace));
             }
         }
@@ -525,7 +527,7 @@ namespace CrowdPunch.Tests
         [TestCase(1f, EnemyLaunchPhase.Active, true, false)]
         [TestCase(1f, EnemyLaunchPhase.Active, true, true)]
         [TestCase(5f, EnemyLaunchPhase.Defeated, true, false)]
-        public void Combat019_InPlacePunchSweepsAndOnlyHitsEligiblePlayer(float damage, EnemyLaunchPhase phase,
+        public void Combat019_DirectInPlacePunchSweepsWithoutHittingPlayer(float damage, EnemyLaunchPhase phase,
             bool damagePlayer, bool cover)
         {
             var shooter = Shooter(new float3(0f, .95f, 2f));
@@ -575,12 +577,7 @@ namespace CrowdPunch.Tests
             Assert.That(finished.Direction.x, Is.EqualTo(math.sin(math.radians(15f))).Within(.0001f));
             Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase, Is.EqualTo(EnemyLaunchPhase.Active));
             Beam(.02f);
-            Assert.That(playerHits, Is.EqualTo(damagePlayer && !cover ? 1 : 0));
-            if (playerHits > 0)
-            {
-                Assert.That(playerDamage, Is.EqualTo(10f));
-                Assert.That(playerProtection, Is.EqualTo(.5f));
-            }
+            Assert.That(playerHits, Is.Zero);
             Attack(.02f);
             Assert.That(AttackOf(shooter).Phase, Is.EqualTo(RangedAttackPhase.Cooldown));
             Assert.That(em.GetComponentData<EnemyLaunchState>(shooter).Phase, Is.EqualTo(phase));

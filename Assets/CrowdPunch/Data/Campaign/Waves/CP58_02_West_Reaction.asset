@@ -12,21 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 546cfe8f6f5d9ee48a226933feb5a880, type: 3}
   m_Name: CP58_02_West_Reaction
   m_EditorClassIdentifier: Assembly-CSharp::CrowdPunch.Configuration.EnemyWaveSettings
-  totalEnemyCount: 50
+  totalEnemyCount: 43
   linkedPairProfile: {fileID: 11400000, guid: f3bcb5bec215bcc4a959c7f89a788377, type: 2}
   linkedPairCount: 3
   enemies:
   - Settings: {fileID: 11400000, guid: a12c749ec1ba4b17aac7000000000023, type: 2}
-    MinimumCount: 25
+    MinimumCount: 21
     Weight: 0
   - Settings: {fileID: 11400000, guid: d13d9e7c36234eb5a6b1e91f04546f31, type: 2}
-    MinimumCount: 14
+    MinimumCount: 12
     Weight: 0
   - Settings: {fileID: 11400000, guid: 7904f6ffb4b7dab4f9cd584321cb1cb3, type: 2}
     MinimumCount: 3
     Weight: 0
   - Settings: {fileID: 11400000, guid: 12c3d79e809689b4cb3a8045a23c6552, type: 2}
-    MinimumCount: 8
+    MinimumCount: 7
     Weight: 0
   eliteEnemies: []
   spawnRectangles:
@@ -39,7 +39,7 @@ MonoBehaviour:
   activationMode: 1
   duration: 6
   spawnMode: 1
-  batchSize: 8
+  batchSize: 7
   batchInterval: 6
   armoredAmmunitionProfile: {fileID: 0}
   wizardAmmunitionProfile: {fileID: 0}

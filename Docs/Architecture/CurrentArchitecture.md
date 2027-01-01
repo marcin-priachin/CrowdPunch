@@ -117,17 +117,17 @@ assets in place after validating the ten scenes' wiring and required prefabs. It
 preserves wave GUIDs and authored safe spawn rectangles and restores the Editor scene setup. It does not rebuild scenery, lighting,
 navigation, objective settings, catalog entries or later chapters.
 
-Initial batches are four every six seconds, or eight every six seconds at level 8.
-The existing spawner's interleaved guaranteed profile allocation distributes specialists
-across those batches. Levels 2/8/9 use `DurationElapsed` for intermediate phases: six
-seconds after the final successful batch, then zero additional next-phase delay.
-Their final assets use `AllCurrentAndPreviousEnemiesDefeated`. Levels 1/3/5 retain
-cumulative clear checkpoints. Objective/boss ownership, bounded supply and existing
-per-body four-second replacement remain unchanged at 4/6/7/10.
+The existing spawner interleaves guaranteed profiles across batches. Levels 2/9 use
+timed handoffs and a cumulative final clear. Levels 1/3/5 retain cumulative clear
+checkpoints. Objective and boss supply at 4/6/7/10 is unchanged.
 
-Following DP-01, level 8 schedules 176 enemies across 32/40/48/56 allocations,
-with 122 Baselines, 37 Ranged and 17 Mushroom Shooters. Surviving enemies can
-overlap later phases. The Mushroom beam is owned by its arena and emitter and
+LOOP-008/011 endurance levels normally use seven enemies per batch, rising to eight
+in the final phase. Level 28 uses up to six per batch after the midpoint. Levels 8 and 18 use five-second intervals and four-second timed
+handoffs. Only their final phase uses `AllCurrentAndPreviousEnemiesDefeated`.
+The other six endurance levels keep the cumulative midpoint clear and three-second
+restart. They use six-second intervals and handoffs except after level 28's midpoint.
+Level 8 schedules 28/35/42/56 (161 enemies, 22 batches) with
+112 Baselines, 34 Ranged and 15 Mushroom Shooters. The Mushroom beam is owned by its arena and emitter and
 stays active when a wave index advances.
 
 `ChapterOneReinforcementCheck` is an explicit Editor-only integration probe with an
@@ -142,9 +142,8 @@ Evidence: [Chapter 1 verification](../Verification/Chapter1.md).
 `CampaignChapterTwoBuilder` adds the shared Alien Spike profile at 15, 17 and
 18. Level 17's Spike is an ordinary bounded barricade crowd member. Its
 projectiles follow ordinary enemy hit rules and the target still uses its
-existing body and explosion eligibility. Level 18 alternates four timed
-compositions, using the existing spawner's cumulative survivor count for
-the final clear. Levels 11, 14 and 15 retain a full-clear checkpoint.
+existing body and explosion eligibility. Level 18 uses timed transitions throughout
+and a cumulative final clear. Levels 11, 14 and 15 retain a full-clear checkpoint.
 
 **Crowd Punch > Campaign > Apply Chapter Two Encounter Revision** validates the
 scene wiring, edits 16 existing wave assets, preserves their spawn rectangles
@@ -166,8 +165,9 @@ Neighboring players leave the previous room's movement intent in control.
 Committed attacks and player-owned launch effects retain their normal lifecycle.
 
 Levels 25 and 27 use timed follow-ups with familiar enemies. Level 28 uses
-48/56/72/88 allocations including three Elites. The second phase waits for
-cumulative clearance and the third can overlap the fourth. The armor safeguard
+42/49/46/63 allocations including three Elites. The second phase waits for
+cumulative clearance. Phase 3 uses seven-second batch intervals and hands off
+after twelve seconds to phase 4, which uses 7.5-second intervals. The armor safeguard
 scans the whole sequence, so phase 2 can supply bodies for phase 1 survivors.
 The three existing ground patches use their authored offsets at each phase
 reset under GROUND-001. Level 24 retains its finite defense introduction,
@@ -2029,15 +2029,15 @@ BARRICADE-007 likewise supersedes their single-gate layouts; see Progressive bar
 
 Chapter 2 adds Exploder and Dasher combinations, a shell/core target in level 12, a barricade
 in 13, bidirectional tracks in 16/19, rotating cover in 17 and the Chicken boss in 20.
-Level 18 has a 100 x 100m floor and timed phases of 48/56/72/88 (264 total). The shell uses
+Level 18 has a 94 x 94m floor and phases of 28/35/42/56 (161 total). The shell uses
 the existing zero-surviving-Exploders pair replenishment; tracks use existing physical arrival
 completion. No runtime objective or enemy ownership/system ordering changed.
 
 Chapter 3 adds armor with ammunition safeguards (21/28), Elite support (23/28),
 finite protected-point defense (24), permanent ground patches (25/26/28), periodic
 patches (27/28), a narrow gate (22), track (26), cover target (29), and Rolling Blob (30).
-Level 28 is 100 x 100m with four allocations of 48/56/72/88 including three Elites
-(264 before supply/replenishment). Hazard cycles are 4s inactive,
+Level 28 is 100 x 100m with four allocations of 42/49/46/63 including three Elites
+(200 before supply/replenishment). Hazard cycles are 4s inactive,
 1.5s warning and 2.5s active; level 28's periodic pair has a four-second offset.
 The defense batches four Baselines every four seconds across 12/16/20-enemy waves,
 with five-second inter-wave delays and first-breach failure. `CampaignChapterThreeBuilder`
@@ -2051,8 +2051,8 @@ copies the complete Dino/pillar arena (40). Levels 32/39 use tracks, 34 a four-h
 gate plus periodic shortcut, 35 a four-hit rotating target with Trail and Mushroom
 Shooter support, and 37 a shell
 with a permanent hazard in the outer corner. Level 32 rotates rail, block, socket and
-markings together by -25 degrees. Level 38 has a 100 x 100m footprint and 48/56/72/88
-enemy allocations (264 including two Elites), with Wizard and armor supply safeguards.
+markings together by -25 degrees. Level 38 has a 100 x 100m footprint and 42/49/63/88
+enemy allocations (242 including two Elites), with Wizard and armor supply safeguards.
 Wizard wave-clear encounters wait for persistent Wizard zones; Trails alone do not gate
 completion. Level 36 explicitly disables replenishment and hazard completion gates;
 its 14/18/20-enemy groups arrive in batches of up to four every four seconds. Dino retains
@@ -2064,7 +2064,7 @@ Chapter 5 covers levels 41-50, including four barricade rooms (42), stop-and-go 
 with an 85-degree opening and 3s rotation/1s pause (44), a six-leg track (46), timed
 finite defense without Elites (47), and the Gatekeeper rematch (50). LOOP-011 uses
 shared profiles for Sporella at 43/45/48. Level 48 spans 100 x 100m with
-48/56/64/72/80 allocated enemies, including two Elites and 28 LinkedPair endpoints.
+42/49/56/63/80 allocated enemies, including two Elites and 28 LinkedPair endpoints.
 Its checkpoints use the existing cumulative defeat mode after phase 3 and at
 completion. The final phase applies existing Wizard safeguards and the Elite phase
 applies armor safeguards. Trail remnants do not gate completion.
@@ -2090,7 +2090,7 @@ existing bounded supplies. Level 57 has finite groups of 16/20/22 without Elites
 batches of four every four seconds and timed advances. Levels 55 and 58 apply
 Wizard ammunition and persistent-zone waits in their final phases. Armor
 safeguards apply where armor appears. Level 58 spans 100 x 100m with allocations
-of 48/56/64/72/88, including two Elites and 28 LinkedPair endpoints. It uses
+of 42/49/56/63/88, including two Elites and 28 LinkedPair endpoints. It uses
 existing timed advancement and cumulative clears at the midpoint and finish.
 Levels 54/55/57/58 have 3/3/3/5 periodic strips, respectively, using the Canyon
 appearance. Level 60 retains two side strips. All use 4/1.5/2.5s
@@ -2108,7 +2108,7 @@ Level 62 ends its six-room chain at the centered gate and exit. Level 64 takes
 four shell explosions, 66 pauses its 90-degree cover for one second on each hit
 (otherwise 25 degrees/s), and 69 uses the eight-leg track. LOOP-011 adds timed
 shooter combinations and three periodic warning strips each to 63/65/67.
-Level 68 spans 100 x 100m with allocations of 40/48/56/56/64/64 enemies plus
+Level 68 spans 100 x 100m with allocations of 35/42/49/49/56/64 enemies plus
 18 Snake tail segments. It uses six staggered periodic strips, timed overlaps,
 and cumulative clearance at the Elite checkpoint and finish. The existing
 armor and Wizard safeguards apply in their respective phases. Snake tails and
@@ -2135,7 +2135,7 @@ appears, the fallback remains enabled through later phases so it can supply
 launchable enemies for surviving protected armor. Replacement bodies retain
 wave ownership and count toward clearance and breaches.
 
-Level 78 spans 100 x 100m with allocations of 40/48/56/56/64/72 enemies plus
+Level 78 spans 100 x 100m with allocations of 35/42/49/49/56/72 enemies plus
 18 Snake tail segments. It uses a cumulative Elite checkpoint and final clear,
 including the existing Wizard-zone safeguard in the final phase. Levels
 73/75/77 have four periodic strips apiece and 78 has seven, all with the Citadel

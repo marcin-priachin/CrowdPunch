@@ -257,9 +257,18 @@ the two-concurrent-Ninja-ambush limit.
 Default to finite timed reinforcements followed by one cumulative survivor clear.
 Retain clear checkpoints for introductions and selected Elite encounters. Target
 75-85% timed intermediate transitions after Chapter 1. Early/middle/late combat starts
-from 4-6 enemies every 5-7s, 5-7 every 4-6s and 6-8 every 4-5s; large arenas use 8-12
-every 4-6s with at most one deliberate midpoint clear checkpoint. Preserve LOOP-008's
-duration targets through sustained combat, not empty waiting or a survival timer.
+from 4-6 enemies every 5-7s, 5-7 every 4-6s and 6-8 every 4-5s.
+
+Large arenas normally use seven enemies per batch and eight in the final phase.
+Level 28 uses up to six per batch in both phases after the midpoint.
+Preserve LOOP-008's duration targets through sustained combat.
+Levels 8 and 18 use five-second batch intervals. Each intermediate phase hands
+off four seconds after its last successful batch. Only the final phase requires
+a cumulative clear. Levels 28 and 38 require a cumulative clear after phase 2,
+and levels 48/58/68/78 after phase 3. These six levels use six-second intervals
+and timed handoffs except in level 28's second half. There, phase 3 uses seven-second
+intervals, phase 4 starts twelve seconds after phase 3 finishes spawning, and
+phase 4 uses 7.5-second intervals.
 Survivors and their attacks remain valid when a reinforcement phase begins. Final
 clearance includes every phase's survivors and preserves SCORE-001.
 
@@ -331,11 +340,12 @@ and one Alien Spike to the final room. Level 25 uses a 56 x 56m court and
 court and 24/34/46 allocations with a periodic crossing from the stone island
 to the east wall and a cool route around the west side. Both levels start later
 phases four seconds after the previous phase's last batch and finish after all
-survivors are defeated. Level 28 uses four allocations of 48/56/72/88, including three
-Elites overall and 144 Baselines out of 264 enemies. Batches are 8 every 6s.
-Phases 1 and 3 advance after a 6s timer. Phase 2 requires cumulative clearance
-before phase 3, so its Elite's replenishing crowd drains. Phase 4 clears
-cumulatively. The existing three level 28 hazard patches follow GROUND-001.
+survivors are defeated. Level 28 schedules 42/49/46/63 enemies, including three
+Elites and 108 Baselines among 200 enemies before replenishment. Phase 2
+requires cumulative clearance before phase 3, so its Elite's replenishing
+crowd drains. Phases 3 and 4 use eight and eleven batches respectively,
+with four enemies in phase 3's last batch and three in phase 4's last batch.
+Phase 4 clears cumulatively. The existing three level 28 hazard patches follow GROUND-001.
 
 Chapter 4 introduces one Wizard and seven Baselines on 31, with 24/34/42
 practice enemies after the opening clear. Its 58 x 60m court leaves the central
@@ -939,6 +949,10 @@ A `Launched` enemy remains a valid player-punch target even at zero health while
 
 Status: Must
 
+Directly punching a Mushroom Shooter or Sporella prevents that shooter from hurting
+the player on contact during that launch or planted sweep. Ordinary contact resumes
+when the shooter returns to active movement. Subsequent indirect launches use the standard rules.
+
 A launched body can damage the player as a physical projectile regardless of whether the player or an enemy originated its current launch sequence. It uses the same originating launch damage, minimum impact-impulse threshold, impulse-scaled damage multiplier and cap, and once-per-continuous-source-launch rule used when a launched body damages an ordinary enemy. After calculating impact damage, apply a configurable damage reduction only when the current launch owner is Player, including propagated player-owned chains. Elite-owned, boss-owned and other non-player launches receive no ownership reduction. Then clamp the final player damage to a separate configurable maximum health-point amount per launched-body impact, for every launch owner. This player-only cap must not alter damage to enemies or independent explosion splash. Expose both settings in Game Runtime Settings: the reduction is a zero-to-one fraction (zero preserves full damage; one prevents player-owned body damage), and the impact cap is nonnegative (zero prevents all launched-body damage to the player). The starting 50% reduction and 25-health-point cap are provisional tuning. Ordinary player invulnerability remains in force. Launch ownership continues to propagate through qualifying enemy-enemy launch collisions. A player punch on an already-launched body begins a new player-owned launch sequence and resets its once-per-launch player-impact eligibility. Independent rules such as explosions remain independently capable of damaging the player.
 
 ### COMBAT-016 — Arena-Wide Crowd Pressure
@@ -973,7 +987,10 @@ Status: Must
 Game Runtime Settings exposes **Player Owned Attacks Damage Player** under **Player**, disabled by default.
 When disabled, player-owned shots and returned orbs pass through the player, and player-owned beams,
 flames, tethers, trails and spore zones apply no player effects. When enabled, these attacks use their
-normal player damage, protection and contact rules. A redirected Mushroom Shooter beam uses
+normal player damage, protection and contact rules with one exception. Even when enabled,
+the player can pass safely through a Mushroom Shooter beam or an entire Sporella burst
+triggered by punching that shooter directly, whether it fires in place or flies.
+Hits from launched bodies still follow the setting. An eligible Mushroom Shooter beam uses
 the Shooter's ranged player damage and protection and can hit the player once during the sweep.
 Enemy-owned attacks retain their usual player contact rules. Launched bodies and independent
 explosions retain their own damage rules (COMBAT-015).

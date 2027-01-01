@@ -141,7 +141,7 @@ namespace CrowdPunch.Systems.Combat
                 if (manager.HasBuffer<MushroomBeamImpact>(target))
                 {
                     MushroomShooterAttackSystem.QueueInPlace(manager.GetBuffer<MushroomBeamImpact>(target),
-                        position, impulseDirection, punch.PunchSequence, 1, math.max(0f, punch.Strength));
+                        position, impulseDirection, punch.PunchSequence, 1, math.max(0f, punch.Strength), directPunch: true);
                 }
                 else
                 {
@@ -164,6 +164,10 @@ namespace CrowdPunch.Systems.Combat
                     AchievementRecording.Unlock(manager, CampaignAchievement.SecondOpinion);
                 EnemyLaunchTransition.Begin(ref launch, punch.Cause, punch.Damage,
                     EnemyLaunchOwnership.FromCause(punch.Cause), punch.PunchSequence);
+                // COMBAT-015: only this direct shooter launch is safe to touch.
+                if (punch.Cause == EnemyLaunchCause.PlayerPunch && (manager.HasBuffer<MushroomBeamImpact>(target)
+                    || manager.HasComponent<SporellaImpactBurst>(target)))
+                    launch.PlayerImpactLaunchSequence = launch.LaunchSequence;
                 launch.HomingTarget = punch.HasAssistedLaunchDirection != 0
                     && !(launch.Owner == EnemyLaunchOwner.Player && manager.HasComponent<DasherSettings>(target))
                     ? punch.AssistedLaunchTarget

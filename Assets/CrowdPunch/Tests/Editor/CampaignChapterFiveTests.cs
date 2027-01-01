@@ -42,10 +42,10 @@ namespace CrowdPunch.Tests
             var waves=AssetDatabase.FindAssets("t:EnemyWaveSettings",new[]{Data+"Waves"})
                 .Select(g=>AssetDatabase.LoadAssetAtPath<EnemyWaveSettings>(AssetDatabase.GUIDToAssetPath(g)))
                 .Where(w=>w.name.StartsWith("CP48_")).OrderBy(w=>w.name).ToArray();
-            Assert.That(waves.Select(CampaignEnemyRevisionTests.PhysicalPopulation),Is.EqualTo(new[]{48,56,64,72,80}));
+            Assert.That(waves.Select(CampaignEnemyRevisionTests.PhysicalPopulation),Is.EqualTo(new[]{42,49,56,63,80}));
             Assert.That(waves.Select(w=>w.EliteEnemies.Sum(e=>e.Count)),Is.EqualTo(new[]{0,0,2,0,0}));
-            Assert.That(waves.Sum(CampaignEnemyRevisionTests.PhysicalPopulation),Is.EqualTo(320));
-            Assert.That(waves.Sum(w=>w.Enemies.Where(e=>e.Settings.name=="EnemySpawnSettings").Sum(e=>e.MinimumCount)),Is.EqualTo(144));
+            Assert.That(waves.Sum(CampaignEnemyRevisionTests.PhysicalPopulation),Is.EqualTo(290));
+            Assert.That(waves.Sum(w=>w.Enemies.Where(e=>e.Settings.name=="EnemySpawnSettings").Sum(e=>e.MinimumCount)),Is.EqualTo(130));
             Assert.That(waves[2].ArmoredAmmunitionProfile,Is.Not.Null);
             Assert.That(waves[4].WizardAmmunitionProfile,Is.Not.Null);
             Assert.That(waves[4].WaitForPersistentHazards,Is.True);
@@ -58,7 +58,7 @@ namespace CrowdPunch.Tests
         [TestCase(46), TestCase(47), TestCase(48), TestCase(49), TestCase(50)]
         public void Loop002_ChapterFiveHasSafeNavigationExactWavesAndWiredObjectives(int n)
         {
-            int[][] populations={new[]{8,24,36,48},new[]{8},new[]{8,26,38,48},new[]{14},new[]{30,44,58},new[]{12},new[]{16,20,22},new[]{48,56,64,72,80},new[]{36,48,60},new[]{12}};
+            int[][] populations={new[]{8,24,36,48},new[]{8},new[]{8,26,38,48},new[]{14},new[]{30,44,58},new[]{12},new[]{16,20,22},new[]{42,49,56,63,80},new[]{36,48,60},new[]{12}};
             var setup=EditorSceneManager.GetSceneManagerSetup();
             try
             {

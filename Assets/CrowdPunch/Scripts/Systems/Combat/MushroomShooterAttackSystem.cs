@@ -95,6 +95,7 @@ namespace CrowdPunch.Systems.Combat
                         beam.Origin = MushroomShotGeometry.StationaryMuzzle(beam, beam.Direction);
                     }
                     beam.Owner = EnemyLaunchOwner.Player;
+                    if (impact.DirectPunch) beam.PlayerLayers = 0;
                     beam.Damage = tuning.EnemyDamage;
                     beam.PunchSequence = impact.PunchSequence;
                     beam.FallbackChain = impact.FallbackChain;
@@ -105,7 +106,7 @@ namespace CrowdPunch.Systems.Combat
                         firedInPlace = true;
                         commands.SetComponent(entity, new MushroomWarningLane
                         {
-                            Direction = beam.Direction, FacingBeam = beamEntity
+                            Direction = beam.Direction, FacingBeam = beamEntity, DirectPunch = impact.DirectPunch
                         });
                     }
                 }
@@ -204,6 +205,7 @@ namespace CrowdPunch.Systems.Combat
             impacts.Add(new MushroomBeamImpact
             {
                 Position = position, Direction = direction, PunchSequence = launch.OriginatingPunchSequence,
+                DirectPunch = launch.LastCause == EnemyLaunchCause.PlayerPunch,
                 LaunchSequence = launch.LaunchSequence, ContinuousFlight = launch.ContinuousFlight,
                 FallbackChain = launch.FallbackChain, ChainDepth = launch.FeedbackChainDepth
             });
@@ -213,15 +215,17 @@ namespace CrowdPunch.Systems.Combat
             float3 position, float3 direction, in EnemyLaunchState source, float impulse)
         {
             QueueInPlace(impacts, position, direction, source.OriginatingPunchSequence,
-                math.min(64, source.FeedbackChainDepth + 1), impulse, source.FallbackChain);
+                math.min(64, source.FeedbackChainDepth + 1), impulse, directPunch: false, fallbackChain: source.FallbackChain);
         }
 
         internal static void QueueInPlace(DynamicBuffer<MushroomBeamImpact> impacts, float3 position,
-            float3 direction, uint punchSequence, int chainDepth, float impulse, LaunchChainOrigin fallbackChain = default)
+            float3 direction, uint punchSequence, int chainDepth, float impulse, bool directPunch,
+            LaunchChainOrigin fallbackChain = default)
         {
             var candidate = new MushroomBeamImpact
             {
                 Position = position, Direction = direction, InPlace = true, InPlaceImpulse = impulse,
+                DirectPunch = directPunch,
                 PunchSequence = punchSequence, FallbackChain = fallbackChain, ChainDepth = chainDepth
             };
             for (int i = 0; i < impacts.Length; i++)

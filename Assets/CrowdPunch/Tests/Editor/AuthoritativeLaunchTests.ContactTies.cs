@@ -10,6 +10,54 @@ namespace CrowdPunch.Tests
 {
     public sealed partial class AuthoritativeLaunchTests
     {
+        [TestCase(EnemyArchetypeKind.MushroomShooter, true)]
+        [TestCase(EnemyArchetypeKind.Sporella, true)]
+        [TestCase(EnemyArchetypeKind.MushroomShooter, false)]
+        [TestCase(EnemyArchetypeKind.Sporella, false)]
+        public void Combat015_DirectPunchProtectsAgainstShooterContact(EnemyArchetypeKind kind, bool planted)
+        {
+            ContactTarget(source, kind);
+            if (kind == EnemyArchetypeKind.MushroomShooter)
+            {
+                em.AddBuffer<MushroomBeamImpact>(source);
+                em.AddComponentData(source, new MushroomShooterSettings { FireInPlaceOnHit = planted });
+            }
+            else
+            {
+                em.AddComponent<SporellaImpactBurst>(source);
+                em.AddBuffer<SporellaImpactHistory>(source);
+                var tuning = SporellaSettings.Default;
+                tuning.FireInPlaceOnHit = planted;
+                em.AddComponentData(source, tuning);
+            }
+            Assert.That(PunchResolution.TryApply(em, source, new PunchSpecification
+            {
+                Origin = -math.forward(), Direction = math.forward(), Range = 2f, Radius = 1f,
+                Strength = 12f, Damage = 1f, Cause = EnemyLaunchCause.PlayerPunch, AffectActive = 1, PunchSequence = 7
+            }), Is.True);
+            if (!planted)
+            {
+                var flight = em.GetComponentData<EnemyLaunchState>(source);
+                Assert.That(flight.Phase, Is.EqualTo(EnemyLaunchPhase.Launched));
+                Assert.That(LaunchedEnemyPlayerImpactSystem.CanDamagePlayer(flight), Is.False);
+                EnemyLaunchTransition.Begin(ref flight, EnemyLaunchCause.EnemyCollision, 10f, EnemyLaunchOwner.Player, 7);
+                Assert.That(LaunchedEnemyPlayerImpactSystem.CanDamagePlayer(flight), Is.True);
+                return;
+            }
+
+            int hits = 0;
+            bridge.EnemyContactHitReceived += (_, _, _) => hits++;
+            var contact = world.GetOrCreateSystemManaged<PlayerContactDamageSystem>();
+            contact.Update();
+            Assert.That(hits, Is.Zero);
+            if (kind == EnemyArchetypeKind.MushroomShooter)
+                em.GetBuffer<MushroomBeamImpact>(source).Clear();
+            else
+                em.SetComponentData(source, default(SporellaImpactBurst));
+            contact.Update();
+            Assert.That(hits, Is.EqualTo(1));
+        }
+
         private void AssertContactPush(float3 expected, float damage = .05f, float protection = .5f)
         {
             using var players = em.CreateEntityQuery(typeof(PlayerSnapshot));

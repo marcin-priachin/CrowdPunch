@@ -83,7 +83,7 @@ namespace CrowdPunch.Editor
                 AssetDatabase.SaveAssets();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("LOOP-011: Chapter Eight revised in place. Timed defenses at 75/77 and 336 enemies at Claim the Ground.");
+            Debug.Log("LOOP-011: Chapter Eight revised in place. Timed defenses at 75/77 and 303 enemies at Claim the Ground.");
         }
 
         private static void AuthorChapterEightPressureHazards(Scene scene, int level, EnemyWaveSequenceAuthoring encounter)
@@ -174,11 +174,11 @@ namespace CrowdPunch.Editor
                 W("Final Fuses",11,new[]{Range(7,41,14,8),Range(0,41,28,8)},x:5,d:5,r:1,delay:0,next:6,batch:4,interval:4),
                 new Wave{Name="Final Casters",B=12,R=6,D=4,Wizard=2,Delay=0,Batch=4,Interval=4,Ranges=new[]{Range(0,41,28,8)}}}},
             new Level{Name="Claim the Ground",Outline=Rectangle(100,100),Spacing=new Vector2(96,96),Entry=new Vector2(0,-16),Lanes=Array.Empty<Vector4>(),Waves=new[]{
-                new Wave {Name="North Claim",B=15,Ninja=2,Mushroom=6,R=7,D=6,LinkedPairs=2,Batch=8,Interval=6,NextAfter=6,Ranges=new[]{Range(0,33,58,14)}},
-                new Wave {Name="West Reaction",B=18,Dragon=2,AlienSpike=6,X=13,D=5,LinkedPairs=2,Batch=8,Interval=6,Delay=0,NextAfter=6,Ranges=new[]{Range(-36,0,12,44)}},
-                new Wave {Name="East Battery",B=22,A=8,E=2,R=9,X=9,LinkedPairs=3,Batch=8,Interval=6,Delay=0,Ranges=new[]{Range(36,0,12,44)}},
-                new Wave {Name="Split North Casters",B=20,Ninja=3,Sporella=5,Mushroom=7,Dragon=1,D=8,X=6,LinkedPairs=3,Batch=8,Interval=6,NextAfter=6,Ranges=new[]{Range(-20,33,20,16),Range(20,33,20,16)}},
-                new Wave {Name="Split Side Charges",B=27,Snake=2,Sporella=5,Trail=6,R=6,D=8,X=4,LinkedPairs=3,Batch=8,Interval=6,Delay=0,NextAfter=6,Ranges=new[]{Range(-36,0,12,40),Range(36,0,12,40)}},
+                new Wave {Name="North Claim",B=13,Ninja=2,Mushroom=5,R=6,D=5,LinkedPairs=2,Batch=7,Interval=6,NextAfter=6,Ranges=new[]{Range(0,33,58,14)}},
+                new Wave {Name="West Reaction",B=16,Dragon=2,AlienSpike=5,X=11,D=4,LinkedPairs=2,Batch=7,Interval=6,Delay=0,NextAfter=6,Ranges=new[]{Range(-36,0,12,44)}},
+                new Wave {Name="East Battery",B=19,A=7,E=2,R=8,X=7,LinkedPairs=3,Batch=7,Interval=6,Delay=0,Ranges=new[]{Range(36,0,12,44)}},
+                new Wave {Name="Split North Casters",B=17,Ninja=3,Sporella=4,Mushroom=6,Dragon=1,D=7,X=5,LinkedPairs=3,Batch=7,Interval=6,NextAfter=6,Ranges=new[]{Range(-20,33,20,16),Range(20,33,20,16)}},
+                new Wave {Name="Split Side Charges",B=23,Snake=2,Sporella=4,Trail=5,R=5,D=7,X=4,LinkedPairs=3,Batch=7,Interval=6,Delay=0,NextAfter=6,Ranges=new[]{Range(-36,0,12,40),Range(36,0,12,40)}},
                 new Wave {Name="Last Claim",B=27,Snake=1,Dragon=2,AlienSpike=4,A=6,Wizard=2,R=8,X=10,D=6,LinkedPairs=3,Batch=8,Interval=6,Delay=0,Ranges=new[]{Range(-20,34,26,16),Range(20,34,26,16)}}}},
             new Level{Name="Room to Breathe",Outline=new[]{new Vector2(-29,-40),new Vector2(29,-40),new Vector2(38,-23),new Vector2(35,25),new Vector2(27,40),new Vector2(-27,40),new Vector2(-35,25),new Vector2(-38,-23)},
                 Spacing=new Vector2(70,74),Entry=new Vector2(0,-24),Lanes=Array.Empty<Vector4>(),Waves=new[]{
@@ -216,7 +216,7 @@ namespace CrowdPunch.Editor
                 EditorUtility.SetDirty(catalog); AssetDatabase.SaveAssets(); CampaignBuildRegistration.Apply();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("Chapter Eight authored: levels 71-80, timed defenses, 336-enemy arena and Gatekeeper rematch.");
+            Debug.Log("Chapter Eight authored: levels 71-80, timed defenses, 303-enemy arena and Gatekeeper rematch.");
         }
 
         private static void AuthorChapterEightInterior(int number)

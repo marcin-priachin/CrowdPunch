@@ -32,7 +32,7 @@ namespace CrowdPunch.Components
         public uint PunchSequence, LaunchSequence, ContinuousFlight;
         public LaunchChainOrigin FallbackChain;
         public int ChainDepth;
-        public bool InPlace;
+        public bool InPlace, DirectPunch;
     }
 
     [InternalBufferCapacity(2)]

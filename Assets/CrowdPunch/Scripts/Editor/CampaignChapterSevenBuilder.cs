@@ -70,7 +70,7 @@ namespace CrowdPunch.Editor
                 AssetDatabase.SaveAssets();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("LOOP-011: Chapter Seven revised in place. Timed mixed groups at 63/65/67/68 and 328 enemies at Shifting Front.");
+            Debug.Log("LOOP-011: Chapter Seven revised in place. Timed mixed groups at 63/65/67/68 and 295 enemies at Shifting Front.");
         }
 
         private static void AuthorChapterSevenPressureHazards(Scene scene, int level, EnemyWaveSequenceAuthoring encounter)
@@ -166,11 +166,11 @@ namespace CrowdPunch.Editor
                 new Wave {Name="Outer Sweep",B=24,A=7,Dragon=3,Snake=2,D=8,X=8,R=6,Batch=11,Interval=4,Delay=0,
                     ReplenishWhileBossLives=false,Ranges=new[]{Range(24,-20,12,14),Range(-19,22,14,14)}}} },
             new Level { Name="Shifting Front", Outline=Rectangle(100,100), Spacing=new Vector2(96,96), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                new Wave {Name="North Front",B=16,Mushroom=6,R=6,D=7,Dragon=1,LinkedPairs=2,Batch=8,Interval=6,NextAfter=6,Ranges=new[]{Range(0,33,52,14)}},
-                new Wave {Name="West Fuses",B=19,AlienSpike=6,X=15,D=4,LinkedPairs=2,Batch=8,Interval=6,Delay=0,NextAfter=6,Ranges=new[]{Range(-33,0,14,44)}},
-                new Wave {Name="East Armor",B=23,A=8,R=6,X=9,Dragon=2,LinkedPairs=3,E=2,Batch=8,Interval=6,Delay=0,Ranges=new[]{Range(33,0,14,44)}},
-                new Wave {Name="South Trails",B=23,Snake=2,Sporella=4,Trail=6,D=10,X=7,LinkedPairs=2,Batch=8,Interval=6,NextAfter=6,Ranges=new[]{Range(0,-34,52,14)}},
-                new Wave {Name="Split Casters",B=26,Dragon=1,Sporella=5,Mushroom=7,R=5,D=10,X=6,LinkedPairs=2,Batch=8,Interval=6,Delay=0,NextAfter=6,Ranges=new[]{Range(-33,0,14,40),Range(33,0,14,40)}},
+                new Wave {Name="North Front",B=14,Mushroom=5,R=5,D=6,Dragon=1,LinkedPairs=2,Batch=7,Interval=6,NextAfter=6,Ranges=new[]{Range(0,33,52,14)}},
+                new Wave {Name="West Fuses",B=16,AlienSpike=5,X=13,D=4,LinkedPairs=2,Batch=7,Interval=6,Delay=0,NextAfter=6,Ranges=new[]{Range(-33,0,14,44)}},
+                new Wave {Name="East Armor",B=19,A=7,R=5,X=8,Dragon=2,LinkedPairs=3,E=2,Batch=7,Interval=6,Delay=0,Ranges=new[]{Range(33,0,14,44)}},
+                new Wave {Name="South Trails",B=20,Snake=2,Sporella=3,Trail=5,D=9,X=6,LinkedPairs=2,Batch=7,Interval=6,NextAfter=6,Ranges=new[]{Range(0,-34,52,14)}},
+                new Wave {Name="Split Casters",B=23,Dragon=1,Sporella=4,Mushroom=6,R=4,D=9,X=5,LinkedPairs=2,Batch=7,Interval=6,Delay=0,NextAfter=6,Ranges=new[]{Range(-33,0,14,40),Range(33,0,14,40)}},
                 new Wave {Name="Final Front",B=26,Snake=1,Dragon=2,AlienSpike=4,X=6,A=5,R=8,D=4,Wizard=2,LinkedPairs=3,Batch=8,Interval=6,Delay=0,Ranges=new[]{Range(0,34,64,16)}}} },
             new Level { Name="Straighten Up", Outline=new[]{new Vector2(-18,-20),new Vector2(18,-20),new Vector2(18,-3),new Vector2(15,-3),new Vector2(15,3),new Vector2(18,3),new Vector2(18,20),new Vector2(-18,20),new Vector2(-18,3),new Vector2(-15,3),new Vector2(-15,-3),new Vector2(-18,-3)},
                 Spacing=new Vector2(30,34), Entry=new Vector2(0,-15), Lanes=Array.Empty<Vector4>(), Waves=new[]{
@@ -206,7 +206,7 @@ namespace CrowdPunch.Editor
                 EditorUtility.SetDirty(catalog); AssetDatabase.SaveAssets(); CampaignBuildRegistration.Apply();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("Chapter Seven authored: levels 61-70, centered gate, four-explosion shell, hit-pause cover, 328-enemy arena and movement-leading Chicken rematch.");
+            Debug.Log("Chapter Seven authored: levels 61-70, centered gate, four-explosion shell, hit-pause cover, 295-enemy arena and movement-leading Chicken rematch.");
         }
 
         private static void AuthorChapterSevenInterior(int number)

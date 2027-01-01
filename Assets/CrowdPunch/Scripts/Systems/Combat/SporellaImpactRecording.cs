@@ -22,6 +22,7 @@ namespace CrowdPunch.Systems.Combat
             burst = new SporellaImpactBurst
             {
                 InPlace = true,
+                DirectPunch = source == Entity.Null,
                 PendingChain = chain,
                 PendingImpulse = impulse,
                 Sweep = new SporellaSweep { Forward = direction },

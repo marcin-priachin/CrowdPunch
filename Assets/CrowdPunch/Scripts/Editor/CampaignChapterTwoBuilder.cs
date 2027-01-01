@@ -43,9 +43,9 @@ namespace CrowdPunch.Editor
             new Level { Name="Moving Window", Outline=Clipped(36,32,4), Spacing=new Vector2(30,26), Entry=new Vector2(0,-11), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Window Ammunition",9,new[]{Range(0,10,18,4),Range(0,-10,18,4)},x:2,alienSpike:1) } },
             new Level { Name="Crowd Reaction", Outline=Rectangle(94,94), Spacing=new Vector2(90,90), Entry=new Vector2(0,-16), Lanes=Array.Empty<Vector4>(), Waves=new[]{
-                W("North Reaction",18,new[]{Range(0,21.62f,60.16f,22.56f)},x:10,alienSpike:4),
-                W("West Charges",22,new[]{Range(-25.38f,0,22.56f,60.16f)},r:4,d:9,mushroom:5),
-                W("East Fuses",26,new[]{Range(25.38f,0,22.56f,60.16f)},x:15,alienSpike:7),
+                W("North Reaction",16,new[]{Range(0,21.62f,60.16f,22.56f)},x:9,alienSpike:3),
+                W("West Charges",19,new[]{Range(-25.38f,0,22.56f,60.16f)},r:4,d:8,mushroom:4),
+                W("East Fuses",23,new[]{Range(25.38f,0,22.56f,60.16f)},x:13,alienSpike:6),
                 W("Split Reaction",31,new[]{Range(-14.335f,26.32f,60.16f,22.56f),Range(14.335f,26.32f,60.16f,22.56f)},r:8,d:10,mushroom:7) } },
             new Level { Name="Push from Behind", Outline=Clipped(30,42,4), Spacing=new Vector2(24,36), Entry=new Vector2(2,-15), Lanes=Array.Empty<Vector4>(), Waves=new[]{
                 W("Behind the Block",8,new[]{Range(-9,-2,4,24),Range(11,0,3,24)},x:2) } }
@@ -57,16 +57,16 @@ namespace CrowdPunch.Editor
             for (int index = 0; index < levels.Length; index++)
             {
                 var waves = levels[index].Waves;
-                bool largeArena = index + 11 == 18;
-                for (int phase = 0; phase < waves.Length; phase++)
+                if (index + 11 == 18)
                 {
-                    var wave = waves[phase];
-                    if (index + 11 is 11 or 14 or 15 or 16) continue;
-                    wave.Batch = largeArena ? 8 : 4;
-                    wave.Interval = largeArena ? 6 : 5;
-                    if (!largeArena) continue;
-                    wave.Delay = phase == 0 ? 3 : 0;
-                    wave.NextAfter = phase < waves.Length - 1 ? 6 : -1;
+                    ConfigureFourPhaseEndurance(waves);
+                    continue;
+                }
+                if (index + 11 is 11 or 14 or 15 or 16) continue;
+                foreach (var wave in waves)
+                {
+                    wave.Batch = 4;
+                    wave.Interval = 5;
                 }
             }
             return levels;
@@ -123,7 +123,7 @@ namespace CrowdPunch.Editor
                 AssetDatabase.SaveAssets();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("LOOP-011: Chapter Two revised in place. Alien Spike at 15/17/18; timed reinforcements and 176 enemies at 18.");
+            Debug.Log("LOOP-011: Chapter Two revised in place. Alien Spike at 15/17/18; timed reinforcements and 161 enemies at 18.");
         }
 
         private static string ChapterTwoWaveName(int level, int phase, Wave recipe)
@@ -167,7 +167,7 @@ namespace CrowdPunch.Editor
                 CampaignBuildRegistration.Apply();
             }
             finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
-            Debug.Log("Chapter Two authored: levels 11-20, shell/track objectives, 176-enemy large arena and preserved Rolling Blob arena.");
+            Debug.Log("Chapter Two authored: levels 11-20, shell/track objectives, 161-enemy large arena and preserved Rolling Blob arena.");
         }
 
         private static EnemySpawnSettings[] LoadCampaignProfiles() => ProfileNames.Select(n =>

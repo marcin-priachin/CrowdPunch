@@ -58,11 +58,15 @@ namespace CrowdPunch.Systems.Combat
                         && math.lengthsq(burst.Sweep.Forward.xz) > .0001f
                         ? burst.Sweep.Forward : velocity.ValueRO.Linear;
                     var pendingChain = burst.PendingChain;
+                    bool directPunch = stationary ? burst.DirectPunch : launch.LastCause == EnemyLaunchCause.PlayerPunch;
                     uint punchSequence = stationary ? pendingChain.PunchSequence : launch.OriginatingPunchSequence;
                     int chainDepth = stationary ? burst.Shot.ChainDepth : launch.FeedbackChainDepth;
                     var fallbackChain = stationary ? burst.Shot.FallbackChain
                         : EnemyLaunchTransition.GetFallbackChain(emitter, generation, launch);
-                    burst = new SporellaImpactBurst { LaunchSequence = launch.LaunchSequence, InPlace = stationary };
+                    burst = new SporellaImpactBurst
+                    {
+                        LaunchSequence = launch.LaunchSequence, InPlace = stationary, DirectPunch = directPunch
+                    };
                     burst.Shot.Arena = arena;
                     if (!stationary && !SporellaImpactRecording.TryRecord(history, emitter, generation, launch)) continue;
                     if (stationary && (pendingChain.Source != Entity.Null || pendingChain.PunchSequence != 0))
@@ -75,6 +79,7 @@ namespace CrowdPunch.Systems.Combat
                     burst.Shot = SporellaShotEmission.Create(arena, emitter, generation,
                         SporellaShotKind.ImpactShot, tuning, ranged.ValueRO);
                     burst.Shot.PunchSequence = punchSequence;
+                    if (directPunch) burst.Shot.PlayerLayers = 0;
                     burst.Shot.FallbackChain = fallbackChain;
                     burst.Shot.ChainDepth = chainDepth;
                 }
