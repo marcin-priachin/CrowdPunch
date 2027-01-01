@@ -8,7 +8,7 @@ using System.Drawing.Text;
 using System.Drawing.Imaging;
 using static System.Math;
 
-// Run from the project root after rendering Hat 06 in Unity.
+// Run from the project root. Only the hat version needs the Unity Hat 06 renders.
 static class Card
 {
     const string Src="Reviews/The Safest Place/Shot12/";
@@ -22,13 +22,15 @@ static class Card
     static int Channel(double x)=>(int)Clamp(x+.5,0,255);
 
     // Flat ink rays, a radial colour ramp, screen dots on a rotated grid and fine print grain.
-    static unsafe Bitmap Burst(int frame)
+    static unsafe Bitmap Burst(int frame,bool withHat)
     {
         // Rotate the ink beneath a stationary halftone screen. The landing gives
         // the rays a small push and sends a broad wave of light out from the logo.
-        double turn=(frame*.12+3*Segment(frame,40,69))*PI/180;
+        // Spread the same total turn evenly across the alternate card.
+        double extraTurn=withHat?Segment(frame,40,69):frame/119d;
+        double turn=(frame*.12+3*extraTurn)*PI/180;
         double waveRadius=250+20*(frame-40);
-        double waveStrength=Segment(frame,40,46)*(1-Segment(frame,73,92));
+        double waveStrength=withHat?Segment(frame,40,46)*(1-Segment(frame,73,92)):0;
         var image=new Bitmap(W,H,PixelFormat.Format32bppArgb);
         var data=image.LockBits(new Rectangle(0,0,W,H),ImageLockMode.WriteOnly,image.PixelFormat);
         var rng=new Random(232);
@@ -121,10 +123,10 @@ static class Card
         Type(g,face,"STEAM",110,348,Color.FromArgb(255,221,68));
         g.Restore(state);
     }
-    static Bitmap Title(int frame)
+    static Bitmap Title(int frame,bool withHat)
     {
         using var logo=new Bitmap(Src+"Crowd Punch.png");
-        var plate=Burst(frame);
+        var plate=Burst(frame,withHat);
         using var g=Graphics.FromImage(plate); Quality(g);
         var rect=new Rectangle(-97,485,1280,720);
         Shadow(g,logo,rect,.38f,4,22);
@@ -168,13 +170,16 @@ static class Card
     }
     static void Main(string[] args)
     {
-        Directory.CreateDirectory(Work+"frames");
+        bool withHat=!args.Contains("--no-hat");
+        args=args.Where(arg=>arg!="--no-hat").ToArray();
+        string folder=Work+(withHat?"frames":"no-hat/frames");
+        Directory.CreateDirectory(folder);
         var frames=args.Length==0?Enumerable.Range(0,120):args.Select(int.Parse);
         Parallel.ForEach(frames,new ParallelOptions{MaxDegreeOfParallelism=6},f=>
         {
-            using var pic=Title(f);
-            DrawHat(pic,f);
-            pic.Save(Work+"frames/"+f.ToString("000")+".png",ImageFormat.Png);
+            using var pic=Title(f,withHat);
+            if(withHat) DrawHat(pic,f);
+            pic.Save(Path.Combine(folder,f.ToString("000")+".png"),ImageFormat.Png);
         });
     }
 }

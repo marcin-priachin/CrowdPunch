@@ -1,18 +1,30 @@
 from pathlib import Path
 import subprocess as sp
-import shutil,json,array,sys
+import shutil,json,array,argparse,wave
+parser=argparse.ArgumentParser()
+parser.add_argument('take',type=int,nargs='?',default=1)
+parser.add_argument('--no-hat',action='store_true')
+args=parser.parse_args()
 work=Path('Library/SafestPlace/12')
+if args.no_hat:
+    work=work/'no-hat'
 reviews=Path('Reviews/The Safest Place')
 old=reviews/'The-Safest-Place-v02.mp4'
-take=int(sys.argv[1]) if len(sys.argv)>1 else 1
-shot=reviews/f'Shot-12-v{take:02d}.mp4'
-cut=reviews/f'The-Safest-Place-with-Shot-12-v{take:02d}.mp4'
+variant='-no-hat' if args.no_hat else ''
+shot=reviews/f'Shot-12{variant}-v{args.take:02d}.mp4'
+cut=reviews/f'The-Safest-Place-with-Shot-12{variant}-v{args.take:02d}.mp4'
 if shot.exists() or cut.exists() or shot.with_suffix('.png').exists():
     raise SystemExit('Take already exists. Supply an unused take number.')
 def ff(*args):
     return sp.check_output(['ffmpeg','-hide_banner','-v','error',*map(str,args)])
 
-ff('-n','-framerate',60,'-i',work/'frames/%03d.png','-i',work/'Landing.wav',
+audio=work/'Landing.wav'
+if args.no_hat:
+    audio=work/'Silence.wav'
+    with wave.open(str(audio),'wb') as sound:
+        sound.setparams((2,2,48000,0,'NONE','NONE'))
+        sound.writeframes(bytes(2*48000*2*2))
+ff('-n','-framerate',60,'-i',work/'frames/%03d.png','-i',audio,
    '-vf','scale=out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p',
    '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',
    '-c:v','libx264','-preset','medium','-qp',15,'-c:a','aac','-b:a','256k','-movflags','+faststart',shot)
@@ -20,7 +32,7 @@ ff('-n','-framerate',60,'-i',work/'frames/%03d.png','-i',work/'Landing.wav',
 for title,file in [('body',old),('title',shot)]:
     ff('-y','-i',file,'-map','0:v','-c:v','copy',work/(title+'.mp4'))
 (work/'splice.txt').write_text("file 'body.mp4'\nduration 13.800\nfile 'title.mp4'\nduration 2.000\n")
-ff('-n','-f','concat','-safe',0,'-i',work/'splice.txt','-i',old,'-i',work/'Landing.wav',
+ff('-n','-f','concat','-safe',0,'-i',work/'splice.txt','-i',old,'-i',audio,
    '-filter_complex','[1:a]atrim=end_sample=662400,asetpts=PTS-STARTPTS[body];[body][2:a]concat=n=2:v=0:a=1[a]',
    '-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','320k','-movflags','+faststart',cut)
 
@@ -34,11 +46,16 @@ def verify(path,n):
     assert (a['sample_rate'],a['channels'])==('48000',2)
     x=array.array('f',ff('-i',path,'-vn','-f','f32le','-'))
     print('peak',max(map(abs,x)))
-    assert .1<max(map(abs,x))<1
+    if not args.no_hat or n==948:
+        assert .1<max(map(abs,x))<1
     if n==948:
         print('hold',max(map(abs,x[720*1600:750*1600])))
         assert not any(x[720*1600:750*1600])
     offset=(n-120)*1600
+    if args.no_hat:
+        assert not any(x[offset:])
+        print('Silent end card verified')
+        return
     print('plop and chime',[(f,round(max(map(abs,x[offset+f*1600:offset+(f+1)*1600])),3)) for f in (0,25,35,40,41,54,57,62,88,119)])
 verify(shot,120)
 verify(cut,948)
